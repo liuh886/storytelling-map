@@ -1,0 +1,716 @@
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const B = {west:97,east:133,south:19,north:49};
+  const WIDTH=292, DEPTH=300, RASTER=920;
+  const COLORS = {ming:'#a9d4d0',jin:'#eed087',qing:'#e9bc6a',rebel:'#ee9c80',shun:'#ec8d70',mongol:'#c5b8e2',joseon:'#a4cfa3',xi:'#e9b485'};
+  const SIDES = {ming:'明',jin:'后金',qing:'清',rebel:'起事各部',shun:'大顺',mongol:'蒙古诸部',joseon:'朝鲜',xi:'大西'};
+  const color = side => COLORS[side] || '#e7cfa3';
+  const clamp = (v,a,b) => Math.max(a,Math.min(b,v));
+  const mix = (a,b,f) => a + (b-a)*f;
+  const svg = (name, attrs={}) => {
+    const el=document.createElementNS('http://www.w3.org/2000/svg',name);
+    for (const [k,v] of Object.entries(attrs)) el.setAttribute(k,v);
+    return el;
+  };
+  const el = (tag,klass,text) => {
+    const item=document.createElement(tag);
+    if (klass) item.className=klass;
+    if (text !== undefined) item.textContent=text;
+    return item;
+  };
+  const button = (klass,text,fn) => {
+    const item=el('button',klass,text); item.type='button'; item.addEventListener('click',fn); return item;
+  };
+  const isLL = (lon,lat) => Number.isFinite(lon)&&Number.isFinite(lat)&&lon>=B.west&&lon<=B.east&&lat>=B.south&&lat<=B.north;
+  const coords = (lon,lat) => [(lon-B.west)/(B.east-B.west),(B.north-lat)/(B.north-B.south)];
+  const xz = (lon,lat) => { const [u,v]=coords(lon,lat);return [(u-.5)*WIDTH,(v-.5)*DEPTH]; };
+  let data=window.CHONGZHEN_STORY;
+  let isPreview=false;
+  const requestedPreview=new URLSearchParams(location.search).get('preview')==='1';
+  if (requestedPreview) {
+    try {
+      const stash=JSON.parse(sessionStorage.getItem('chongzhen-authoring-preview-v1') || 'null');
+      const candidate=stash?.story || stash;
+      if (candidate && Array.isArray(candidate.scenes) && candidate.scenes.length) {
+        data={...candidate,people:Array.isArray(candidate.people)?candidate.people:[]}; isPreview=true;
+      }
+    } catch (_) { /* Show the curated story if the current draft is invalid. */ }
+  }
+  if (!data || !Array.isArray(data.scenes) || !data.scenes.length) {
+    $('sceneTitle').textContent='故事数据未加载';
+    $('sceneSummary').textContent='请同时保留本页与配套故事数据文件。';
+    $('mapState').textContent='故事数据未加载';
+    return;
+  }
+  const scenes=data.scenes, people=Array.isArray(data.people)?data.people:[];
+  const protagonist=data.protagonist&&typeof data.protagonist.id==='string'?data.protagonist:null;
+  const cast=protagonist?[protagonist,...people]:people;
+  const sceneOrder=new Map(scenes.map((s,i)=>[s.id,i]));
+  const byId=new Map(cast.map(p=>[p.id,p]));
+  const viewport=$('mapViewport');
+  const notice=$('mapNotice');
+  let index=0, selected=null, following=null, mapMode='loading', exploring=false;
+  let T=null, renderer=null, camera=null, world=null, mesh=null, mapOverlays=null, dem=null;
+  let markerEntries=[], routeObjects=[], frameTime=0;
+  let trajectoryAge=0;
+  let dirty=true;
+  let state={x:0,z:0,d:115,bearing:-0.10,tilt:.83};
+  let target={...state};
+  const temp={w:0,h:0,scale:1,tx:0,ty:0,fx:1,fz:1};
+  const pointers=new Map();
+  let dragMode='', lastPinch=0;
+
+  document.title='会讲故事的地图 · '+(data.title||'崇祯十七年');
+  $('docTitle').textContent=data.title||'崇祯十七年';
+  $('previewBadge').hidden=!isPreview;
+  if (requestedPreview&&!isPreview) {
+    $('mapNotice').hidden=false;
+    $('mapNotice').textContent='找不到本标签页的讲稿预演，已返回策展故事。';
+    setTimeout(()=>{$('mapNotice').hidden=true;},3400);
+  }
+
+  function elevation(x,z) {
+    if (!dem) return 0;
+    const xx=clamp((x/WIDTH+.5)*(dem.width-1),0,dem.width-1);
+    const zz=clamp((z/DEPTH+.5)*(dem.height-1),0,dem.height-1);
+    const ix=Math.floor(xx), iz=Math.floor(zz), nx=Math.min(ix+1,dem.width-1), nz=Math.min(iz+1,dem.height-1);
+    const p=(a,b)=>{const i=(b*dem.width+a)*4;return dem.data[i]*256+dem.data[i+1];};
+    return mix(mix(p(ix,iz),p(nx,iz),xx-ix),mix(p(ix,nz),p(nx,nz),xx-ix),zz-iz)*.0017;
+  }
+
+  function loadImage(src) {
+    return new Promise((resolve,reject)=>{
+      const img=new Image();
+      img.onload=()=>resolve(img);
+      img.onerror=()=>reject(new Error('无法载入 '+src));
+      img.src=src;
+    });
+  }
+
+  async function setupMap() {
+    try {
+      if (!window.THREE) throw new Error('地图渲染组件未载入');
+      T=window.THREE;
+      const [heightmap, tile]=await Promise.all([loadImage('assets/elevation.png'),loadImage('assets/relief.jpg')]);
+      const canvas=document.createElement('canvas');canvas.width=heightmap.width;canvas.height=heightmap.height;
+      const ctx=canvas.getContext('2d',{willReadFrequently:true});
+      ctx.drawImage(heightmap,0,0);
+      dem=ctx.getImageData(0,0,canvas.width,canvas.height);
+      renderer=new T.WebGLRenderer({alpha:true,antialias:true,powerPreference:'high-performance'});
+      renderer.setClearColor(0x0e1915,0);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.75));
+      if ('outputColorSpace' in renderer && T.SRGBColorSpace) renderer.outputColorSpace=T.SRGBColorSpace;
+      world=new T.Scene();
+      world.background=new T.Color(0x0b1513);
+      world.fog=new T.FogExp2(0x10201b,.0017);
+      camera=new T.PerspectiveCamera(43,1,.45,550);
+      const geom=new T.PlaneGeometry(WIDTH,DEPTH,224,224);
+      geom.rotateX(-Math.PI/2);
+      const pos=geom.attributes.position;
+      for (let i=0;i<pos.count;i++) pos.setY(i,elevation(pos.getX(i),pos.getZ(i)));
+      geom.computeVertexNormals();
+      const tex=new T.Texture(tile);
+      if ('colorSpace' in tex && T.SRGBColorSpace) tex.colorSpace=T.SRGBColorSpace;
+      else if ('encoding' in tex && T.sRGBEncoding) tex.encoding=T.sRGBEncoding;
+      tex.anisotropy=Math.min(renderer.capabilities.getMaxAnisotropy(),8);
+      tex.needsUpdate=true;
+      mesh=new T.Mesh(geom,new T.MeshStandardMaterial({map:tex,roughness:.92,metalness:.08}));
+      world.add(mesh);
+      world.add(new T.HemisphereLight(0xffeacc,0x547069,2.4));
+      const sun=new T.DirectionalLight(0xffe7be,1.55);sun.position.set(-95,130,-80);world.add(sun);
+      const fill=new T.DirectionalLight(0xafcbd2,.38);fill.position.set(85,30,90);world.add(fill);
+      mapOverlays=new T.Group();world.add(mapOverlays);
+      renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();useFlat('WebGL 已断开');});
+      $('terrainCanvas').replaceChildren(renderer.domElement);
+      mapMode='three';
+      temp.w=0;temp.h=0;
+      viewport.dataset.mapMode='three';
+      $('mapState').textContent='真实地形 · 3D';
+      drawMapItems();
+      dirty=true;
+    } catch (error) {
+      console.warn('3D terrain unavailable:',error.message);
+      useFlat('3D 不可用');
+    }
+  }
+
+  async function useFlat(reason) {
+    try {
+      const im=$('flatSurface').querySelector('img');
+      if (!im.complete||!im.naturalWidth) await loadImage(im.getAttribute('src'));
+      mapMode='flat';
+      viewport.dataset.mapMode='flat';
+      $('terrainCanvas').hidden=true;
+      $('flatSurface').hidden=false;
+      $('mapState').textContent='真实地形 · 2D 回退';
+      $('mapState').title=reason+'，正在显示同一份真实高程的二维地形图。';
+      drawMapItems();
+      dirty=true;
+    } catch (_) {
+      mapMode='unavailable';
+      viewport.dataset.mapMode='unavailable';
+      $('mapState').textContent='未能载入地图资源';
+      notice.textContent='地形资源未加载。仍可翻幕并阅读本幕史实。';
+      notice.hidden=false;
+      dirty=true;
+    }
+  }
+
+  function exactBeat(person, i=index) {
+    return person?.beats?.find(b=>b.sceneId===scenes[i].id) || null;
+  }
+
+  function latestBeat(person,i=index) {
+    let found=null,max=-1;
+    for (const beat of person?.beats||[]) {
+      const ii=sceneOrder.get(beat.sceneId);
+      if (ii!==undefined && ii<=i && ii>=max) {found=beat;max=ii;}
+    }
+    return found;
+  }
+
+  const hasPosition = b => b && isLL(b.lon,b.lat) && !/无确|未知|不详|待考|未确认/.test(b.certainty||'');
+  const isApprox = b => /示意|约|推测|范围|争议|并非|大致/.test(b?.certainty||'');
+  const deadBefore = p => {const b=latestBeat(p);return !!(b?.closed && b.sceneId!==scenes[index].id);};
+  function sceneCenter() {
+    const s=scenes[index];
+    const center=Array.isArray(s.center)?s.center:[116.4,39.9];
+    return isLL(...center)?center:[116.4,39.9];
+  }
+  function sceneFrame(overview) {
+    const s=scenes[index];
+    const center=sceneCenter();
+    const [authoredX,authoredZ]=xz(center[0],center[1]);
+    const points=[[authoredX,authoredZ]];
+    for(const place of s.places||[])if(isLL(place.lon,place.lat))points.push(xz(place.lon,place.lat));
+    for(const r of s.routes||[])for(const p of routePoints(r))points.push(xz(...p));
+    if(overview) {
+      for(const realm of s.realms||[])if (isLL(realm.lon,realm.lat))points.push(xz(realm.lon,realm.lat));
+      for(const p of cast) {
+        const b=exactBeat(p);
+        if(hasPosition(b))points.push(xz(b.lon,b.lat));
+      }
+    }
+    const xs=points.map(p=>p[0]),zs=points.map(p=>p[1]);
+    const midX=(Math.min(...xs)+Math.max(...xs))/2,midZ=(Math.min(...zs)+Math.max(...zs))/2;
+    const blend=overview?1:.48;
+    const x=mix(authoredX,midX,blend),z=mix(authoredZ,midZ,blend);
+    const aspect=Math.max(.95,viewport.clientWidth/Math.max(viewport.clientHeight,1));
+    const margin=overview?.7:.81;
+    const halfFov=Math.tan(43*Math.PI/360);
+    const dx=Math.max(...xs.map(v=>Math.abs(v-x)));
+    const dz=Math.max(...zs.map(v=>Math.abs(v-z)));
+    const fit=Math.max(dx/(halfFov*aspect*margin), dz*.78/(halfFov*margin))+10;
+    let desired=90;
+    if(Number.isFinite(s.zoom)){
+      if(s.zoom>8)desired=clamp(s.zoom,35,180);
+      else if(s.zoom>0)desired=clamp(188-(s.zoom-1)*22,62,188);
+    }
+    return {x,z,d:clamp(Math.max(fit,overview?desired*1.18:desired),50,255)};
+  }
+  function setCamera({snap=false,keepOrbit=false,overview=false}={}) {
+    const person=byId.get(following);
+    const beat=exactBeat(person);
+    const frame=sceneFrame(overview);
+    if(!overview&&hasPosition(beat)){
+      [frame.x,frame.z]=xz(beat.lon,beat.lat);
+      frame.d=Math.min(frame.d,49);
+    }
+    target={...frame,bearing:keepOrbit?target.bearing:-.12,tilt:keepOrbit?target.tilt:.83};
+    if(snap||reduced)state={...target};
+    exploring=overview;
+    updateFollowHUD();
+    dirty=true;
+  }
+
+  function routePoints(route) {
+    return (Array.isArray(route?.points)?route.points:[]).filter(p=>Array.isArray(p)&&isLL(p[0],p[1]));
+  }
+  function sideWord(side){return SIDES[side]||side||'其他';}
+  function sourceLinks(container, sources) {
+    container.replaceChildren();
+    for (const source of Array.isArray(sources)?sources:[]) {
+      const url=source?.url;
+      if (typeof url!=='string'||!/^https?:\/\//i.test(url)) continue;
+      const a=el('a','',source.title||'参考资料');a.href=url;a.target='_blank';a.rel='noopener noreferrer';
+      const li=el('li');li.appendChild(a);container.appendChild(li);
+    }
+    container.hidden=!container.childElementCount;
+  }
+  function setScene(i) {
+    if (!Number.isInteger(i)||i<0||i>=scenes.length) return;
+    index=i;
+    const s=scenes[index];
+    viewport.dataset.sceneId=s.id;
+    $('sceneTitle').textContent=s.title||'未命名幕次';
+    $('sceneIndex').textContent='第 '+String(index+1).padStart(2,'0')+' 幕 / '+String(scenes.length).padStart(2,'0');
+    $('sceneDate').textContent=s.date||s.year||'';
+    $('sceneSummary').textContent=s.summary||'';
+    $('mapDate').textContent=(s.date||s.year||'')+' · '+(s.title||'');
+    $('narration').textContent=s.narration||s.summary||'';
+    sourceLinks($('sceneSources'),s.sources);
+    $('narrationPanel').open=false;
+    $('prevScene').disabled=index===0;
+    $('nextScene').disabled=index===scenes.length-1;
+    if(!following) selected=byId.has(s.focalPerson)?s.focalPerson:(protagonist?.id||null);
+    renderTimeline();
+    renderPeople();
+    renderDetails();
+    drawMapItems();
+    setCamera({snap:index===0 && !frameTime});
+    trajectoryAge=reduced?99999:0;
+  }
+  function renderTimeline() {
+    const timeline=$('timeline');
+    timeline.replaceChildren();
+    for (const [i,s] of scenes.entries()) {
+      const num=String(i+1).padStart(2,'0');
+      const label=i>index?num:num+' · '+(s.year||s.date||'');
+      const item=button(i>index?'future':'',label,()=>setScene(i));
+      item.dataset.index=String(i);
+      item.setAttribute('aria-label', i>index?'跳至第 '+(i+1)+' 幕':'第 '+(i+1)+' 幕：'+(s.title||''));
+      if(i===index) item.setAttribute('aria-current','step');
+      timeline.appendChild(item);
+    }
+    const current=timeline.querySelector('[aria-current]');
+    if (current) timeline.scrollLeft=clamp(current.offsetLeft-timeline.offsetLeft-timeline.clientWidth*.40,0,timeline.scrollWidth);
+  }
+
+  function renderPeople() {
+    const q=$('peopleSearch').value.trim().toLowerCase();
+    const list=$('peopleList');
+    const scroll=list.scrollTop;
+    const focused=document.activeElement?.getAttribute('data-person-id');
+    list.replaceChildren();
+    const located=people.filter(p=>hasPosition(exactBeat(p))).length;
+    $('peopleCount').textContent=located+' 人有本幕位置';
+    $('castFooter').textContent=(people.length?people.length+' 条人物支线。':'')+'位置按本幕史料呈现。区域示意不是精确坐标；无记录时不补写。';
+    const lead=$('mainCharacter');
+    lead.replaceChildren();
+    lead.hidden=!protagonist;
+    if(protagonist){
+      const current=exactBeat(protagonist);
+      const leadBtn=button('',undefined,()=>select(protagonist.id,true));
+      leadBtn.dataset.personId=protagonist.id;
+      leadBtn.setAttribute('aria-pressed',String(protagonist.id===selected));
+      leadBtn.append(el('span','lead-badge','主线'),el('strong','',protagonist.name),el('small','',hasPosition(current)?(current.place||'本幕有记录'):'本幕无位置'));
+      lead.appendChild(leadBtn);
+      if(focused===protagonist.id)leadBtn.focus({preventScroll:true});
+    }
+    const all=people.filter(p=>!q||[p.name,p.role].some(word=>String(word||'').toLowerCase().includes(q)));
+    all.sort((a,b)=>Number(hasPosition(exactBeat(b)))-Number(hasPosition(exactBeat(a))));
+    for(const person of all){
+      const current=exactBeat(person);
+      const known=hasPosition(current);
+      const item=button(known?'located':'unlocated',undefined,()=>select(person.id,true));
+      item.dataset.personId=person.id;
+      item.setAttribute('aria-pressed',String(person.id===selected));
+      item.style.setProperty('--side',color(current?.side||person.side));
+      const label=known?(current.place||'本幕有记录'):(deadBefore(person)?'故事已收束':'本幕无位置');
+      item.append(el('i'),el('strong','',person.name),el('small','',label));
+      list.appendChild(item);
+      if (focused===person.id) item.focus({preventScroll:true});
+    }
+    list.scrollTop=scroll;
+    if(!all.length) list.append(el('p','empty-state','没有匹配的人物。'));
+  }
+  function updateFollowHUD(){
+    const p=byId.get(following);
+    const b=exactBeat(p);
+    const hud=$('followHud');
+    hud.hidden=!p;
+    if(p){ hud.textContent=exploring?'自由观察 · 仍跟随 '+p.name:'跟随 '+p.name+(hasPosition(b)?' · '+(b.place||'本幕位置'):' · 本幕无可靠位置'); }
+  }
+  function renderDetails() {
+    const person=byId.get(selected);
+    const detail=$('personDetail');detail.replaceChildren();
+    const fb=exactBeat(byId.get(following));
+    $('followChip').hidden=!following;
+    $('breakFollow').hidden=!following;
+    $('followText').textContent=following?'跟随 '+byId.get(following).name+(hasPosition(fb)?'':' · 此幕无定位'):'';
+    updateFollowHUD();
+    if(!person){
+      detail.append(el('p','empty-state','点地图上的人物，或者从下方选择一个名字。你可以停在这一幕多看一会儿，时间不会自行前进。'));
+      return;
+    }
+    const current=exactBeat(person);
+    const latest=latestBeat(person);
+    detail.append(el('h3','',person.name));
+    if (current) {
+      const meta=[current.place,current.certainty].filter(Boolean).join(' · ');
+      if (meta) detail.append(el('p','detail-meta',meta));
+      detail.append(el('p','',current.text||'本幕暂无详情。'));
+    } else if(latest) {
+      const earlier=scenes[sceneOrder.get(latest.sceneId)];
+      detail.append(el('p','detail-meta',(latest.closed?'故事于此收束':'此前最后记录')+' · '+(earlier?.date||earlier?.year||'')+(latest.place?' · '+latest.place:'')));
+      detail.append(el('p','',latest.text||'本幕没有可靠定位。'));
+      if(!latest.closed) detail.append(el('p','detail-meta','这不是本幕实时位置。'));
+    } else {
+      detail.append(el('p','detail-meta','截至本幕，暂无可呈现记录。'));
+    }
+    if(person.id!==following) detail.append(button('', '跟随人物',()=>select(person.id,true)));
+    const evidence=current?.sources?.length?current.sources:(latest&&person.sources);
+    if(evidence?.length){
+      const folded=el('details','person-sources');
+      const ul=el('ul','sources');
+      sourceLinks(ul,evidence);
+      if(!ul.hidden){folded.append(el('summary','','人物资料'),ul);detail.appendChild(folded);}
+    }
+    if(index===scenes.length-1&&person.postscript){
+      const post=typeof person.postscript==='string'?{text:person.postscript}:person.postscript;
+      const folded=el('details','postscript');
+      folded.append(el('summary','','史后记 · 本幕之后'),el('p','',post.text||''));
+      if(post.sources?.length){const list=el('ul','sources');sourceLinks(list,post.sources);folded.append(list);}
+      detail.append(folded);
+    }
+    for (const m of markerEntries) if(m.type==='person') {
+      m.node.classList.toggle('selected',m.personId===selected);
+      m.node.classList.toggle('following',m.personId===following);
+      m.node.setAttribute('aria-pressed',String(m.personId===following));
+    }
+  }
+  function select(personId,follow) {
+    if(!byId.has(personId)) return;
+    selected=personId;
+    if(follow){following=personId;viewport.dataset.following=personId;setCamera();}
+    renderPeople();
+    renderDetails();
+    $('personDetail').focus({preventScroll:true});
+    dirty=true;
+  }
+  function stopFollow() {
+    following=null;
+    delete viewport.dataset.following;
+    setCamera();
+    renderDetails();
+    dirty=true;
+  }
+
+  function addMarker(node,type,lon,lat,personId) {
+    if(!isLL(lon,lat)) return;
+    const [x,z]=xz(lon,lat);
+    $('markers').append(node);
+    const guide=type==='person'?svg('line',{class:'marker-guide',stroke:node.style.getPropertyValue('--side')||'#c3b08c'}):null;
+    if(guide)$('markerGuides').append(guide);
+    markerEntries.push({node,type,lon,lat,x,z,personId,guide,width:0,height:0});
+  }
+  function drawMapItems() {
+    const s=scenes[index];
+    markerEntries=[];
+    $('markers').replaceChildren(svg('svg',{id:'markerGuides',class:'marker-guides','aria-hidden':'true'}));
+    const places=Array.isArray(s.places)?s.places:[];
+    const realms=Array.isArray(s.realms)?s.realms:[];
+    const routes=(Array.isArray(s.routes)?s.routes:[]).filter(r=>routePoints(r).length>=2);
+    for (const realm of realms) {
+      const mark=el('span','marker realm',realm.name);
+      mark.style.setProperty('--side',color(realm.side));
+      addMarker(mark,'realm',realm.lon,realm.lat);
+    }
+    for (const place of places) {
+      const mark=el('span','marker place',place.label||place.name);
+      addMarker(mark,'place',place.lon,place.lat);
+    }
+    for(const person of cast){
+      const beat=exactBeat(person);
+      if(!hasPosition(beat)) continue;
+      const mark=button('marker person'+(person===protagonist?' protagonist':'')+(isApprox(beat)?' approx':''),person.name,()=>select(person.id,true));
+      mark.title=(beat.place||'点此跟随')+(beat.certainty?' · '+beat.certainty:'');
+      mark.style.setProperty('--side',person===protagonist?'#f4ca82':color(beat.side||person.side));
+      mark.dataset.personMarker=person.id;
+      addMarker(mark,'person',beat.lon,beat.lat,person.id);
+    }
+    const legend=$('mapLegend');
+    legend.replaceChildren();
+    for (const r of routes) {
+      const key=r.side||'';
+      const item=el('span','',(r.label||sideWord(key))+' · 示意');
+      item.title=r.certainty||'位置及通行路线不等同于精确历史复原';
+      const symbol=el('i');symbol.style.background=color(key);item.prepend(symbol);
+      legend.append(item);
+    }
+    if(realms.length)legend.append(el('span','','大致势力范围'));
+    if(mapMode==='three') drawThreeOverlay(realms,routes);
+    if(mapMode==='flat') drawFlatOverlay(realms,routes);
+    renderDetails();
+    dirty=true;
+  }
+  function routeSamples(route) {
+    const points=routePoints(route).map(p=>xz(p[0],p[1]));
+    const sampled=[];
+    for(let i=0;i<points.length-1;i++){
+      const [x,z]=points[i], [x2,z2]=points[i+1];
+      const n=Math.max(6,Math.ceil(Math.hypot(x2-x,z2-z)*3));
+      for(let t=0;t<n;t++){
+        const k=t/n, a=mix(x,x2,k), b=mix(z,z2,k);
+        sampled.push(new T.Vector3(a,elevation(a,b)+.9,b));
+      }
+    }
+    const [x,z]=points[points.length-1];
+    sampled.push(new T.Vector3(x,elevation(x,z)+.9,z));
+    return sampled;
+  }
+  function disposeGroup(group){
+    group.traverse(child=>{
+      if(child.geometry)child.geometry.dispose();
+      if(child.material){
+        if(child.material.map && child.material.userData.transientMap)child.material.map.dispose();
+        child.material.dispose();
+      }
+    });
+    group.clear();
+  }
+  function drawThreeOverlay(realms,routes) {
+    disposeGroup(mapOverlays);
+    routeObjects=[];
+    for (const realm of realms) {
+      if(!isLL(realm.lon,realm.lat))continue;
+      const [x,z]=xz(realm.lon,realm.lat);
+      const radius=clamp(realm.radius||10,4,26);
+      const geom=new T.PlaneGeometry(radius*2,radius*2,22,22);
+      geom.rotateX(-Math.PI/2);
+      geom.translate(x,0,z);
+      const pos=geom.attributes.position;
+      for(let i=0;i<pos.count;i++)pos.setY(i,elevation(pos.getX(i),pos.getZ(i))+.14);
+      const mat=new T.ShaderMaterial({
+        uniforms:{tint:{value:new T.Color(color(realm.side))}},
+        vertexShader:'varying vec2 q; void main(){q=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
+        fragmentShader:'varying vec2 q;uniform vec3 tint; void main(){float f=length((q-.5)*2.);float a=(1.-smoothstep(.17,1.,f))*.26;gl_FragColor=vec4(tint,a);}',
+        transparent:true,depthWrite:false
+      });
+      const item=new T.Mesh(geom,mat);item.renderOrder=1;mapOverlays.add(item);
+    }
+    for (const r of routes) {
+      const sampled=routeSamples(r);
+      const side=color(r.side);
+      const stroke=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(sampled),Math.min(sampled.length*2,700),.17,6,false),
+        new T.MeshBasicMaterial({color:side,transparent:true,opacity:.86,depthWrite:false}));
+      const glow=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(sampled),Math.min(sampled.length*2,700),.32,6,false),new T.MeshBasicMaterial({color:side,transparent:true,opacity:.26,depthWrite:false}));
+      const head=new T.Mesh(new T.SphereGeometry(.70,10,10),new T.MeshBasicMaterial({color:side,transparent:true,opacity:.94}));
+      const ring=new T.Mesh(new T.RingGeometry(.75,1.12,30),new T.MeshBasicMaterial({color:side,transparent:true,opacity:.43,side:T.DoubleSide,depthWrite:false}));
+      ring.rotation.x=-Math.PI/2;
+      head.position.copy(sampled[0]);
+      const initial=stroke.geometry.index.count;
+      for (const item of [glow,stroke,ring,head]) {item.renderOrder=3;mapOverlays.add(item);}
+      routeObjects.push({stroke,glow,head,ring,sampled,drawTotal:initial});
+    }
+  }
+  function drawFlatOverlay(realms,routes) {
+    routeObjects=[];
+    const parent=$('flatPaths');parent.replaceChildren();
+    const defs=svg('defs');parent.appendChild(defs);
+    for(const [i,realm] of realms.entries()){
+      if(!isLL(realm.lon,realm.lat))continue;
+      const [u,v]=coords(realm.lon,realm.lat);
+      const gradient=svg('radialGradient',{id:'glow'+i});
+      gradient.append(svg('stop',{offset:'0%','stop-color':color(realm.side),'stop-opacity':'.4'}),svg('stop',{offset:'100%','stop-color':color(realm.side),'stop-opacity':'0'}));
+      defs.append(gradient);
+      parent.append(svg('circle',{cx:u*RASTER,cy:v*RASTER,r:(realm.radius||10)*3,fill:'url(#glow'+i+')'}));
+    }
+    for(const r of routes){
+      const path=routePoints(r).map((p,i)=>{const [u,v]=coords(...p);return(i?'L':'M')+(u*RASTER).toFixed(1)+' '+(v*RASTER).toFixed(1);}).join(' ');
+      const item=svg('path',{d:path,fill:'none',stroke:color(r.side),'stroke-width':'2.2','stroke-linecap':'round','stroke-linejoin':'round'});
+      parent.append(item);
+      const length=item.getTotalLength();item.style.strokeDasharray=String(length);
+      routeObjects.push({item,length});
+    }
+  }
+
+  function resizeMap() {
+    const w=viewport.clientWidth,h=viewport.clientHeight;
+    if(!w||!h)return;
+    if(temp.w!==w||temp.h!==h){
+      temp.w=w;temp.h=h;
+      if(renderer&&camera&&mapMode==='three'){
+        renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
+      }
+      dirty=true;
+    }
+  }
+  function positionMarkers() {
+    const active=temp.w&&temp.h&&['three','flat'].includes(mapMode);
+    const hide=m=>{m.node.hidden=true;if(m.guide)m.guide.style.display='none';};
+    if(!active){for(const m of markerEntries)hide(m);return;}
+    const boxes=[];
+    const perspective=mapMode==='three';
+    const vec=perspective?new T.Vector3():null;
+    const priority=m=>m.type==='place'?0:m.type==='realm'?1:m.personId===following?2:m.personId===selected?3:4;
+    const ordered=[...markerEntries].sort((a,b)=>priority(a)-priority(b));
+    for(const m of ordered){
+      let px,py,onscreen=true;
+      if(perspective){
+        vec.set(m.x,elevation(m.x,m.z)+(m.type==='realm'?3.8:1.0),m.z).project(camera);
+        px=(vec.x*.5+.5)*temp.w;py=(-vec.y*.5+.5)*temp.h;
+        onscreen=vec.z<1&&vec.z>-1;
+      }else{
+        const [u,v]=coords(m.lon,m.lat);
+        px=temp.tx+u*RASTER*temp.fx;
+        py=temp.ty+v*RASTER*temp.fz;
+      }
+      if(!onscreen||px<3||px>temp.w-3||py<7||py>temp.h-7){hide(m);continue;}
+      m.node.hidden=false;
+      if(!m.width){m.width=m.node.offsetWidth;m.height=m.node.offsetHeight;}
+      const hw=Math.max(12,m.width/2),hh=Math.max(7,m.height/2);
+      const offsets=m.type==='person'?[[0,-21],[0,-47],[31,-34],[-31,-34],[27,-61],[-27,-61],[0,-74],[40,11],[-40,11],[0,35]]:[[0,0],[0,-22],[34,-16],[-34,-16],[0,24],[0,-39]];
+      const contested=box=>boxes.some(b=>box.l<b.r+3&&box.r>b.l-3&&box.t<b.b+2&&box.b>b.t-2);
+      const padded=(x,y)=>({l:x-hw,r:x+hw,t:y-hh,b:y+hh});
+      const toolWidth=51, toolHeight=following?205:172;
+      const constrain=(x,y)=>clamp(x,hw+3,temp.w-hw-(y-hh<toolHeight?toolWidth:3));
+      let placement=null;
+      for(const [dx,dy] of offsets){
+        const y=clamp(py+dy,hh+5,temp.h-hh-5),x=constrain(px+dx,y);
+        const box=padded(x,y);
+        if(box.t<50&&box.l<Math.min(230,temp.w*.62))continue;
+        if(!contested(box)){placement={box,x,y};break;}
+      }
+      if(!placement){
+        if(m.type==='realm'){hide(m);continue;}
+        const y=clamp(py-(m.type==='person'?19:0),hh+5,temp.h-hh-5),x=constrain(px,y);
+        placement={box:padded(x,y),x,y};
+      }
+      boxes.push(placement.box);
+      m.node.style.left=placement.x.toFixed(1)+'px';
+      m.node.style.top=placement.y.toFixed(1)+'px';
+      if(m.guide){
+        const distance=Math.hypot(placement.x-px,placement.y-py);
+        m.guide.style.display=distance>11?'':'none';
+        m.guide.setAttribute('x1',px.toFixed(1));
+        m.guide.setAttribute('y1',py.toFixed(1));
+        m.guide.setAttribute('x2',placement.x.toFixed(1));
+        m.guide.setAttribute('y2',placement.y.toFixed(1));
+      }
+    }
+  }
+  function renderFrame(time) {
+    requestAnimationFrame(renderFrame);
+    resizeMap();
+    const dt=frameTime?clamp(time-frameTime,1,64):16;
+    frameTime=time;
+    let transitioning=false;
+    for(const k of ['x','z','bearing','tilt','d']){
+      const diff=target[k]-state[k];
+      if(Math.abs(diff)>.001){
+        state[k]+=diff*(reduced||pointers.size?1:(1-Math.exp(-dt/113)));transitioning=true;
+      }else state[k]=target[k];
+    }
+    const routeAnimation=trajectoryAge<1700&&routeObjects.length>0;
+    if(routeAnimation)trajectoryAge+=dt;
+    if(!dirty&&!transitioning&&!routeAnimation)return;
+    dirty=false;
+    if(mapMode==='three'&&temp.w&&temp.h){
+      const look=elevation(state.x,state.z)*.36;
+      const orbit=state.d*Math.cos(state.tilt);
+      camera.position.set(state.x+Math.sin(state.bearing)*orbit,look+state.d*Math.sin(state.tilt)+2,state.z+Math.cos(state.bearing)*orbit);
+      camera.lookAt(state.x,look,state.z);
+      camera.updateMatrixWorld();
+      for (let i=0;i<routeObjects.length;i++){
+        const r=routeObjects[i];
+        const f=reduced?1:clamp((trajectoryAge-i*75)/1100,0,1);
+        const eased=1-(1-f)**3;
+        const stride=36;
+        const n=Math.min(r.drawTotal,Math.ceil(r.drawTotal*eased/stride)*stride);
+        r.stroke.geometry.setDrawRange(0,n);
+        r.glow.geometry.setDrawRange(0,Math.min(r.drawTotal,n+stride*2));
+        r.head.position.copy(r.sampled[Math.floor(eased*(r.sampled.length-1))]);
+        r.head.visible=eased>0;
+        r.ring.position.copy(r.head.position);
+        r.ring.scale.setScalar(1+Math.max(0,1.0-f)*1.3);
+        r.ring.visible=eased>0;
+      }
+      renderer.render(world,camera);
+    } else if(mapMode==='flat'&&temp.w&&temp.h) {
+      const f=temp.h/(state.d*.82);
+      temp.fx=WIDTH*f/RASTER;temp.fz=DEPTH*f/RASTER;
+      temp.tx=temp.w/2-(state.x+WIDTH/2)*f;temp.ty=temp.h/2-(state.z+DEPTH/2)*f;
+      $('flatSurface').style.transform='translate('+temp.tx+'px,'+temp.ty+'px) scale('+temp.fx+','+temp.fz+')';
+      for(let i=0;i<routeObjects.length;i++){
+        const r=routeObjects[i], f=reduced?1:clamp((trajectoryAge-i*75)/1100,0,1);
+        r.item.style.strokeDashoffset=String(r.length*(1-f)**3);
+      }
+    }
+    document.querySelector('.north').style.setProperty('--compass-angle',String(mapMode==='three'?state.bearing*180/Math.PI:0)+'deg');
+    positionMarkers();
+  }
+  function markExploring(){if(!exploring){exploring=true;updateFollowHUD();}}
+  function changeZoom(factor) {target.d=clamp(target.d*factor,30,270);markExploring();dirty=true;}
+  function handleWheel(e) {
+    e.preventDefault();
+    const delta=e.deltaY*(e.deltaMode===1?14:(e.deltaMode===2?220:1));
+    changeZoom(Math.exp(clamp(delta,-200,200)*.0014));
+  }
+  function down(e) {
+    if(e.target.closest('button')||!['three','flat'].includes(mapMode))return;
+    if(e.button!==0&&e.button!==2)return;
+    if(pointers.size===0)lastPinch=0;
+    const mode=(e.shiftKey||e.button===2)&&mapMode==='three'?'rotate':'pan';
+    pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(pointers.size===1)dragMode=mode;
+    if(pointers.size===2){
+      const [a,b]=Array.from(pointers.values());
+      lastPinch=Math.hypot(a.x-b.x,a.y-b.y);
+    }
+    viewport.setPointerCapture(e.pointerId);
+  }
+  function move(e) {
+    if(!pointers.has(e.pointerId))return;
+    const p=pointers.get(e.pointerId);
+    const dx=e.clientX-p.x,dy=e.clientY-p.y;
+    pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(pointers.size>1){
+      const [a,b]=Array.from(pointers.values());const distance=Math.hypot(a.x-b.x,a.y-b.y);
+      if(distance>15&&lastPinch>15)changeZoom(lastPinch/distance);
+      lastPinch=distance;
+      return;
+    }
+    if(Math.abs(dx)+Math.abs(dy)>1){viewport.classList.add('dragging');markExploring();}
+    if(dragMode==='rotate'){
+      target.bearing-=dx*.0065;
+      target.tilt=clamp(target.tilt+dy*.006,.36,1.18);
+    }else{
+      const unit=target.d/Math.max(temp.h,180)*.88;
+      const c=Math.cos(target.bearing),s=Math.sin(target.bearing);
+      target.x=clamp(target.x+(-dx*c-dy*s)*unit,-WIDTH*.48,WIDTH*.48);
+      target.z=clamp(target.z+(dx*s-dy*c)*unit,-DEPTH*.48,DEPTH*.48);
+    }
+    dirty=true;
+  }
+  function up(e) {
+    pointers.delete(e.pointerId);
+    if(pointers.size<2) lastPinch=0;
+    if(!pointers.size)viewport.classList.remove('dragging');
+  }
+  $('prevScene').addEventListener('click',()=>setScene(index-1));
+  $('nextScene').addEventListener('click',()=>setScene(index+1));
+  $('stopFollow').addEventListener('click',stopFollow);
+  $('breakFollow').addEventListener('click',stopFollow);
+  $('peopleSearch').addEventListener('input',renderPeople);
+  $('zoomIn').addEventListener('click',()=>changeZoom(.78));
+  $('zoomOut').addEventListener('click',()=>changeZoom(1.28));
+  $('resetView').addEventListener('click',()=>setCamera());
+  $('overview').addEventListener('click',()=>setCamera({overview:true}));
+  function immersive(){
+    const on=document.body.classList.toggle('immersive');
+    $('presentMode').setAttribute('aria-pressed',String(on));
+    dirty=true;
+  }
+  $('presentMode').addEventListener('click',immersive);
+  window.addEventListener('keydown',e=>{
+    if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.defaultPrevented||
+      (e.target instanceof HTMLElement&&e.target.closest('input,textarea,select,[contenteditable]')))return;
+    if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();setScene(index+1);}
+    else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();setScene(index-1);}
+    else if(e.key.toLowerCase()==='f'&&!e.repeat){e.preventDefault();immersive();}
+    else if(e.key==='Escape'&&following){e.preventDefault();stopFollow();}
+  });
+  viewport.addEventListener('wheel',handleWheel,{passive:false});
+  viewport.addEventListener('pointerdown',down);
+  viewport.addEventListener('pointermove',move);
+  for (const event of ['pointerup','pointercancel','lostpointercapture'])viewport.addEventListener(event,up);
+  viewport.addEventListener('contextmenu',e=>e.preventDefault());
+
+  setScene(0);
+  if(isPreview) $('sceneIndex').title='此页只在当前标签页展示草稿，原故事未修改。';
+  requestAnimationFrame(renderFrame);
+  setupMap();
+})();

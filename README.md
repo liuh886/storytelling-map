@@ -4,6 +4,20 @@
 
 它不是静态插图，不是几张配图拼贴，也不是可以自由飞行的游戏地图。故事在地图上演，地图就是舞台。
 
+## 当前开发：崇祯篇（1627–1644）
+
+崇祯篇是一个新的讲述入口，不替换下方的第一幕原型。它面向讲故事的人：像放 PPT 一样手动翻幕；停在某一幕时，可以转动真实地形沙盘，点开人物并跟随其视角。点「讲述提示与史料」可以展开原创建议讲稿与来源。
+
+- [崇祯篇入口](chongzhen/index.html) · [讲稿工作台](chongzhen/authoring.html)
+- [产品需求与验收](docs/CHONGZHEN_PRD.md) · [史料说明](chongzhen/SOURCES.md)
+- [朝廷与人物证据](chongzhen/evidence/court.md) · [历史地理证据](chongzhen/evidence/geography.md)
+
+**本地试讲：** 在仓库根目录运行 `python3 -m http.server 8000`，用浏览器打开 `http://localhost:8000/chongzhen/`。用左右方向键翻幕；用鼠标、触控或按钮调整地图。点击人物可跨幕跟随，若本幕没有可靠位置，地图不沿用以前或未来的位置。
+
+地形与水系是现代物理参照；历史势力和路线按史料能支持的精度示意，不是精确历史国界或路线重建。讲稿工作台基于内置明清资料识别，可人工核对分幕。录音仅作本地参考，不自动上传、转写或驱动演出。
+
+**检查：** `node chongzhen/tests/story-contract.cjs` 与 `node chongzhen/tests/authoring.test.cjs` 可直接运行。可选浏览器检查需要 Playwright 和 Chromium；服务器启动后执行 `node chongzhen/tests/browser-smoke.cjs`。
+
 ## 第一个故事
 
 建州女真 / 努尔哈赤崛起，到清军入关，整条线对照明朝的衰落来讲。

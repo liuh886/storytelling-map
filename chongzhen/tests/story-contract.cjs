@@ -1,0 +1,45 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const sandbox = { window: {} };
+vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'story-data.js'),'utf8'), sandbox, {filename:'story-data.js'});
+const { scenes, people, protagonist } = sandbox.window.CHONGZHEN_STORY;
+const validPoint = p => Array.isArray(p) && p.length === 2 && Number.isFinite(p[0]) && Math.abs(p[0]) <= 180 && Number.isFinite(p[1]) && Math.abs(p[1]) <= 90;
+assert.ok(scenes.length >= 8, 'full narrative needs intermediate scenes');
+assert.equal(Number(scenes[0].year),1627);
+assert.equal(Number(scenes.at(-1).year),1644);
+assert.match([scenes[0].title,scenes[0].summary,scenes[0].narration].join(' '),/登基|即位|继位|接班/);
+assert.match([scenes.at(-1).title,scenes.at(-1).summary,scenes.at(-1).narration].join(' '),/自缢|崇祯.{0,10}死亡|崇祯之死|崇祯.{0,12}身亡|崇祯.{0,10}死于/);
+assert.equal(new Set(scenes.map(s=>s.id)).size,scenes.length);
+const order = new Map(scenes.map((s,i)=>[s.id,i]));
+scenes.forEach((s,i) => {
+  if(i) assert.ok(Number(s.year) >= Number(scenes[i-1].year),s.id);
+  for(const key of ['id','title','summary','narration']) assert.ok(typeof s[key]==='string' && s[key].trim(),s.id+': '+key);
+  assert.ok(validPoint(s.center),s.id+': center');
+  for(const p of s.places ?? []) assert.ok(validPoint([p.lon,p.lat]),s.id+': '+p.name);
+  for(const r of s.routes ?? []) assert.ok(r.points.length>=2 && r.points.every(validPoint),s.id+': '+r.label);
+  assert.ok(s.sources?.length,s.id+': missing source references');
+  for(const source of s.sources) assert.match(source.url,/^https:\/\//,s.id+': source URL');
+});
+assert.equal(people.length,30);
+assert.equal(new Set(people.map(p=>p.id)).size,30);
+assert.equal(new Set(people.map(p=>p.name)).size,30);
+assert.ok(protagonist?.id && /^崇祯/.test(protagonist.name));
+assert.ok(!people.some(p=>p.id===protagonist.id),'protagonist is separate from 30 supporting roles');
+for(const p of [...people,protagonist]){
+  assert.ok(p.name?.trim() && p.role?.trim(),p.id);
+  assert.ok(p.beats?.length >= 2 || (p.beats?.length === 1 && p.beats[0].closed),p.name+': missing complete narrative beats');
+  let previous = -1;
+  for(const beat of p.beats) {
+    const n=order.get(beat.sceneId);
+    assert.ok(Number.isInteger(n) && n>=previous,p.name+': invalid or out-of-order scene reference');
+    assert.ok(beat.text?.trim(),p.name+': empty beat');
+    if(beat.lon != null || beat.lat != null) assert.ok(validPoint([beat.lon,beat.lat]),p.name+': invalid point');
+    previous=n;
+  }
+  if(p.postscript){
+    assert.ok(p.postscript.text?.trim()&&p.postscript.sources?.length,p.name+': missing note or source');
+  }
+}
+console.log(`PASS: ${scenes.length} ordered scenes, ${people.length} distinct characters, ${people.reduce((n,p)=>n+p.beats.length,0)} linked beats.`);

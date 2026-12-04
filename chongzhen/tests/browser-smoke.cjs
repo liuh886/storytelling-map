@@ -1,0 +1,125 @@
+/* Optional local integration test: serve repo root, then provide BASE_URL and install playwright. */
+const assert=require('node:assert/strict');
+const {chromium}=require('playwright');
+async function check(b,root,shots=''){
+ const errors=[],failed=[];
+ const desktop=await b.newContext({viewport:{width:1440,height:960},reducedMotion:'reduce'});
+ const p=await desktop.newPage();
+ p.on('pageerror',e=>errors.push(e.message));
+ p.on('response',r=>{if(r.status()>=400 && !/favicon\.ico/.test(r.url()))failed.push(r.url());});
+ await p.goto(root+'/chongzhen/',{waitUntil:'domcontentloaded'});
+ await p.waitForSelector('#terrainCanvas canvas',{timeout:20000});
+ assert.match(await p.locator('#mapState').innerText(),/真实.*地形|地形.*真实/);
+ const v=p.locator('#mapViewport');
+ const data=await p.evaluate(()=>window.CHONGZHEN_STORY);
+ const getScene=()=>v.getAttribute('data-scene-id');
+ assert.equal(await getScene(),data.scenes[0].id);
+ assert.equal(data.people.length,30);
+ assert.ok(await p.locator('#peopleList [data-person-id]').count()>=30);
+ await p.waitForTimeout(900);
+ assert.equal(await getScene(),data.scenes[0].id,'do not advance automatically');
+ const lead=data.protagonist || data.people.find(x=>/崇祯|朱由检/.test(x.name)) || data.people.find(x=>x.beats.some(b=>b.sceneId===data.scenes[0].id));
+ const next=p.locator('#nextScene');
+ const timeline=p.locator('#timeline');
+ assert.ok(lead);
+ await p.locator('#peopleSearch').fill(lead.name);
+ const person=p.locator('[data-person-id="'+lead.id+'"]');
+ await person.click();
+ assert.equal(await v.getAttribute('data-following'),lead.id);
+ await p.locator('#zoomIn').click();
+ assert.equal(await getScene(),data.scenes[0].id);
+ await p.locator('#resetView').click();
+ await next.click();
+ assert.equal(await getScene(),data.scenes[1].id);
+ assert.equal(await v.getAttribute('data-following'),lead.id);
+ await p.locator('#stopFollow').click();
+ assert.equal(await v.getAttribute('data-following'),null);
+ assert.equal(await p.locator('.postscript').count(),0);
+ const p2=data.people.find(x=>!x.beats.some(b=>b.sceneId===data.scenes[0].id) && x.beats.some(b=>b.lon!=null));
+ assert.ok(p2,'need case to test that future position is not copied backward');
+ await p.locator('#prevScene').click();
+ await p.locator('#peopleSearch').fill(p2.name);
+ await p.locator('#peopleList [data-person-id]').first().click();
+ assert.equal(await v.getAttribute('data-following'),p2.id);
+ assert.match(await p.locator('#personDetail').innerText(),/截至本幕|本幕.*记录/);
+ assert.equal(await p.locator('#markers').locator('[data-person-marker="'+p2.id+'"]').count(),0);
+ await p.locator('#stopFollow').click();
+ await p.locator('#peopleSearch').fill('');
+ const currentMarker=p.locator('#markers .person:not([hidden])');
+ if(await currentMarker.count()){
+   const id=await currentMarker.first().getAttribute('data-person-marker');
+   await currentMarker.first().click();
+   assert.equal(await v.getAttribute('data-following'),id);
+   await p.locator('#stopFollow').click();
+ }
+ const region=await v.boundingBox();
+ await p.mouse.move(region.x+region.width*.71,region.y+region.height*.46);
+ await p.mouse.down();
+ await p.mouse.move(region.x+region.width*.66,region.y+region.height*.51,{steps:5});
+ await p.mouse.up();
+ assert.equal(await getScene(),data.scenes[0].id);
+ await p.locator('#resetView').click();
+ if(shots) await p.screenshot({path:shots+'/desktop.png'});
+ let sawRoutes=false;
+ for(let i=0;i<data.scenes.length;i++){
+   if(i>0) await next.click();
+   assert.equal(await getScene(),data.scenes[i].id);
+   assert.equal(await p.locator('#sceneTitle').innerText(),data.scenes[i].title);
+   if(!sawRoutes && data.scenes[i].routes?.length){
+     assert.match(await p.locator('#mapLegend').innerText(),/路线|方向/);
+     if(shots) await p.screenshot({path:shots+'/routes.png'});
+     sawRoutes=true;
+   }
+ }
+ assert.ok(sawRoutes,'at least one scene exposes source-aware historical paths');
+ assert.ok(await next.isDisabled());
+ const surviving=data.people.find(x=>x.postscript);
+ if(surviving){
+   await p.locator('#peopleSearch').fill(surviving.name);
+   await p.locator('#peopleList [data-person-id]').first().click();
+   assert.equal(await p.locator('.postscript').count(),1);
+   await p.locator('#stopFollow').click();
+   await p.locator('#peopleSearch').fill('');
+ }
+ assert.equal(await timeline.locator('[aria-current=step]').count(),1);
+ if(shots) await p.screenshot({path:shots+'/finale.png'});
+ await v.focus();
+ await p.keyboard.press('ArrowLeft');
+ assert.equal(await getScene(),data.scenes.at(-2).id);
+ await p.goto(root+'/chongzhen/authoring.html',{waitUntil:'domcontentloaded'});
+ await p.locator('#insert-example').click();
+ await p.locator('#generate').click();
+ assert.equal(await p.locator('#cards article').count(),2);
+ await p.locator('#draft-1-title').fill('新的试讲第一幕');
+ await p.locator('#preview').click();
+ await p.waitForURL('**/index.html?preview=1');
+ assert.equal(await p.locator('#sceneTitle').innerText(),'新的试讲第一幕');
+ assert.ok(await p.locator('#previewBadge').isVisible());
+ if(shots) await p.screenshot({path:shots+'/preview.png'});
+ const mobile=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true,reducedMotion:'reduce'});
+ const m=await mobile.newPage();
+ m.on('pageerror',e=>errors.push(e.message));
+ await m.goto(root+'/chongzhen/',{waitUntil:'domcontentloaded'});
+ assert.equal(await m.evaluate(()=>document.documentElement.scrollWidth),390);
+ await m.locator('#nextScene').tap();
+ assert.equal(await m.locator('#sceneTitle').innerText(),data.scenes[1].title);
+ if(shots) await m.screenshot({path:shots+'/mobile.png',fullPage:true});
+ const flat=await b.newContext();
+ await flat.addInitScript(()=>{const get=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(kind,...args){return /^webgl/.test(kind)?null:get.call(this,kind,...args);};});
+ const f=await flat.newPage();
+ await f.goto(root+'/chongzhen/',{waitUntil:'domcontentloaded'});
+ await f.locator('#flatSurface').waitFor({state:'visible'});
+ assert.match(await f.locator('#mapState').innerText(),/平面|2D|二维/);
+ await f.locator('#nextScene').click();
+ assert.equal(await f.locator('#sceneTitle').innerText(),data.scenes[1].title);
+ assert.deepEqual(errors,[]);
+ assert.deepEqual(failed,[]);
+ console.log('PASS: WebGL, manual advance, all '+data.scenes.length+' scenes, 30 people, click/follow/no future position, drag/zoom/reset, authoring→preview, mobile, explicit 2D fallback.');
+ await desktop.close();await mobile.close();await flat.close();
+}
+module.exports={check};
+if(require.main===module)(async()=>{
+ const root=process.env.BASE_URL||'http://127.0.0.1:8000';
+ const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,headless:true,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox']});
+ try{await check(browser,root,process.env.SCREENSHOTS||'');} finally{await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});
