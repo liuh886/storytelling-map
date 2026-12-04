@@ -8,6 +8,8 @@
 
 崇祯篇是一个新的讲述入口，不替换下方的第一幕原型。它面向讲故事的人：像放 PPT 一样手动翻幕；停在某一幕时，可以转动真实地形沙盘，点开人物并跟随其视角。点「讲述提示与史料」可以展开原创建议讲稿与来源。
 
+人物面板可选「皇太极视角」：仍在同一幕，切换为跟随皇太极并聚焦其关系网；退出不换幕。皇太极已有卡片，复用其与旧人物的记录，另新增 15 张卡片，合计 45 位支线人物。
+
 - [崇祯篇入口](chongzhen/index.html) · [讲稿工作台](chongzhen/authoring.html)
 - [产品需求与验收](docs/CHONGZHEN_PRD.md) · [史料说明](chongzhen/SOURCES.md)
 - [朝廷与人物证据](chongzhen/evidence/court.md) · [历史地理证据](chongzhen/evidence/geography.md)

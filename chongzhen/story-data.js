@@ -245,7 +245,99 @@
     beat("s18","bj","收到北方各城相继失守的消息，命将入援；将留守北京还是南迁等主张未化为共同方案。"),
     end("s19","js","大顺军进入北京，崇祯在煤山自缢。主线止于此处，清入关和南明不提前混入。")
   ],[M(23),M(24),dM,mPast,dDates]);
+  // Additional profiles curated around Huang Taiji; original cast IDs stay unchanged.
+  const offMap=(sceneId,text,certainty="该幕无可确认的个人坐标",closed=false)=>({sceneId,lon:null,lat:null,place:"",text,certainty,...(closed?{closed:true}:{})});
+  const huangTaijiPeople=[
+    person("daishan","代善","努尔哈赤次子、红旗宗室","jin",[
+      beat("s01","sy","1626年曾参与拥立皇太极；在新汗即位之初，代善仍是参与共议的资深贝勒。","沈阳政权中心锚点"),
+      offMap("s07","朝仪改制后，代善不再与皇太极并坐受礼。原有共议格局进一步改变。"),
+      {...beat("s09","sy","皇太极称帝后封代善为礼亲王。","册封地锚点"),side:"qing"},
+      {...beat("s17","sy","皇太极去世后，代善参与议立；福临最终继位。","盛京议政区域"),side:"qing"}
+    ],[dQ,Q(216),evidence("《清代名人传略》·代善","https://en.wikisource.org/wiki/Eminent_Chinese_of_the_Ch%27ing_Period/Dai%C5%A1an")]),
+    person("amin","阿敏","舒尔哈齐之子、镶蓝旗贝勒","jin",[
+      offMap("s01","当年早些时候曾率后金军进入朝鲜；两方议和后，阿敏率军返回。这里是回顾，不是本幕实时位置。"),
+      beat("s04","sy","皇太极在关内期间，阿敏留守后金都城。","沈阳城市锚点"),
+      beat("s05","sy","在永平诸城撤守后返沈阳，被议罪幽禁；镶蓝旗改由济尔哈朗掌领。","事发城市锚点，不指具体监禁处"),
+      offMap("s12b","阿敏于1640年在幽禁中去世。","幽禁地点不落点",true)
+    ],[dQ,evidence("《清代名人传略》·阿敏","https://en.wikisource.org/wiki/Eminent_Chinese_of_the_Ch%27ing_Period/Amin")]),
+    person("manggultai","莽古尔泰","努尔哈赤第五子、正蓝旗贝勒","jin",[
+      offMap("s01","新汗继位后，他仍以资深贝勒身份参与共议。"),
+      beat("s06","dlh","大凌河战事期间与皇太极冲突，随后被降爵。","仅战区锚点"),
+      offMap("s07","天聪六年十二月，即公历1633年1月，莽古尔泰病逝。","未核定病逝地点",true),
+      {...offMap("s09","回顾1635年冬的宗室案件：莽古尔泰身后被追论、削夺宗籍；所谓谋逆是官方指控，不能当成已证实的动机。","身后事件，无人物位置",true),side:"qing"}
+    ],[dQ,evidence("故宫博物院·莽古尔泰","https://www.dpm.org.cn/lemmas/243158.html")]),
+    person("yoto","岳托","代善长子、镶红旗宗室","jin",[
+      offMap("s01","年初曾参与对朝鲜用兵，并在后金诸贝勒中支持议和；此处不标本幕驻处。"),
+      beat("s06","sy","六部设置后，岳托掌兵部。武职宗室也在参与新制度的建设。","沈阳为机构所在，不是个人实时坐标"),
+      {...beat("s09","sy","清廷册封宗室，岳托受封成亲王。","册封地锚点"),side:"qing"},
+      {sceneId:"s11",lon:117.00,lat:36.67,place:"济南（城市区域）",text:"1638年领军入关；《清太宗实录》记他随后在济南军中病逝，不沿用墙子岭战死的说法。",certainty:"城市锚点；死亡地说法参见来源",side:"qing",closed:true}
+    ],[D("岳托","court/figure/104027"),Q(216),evidence("《清太宗实录》卷四十七·岳托病逝","https://www.shidianguji.com/book/LS0027/chapter/1kenrks9dicdh")]),
+    person("haoge","豪格","皇太极长子、宗室将领","jin",[
+      offMap("s08","与多尔衮等参与后金对察哈尔的行动；不重建个人行踪。"),
+      {...beat("s09","sy","清廷册封宗室，豪格受封肃亲王。","册封地锚点"),side:"qing"},
+      {...beat("s17","sy","皇太极去世后，豪格是继承竞争中的重要人选；最后由福临即位。","盛京议政区域"),side:"qing"}
+    ],[dQ,Q(219),qPast]),
+    person("dodo","多铎","努尔哈赤第十五子、白旗宗室","jin",[
+      offMap("s04","以年轻宗室将领身份参与后金入关之役；本幕不标个人位置。"),
+      {...beat("s09","sy","清廷封多铎为豫亲王，并令其参与礼部事务。","册封地锚点"),side:"qing"},
+      {...offMap("s10","参与清廷对朝鲜的行动；不以战区中心替代个人位置。"),side:"qing"},
+      {...beat("s14","ss","参与松锦战事；松山战事结束后因军功晋为豫郡王。","仅战区锚点，不是个人驻营位置"),side:"qing"}
+    ],[dQ,Q(218)]),
+    person("zhezhe","哲哲","科尔沁博尔济吉特氏、皇太极配偶","jin",[
+      offMap("s01","在皇太极继位前已与他成婚。盛京与科尔沁的联系，不只通过军事行动，还通过婚姻维持。"),
+      {...beat("s09","sy","1636年正位中宫。清宁宫的名位属于新朝廷建立的宫廷秩序。","盛京宫廷区域"),side:"qing"},
+      {...beat("s17","sy","福临即位，哲哲作为先帝中宫进入新朝宫廷。她不是福临的生母；尊封的具体时点此处不细定。","盛京宫廷区域"),side:"qing"}
+    ],[Q(214),dQ,dS,evidence("沈阳故宫博物院·宫廷人物","https://www.sypm.org.cn/shjy_4/5.html")]),
+    person("bumbutai","布木布泰","科尔沁博尔济吉特氏、皇太极配偶","jin",[
+      offMap("s01","1625年与皇太极成婚；哲哲是她的姑母。"),
+      {...beat("s09","sy","受封永福宫庄妃，此时尚不是皇太后。","盛京宫廷区域"),side:"qing"},
+      {...beat("s11","sy","此前于1638年生福临。此时不能预设福临将继位。","盛京宫廷区域"),side:"qing"},
+      {...beat("s17","sy","福临即位，布木布泰是新帝生母。她在议立中的具体作用不以野史补写，也不把后来使用的称号提前。","盛京宫廷区域"),side:"qing"}
+    ],[Q(214),dQ,dS,evidence("故宫学刊·崇德五宫册封与满文册文","https://www.dpm.org.cn/Uploads/File/2020/02/20/u5e4e056d40f38.pdf")]),
+    person("hailanzhu","海兰珠","科尔沁博尔济吉特氏、皇太极配偶","jin",[
+      beat("s08","sy","1634年来到后金，与皇太极成婚。她是布木布泰的姐姐。","盛京宫廷区域"),
+      {...beat("s09","sy","受封关雎宫宸妃。宫廷名位不能直接推成政治职权。","盛京宫廷区域"),side:"qing"},
+      {...offMap("s11","她所生的皇子此前已在幼年夭亡；没有足够依据把这名皇子当作已经册立的继承人。"),side:"qing"},
+      {...beat("s14","sy","1641年在盛京去世。官修传记载皇太极当时在辽西战区，得报返程。","盛京宫廷区域",true),side:"qing"}
+    ],[Q(214),dQ,evidence("沈阳故宫博物院·宫廷人物","https://www.sypm.org.cn/shjy_4/5.html")]),
+    person("ningwanwo","宁完我","辽阳出身的后金文馆谋臣","jin",[
+      offMap("s04","经召进入文馆办事，参与举荐文士。"),
+      beat("s06","dlh","史传记他随大凌河之役，回朝后又提出设置言官等主张。","仅战区锚点"),
+      offMap("s08","1635年再议荐举责任。文馆的作用不只是替军前起草文书。"),
+      {...offMap("s09","1636年因涉博戏削世职。不能把他画成新设内三院的在任阁臣。"),side:"qing"}
+    ],[Q(232),dQ,evidence("《清代名人传略》·宁完我","https://en.wikisource.org/wiki/Eminent_Chinese_of_the_Ch%27ing_Period/Ning_Wan-wo")]),
+    person("kongyoude","孔有德","由东江、登莱转入后金的辽东将领","ming",[
+      offMap("s04","毛文龙死后，孔有德失去东江的原主将。本幕没有可靠驻点。"),
+      {...offMap("s07","进入孙元化麾下后成为登莱兵变首领；1633年与耿仲明渡海投后金。本幕最后，归属已经改变。"),side:"jin"},
+      {...beat("s09","sy","后金改号清，孔有德受封恭顺王。","册封地锚点"),side:"qing"},
+      {...beat("s14","jz","参与清军在松锦方向的军务，具体驻点不详。","仅辽西战区锚点"),side:"qing"}
+    ],[Q(234),M(271),dQ]),
+    person("gengzhongming","耿仲明","东江旧将、曾任登州参将","ming",[
+      offMap("s04","毛文龙死后，耿仲明原本所属的东江指挥体系发生变化。本幕没有足够依据确定其驻点。"),
+      {...offMap("s07","曾任登州参将，在登州事变中参与内应；1633年与孔有德渡海归后金。不把兵变地当成此后的实时位置。"),side:"jin"},
+      {...beat("s09","sy","受封怀顺王，与孔有德和尚可喜的封号不同。","册封地锚点"),side:"qing"},
+      {...beat("s14","jz","参与清军的辽西战事，没有依据画出个人行军路径。","仅辽西战区锚点"),side:"qing"}
+    ],[Q(234),M(271),dQ]),
+    person("shangkexi","尚可喜","曾属东江镇的辽东将领","ming",[
+      offMap("s05","其时仍在黄龙麾下服务东江镇，不因孔、耿后来降后金而提前变色。"),
+      {sceneId:"s07",lon:122.36,lat:39.18,place:"广鹿岛一带",text:"处理登州事变牵连的海上据点，后任广鹿岛副将。未与孔、耿同在1633年渡海投后金。",certainty:"海岛区域锚点"},
+      {sceneId:"s08",lon:122.75,lat:40.85,place:"海州（今辽东海城一带）",text:"先遣使联络，1634年本人抵海州，转入后金。",certainty:"城市区域锚点",side:"jin"},
+      {...beat("s09","sy","清廷封尚可喜为智顺王。三位降将的归附时间与路线不尽相同。","册封地锚点"),side:"qing"}
+    ],[Q(234),M(271),dQ]),
+    person("injo","仁祖（李倧）","朝鲜国王","joseon",[
+      beat("s09","gr","皇太极称帝后，朝鲜朝廷拒绝将此前的兄弟关系改为君臣关系。","都城锚点，不是个人精确位置"),
+      beat("s10","ns","清军入境后，仁祖退守南汉山城。1637年正月议降，朝鲜王廷仍以汉城为都，关系却已改变。","城址锚点；议降地点另在三田渡")
+    ],[evidence("韩国学中央研究院·丙子胡乱","https://encykorea.aks.ac.kr/Article/E0047028"),evidence("《仁祖实录》·南汉山城","https://sillok.history.go.kr/id/kpa_11501001_001"),evidence("《仁祖实录》·三田渡","https://sillok.history.go.kr/id/kpa_11501030_002"),evidence("UNESCO · 南汉山城","https://whc.unesco.org/en/list/1439/maps/")]),
+    person("sohyeon","昭显世子","朝鲜王世子","joseon",[
+      beat("s10","sy","三田渡议降后，昭显世子与凤林大君等依约赴沈阳为质，住进沈阳馆。","盛京城市锚点，不是沈阳馆遗址坐标"),
+      beat("s11","sy","1639年初仍可从馆所记录中见到世子。沈阳馆兼是质留住所和交涉窗口，随行人员向朝鲜王廷报告。","盛京城市锚点")
+    ],[evidence("《仁祖实录》·世子赴清","https://sillok.history.go.kr/id/kpa_11502008_001"),evidence("韩国学中央研究院·《沈阳日记》","https://encykorea.aks.ac.kr/Article/E0033853"),evidence("《仁祖实录》·馆所见闻","https://sillok.history.go.kr/id/kpa_11701030_001"),evidence("韩国学中央研究院·《沈阳状启》","https://encykorea.aks.ac.kr/Article/E0033854")]),
+  ];
+  people.push(...huangTaijiPeople);
   const post={
+    injo:{text:"1649年，仁祖在汉城昌德宫去世。",sources:[evidence("《仁祖实录》·仁祖去世","https://sillok.history.go.kr/id/kpa_12705008_001")]},
+    sohyeon:{text:"清军入北京后，世子曾赴北京；归国后于1645年在汉城病逝。死因细节存在争议，不作定论。",sources:[evidence("《仁祖实录》·世子事后记载","https://sillok.history.go.kr/id/kpa_12306010_007"),evidence("韩国学中央研究院·昭显世子","https://encykorea.aks.ac.kr/Article/E0030360")]},
+
     ciliang:{text:"此后出现多种关于太子去向的记述与传闻，不能确定他的最终结局。",sources:[M(120)]},
     zu:{text:"降清后未再回到原来的明军指挥位置，后在清朝治下去世。",sources:[Q(234)]},
     hong:{text:"后出仕清廷，参与其后南方军政经略；他的经历从明朝边帅转成清朝高级文武官员。",sources:[Q(237),qPast]},
@@ -259,8 +351,25 @@
     zhang:{text:"其后在成都建立大西政权，1646年末至1647年初之间在同清方交战时身亡；年号与公历换算宜区分。",sources:[M(309),J(77),Q(4)]},
     niu:{text:"此后继续跟随大顺政权转移，结局的详细经过记载有限；不把演义情节补作史实。",sources:[M(309),J(78)]}
   };
+  Object.assign(post,{
+    daishan:{text:"清廷入关后仍保有礼亲王地位，1648年去世。",sources:[Q(216)]},
+    haoge:{text:"入关后曾领兵进入四川；此后在朝廷权力斗争中失势，1648年死于拘禁中。",sources:[Q(219)]},
+    dodo:{text:"清军入关后，参与向南推进，进入南京；1649年去世。",sources:[Q(218)]},
+    zhezhe:{text:"随清廷移居北京；1649年去世。",sources:[Q(214)]},
+    bumbutai:{text:"其后在顺治、康熙两朝具有重要宫廷地位。常见的宫廷传说不作为史实写入。",sources:[Q(214)]},
+    ningwanwo:{text:"清定鼎北京后重新被起用，继续任文臣。",sources:[Q(232)]},
+    kongyoude:{text:"清入关后继续任将领，后来受封定南王，1652年在桂林战事中身亡。",sources:[Q(234)]},
+    gengzhongming:{text:"入关后继续任将领，受封靖南王，1649年去世。",sources:[Q(234)]},
+    shangkexi:{text:"入关后受封平南王，后来长期驻广州，1676年去世。",sources:[Q(234)]},
+  });
   for(const p of people) if(post[p.id]) p.postscript=post[p.id];
   const sides={hongtaiji:{s09:"qing",s10:"qing",s14:"qing",s17:"qing"},fan:{s09:"qing",s17:"qing",s19:"qing"},zu:{s14:"qing",s17:"qing"},hong:{s17:"qing"},li:{s18:"shun",s19:"shun"},niu:{s13:"rebel",s16:"rebel",s18:"shun",s19:"shun"}};
   for(const p of people) for(const b of p.beats) if(sides[p.id]?.[b.sceneId]) b.side=sides[p.id][b.sceneId];
-  window.CHONGZHEN_STORY={title:"崇祯：从登基到煤山",scenes,people,protagonist,coverageNote:"1627–1644年北京失守为止；30人支线讲到其在本时段可见的结局或最后已知处境。现代地名锚点、势力中心和连线均为区域示意，不是精准历史版图、个人位置或复原路线。"};
+  const lenses={hongtaiji:{
+    name:"皇太极视角",focusId:"hongtaiji",
+    memberIds:["hongtaiji","duo","ji","fan","fulin","lindan","yuan","zu","hong",...huangTaijiPeople.map(p=>p.id)],
+    addedIds:huangTaijiPeople.map(p=>p.id),
+    description:"从旗主共议、盛京宫廷到降将与朝鲜，围绕皇太极回看同一条时间线。"
+  }};
+  window.CHONGZHEN_STORY={title:"崇祯：从登基到煤山",scenes,people,protagonist,lenses,coverageNote:"1627–1644年北京失守为止；45人支线（原30人及皇太极视角新增15人）讲到其在本时段可见的结局或最后已知处境。现代地名锚点、势力中心和连线均为区域示意，不是精准历史版图、个人位置或复原路线。"};
 })();

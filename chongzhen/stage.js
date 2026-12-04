@@ -49,6 +49,11 @@
   const cast=protagonist?[protagonist,...people]:people;
   const sceneOrder=new Map(scenes.map((s,i)=>[s.id,i]));
   const byId=new Map(cast.map(p=>[p.id,p]));
+  const rawLens=data.lenses?.hongtaiji;
+  const hongtaijiLens=rawLens && people.some(p=>p.id===rawLens.focusId) && Array.isArray(rawLens.memberIds)
+    ? {name:rawLens.name||'皇太极视角', focusId:rawLens.focusId, members:new Set([rawLens.focusId,...rawLens.memberIds])}
+    : null;
+  let lensActive=false, allPeopleQuery='';
   const viewport=$('mapViewport');
   const notice=$('mapNotice');
   let index=0, selected=null, following=null, mapMode='loading', exploring=false;
@@ -278,13 +283,26 @@
     if (current) timeline.scrollLeft=clamp(current.offsetLeft-timeline.offsetLeft-timeline.clientWidth*.40,0,timeline.scrollWidth);
   }
 
+  function renderLens(visibleCount) {
+    $('peopleLenses').hidden=!hongtaijiLens;
+    $('peopleLenses').dataset.activeLens=lensActive?'hongtaiji':'all';
+    $('allPeople').setAttribute('aria-pressed',String(!lensActive));
+    $('hongtaijiLens').setAttribute('aria-pressed',String(lensActive));
+    if(hongtaijiLens) $('hongtaijiLens').textContent=hongtaijiLens.name;
+    $('lensStatus').hidden=!lensActive;
+    $('lensStatus').textContent=lensActive?('聚焦 '+visibleCount+' 位相关人物；地图保留同幕全局。'):'';
+    $('peopleSearch').placeholder=lensActive?'搜索本视角人物':'搜索人物';
+  }
+
   function renderPeople() {
     const q=$('peopleSearch').value.trim().toLowerCase();
+    const visible=lensActive?people.filter(p=>hongtaijiLens.members.has(p.id)):people;
+    renderLens(visible.length);
     const list=$('peopleList');
     const scroll=list.scrollTop;
     const focused=document.activeElement?.getAttribute('data-person-id');
     list.replaceChildren();
-    const located=people.filter(p=>hasPosition(exactBeat(p))).length;
+    const located=visible.filter(p=>hasPosition(exactBeat(p))).length;
     $('peopleCount').textContent=located+' 人有本幕位置';
     $('castFooter').textContent=(people.length?people.length+' 条人物支线。':'')+'位置按本幕史料呈现。区域示意不是精确坐标；无记录时不补写。';
     const lead=$('mainCharacter');
@@ -299,8 +317,9 @@
       lead.appendChild(leadBtn);
       if(focused===protagonist.id)leadBtn.focus({preventScroll:true});
     }
-    const all=people.filter(p=>!q||[p.name,p.role].some(word=>String(word||'').toLowerCase().includes(q)));
-    all.sort((a,b)=>Number(hasPosition(exactBeat(b)))-Number(hasPosition(exactBeat(a))));
+    const all=visible.filter(p=>!q||[p.name,p.role].some(word=>String(word||'').toLowerCase().includes(q)));
+    all.sort((a,b)=>(lensActive?Number(b.id===hongtaijiLens.focusId)-Number(a.id===hongtaijiLens.focusId):0)
+      || Number(hasPosition(exactBeat(b)))-Number(hasPosition(exactBeat(a))));
     for(const person of all){
       const current=exactBeat(person);
       const known=hasPosition(current);
@@ -379,6 +398,22 @@
     renderDetails();
     $('personDetail').focus({preventScroll:true});
     dirty=true;
+  }
+  function setPeopleLens(active) {
+    if(!hongtaijiLens || active===lensActive) return;
+    lensActive=active;
+    const search=$('peopleSearch');
+    const list=$('peopleList');
+    list.scrollTop=0;
+    if(active) {
+      allPeopleQuery=search.value;
+      search.value='';
+      select(hongtaijiLens.focusId,true);
+      return;
+    }
+    search.value=allPeopleQuery;
+    if(following===hongtaijiLens.focusId) stopFollow();
+    renderPeople();
   }
   function stopFollow() {
     following=null;
@@ -684,6 +719,8 @@
   $('nextScene').addEventListener('click',()=>setScene(index+1));
   $('stopFollow').addEventListener('click',stopFollow);
   $('breakFollow').addEventListener('click',stopFollow);
+  $('allPeople').addEventListener('click',()=>setPeopleLens(false));
+  $('hongtaijiLens').addEventListener('click',()=>setPeopleLens(true));
   $('peopleSearch').addEventListener('input',renderPeople);
   $('zoomIn').addEventListener('click',()=>changeZoom(.78));
   $('zoomOut').addEventListener('click',()=>changeZoom(1.28));

@@ -4,7 +4,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const sandbox = { window: {} };
 vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'story-data.js'),'utf8'), sandbox, {filename:'story-data.js'});
-const { scenes, people, protagonist } = sandbox.window.CHONGZHEN_STORY;
+const { scenes, people, protagonist, lenses } = sandbox.window.CHONGZHEN_STORY;
 const validPoint = p => Array.isArray(p) && p.length === 2 && Number.isFinite(p[0]) && Math.abs(p[0]) <= 180 && Number.isFinite(p[1]) && Math.abs(p[1]) <= 90;
 assert.ok(scenes.length >= 8, 'full narrative needs intermediate scenes');
 assert.equal(Number(scenes[0].year),1627);
@@ -22,11 +22,25 @@ scenes.forEach((s,i) => {
   assert.ok(s.sources?.length,s.id+': missing source references');
   for(const source of s.sources) assert.match(source.url,/^https:\/\//,s.id+': source URL');
 });
-assert.equal(people.length,30);
-assert.equal(new Set(people.map(p=>p.id)).size,30);
-assert.equal(new Set(people.map(p=>p.name)).size,30);
+assert.equal(people.length,45);
+assert.equal(new Set(people.map(p=>p.id)).size,45);
+assert.equal(new Set(people.map(p=>p.name)).size,45);
 assert.ok(protagonist?.id && /^崇祯/.test(protagonist.name));
-assert.ok(!people.some(p=>p.id===protagonist.id),'protagonist is separate from 30 supporting roles');
+assert.ok(!people.some(p=>p.id===protagonist.id),'protagonist is separate from 45 supporting roles');
+const lens=lenses.hongtaiji;
+const byId=new Map(people.map(p=>[p.id,p]));
+assert.equal(lens.focusId,'hongtaiji');
+assert.equal(people.filter(p=>p.name==='皇太极').length,1);
+assert.equal(lens.addedIds.length,15);
+assert.equal(new Set(lens.addedIds).size,15);
+assert.ok(!lens.addedIds.includes(lens.focusId));
+assert.equal(new Set(lens.memberIds).size,lens.memberIds.length);
+for(const id of lens.memberIds) assert.ok(byId.has(id),'unknown lens member: '+id);
+for(const id of lens.addedIds) {
+  assert.ok(lens.memberIds.includes(id),'new profile missing from lens: '+id);
+  assert.ok(byId.get(id).sources?.length,'new profile missing sources: '+id);
+}
+
 for(const p of [...people,protagonist]){
   assert.ok(p.name?.trim() && p.role?.trim(),p.id);
   assert.ok(p.beats?.length >= 2 || (p.beats?.length === 1 && p.beats[0].closed),p.name+': missing complete narrative beats');

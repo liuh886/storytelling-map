@@ -63,6 +63,13 @@
       </div>
       <aside class="side" aria-labelledby="peopleTitle">
         <div class="side-title"><div><p class="kicker">人物支线</p><h2 id="peopleTitle">此时，人在哪里？</h2></div><span id="peopleCount" class="number"></span></div>
+        <div id="peopleLenses" class="people-lenses" hidden>
+          <div class="lens-controls" role="group" aria-label="人物视角">
+            <button type="button" id="allPeople" data-lens="all" aria-pressed="true" aria-controls="peopleList">全部人物</button>
+            <button type="button" id="hongtaijiLens" data-lens="hongtaiji" aria-pressed="false" aria-controls="peopleList">皇太极视角</button>
+          </div>
+          <p id="lensStatus" role="status" hidden></p>
+        </div>
         <div id="followChip" class="follow-chip" hidden><span class="live-dot" aria-hidden="true"></span><span id="followText"></span><button id="stopFollow" type="button">取消跟随</button></div>
         <section id="personDetail" class="person-detail" tabindex="-1" aria-label="人物此刻状态">
           <p class="empty-state">点地图上的人物，或者从下方选择一个名字。你可以停在这一幕多看一会儿，时间不会自行前进。</p>

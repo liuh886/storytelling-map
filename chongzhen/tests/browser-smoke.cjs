@@ -14,10 +14,32 @@ async function check(b,root,shots=''){
  const data=await p.evaluate(()=>window.CHONGZHEN_STORY);
  const getScene=()=>v.getAttribute('data-scene-id');
  assert.equal(await getScene(),data.scenes[0].id);
- assert.equal(data.people.length,30);
- assert.ok(await p.locator('#peopleList [data-person-id]').count()>=30);
+ assert.equal(data.people.length,45);
+ assert.equal(await p.locator('#peopleList [data-person-id]').count(),45);
  await p.waitForTimeout(900);
  assert.equal(await getScene(),data.scenes[0].id,'do not advance automatically');
+ const lens=data.lenses.hongtaiji;
+ const inLens=p.locator('#hongtaijiLens');
+ const outLens=p.locator('#allPeople');
+ await inLens.click();
+ assert.equal(await inLens.getAttribute('aria-pressed'),'true');
+ assert.equal(await v.getAttribute('data-following'),'hongtaiji');
+ assert.equal(await getScene(),data.scenes[0].id,'lens selection must not advance the story');
+ const visibleIds=await p.locator('#peopleList [data-person-id]').evaluateAll(nodes=>nodes.map(n=>n.dataset.personId));
+ assert.equal(visibleIds.length,lens.memberIds.length);
+ assert.equal(visibleIds[0],'hongtaiji');
+ for(const id of lens.addedIds) assert.ok(visibleIds.includes(id));
+ const afterDeath=data.scenes.findIndex(s=>s.id==='s18');
+ await p.locator('#timeline [data-index="'+afterDeath+'"]').click();
+ assert.equal(await v.getAttribute('data-following'),'hongtaiji');
+ assert.match(await p.locator('#followText').innerText(),/此幕无定位/);
+ assert.equal(await p.locator('#markers [data-person-marker="hongtaiji"]').count(),0);
+ await outLens.click();
+ assert.equal(await getScene(),'s18','exit cannot reset the timeline');
+ assert.equal(await v.getAttribute('data-following'),null);
+ assert.equal(await p.locator('#peopleList [data-person-id]').count(),45);
+ await p.locator('#timeline [data-index="0"]').click();
+
  const lead=data.protagonist || data.people.find(x=>/崇祯|朱由检/.test(x.name)) || data.people.find(x=>x.beats.some(b=>b.sceneId===data.scenes[0].id));
  const next=p.locator('#nextScene');
  const timeline=p.locator('#timeline');
@@ -95,6 +117,7 @@ async function check(b,root,shots=''){
  await p.waitForURL('**/index.html?preview=1');
  assert.equal(await p.locator('#sceneTitle').innerText(),'新的试讲第一幕');
  assert.ok(await p.locator('#previewBadge').isVisible());
+ assert.ok(await inLens.isHidden());
  if(shots) await p.screenshot({path:shots+'/preview.png'});
  const mobile=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true,reducedMotion:'reduce'});
  const m=await mobile.newPage();
@@ -114,7 +137,7 @@ async function check(b,root,shots=''){
  assert.equal(await f.locator('#sceneTitle').innerText(),data.scenes[1].title);
  assert.deepEqual(errors,[]);
  assert.deepEqual(failed,[]);
- console.log('PASS: WebGL, manual advance, all '+data.scenes.length+' scenes, 30 people, click/follow/no future position, drag/zoom/reset, authoring→preview, mobile, explicit 2D fallback.');
+ console.log('PASS: WebGL, manual advance, all '+data.scenes.length+' scenes, 45 people, Huang Taiji lens, click/follow/no future position, drag/zoom/reset, authoring→preview, mobile, explicit 2D fallback.');
  await desktop.close();await mobile.close();await flat.close();
 }
 module.exports={check};
