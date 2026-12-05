@@ -2,7 +2,7 @@
   'use strict';
   const $ = id => document.getElementById(id);
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const B = {west:88,east:143,south:16,north:53};
+  const B=window.StoryMapProgram.BOUNDS;
   // Preserve the previous local scene scale (world units per degree).
   const WIDTH=(B.east-B.west)*292/36, DEPTH=(B.north-B.south)*10, RASTER=920;
   const THEATER_LABELS=[
@@ -14,8 +14,8 @@
     ['southwest','云贵',102.7,25.5],['coast','东南沿海',117.9,25.5],
     ['strait','台湾海峡',120.0,23.5],['japan','日本列岛',138.5,36.5]
   ];
-  const COLORS = {ming:'#a9d4d0',jin:'#eed087',qing:'#e9bc6a',rebel:'#ee9c80',shun:'#ec8d70',mongol:'#c5b8e2',joseon:'#a4cfa3',xi:'#e9b485'};
-  const SIDES = {ming:'明',jin:'后金',qing:'清',rebel:'起事各部',shun:'大顺',mongol:'蒙古诸部',joseon:'朝鲜',xi:'大西'};
+  const COLORS = {water:"#9acddd",amber:"#efc777",neutral:"#d0d4bc",ming:'#a9d4d0',jin:'#eed087',qing:'#e9bc6a',rebel:'#ee9c80',shun:'#ec8d70',mongol:'#c5b8e2',joseon:'#a4cfa3',xi:'#e9b485'};
+  const SIDES = {water:"水蓝",amber:"琥珀",neutral:"中性",ming:'明',jin:'后金',qing:'清',rebel:'起事各部',shun:'大顺',mongol:'蒙古诸部',joseon:'朝鲜',xi:'大西'};
   const color = side => COLORS[side] || '#e7cfa3';
   const clamp = (v,a,b) => Math.max(a,Math.min(b,v));
   const mix = (a,b,f) => a + (b-a)*f;
@@ -38,8 +38,22 @@
   const xz = (lon,lat) => { const [u,v]=coords(lon,lat);return [(u-.5)*WIDTH,(v-.5)*DEPTH]; };
   let data=window.CHONGZHEN_STORY;
   let isPreview=false;
-  const requestedPreview=new URLSearchParams(location.search).get('preview')==='1';
-  if (requestedPreview) {
+  let isProgram=false;
+  const params=new URLSearchParams(location.search);
+  const requestedPreview=params.get('preview')==='1';
+  if(params.get('program')==='1'){
+    try{
+      const api=window.StoryMapProgram;
+      data=api.parse(sessionStorage.getItem(api.KEY)||'');
+      isProgram=true;isPreview=true;
+    }catch(e){
+      $('sceneTitle').textContent='没有可播放的场景脚本';
+      $('sceneSummary').textContent='请从「场景脚本」导入并校验；此模式不会替换为内置历史故事。';
+      $('docTitle').textContent='场景脚本';
+      $('mapState').textContent='等待有效脚本';
+      return;
+    }
+  }else if (requestedPreview) {
     try {
       const stash=JSON.parse(sessionStorage.getItem('chongzhen-authoring-preview-v1') || 'null');
       const candidate=stash?.story || stash;
@@ -82,6 +96,7 @@
   document.title='会讲故事的地图 · '+(data.title||'崇祯十七年');
   $('docTitle').textContent=data.title||'崇祯十七年';
   $('previewBadge').hidden=!isPreview;
+  if(isProgram)$('previewBadge').textContent='脚本预演 · 未核史实';
   if (requestedPreview&&!isPreview) {
     $('mapNotice').hidden=false;
     $('mapNotice').textContent='找不到本标签页的讲稿预演，已返回策展故事。';
@@ -214,7 +229,7 @@
     }
     const xs=points.map(p=>p[0]),zs=points.map(p=>p[1]);
     const midX=(Math.min(...xs)+Math.max(...xs))/2,midZ=(Math.min(...zs)+Math.max(...zs))/2;
-    const blend=overview?1:.48;
+    const blend=overview?1:s.cameraMode==='focus'?0:.48;
     const x=mix(authoredX,midX,blend),z=mix(authoredZ,midZ,blend);
     const aspect=Math.max(.95,viewport.clientWidth/Math.max(viewport.clientHeight,1));
     const margin=overview?.7:.81;
@@ -227,7 +242,7 @@
       if(s.zoom>8)desired=clamp(s.zoom,35,180);
       else if(s.zoom>0)desired=clamp(188-(s.zoom-1)*22,62,188);
     }
-    return {x,z,d:clamp(Math.max(fit,overview?desired*1.18:desired),50,255)};
+    return {x,z,d:clamp(!overview&&s.cameraMode==='focus'?desired:Math.max(fit,overview?desired*1.18:desired),50,255)};
   }
   function theaterDistance(){
     const w=Math.max(1,viewport.clientWidth),h=Math.max(1,viewport.clientHeight);
@@ -318,7 +333,8 @@
     renderTimeline();
     renderPeople();
     renderDetails();
-    setCamera({snap:!hasRendered,wide:!isPreview&&!following&&(index===0||index===scenes.length-1),refreshMarkers:false});
+    setCamera({snap:!hasRendered,wide:!following&&(isProgram?s.cameraMode==='theater':!isPreview&&(index===0||index===scenes.length-1)),
+      overview:!following&&isProgram&&s.cameraMode==='overview',refreshMarkers:false});
     trajectoryAge=reduced?99999:0;
     rebuildSceneOverlays();
     drawMarkers();
