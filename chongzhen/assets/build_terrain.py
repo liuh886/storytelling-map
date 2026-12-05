@@ -15,8 +15,8 @@ import numpy as np
 from PIL import Image, ImageDraw
 from PIL import ImageFilter
 
-WEST, EAST, SOUTH, NORTH = 97, 133, 19, 49
-W, H, Z = 920, 920, 6
+WEST, EAST, SOUTH, NORTH = 88, 143, 16, 53
+W, H, Z = 1464, 1152, 6
 OUT = Path(__file__).parent
 BASE = "https://s3.amazonaws.com/elevation-tiles-prod/terrarium"
 NE = "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson"

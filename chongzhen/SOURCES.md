@@ -29,3 +29,9 @@
 ## 皇太极视角增补
 
 原 30 位为首轮名录。本次保留原卡片与标识，新增 15 位；具体名单、证据优先级和表现限制见[皇太极人物网络](evidence/huang-taiji.md)。
+
+## 东亚全局视角的内容补充
+
+- 1633 年厦门与大员：见 [Itinerario 对荷兰东印度公司人地关系的档案研究](https://www.cambridge.org/core/journals/itinerario/article/between-segregation-and-permeability-the-vocs-spatial-dilemma-in-zeelandia-facing-external-actors-and-intervening-groups-16241662/0CD6E67357FA73487FCD7A938C30ADE9)。与登莱事件并置用于看两片海，不画两地之间的因果或航线；大员只标安平一带，不着色整座岛。
+- 扬州、南京与长江下游：以 [UNESCO 大运河遗产档案](https://whc.unesco.org/en/list/1443/)提供漕运地理背景，不声称掌握北京失陷时具体船次和流量。
+- 全局底图为现代物理地形，边框只是摄影视域。日本列岛等出现在背景不等于当幕有剧情或归属判定。

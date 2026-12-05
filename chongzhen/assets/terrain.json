@@ -1,13 +1,13 @@
 {
   "bounds": {
-    "west": 97,
-    "east": 133,
-    "south": 19,
-    "north": 49
+    "west": 88,
+    "east": 143,
+    "south": 16,
+    "north": 53
   },
   "size": [
-    920,
-    920
+    1464,
+    1152
   ],
   "mapzenZoom": 6,
   "coordinateReference": "linear longitude/latitude image; network tiles sampled in Web Mercator",

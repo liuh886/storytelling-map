@@ -13,6 +13,20 @@ async function check(b,root,shots=''){
  const v=p.locator('#mapViewport');
  const data=await p.evaluate(()=>window.CHONGZHEN_STORY);
  const getScene=()=>v.getAttribute('data-scene-id');
+ const wide=p.locator('#theaterView');
+ async function assertWide(page,sceneId){
+   const map=page.locator('#mapViewport');
+   assert.equal(await map.getAttribute('data-camera-scope'),'theater');
+   assert.equal(await map.getAttribute('data-scene-id'),sceneId);
+   for(const region of ['plateau','steppe','liaodong','korea','sichuan','huguang','jiangnan','coast','strait','japan']){
+     const label=page.locator('[data-region="'+region+'"]');
+     await label.waitFor({state:'visible'});
+     const m=await map.boundingBox(), b=await label.boundingBox();
+     assert.ok(b.x>=m.x-1&&b.x+b.width<=m.x+m.width+1&&b.y>=m.y-1&&b.y+b.height<=m.y+m.height+1,region+' must fit inside the map');
+   }
+ }
+ await assertWide(p,data.scenes[0].id);
+ if(shots) await p.screenshot({path:shots+'/theater.png'});
  assert.equal(await getScene(),data.scenes[0].id);
  assert.equal(data.people.length,45);
  assert.equal(await p.locator('#peopleList [data-person-id]').count(),45);
@@ -25,6 +39,12 @@ async function check(b,root,shots=''){
  assert.equal(await inLens.getAttribute('aria-pressed'),'true');
  assert.equal(await v.getAttribute('data-following'),'hongtaiji');
  assert.equal(await getScene(),data.scenes[0].id,'lens selection must not advance the story');
+ await wide.click();
+ await assertWide(p,data.scenes[0].id);
+ assert.equal(await v.getAttribute('data-following'),'hongtaiji');
+ await p.locator('#resetView').click();
+ assert.equal(await v.getAttribute('data-camera-scope'),'scene');
+ assert.equal(await v.getAttribute('data-following'),'hongtaiji');
  const visibleIds=await p.locator('#peopleList [data-person-id]').evaluateAll(nodes=>nodes.map(n=>n.dataset.personId));
  assert.equal(visibleIds.length,lens.memberIds.length);
  assert.equal(visibleIds[0],'hongtaiji');
@@ -50,7 +70,7 @@ async function check(b,root,shots=''){
    assert.ok((await mark.getAttribute('title')).startsWith(place));
    await p.waitForFunction(([lon,lat])=>{
      const [x,z]=window.__smokeLookAt||[];
-     return Math.abs(x-((lon-97)/36-.5)*292)<.02 && Math.abs(z-((49-lat)/30-.5)*300)<.02;
+     return Math.abs(x-((lon-88)/55-.5)*(55*292/36))<.02 && Math.abs(z-((53-lat)/37-.5)*370)<.02;
    },[lon,lat]);
  }
  await p.locator('#peopleList [data-person-id="hongtaiji"]').click();
@@ -112,6 +132,12 @@ async function check(b,root,shots=''){
    if(i>0) await next.click();
    assert.equal(await getScene(),data.scenes[i].id);
    assert.equal(await p.locator('#sceneTitle').innerText(),data.scenes[i].title);
+   if(data.scenes[i].id==='s07'){
+     await p.locator('#overview').click();
+     for(const label of ['登州（今蓬莱）','厦门一带','大员（今台南安平一带）']){
+       await p.locator('#markers').getByText(label,{exact:true}).waitFor({state:'visible',timeout:5000});
+     }
+   }
    if(!sawRoutes && data.scenes[i].routes?.length){
      assert.match(await p.locator('#mapLegend').innerText(),/路线|方向/);
      if(shots) await p.screenshot({path:shots+'/routes.png'});
@@ -120,6 +146,7 @@ async function check(b,root,shots=''){
  }
  assert.ok(sawRoutes,'at least one scene exposes source-aware historical paths');
  assert.ok(await next.isDisabled());
+ await assertWide(p,data.scenes.at(-1).id);
  const surviving=data.people.find(x=>x.postscript);
  if(surviving){
    await p.locator('#peopleSearch').fill(surviving.name);
@@ -149,6 +176,9 @@ async function check(b,root,shots=''){
  m.on('pageerror',e=>errors.push(e.message));
  await m.goto(root+'/chongzhen/',{waitUntil:'domcontentloaded'});
  assert.equal(await m.evaluate(()=>document.documentElement.scrollWidth),390);
+ await m.waitForSelector('#mapViewport[data-map-mode=three]');
+ await assertWide(m,data.scenes[0].id);
+ if(shots) await m.screenshot({path:shots+'/theater-mobile.png',fullPage:true});
  await m.locator('#nextScene').tap();
  assert.equal(await m.locator('#sceneTitle').innerText(),data.scenes[1].title);
  if(shots) await m.screenshot({path:shots+'/mobile.png',fullPage:true});
@@ -158,11 +188,12 @@ async function check(b,root,shots=''){
  await f.goto(root+'/chongzhen/',{waitUntil:'domcontentloaded'});
  await f.locator('#flatSurface').waitFor({state:'visible'});
  assert.match(await f.locator('#mapState').innerText(),/平面|2D|二维/);
+ await assertWide(f,data.scenes[0].id);
  await f.locator('#nextScene').click();
  assert.equal(await f.locator('#sceneTitle').innerText(),data.scenes[1].title);
  assert.deepEqual(errors,[]);
  assert.deepEqual(failed,[]);
- console.log('PASS: WebGL, manual advance, all '+data.scenes.length+' scenes, 45 people, Huang Taiji lens, click/follow/no future position, drag/zoom/reset, authoring→preview, mobile, explicit 2D fallback.');
+ console.log('PASS: WebGL, East Asia overview on desktop/mobile/2D, two seas in s07, manual advance, all '+data.scenes.length+' scenes, 45 people, Huang Taiji lens, click/follow/no future position, drag/zoom/reset, authoring→preview, mobile, explicit 2D fallback.');
  await desktop.close();await mobile.close();await flat.close();
 }
 module.exports={check};
