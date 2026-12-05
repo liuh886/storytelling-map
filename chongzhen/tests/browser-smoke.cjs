@@ -29,6 +29,31 @@ async function check(b,root,shots=''){
  assert.equal(visibleIds.length,lens.memberIds.length);
  assert.equal(visibleIds[0],'hongtaiji');
  for(const id of lens.addedIds) assert.ok(visibleIds.includes(id));
+ const korea=data.scenes.findIndex(s=>s.id==='s10');
+ await p.locator('#timeline [data-index="'+korea+'"]').click();
+ await p.evaluate(()=>{
+   const proto=THREE.PerspectiveCamera.prototype;
+   const lookAt=proto.lookAt;
+   proto.lookAt=function(x,y,z){if(typeof x==='number') window.__smokeLookAt=[x,z];return lookAt.apply(this,arguments);};
+ });
+ for(const [personId, place, phase, lon,lat] of [
+   ['hongtaiji','三田渡一带','会面时',127.10,37.51],
+   ['injo','南汉山城','围城时',127.181,37.476],
+   ['sohyeon','盛京（沈阳）','会面后',123.451,41.796]
+ ]){
+   await p.locator('#peopleList [data-person-id="'+personId+'"]').click();
+   assert.equal(await getScene(),'s10','following may not move the timeline');
+   assert.equal(await v.getAttribute('data-following'),personId);
+   assert.ok((await p.locator('#followHud').innerText()).includes(place));
+   const mark=p.locator('#markers [data-person-marker="'+personId+'"]');
+   assert.ok((await mark.textContent()).includes(phase),'markers must disclose non-synchronous phases');
+   assert.ok((await mark.getAttribute('title')).startsWith(place));
+   await p.waitForFunction(([lon,lat])=>{
+     const [x,z]=window.__smokeLookAt||[];
+     return Math.abs(x-((lon-97)/36-.5)*292)<.02 && Math.abs(z-((49-lat)/30-.5)*300)<.02;
+   },[lon,lat]);
+ }
+ await p.locator('#peopleList [data-person-id="hongtaiji"]').click();
  const afterDeath=data.scenes.findIndex(s=>s.id==='s18');
  await p.locator('#timeline [data-index="'+afterDeath+'"]').click();
  assert.equal(await v.getAttribute('data-following'),'hongtaiji');

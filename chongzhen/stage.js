@@ -176,7 +176,7 @@
     return found;
   }
 
-  const hasPosition = b => b && isLL(b.lon,b.lat) && !/无确|未知|不详|待考|未确认/.test(b.certainty||'');
+  const hasPosition = b => b && b.locationKind !== "context" && isLL(b.lon,b.lat) && !/无确|未知|不详|待考|未确认/.test(b.certainty||'');
   const isApprox = b => /示意|约|推测|范围|争议|并非|大致/.test(b?.certainty||'');
   const deadBefore = p => {const b=latestBeat(p);return !!(b?.closed && b.sceneId!==scenes[index].id);};
   function sceneCenter() {
@@ -450,7 +450,7 @@
     for(const person of cast){
       const beat=exactBeat(person);
       if(!hasPosition(beat)) continue;
-      const mark=button('marker person'+(person===protagonist?' protagonist':'')+(isApprox(beat)?' approx':''),person.name,()=>select(person.id,true));
+      const mark=button('marker person'+(person===protagonist?' protagonist':'')+(isApprox(beat)?' approx':''),person.name+(beat.phase?' · '+beat.phase:''),()=>select(person.id,true));
       mark.title=(beat.place||'点此跟随')+(beat.certainty?' · '+beat.certainty:'');
       mark.style.setProperty('--side',person===protagonist?'#f4ca82':color(beat.side||person.side));
       mark.dataset.personMarker=person.id;
