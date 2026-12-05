@@ -3,14 +3,26 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const sandbox = { window: {} };
-vm.runInNewContext(fs.readFileSync(path.join(__dirname, "..", "evidence/generated-korea.js"), "utf8"), sandbox);
+vm.runInNewContext(fs.readFileSync(path.join(__dirname, "..", "evidence/generated-scenes.js"), "utf8"), sandbox);
 vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'story-data.js'),'utf8'), sandbox, {filename:'story-data.js'});
 const { scenes, people, protagonist, lenses } = sandbox.window.CHONGZHEN_STORY;
-const korea=sandbox.window.STORYMAP_KOREA;
-assert.equal(scenes.find(s=>s.id===korea.sceneId)?.year,korea.year,'evidence pack and authored scene must agree');
-for(const [subject,beat] of Object.entries(korea.beats)){
-  assert.equal(people.find(p=>p.id===subject)?.beats.find(b=>b.sceneId===korea.sceneId)?.claimId,beat.claimId);
+const programs=sandbox.window.STORYMAP_EVIDENCE;
+assert.deepEqual(Object.keys(programs).sort(),['s07','s10','s14','s19']);
+for(const program of Object.values(programs)){
+  const scene=scenes.find(s=>s.id===program.sceneId);
+  assert.equal(scene?.year,program.year,'evidence pack and authored scene must agree');
+  assert.equal(scene.evidenceCards.length,program.cards.length);
+  for(const [subject,beat] of Object.entries(program.beats)){
+    assert.equal(people.find(p=>p.id===subject)?.beats.find(b=>b.sceneId===program.sceneId)?.claimId,beat.claimId);
+  }
+  for(const card of program.cards){
+    if(card.lon!=null)assert.ok(scene.places.some(p=>p.claimId===card.claimId)||scene.realms.some(p=>p.claimId===card.claimId),card.claimId);
+  }
 }
+assert.equal((scenes.find(s=>s.id==='s07').routes??[]).length,0,'do not turn two seas into a route');
+const ending=scenes.find(s=>s.id==='s19');
+assert.ok(ending.realms.every(r=>r.kind==='city'),'terminal states are point markers, not territorial control');
+assert.deepEqual(Array.from(ending.realms,r=>[r.claimId,r.side]),[['beijing-shun','shun'],['xian-founded','shun'],['nanjing-ming','ming']]);
 const validPoint = p => Array.isArray(p) && p.length === 2 && Number.isFinite(p[0]) && Math.abs(p[0]) <= 180 && Number.isFinite(p[1]) && Math.abs(p[1]) <= 90;
 assert.ok(scenes.length >= 8, 'full narrative needs intermediate scenes');
 assert.equal(Number(scenes[0].year),1627);

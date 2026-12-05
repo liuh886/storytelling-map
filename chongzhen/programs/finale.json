@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "sceneId": "s19",
+  "year": 1644,
+  "contextPlaces": [
+    "beijing",
+    "xian",
+    "nanjing"
+  ],
+  "beats": [
+    {
+      "claim": "beijing-shun",
+      "phase": "京师易手后",
+      "view": "hub",
+      "side": "shun",
+      "label": "大顺·北京"
+    },
+    {
+      "claim": "xian-founded",
+      "phase": "此前已建号",
+      "view": "hub",
+      "side": "shun",
+      "label": "大顺·西安"
+    },
+    {
+      "claim": "nanjing-ming",
+      "phase": "终幕当时",
+      "view": "hub",
+      "side": "ming",
+      "label": "明·南京留都"
+    }
+  ]
+}

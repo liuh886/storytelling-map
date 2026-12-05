@@ -2,7 +2,7 @@
 
 覆盖范围：1627 年朱由检登基至 1644 年北京失守、崇祯身亡。朱由检单列为主角；45 位支线人物写到当时可知的结局或最后处境。仍活跃者中的可考后续另列为尾声，不进入 1644 年终幕的地图状态。魏忠贤和客氏只有首幕各一段完整支线，因为两人的权势来源、失势及结局都在 1627 年秋冬；缺少独立、可靠定位的事件不硬拆幕。主讲稿与人物文案为原创综合叙述，不使用影视对白或转述未经核实的内心活动。
 
-第十幕的三条人物定位已迁入[可编译证据目录](evidence/catalog.json)，仍通过[架构与发布门说明](../docs/STORYMAP_ARCHITECTURE.md)区分来源、史实与视觉表达。
+第 7、10、14 幕及终幕的 12 条人物、地点或城市状态已迁入[可编译证据目录](evidence/catalog.json)，仍通过[架构与发布门说明](../docs/STORYMAP_ARCHITECTURE.md)区分来源、史实与视觉表达。
 ## 重点交叉核对
 
 | 幕 | 核心断言及交叉参照 | 展示约束 |
@@ -36,3 +36,5 @@
 - 1633 年厦门与大员：见 [Itinerario 对荷兰东印度公司人地关系的档案研究](https://www.cambridge.org/core/journals/itinerario/article/between-segregation-and-permeability-the-vocs-spatial-dilemma-in-zeelandia-facing-external-actors-and-intervening-groups-16241662/0CD6E67357FA73487FCD7A938C30ADE9)。与登莱事件并置用于看两片海，不画两地之间的因果或航线；大员只标安平一带，不着色整座岛。
 - 扬州、南京与长江下游：以 [UNESCO 大运河遗产档案](https://whc.unesco.org/en/list/1443/)提供漕运地理背景，不声称掌握北京失陷时具体船次和流量。
 - 全局底图为现代物理地形，边框只是摄影视域。日本列岛等出现在背景不等于当幕有剧情或归属判定。
+
+- 补充校对：第 7 幕采用[国博孔、耿禀帖](https://www.chnmuseum.cn/zp/zpml/201812/t20181218_24788.shtml)与《清太宗实录》处理先出海、后归附；不再画登州至旅顺路线。料罗湾的日期和区域来自[荷方日志条目索引](https://tucheng.kenlab.org/en/history/tayouan-38/)，厦门和大员分别为前情与据点。第 14 幕区分清方奏报日与松山实际失守时段。终幕按城市而非疆界标北京、西安、南京状态。各自的证据限制可在地图点位直接查看。

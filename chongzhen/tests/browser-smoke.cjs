@@ -140,8 +140,24 @@ async function check(b,root,shots=''){
    assert.equal(await p.locator('#sceneTitle').innerText(),data.scenes[i].title);
    if(data.scenes[i].id==='s07'){
      await p.locator('#overview').click();
-     for(const label of ['登州（今蓬莱）','厦门一带','大员（今台南安平一带）']){
+     for(const label of ['登州（今蓬莱）','厦门一带','料罗湾一带','大员（今台南安平一带）']){
        await p.locator('#markers').getByText(label,{exact:true}).waitFor({state:'visible',timeout:5000});
+     }
+     assert.equal(await p.locator('#mapLegend').getByText(/路线|航迹/).count(),0);
+     await p.locator('[data-evidence-marker="liaoluo-encounter"]').focus();
+     await p.keyboard.press('Enter');
+     assert.equal(await getScene(),'s07');
+     assert.ok(await p.locator('#evidencePanel[open] [data-claim="liaoluo-encounter"][open]').isVisible());
+     assert.match(await p.locator('[data-claim="liaoluo-encounter"]').innerText(),/10月22日|230–232/);
+     assert.equal(await p.locator('[data-claim="dayuan-base"][open]').count(),0);
+     if(shots) await p.screenshot({path:shots+'/evidence-coast.png'});
+   }
+   if(data.scenes[i].id==='s14'){
+     for(const id of ['hong-songshan','zu-jinzhou']){
+       const marker=p.locator('[data-evidence-marker="'+id+'"]');
+       await marker.click();
+       assert.ok(await p.locator('#evidencePanel[open] [data-claim="'+id+'"][open]').isVisible());
+       assert.equal(await getScene(),'s14');
      }
    }
    if(!sawRoutes && data.scenes[i].routes?.length){
@@ -153,6 +169,13 @@ async function check(b,root,shots=''){
  assert.ok(sawRoutes,'at least one scene exposes source-aware historical paths');
  assert.ok(await next.isDisabled());
  await assertWide(p,data.scenes.at(-1).id);
+ assert.match(await p.locator('#mapLegend').innerText(),/仅标城市，不代表疆界/);
+ for(const id of ['beijing-shun','xian-founded','nanjing-ming'])
+   await p.locator('[data-evidence-marker="'+id+'"]').waitFor({state:'visible'});
+ await p.locator('[data-evidence-marker="nanjing-ming"]').click();
+ assert.equal(await getScene(),'s19');
+ assert.ok(await p.locator('#evidencePanel[open] [data-claim="nanjing-ming"][open]').isVisible());
+ assert.match(await p.locator('[data-claim="nanjing-ming"]').innerText(),/仍是明朝留都/);
  const surviving=data.people.find(x=>x.postscript);
  if(surviving){
    await p.locator('#peopleSearch').fill(surviving.name);

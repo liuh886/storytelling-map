@@ -273,6 +273,31 @@
     }
     container.hidden=!container.childElementCount;
   }
+  function renderEvidenceCards(cards) {
+    const panel=$('evidencePanel'), container=$('evidenceCards');
+    container.replaceChildren();
+    panel.open=false;
+    panel.hidden=!Array.isArray(cards)||!cards.length;
+    if(panel.hidden) return;
+    for(const card of cards){
+      const item=el('details','evidence-card');
+      item.dataset.claim=card.claimId;
+      const summary=el('summary','',card.title);
+      const refs=el('ul','sources');
+      sourceLinks(refs,card.sources);
+      item.append(summary,el('p','detail-meta',[card.phase,card.evidenceTime].filter(Boolean).join(' · ')),
+        el('p','',card.text),el('p','detail-meta','图示范围：'+card.limit),refs);
+      container.append(item);
+    }
+  }
+  function openEvidence(claimId) {
+    const panel=$('evidencePanel');
+    const card=Array.from($('evidenceCards').children).find(x=>x.dataset.claim===claimId);
+    if(!card) return;
+    panel.open=true;
+    card.open=true;
+    card.querySelector('summary').focus();
+  }
   function setScene(i) {
     if (!Number.isInteger(i)||i<0||i>=scenes.length) return;
     index=i;
@@ -285,6 +310,7 @@
     $('mapDate').textContent=(s.date||s.year||'')+' · '+(s.title||'');
     $('narration').textContent=s.narration||s.summary||'';
     sourceLinks($('sceneSources'),s.sources);
+    renderEvidenceCards(s.evidenceCards);
     $('narrationPanel').open=false;
     $('prevScene').disabled=index===0;
     $('nextScene').disabled=index===scenes.length-1;
@@ -473,13 +499,27 @@
       mark.dataset.region=id;
       addMarker(mark,'region',lon,lat);
     }
-    for (const realm of theater?[]:realms) {
-      const mark=el('span','marker realm',realm.name);
-      mark.style.setProperty('--side',color(realm.side));
-      addMarker(mark,'realm',realm.lon,realm.lat);
+    for (const realm of realms) {
+      if(realm.kind==='city'){
+        const mark=button('marker place evidence-pin hub',realm.name,()=>openEvidence(realm.claimId));
+        mark.style.setProperty('--side',color(realm.side));
+        mark.dataset.evidenceMarker=realm.claimId;
+        mark.title='查看这个城市状态的史料';
+        addMarker(mark,'hub',realm.lon,realm.lat);
+      }else if(!theater){
+        const mark=el('span','marker realm',realm.name);
+        mark.style.setProperty('--side',color(realm.side));
+        addMarker(mark,'realm',realm.lon,realm.lat);
+      }
     }
     for (const place of theater?[]:places) {
-      const mark=el('span','marker place',place.label||place.name);
+      if(place.claimId&&realms.some(r=>r.kind==='city'&&r.claimId===place.claimId)) continue;
+      const label=place.label||place.name;
+      const mark=place.claimId?button('marker place evidence-pin',label,()=>openEvidence(place.claimId)):el('span','marker place',label);
+      if(place.claimId){
+        mark.dataset.evidenceMarker=place.claimId;
+        mark.title='查看这个地点的史料';
+      }
       addMarker(mark,'place',place.lon,place.lat);
     }
     for(const person of cast){
@@ -507,9 +547,11 @@
       const symbol=el('i');symbol.style.background=color(key);item.prepend(symbol);
       legend.append(item);
     }
-    if(realms.length)legend.append(el('span','','大致势力范围'));
-    if(mapMode==='three') drawThreeOverlay(realms,routes);
-    if(mapMode==='flat') drawFlatOverlay(realms,routes);
+    const areas=realms.filter(r=>r.kind!=='city');
+    if(areas.length)legend.append(el('span','','大致势力范围'));
+    if(realms.length!==areas.length)legend.append(el('span','','仅标城市，不代表疆界'));
+    if(mapMode==='three') drawThreeOverlay(areas,routes);
+    if(mapMode==='flat') drawFlatOverlay(areas,routes);
   }
   function routeSamples(route) {
     const points=routePoints(route).map(p=>xz(p[0],p[1]));
@@ -611,7 +653,7 @@
     const boxes=[];
     const perspective=mapMode==='three';
     const vec=perspective?new T.Vector3():null;
-    const priority=m=>m.type==='place'||m.type==='region'?0:m.type==='realm'?1:m.personId===following?2:m.personId===selected?3:4;
+    const priority=m=>m.type==='hub'?-1:m.type==='place'||m.type==='region'?0:m.type==='realm'?1:m.personId===following?2:m.personId===selected?3:4;
     const ordered=[...markerEntries].sort((a,b)=>priority(a)-priority(b));
     for(const m of ordered){
       let px,py,onscreen=true;

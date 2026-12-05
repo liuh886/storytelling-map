@@ -7,7 +7,7 @@
   <title>会讲故事的地图 · 崇祯十七年</title>
   <link rel="stylesheet" href="style.css">
   <script defer src="../act-1/assets/three.min.js"></script>
-  <script defer src="evidence/generated-korea.js"></script>
+  <script defer src="evidence/generated-scenes.js"></script>
   <script defer src="story-data.js"></script>
   <script defer src="stage-runtime.js"></script>
   <script defer src="stage.js"></script>
@@ -62,6 +62,7 @@
             <h1 id="sceneTitle">加载历史场景</h1>
             <p id="sceneSummary"></p>
             <details id="narrationPanel"><summary>讲述提示与史料</summary><div id="narration"></div><ul id="sceneSources" class="sources"></ul></details>
+            <details id="evidencePanel" hidden><summary>逐点查证</summary><div id="evidenceCards"></div></details>
           </div>
           <div class="present-controls" aria-label="翻幕">
             <button id="prevScene" type="button" disabled><span aria-hidden="true">‹</span> 上一幕</button>
