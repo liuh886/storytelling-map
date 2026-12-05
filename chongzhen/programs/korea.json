@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "sceneId": "s10",
+  "year": 1637,
+  "contextPlaces": ["namhansanseong", "samjeondo", "shenyang"],
+  "beats": [
+    {"claim": "injo-siege", "phase": "围城时"},
+    {"claim": "hongtaiji-meeting", "phase": "会面时"},
+    {"claim": "sohyeon-hostage", "phase": "会面后"}
+  ]
+}

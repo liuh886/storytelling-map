@@ -1,0 +1,30 @@
+<!doctype html><html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>场景脚本 · 会讲故事的地图</title><link rel="stylesheet" href="authoring.css">
+<script defer src="program-contract.js"></script><script defer src="program-editor.js"></script>
+</head>
+<body>
+<header class="mast"><a href="index.html">← 返回沙盘</a><span>会讲故事的地图</span></header>
+<main>
+  <section class="hero">
+    <p class="eyebrow">讲述者工作台 / 场景脚本 v1</p>
+    <h1>改脚本，不改地图</h1>
+    <p>定义每一幕要看哪里、有哪些点、路线怎么画、这一刻能跟随谁。导入或直接编辑 JSON，播放器用同一张真实地形演出。只在本标签页预演，不上传，不把自编内容标为核实史料。</p>
+  </section>
+  <section class="panel" aria-labelledby="program-title">
+    <div class="section-head"><div><p class="eyebrow">编排 / 验证 / 播放</p><h2 id="program-title">场景脚本</h2></div>
+    <button type="button" class="quiet" id="sample">载入三幕示例</button></div>
+    <label for="program-file">导入 JSON 文件（≤128 KiB）</label>
+    <input id="program-file" type="file" accept=".json,application/json">
+    <label for="program-text">或粘贴、编辑 JSON</label>
+    <textarea id="program-text" rows="19" spellcheck="false" placeholder="先点「载入三幕示例」，再修改一处标题、地点或镜头。"></textarea>
+    <p id="program-status" role="status" aria-live="polite" class="hint"></p>
+    <div class="actions">
+      <button type="button" class="primary" id="play-program">校验并播放</button>
+      <button type="button" class="quiet" id="save-program">下载当前脚本</button>
+      <a href="authoring.html">从中文讲稿分幕</a>
+    </div>
+  </section>
+</main>
+</body></html>

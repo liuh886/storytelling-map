@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "title": "沿长江去江南 · 可编程沙盘演示",
+  "places": [
+    {"id":"wuchang","name":"武昌","lon":114.31,"lat":30.55},
+    {"id":"jiujiang","name":"九江","lon":115.99,"lat":29.71},
+    {"id":"nanjing","name":"南京","lon":118.79,"lat":32.06},
+    {"id":"yangzhou","name":"扬州","lon":119.42,"lat":32.39}
+  ],
+  "people": [
+    {"id":"guide","name":"阿澄","role":"虚构讲述者","style":"amber"},
+    {"id":"observer","name":"小林","role":"虚构记录员","style":"water"}
+  ],
+  "scenes": [
+    {
+      "id":"river-overview","title":"从全局找到长江","date":"演示 · 第一站",
+      "summary":"先在东亚全局里找到长江中下游。人物和路线是演示，不是史实。",
+      "camera":{"mode":"theater","at":"wuchang"},
+      "places":["wuchang","nanjing"],
+      "cast":[{"person":"guide","at":"wuchang","text":"从武昌开始讲地理。"}],
+      "focusPerson":"guide"
+    },
+    {
+      "id":"along-river","title":"武昌到江南：地图上的两段动画","date":"演示 · 第二站",
+      "summary":"先亮出武昌至南京的示意连线，再让光点从南京移动到扬州。光点演示地图动效，不代表船只或历史行程。",
+      "camera":{"mode":"overview","at":"jiujiang","zoom":6,"motion":{"durationMs":950,"easing":"ease-in-out"}},
+      "places":["wuchang","jiujiang","nanjing","yangzhou"],
+      "routes":[
+        {"label":"长江地理节点","via":["wuchang","jiujiang","nanjing"],"style":"water","motion":{"effect":"draw","delayMs":350,"durationMs":1350}},
+        {"label":"南京至扬州的移动光点","via":["nanjing","yangzhou"],"style":"amber","motion":{"effect":"travel","delayMs":1750,"durationMs":1500}}
+      ],
+      "cast":[
+        {"person":"guide","at":"jiujiang","text":"这一幕可以点阿澄跟随，镜头来到九江。"},
+        {"person":"observer","at":null,"text":"小林在这幕没有已给出的位置，不在图上补点。"}
+      ],
+      "focusPerson":"guide"
+    },
+    {
+      "id":"jiangnan","title":"把镜头收在江南","date":"演示 · 第三站",
+      "summary":"讲述者与记录员分处两地，由你决定跟随谁。这三个镜头都由同一个 JSON 定义。",
+      "camera":{"mode":"focus","at":"nanjing","zoom":8},
+      "places":["nanjing","yangzhou"],
+      "cast":[{"person":"guide","at":"nanjing","text":"阿澄来到南京。"},{"person":"observer","at":"yangzhou","text":"小林在扬州。"}],
+      "focusPerson":"observer"
+    }
+  ]
+}
