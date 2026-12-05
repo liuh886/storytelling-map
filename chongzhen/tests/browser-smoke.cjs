@@ -68,6 +68,12 @@ async function check(b,root,shots=''){
    const mark=p.locator('#markers [data-person-marker="'+personId+'"]');
    assert.ok((await mark.textContent()).includes(phase),'markers must disclose non-synchronous phases');
    assert.ok((await mark.getAttribute('title')).startsWith(place));
+   if(personId==='hongtaiji'){
+     await p.locator('#personDetail details.person-sources summary').click();
+     const refs=p.locator('#personDetail .source-locator');
+     assert.equal(await refs.count(),3);
+     assert.ok((await refs.allTextContents()).some(t=>t.includes('另一方官修实录')));
+   }
    await p.waitForFunction(([lon,lat])=>{
      const [x,z]=window.__smokeLookAt||[];
      return Math.abs(x-((lon-88)/55-.5)*(55*292/36))<.02 && Math.abs(z-((53-lat)/37-.5)*370)<.02;
@@ -179,6 +185,12 @@ async function check(b,root,shots=''){
  await m.waitForSelector('#mapViewport[data-map-mode=three]');
  await assertWide(m,data.scenes[0].id);
  if(shots) await m.screenshot({path:shots+'/theater-mobile.png',fullPage:true});
+ await m.locator('#overview').focus();
+ await m.keyboard.press('Enter');
+ assert.equal(await m.locator('#overview').getAttribute('aria-pressed'),'true');
+ assert.equal(await m.locator('#mapViewport').getAttribute('data-scene-id'),data.scenes[0].id);
+ await m.locator('#presentMode').tap();
+ assert.equal(await m.evaluate(()=>document.documentElement.scrollWidth),390);
  await m.locator('#nextScene').tap();
  assert.equal(await m.locator('#sceneTitle').innerText(),data.scenes[1].title);
  if(shots) await m.screenshot({path:shots+'/mobile.png',fullPage:true});
@@ -191,6 +203,28 @@ async function check(b,root,shots=''){
  await assertWide(f,data.scenes[0].id);
  await f.locator('#nextScene').click();
  assert.equal(await f.locator('#sceneTitle').innerText(),data.scenes[1].title);
+ assert.ok(!(await f.evaluate(()=>performance.getEntriesByType('resource').some(r=>r.name.endsWith('/assets/elevation.png')))),'2D cold startup must not download the 3D heightmap');
+ const motion=await b.newContext({viewport:{width:1100,height:800},reducedMotion:'no-preference'});
+ const a=await motion.newPage();
+ a.on('pageerror',e=>errors.push(e.message));
+ await a.goto(root+'/chongzhen/',{waitUntil:'domcontentloaded'});
+ await a.waitForSelector('#mapViewport[data-map-mode="three"]');
+ await a.locator('#timeline [data-index="3"]').click();
+ const lost=await a.locator('#terrainCanvas canvas').evaluate(canvas=>{
+   const gl=canvas.getContext('webgl2')||canvas.getContext('webgl');
+   const ext=gl?.getExtension('WEBGL_lose_context');
+   if(ext)ext.loseContext();
+   return !!ext;
+ });
+ assert.ok(lost,'software context exposes WEBGL_lose_context');
+ await a.waitForSelector('#mapViewport[data-map-mode="flat"]');
+ assert.equal(await a.locator('#mapViewport').getAttribute('data-scene-id'),'s04');
+ const flatRoute=a.locator('#flatPaths path').first();
+ await a.waitForFunction(()=>Number(document.querySelector('#flatPaths path')?.style.strokeDashoffset)<.01);
+ assert.ok(await flatRoute.count(),'context loss keeps scene routes in fallback');
+ await a.locator('#nextScene').click();
+ assert.equal(await a.locator('#mapViewport').getAttribute('data-scene-id'),'s05');
+ await motion.close();
  assert.deepEqual(errors,[]);
  assert.deepEqual(failed,[]);
  console.log('PASS: WebGL, East Asia overview on desktop/mobile/2D, two seas in s07, manual advance, all '+data.scenes.length+' scenes, 45 people, Huang Taiji lens, click/follow/no future position, drag/zoom/reset, authoring→preview, mobile, explicit 2D fallback.');

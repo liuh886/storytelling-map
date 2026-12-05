@@ -3,8 +3,14 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const sandbox = { window: {} };
+vm.runInNewContext(fs.readFileSync(path.join(__dirname, "..", "evidence/generated-korea.js"), "utf8"), sandbox);
 vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'story-data.js'),'utf8'), sandbox, {filename:'story-data.js'});
 const { scenes, people, protagonist, lenses } = sandbox.window.CHONGZHEN_STORY;
+const korea=sandbox.window.STORYMAP_KOREA;
+assert.equal(scenes.find(s=>s.id===korea.sceneId)?.year,korea.year,'evidence pack and authored scene must agree');
+for(const [subject,beat] of Object.entries(korea.beats)){
+  assert.equal(people.find(p=>p.id===subject)?.beats.find(b=>b.sceneId===korea.sceneId)?.claimId,beat.claimId);
+}
 const validPoint = p => Array.isArray(p) && p.length === 2 && Number.isFinite(p[0]) && Math.abs(p[0]) <= 180 && Number.isFinite(p[1]) && Math.abs(p[1]) <= 90;
 assert.ok(scenes.length >= 8, 'full narrative needs intermediate scenes');
 assert.equal(Number(scenes[0].year),1627);

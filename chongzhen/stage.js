@@ -68,9 +68,11 @@
   const notice=$('mapNotice');
   let index=0, selected=null, following=null, mapMode='loading', exploring=false, theater=false;
   let T=null, renderer=null, camera=null, world=null, mesh=null, mapOverlays=null, dem=null;
-  let markerEntries=[], routeObjects=[], frameTime=0;
+  let markerEntries=[], routeObjects=[], hasRendered=false;
   let trajectoryAge=0;
   let dirty=true;
+  const frames=window.StoryMapStage.createFrameScheduler(requestAnimationFrame.bind(window),renderFrame);
+  function invalidate(){dirty=true;frames.request();}
   let state={x:0,z:0,d:115,bearing:-0.10,tilt:.83};
   let target={...state};
   const temp={w:0,h:0,scale:1,tx:0,ty:0,fx:1,fz:1};
@@ -108,12 +110,12 @@
     try {
       if (!window.THREE) throw new Error('地图渲染组件未载入');
       T=window.THREE;
+      renderer=new T.WebGLRenderer({alpha:true,antialias:true,powerPreference:'high-performance'});
       const [heightmap, tile]=await Promise.all([loadImage('assets/elevation.png'),loadImage('assets/relief.jpg')]);
       const canvas=document.createElement('canvas');canvas.width=heightmap.width;canvas.height=heightmap.height;
       const ctx=canvas.getContext('2d',{willReadFrequently:true});
       ctx.drawImage(heightmap,0,0);
       dem=ctx.getImageData(0,0,canvas.width,canvas.height);
-      renderer=new T.WebGLRenderer({alpha:true,antialias:true,powerPreference:'high-performance'});
       renderer.setClearColor(0x0e1915,0);
       renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.75));
       if ('outputColorSpace' in renderer && T.SRGBColorSpace) renderer.outputColorSpace=T.SRGBColorSpace;
@@ -143,10 +145,11 @@
       temp.w=0;temp.h=0;
       viewport.dataset.mapMode='three';
       $('mapState').textContent='真实地形 · 3D';
-      drawMapItems();
-      dirty=true;
+      rebuildSceneOverlays();
+      drawMarkers();
     } catch (error) {
       console.warn('3D terrain unavailable:',error.message);
+      renderer?.dispose();
       useFlat('3D 不可用');
     }
   }
@@ -162,15 +165,15 @@
       temp.w=0;temp.h=0;
       $('mapState').textContent='真实地形 · 2D 回退';
       $('mapState').title=reason+'，正在显示同一份真实高程的二维地形图。';
-      drawMapItems();
-      dirty=true;
+      rebuildSceneOverlays();
+      drawMarkers();
     } catch (_) {
       mapMode='unavailable';
       viewport.dataset.mapMode='unavailable';
       $('mapState').textContent='未能载入地图资源';
       notice.textContent='地形资源未加载。仍可翻幕并阅读本幕史实。';
       notice.hidden=false;
-      dirty=true;
+      invalidate();
     }
   }
 
@@ -231,7 +234,7 @@
     const fit=Math.max(WIDTH*h/w,DEPTH);
     return mapMode==='flat' ? fit/(.82*.87) : fit/(2*Math.tan(43*Math.PI/360)*.85)+30;
   }
-  function setCamera({snap=false,keepOrbit=false,overview=false,wide=false}={}) {
+  function setCamera({snap=false,keepOrbit=false,overview=false,wide=false,refreshMarkers=true}={}) {
     const person=byId.get(following);
     const beat=exactBeat(person);
     const frame=sceneFrame(overview);
@@ -245,12 +248,13 @@
     theater=wide;
     viewport.dataset.cameraScope=wide?'theater':overview?'scene-overview':'scene';
     $('theaterView').setAttribute('aria-pressed',String(wide));
+    $('overview').setAttribute('aria-pressed',String(overview));
     $('theaterCaption').hidden=!wide;
-    if(changed) drawMapItems();
+    if(changed&&refreshMarkers) drawMarkers();
     if(snap||reduced)state={...target};
     exploring=overview||wide;
     updateFollowHUD();
-    dirty=true;
+    invalidate();
   }
 
   function routePoints(route) {
@@ -263,7 +267,9 @@
       const url=source?.url;
       if (typeof url!=='string'||!/^https?:\/\//i.test(url)) continue;
       const a=el('a','',source.title||'参考资料');a.href=url;a.target='_blank';a.rel='noopener noreferrer';
-      const li=el('li');li.appendChild(a);container.appendChild(li);
+      const li=el('li');li.appendChild(a);
+      if(source.locator||source.supports)li.append(el('small','source-locator',[source.locator,source.supports].filter(Boolean).join(' · ')));
+      container.appendChild(li);
     }
     container.hidden=!container.childElementCount;
   }
@@ -286,9 +292,10 @@
     renderTimeline();
     renderPeople();
     renderDetails();
-    drawMapItems();
-    setCamera({snap:index===0 && !frameTime,wide:!isPreview&&!following&&(index===0||index===scenes.length-1)});
+    setCamera({snap:!hasRendered,wide:!isPreview&&!following&&(index===0||index===scenes.length-1),refreshMarkers:false});
     trajectoryAge=reduced?99999:0;
+    rebuildSceneOverlays();
+    drawMarkers();
   }
   function renderTimeline() {
     const timeline=$('timeline');
@@ -383,6 +390,7 @@
     if (current) {
       const meta=[current.place,current.certainty].filter(Boolean).join(' · ');
       if (meta) detail.append(el('p','detail-meta',meta));
+      if(current.evidenceTime)detail.append(el('p','detail-meta',current.evidenceTime));
       detail.append(el('p','',current.text||'本幕暂无详情。'));
     } else if(latest) {
       const earlier=scenes[sceneOrder.get(latest.sceneId)];
@@ -420,7 +428,7 @@
     renderPeople();
     renderDetails();
     $('personDetail').focus({preventScroll:true});
-    dirty=true;
+    invalidate();
   }
   function setPeopleLens(active) {
     if(!hongtaijiLens || active===lensActive) return;
@@ -443,7 +451,7 @@
     delete viewport.dataset.following;
     setCamera();
     renderDetails();
-    dirty=true;
+    invalidate();
   }
 
   function addMarker(node,type,lon,lat,personId) {
@@ -454,13 +462,12 @@
     if(guide)$('markerGuides').append(guide);
     markerEntries.push({node,type,lon,lat,x,z,personId,guide,width:0,height:0});
   }
-  function drawMapItems() {
+  function drawMarkers() {
     const s=scenes[index];
     markerEntries=[];
     $('markers').replaceChildren(svg('svg',{id:'markerGuides',class:'marker-guides','aria-hidden':'true'}));
     const places=Array.isArray(s.places)?s.places:[];
     const realms=Array.isArray(s.realms)?s.realms:[];
-    const routes=(Array.isArray(s.routes)?s.routes:[]).filter(r=>routePoints(r).length>=2);
     if(theater) for(const [id,label,lon,lat] of THEATER_LABELS){
       const mark=el('span','marker region',label);
       mark.dataset.region=id;
@@ -484,6 +491,13 @@
       mark.dataset.personMarker=person.id;
       addMarker(mark,'person',beat.lon,beat.lat,person.id);
     }
+    renderDetails();
+    invalidate();
+  }
+  function rebuildSceneOverlays(){
+    const s=scenes[index];
+    const realms=Array.isArray(s.realms)?s.realms:[];
+    const routes=(Array.isArray(s.routes)?s.routes:[]).filter(r=>routePoints(r).length>=2);
     const legend=$('mapLegend');
     legend.replaceChildren();
     for (const r of routes) {
@@ -496,8 +510,6 @@
     if(realms.length)legend.append(el('span','','大致势力范围'));
     if(mapMode==='three') drawThreeOverlay(realms,routes);
     if(mapMode==='flat') drawFlatOverlay(realms,routes);
-    renderDetails();
-    dirty=true;
   }
   function routeSamples(route) {
     const points=routePoints(route).map(p=>xz(p[0],p[1]));
@@ -646,11 +658,9 @@
       }
     }
   }
-  function renderFrame(time) {
-    requestAnimationFrame(renderFrame);
+  function renderFrame(dt) {
     resizeMap();
-    const dt=frameTime?clamp(time-frameTime,1,64):16;
-    frameTime=time;
+    hasRendered=true;
     let transitioning=false;
     for(const k of ['x','z','bearing','tilt','d']){
       const diff=target[k]-state[k];
@@ -660,7 +670,7 @@
     }
     const routeAnimation=trajectoryAge<1700&&routeObjects.length>0;
     if(routeAnimation)trajectoryAge+=dt;
-    if(!dirty&&!transitioning&&!routeAnimation)return;
+    if(!dirty&&!transitioning&&!routeAnimation)return false;
     dirty=false;
     if(mapMode==='three'&&temp.w&&temp.h){
       const look=elevation(state.x,state.z)*.36;
@@ -696,18 +706,20 @@
     }
     document.querySelector('.north').style.setProperty('--compass-angle',String(mapMode==='three'?state.bearing*180/Math.PI:0)+'deg');
     positionMarkers();
+    return transitioning||(trajectoryAge<1700&&routeObjects.length>0);
   }
   function markExploring(){
     if(theater){
       theater=false;
-      viewport.dataset.cameraScope='free';
       $('theaterView').setAttribute('aria-pressed','false');
       $('theaterCaption').hidden=true;
-      drawMapItems();
+      drawMarkers();
     }
+    viewport.dataset.cameraScope='free';
+    $('overview').setAttribute('aria-pressed','false');
     if(!exploring){exploring=true;updateFollowHUD();}
   }
-  function changeZoom(factor) {target.d=clamp(target.d*factor,30,Math.max(270,theaterDistance()));markExploring();dirty=true;}
+  function changeZoom(factor) {target.d=clamp(target.d*factor,30,Math.max(270,theaterDistance()));markExploring();invalidate();}
   function handleWheel(e) {
     e.preventDefault();
     const delta=e.deltaY*(e.deltaMode===1?14:(e.deltaMode===2?220:1));
@@ -747,7 +759,7 @@
       target.x=clamp(target.x+(-dx*c-dy*s)*unit,-WIDTH*.48,WIDTH*.48);
       target.z=clamp(target.z+(dx*s-dy*c)*unit,-DEPTH*.48,DEPTH*.48);
     }
-    dirty=true;
+    invalidate();
   }
   function up(e) {
     pointers.delete(e.pointerId);
@@ -769,7 +781,7 @@
   function immersive(){
     const on=document.body.classList.toggle('immersive');
     $('presentMode').setAttribute('aria-pressed',String(on));
-    dirty=true;
+    invalidate();
   }
   $('presentMode').addEventListener('click',immersive);
   window.addEventListener('keydown',e=>{
@@ -788,6 +800,7 @@
 
   setScene(0);
   if(isPreview) $('sceneIndex').title='此页只在当前标签页展示草稿，原故事未修改。';
-  requestAnimationFrame(renderFrame);
+  if(typeof ResizeObserver==='function') new ResizeObserver(invalidate).observe(viewport);
+  else window.addEventListener('resize',invalidate);
   setupMap();
 })();

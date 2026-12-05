@@ -7,7 +7,9 @@
   <title>会讲故事的地图 · 崇祯十七年</title>
   <link rel="stylesheet" href="style.css">
   <script defer src="../act-1/assets/three.min.js"></script>
+  <script defer src="evidence/generated-korea.js"></script>
   <script defer src="story-data.js"></script>
+  <script defer src="stage-runtime.js"></script>
   <script defer src="stage.js"></script>
 </head>
 <body>
@@ -33,13 +35,10 @@
             <div id="theaterCaption" class="theater-caption" hidden>东亚全局 · 地理参照</div>
             <div class="legend-items" id="mapLegend" aria-label="本幕图例"></div>
           </div>
-          <div class="map-tools" aria-label="地图操作">
+          <div class="map-tools" role="group" aria-label="缩放与跟随">
             <button id="zoomIn" type="button" aria-label="放大" title="放大">＋</button>
             <button id="zoomOut" type="button" aria-label="缩小" title="缩小">−</button>
             <button id="breakFollow" type="button" aria-label="取消跟随，返回主镜头" title="取消跟随" hidden>↶</button>
-            <button id="theaterView" type="button" aria-pressed="false" aria-label="全局沙盘" title="全局沙盘（不翻幕）">全局</button>
-            <button id="overview" type="button" aria-label="纵览本幕地理局势" title="纵览本幕地理局势">本幕</button>
-            <button id="resetView" type="button" aria-label="恢复本幕镜头" title="恢复本幕镜头">⌖</button>
           </div>
           <div class="north" aria-label="北向" title="北向"><b aria-hidden="true">N</b><i aria-hidden="true"></i></div>
           <div class="map-footer">
@@ -49,6 +48,14 @@
           <div class="follow-hud" id="followHud" role="status" hidden></div>
           <div class="map-notice" id="mapNotice" role="status" hidden></div>
         </section>
+        <div class="camera-strip" role="group" aria-label="镜头取景">
+          <div class="camera-context"><strong>镜头</strong><span>只换镜头，不翻幕</span></div>
+          <div class="camera-actions">
+            <button id="theaterView" type="button" aria-pressed="false" title="拉远至整个东亚，不翻幕">全局沙盘</button>
+            <button id="overview" type="button" aria-pressed="false" title="纵览本幕地理局势">本幕总览</button>
+            <button id="resetView" type="button" title="回到主镜头，或当前跟随人物的位置">回到焦点</button>
+          </div>
+        </div>
         <section class="story" aria-labelledby="sceneTitle">
           <div class="story-content">
             <div class="kicker"><span id="sceneIndex">序 幕</span><span class="dot"></span><span id="sceneDate"></span><span id="previewBadge" hidden>讲稿预演</span></div>

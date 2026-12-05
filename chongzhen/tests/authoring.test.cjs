@@ -7,8 +7,8 @@ const fixture={
     {id:"later",year:1644,date:"1644年",title:"末幕",center:[116.4,39.9],places:[{name:"北京",lon:116.4,lat:39.9}],routes:[{label:"不可提前显示",side:"other",points:[[114,38],[116.4,39.9]]}]},
   ],
   people:[
-    {id:"chongzhen",name:"崇祯",role:"皇帝",side:"ming",beats:[
-      {sceneId:"first",lon:116.4,lat:39.9,place:"北京",text:"登基"},
+    {id:"chongzhen",name:"崇祯",role:"皇帝",side:"ming",postscript:{text:"原作后记"},sources:[{title:"跨幕资料"}],projectOnly:true,beats:[
+      {sceneId:"first",lon:116.4,lat:39.9,place:"北京",text:"登基",sources:[{title:"登基史料",url:"https://example.com/accession"}]},
       {sceneId:"later",lon:116.4,lat:39.9,place:"北京",text:"末日"}]},
   ],
 };
@@ -31,6 +31,13 @@ assert.equal(preview.story.people[0].beats[0].text,"登基");
 assert.equal(preview.story.people[0].beats[1].lon,null);
 assert.equal(preview.story.scenes[0].routes.length,0);
 assert.ok(!JSON.stringify(preview).includes("末日"));
+const rehearsal=createPreview("只试讲登基",[draft[0]],fixture);
+const participant=rehearsal.story.people[0];
+assert.deepEqual(Object.keys(participant).sort(),["beats","id","name","role","side"]);
+assert.equal(participant.beats[0].sources[0].title,"登基史料");
+assert.ok(!JSON.stringify(rehearsal).includes("原作后记"));
+assert.ok(!JSON.stringify(rehearsal).includes("跨幕资料"));
+assert.equal(fixture.people[0].postscript.text,"原作后记");
 draft[0].referenceId="later";
 assert.throws(()=>createPreview("草稿",draft,fixture),/年份与参考场景不一致/);
 console.log("authoring test assertions passed");

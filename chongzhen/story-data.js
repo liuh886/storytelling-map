@@ -17,19 +17,20 @@
   const drought=evidence("Geophysical Research Letters：晚明特大干旱重建","https://doi.org/10.1029/2020gl088124");
   const flood=evidence("Scientific Reports：1642年开封洪水的地质考古证据","https://www.nature.com/articles/s41598-020-60169-1");
   const trans=evidence("Modern Asian Studies：明清鼎革的跨国史学","https://www.cambridge.org/core/journals/modern-asian-studies/article/transnational-historiography-of-a-dynastic-transition-writing-the-mingqing-transition-in-seventeenthcentury-china-korea-and-japan/9D660C38138C725154EA64427E018413");
-  const koreaFort=evidence("《仁祖实录》·南汉山城","https://sillok.history.go.kr/id/kpa_11501001_001");
-  const koreaMeeting=evidence("《仁祖实录》·三田渡会面","https://sillok.history.go.kr/id/kpa_11501030_002");
-  const koreaDeparture=evidence("《仁祖实录》·世子随清军北行","https://sillok.history.go.kr/id/kpa_11502008_001");
-  const koreaFerry=evidence("韩国国史编纂委员会·三田渡区域","https://contents.history.go.kr/mobile/tg/view.do?ganada=&levelId=tg_003_2580&pageUnit=10&subjectCode=tg_ty_100&tabId=02");
+  const korea=window.STORYMAP_KOREA;
+  const sourcePlace=id=>{
+    const {name,lon,lat}=korea.places[id];
+    return [name,lon,lat];
+  };
   const shenyangName=evidence("《清太宗文皇帝实录》卷十八·更定都城之名","https://www.shidianguji.com/zh/book/LS0027/chapter/1kenrjavio5ju");
   const taiwanTrade=evidence("Itinerario·大员港与十七世纪东亚海商","https://www.cambridge.org/core/journals/itinerario/article/between-segregation-and-permeability-the-vocs-spatial-dilemma-in-zeelandia-facing-external-actors-and-intervening-groups-16241662/0CD6E67357FA73487FCD7A938C30ADE9");
   const canal=evidence("UNESCO·大运河","https://whc.unesco.org/en/list/1443/");
   const P={
     bj:["北京",116.391,39.917],js:["景山（煤山）",116.396,39.925],tc:["通州",116.661,39.910],
-    sy:["盛京（沈阳）",123.451,41.796],syEarly:["沈阳",123.451,41.796],ny:["宁远（今兴城）",120.723,40.619],jz:["锦州",121.126,41.112],ss:["松山一带",121.11,41.01],dlh:["大凌河城一带",121.35,41.17],shg:["山海关",119.754,40.006],
+    sy:sourcePlace("shenyang"),syEarly:["沈阳",123.451,41.796],ny:["宁远（今兴城）",120.723,40.619],jz:["锦州",121.126,41.112],ss:["松山一带",121.11,41.01],dlh:["大凌河城一带",121.35,41.17],shg:["山海关",119.754,40.006],
     pd:["皮岛（椵岛一带）",124.61,39.50],sd:["双岛一带",121.2,38.83],dz:["登州（今蓬莱）",120.756,37.817],xm:["厦门一带",118.08,24.46],tyn:["大员（今台南安平一带）",120.16,23.00],yz:["扬州",119.42,32.39],dl:["旅顺",121.263,38.810],fy:["凤阳",117.567,32.865],xz:["宣府（今宣化）",115.065,40.610],zun:["遵化",117.965,40.192],cde:["塞外东段示意",117.95,41.10],
     xa:["西安",108.943,34.261],ya:["延安",109.490,36.595],mz:["米脂",110.18,37.76],zz:["盩厔（今周至）",108.222,34.163],tg:["潼关",110.317,34.560],shl:["商洛一带",109.94,33.87],ly:["洛阳",112.455,34.624],kf:["开封",114.35,34.80],xc:["襄阳",112.15,32.04],gc:["谷城",111.652,32.259],wc:["武昌",114.316,30.551],sc:["石砫（今石柱）",108.11,30.00],cd:["成都",104.066,30.666],nc:["南昌",115.897,28.684],nj:["南京",118.791,32.058],
-    ns:["南汉山城",127.181,37.476],sam:["三田渡一带",127.10,37.51],gr:["汉城（今首尔）",126.977,37.566],mh:["归化（今呼和浩特一带）",111.66,40.79],gs:["甘青交界区域示意",102.70,36.48],ty:["太原",112.55,37.87],dt:["大同",113.30,40.10],jl:["巨鹿一带",115.02,37.21],hg:["高阳",115.78,38.69],
+    ns:sourcePlace("namhansanseong"),sam:sourcePlace("samjeondo"),gr:["汉城（今首尔）",126.977,37.566],mh:["归化（今呼和浩特一带）",111.66,40.79],gs:["甘青交界区域示意",102.70,36.48],ty:["太原",112.55,37.87],dt:["大同",113.30,40.10],jl:["巨鹿一带",115.02,37.21],hg:["高阳",115.78,38.69],
     wz:["宜兴",119.823,31.342],hz:["湖州一带",120.10,30.88],nyl:["河南西部",111.70,34.38],cw:["昌平",116.23,40.22],ct:["大名府区域示意",115.09,36.28],cs:["荆州沙市一带",112.25,30.30],yc:["郧阳",110.81,32.83],xn:["信阳一带",114.07,32.12],syx:["四川东部区域示意",107.8,30.8],pl:["平凉",106.66,35.54],qz:["全州（广西）",111.07,25.93], hh:["黄河（今河道示意）",114.43,34.94], hsh:["汉水（襄阳）",112.17,32.05], cj:["长江（武汉）",114.31,30.58], ys:["燕山山地（区域）",117.31,40.60], th:["太行山（区域）",113.74,37.67], lh:["辽河下游（今河道示意）",122.14,41.26]
   };
   const pt=k=>P[k].slice(1), place=(k,label)=>({name:P[k][0],lon:P[k][1],lat:P[k][2],...(label?{label}:{})});
@@ -66,7 +67,7 @@
     scene("s09","盛京改号，陕南变局",1636,"1636年｜崇祯九年","sy",4,"皇太极在盛京称帝，国号大清；孙传庭在陕西击擒高迎祥。",
       "盛京换上的不只是一块牌匾。皇太极正式建立大清，新的国号为此前的军事与制度积累赋予了王朝名义。陕西一侧，孙传庭击擒高迎祥，朝廷取得阶段性成果；但不同起事队伍并不因一名首领被擒就一同消失。地图并置的不是一场联手围攻，而是同一年里两个独立的政治进程。",["sy","bj","zz","xa","ya"],[M(23),M(262),dQ,Q(3),trans],{focalPerson:"hongtaiji",realms:rm.mid}),
     scene("s10","朝鲜的冬天与明廷的账本",1637,"1636年冬至1637年｜崇祯九至十年","ns",4,"清与朝鲜关系改写；北京调整镇压起事武装的部署并加筹军费。",
-      "请在东北方向停一下。仁祖先退守南汉山城，后出城赴三田渡会见皇太极；再后来，昭显世子被带往盛京为质。地图上的三个地点讲的是先后，不是同一刻的站位。再回北京，杨嗣昌提出跨省分区部署，并着手筹集更多军费。不要把两件事串成单一因果；它们展示的是两套不同的治理难题：外部关系怎么变，内部调兵与筹饷又如何落到各省。",["sy","ns","sam","gr","bj","xa"],[M(24),M(252),dQ,Q(3),trans,koreaFort,koreaMeeting,koreaDeparture,koreaFerry],{focalPerson:"yang",realms:[...rm.mid,r("joseon","朝鲜·汉城","gr")]}),
+      "请在东北方向停一下。仁祖先退守南汉山城，后出城赴三田渡会见皇太极；再后来，昭显世子被带往盛京为质。地图上的三个地点讲的是先后，不是同一刻的站位。再回北京，杨嗣昌提出跨省分区部署，并着手筹集更多军费。不要把两件事串成单一因果；它们展示的是两套不同的治理难题：外部关系怎么变，内部调兵与筹饷又如何落到各省。",["sy","ns","sam","gr","bj","xa"],[M(24),M(252),dQ,Q(3),trans,...korea.sources],{focalPerson:"yang",realms:[...rm.mid,r("joseon","朝鲜·汉城","gr")]}),
     scene("s11","巨鹿：两套指挥",1639,"1638年冬至1639年初｜崇祯十一年冬","jl",5,"清军入塞期间，卢象升在巨鹿一带战死；官军指挥与增援协调受挫。",
       "京师外的局势再次紧张。崇祯同时使用地方统帅和太监监军。卢象升在巨鹿一带作战时未能获得足够增援，最终战死；高起潜同线的角色，可在人物卡对照。这里不把战败做成一位将领的性格测验。更值得停一停的问题是：两套指挥系统同时出现在地图上，是否真的等于两支能够互相支援的军队？",["bj","jl","hg","xz"],[M(24),M(261),M(305),Q(3)],{focalPerson:"lu",realms:rm.mid}),
     scene("s12","谷城：招抚不是结束",1639,"1638–1639年｜崇祯十一至十二年","gc",5,"熊文灿接受张献忠归降，张献忠随后再起；明军的招抚难变成长期秩序。",
@@ -173,7 +174,7 @@
       beat("s04","zun","后金军进入蓟镇、京畿区域。人物锚点表示有记载的战事方向，不指示精确位置。","区域示意"),
       beat("s06","dlh","主持大凌河之战，从辽西前沿削弱明方据点。"),
       beat("s09","sy","在盛京称帝，改国号大清。","政权中心"),
-      {...beat("s10","sam","1637年农历正月三十，仁祖与世子出南汉山城。皇太极在三田渡会见他们，清与朝鲜的关系随之改写。","会面时 · 今首尔松坡区一带示意，不是礼坛或碑址坐标"),phase:"会面时",sources:[koreaMeeting,koreaFerry]},
+      korea.beats.hongtaiji,
       beat("s14","ss","亲自参与松锦方向的战事，随后清方掌握辽西更多据点。","战区区域"),
       end("s17","sy","在盛京去世。其继承安排由宗室随后议定，而不是这条人物线继续行动。")], [dQ,Q(2),Q(3),Z("五十七")]),
     person("duo","多尔衮","宗室将领","qing",[
@@ -334,10 +335,10 @@
     ],[Q(234),M(271),dQ]),
     person("injo","仁祖（李倧）","朝鲜国王","joseon",[
       beat("s09","gr","皇太极称帝后，朝鲜朝廷拒绝将此前的兄弟关系改为君臣关系。","都城锚点，不是个人精确位置"),
-      {...beat("s10","ns","清军入境后，仁祖先退守南汉山城。1637年农历正月三十，他与世子出城，在三田渡会见皇太极。","围城阶段 · 南汉山城城址；不是会面地点"),phase:"围城时",sources:[koreaFort,koreaMeeting]}
+      korea.beats.injo
     ],[evidence("韩国学中央研究院·丙子胡乱","https://encykorea.aks.ac.kr/Article/E0047028"),evidence("《仁祖实录》·南汉山城","https://sillok.history.go.kr/id/kpa_11501001_001"),evidence("《仁祖实录》·三田渡","https://sillok.history.go.kr/id/kpa_11501030_002"),evidence("UNESCO · 南汉山城","https://whc.unesco.org/en/list/1439/maps/")]),
     person("sohyeon","昭显世子","朝鲜王世子","joseon",[
-      {...beat("s10","sy","昭显世子曾随仁祖出城赴三田渡；农历二月初八有随清军北行的记录，其后在盛京（沈阳）为质。","会面之后 · 盛京城市锚点，不是沈阳馆址"),phase:"会面后",sources:[koreaMeeting,koreaDeparture,trans]},
+      korea.beats.sohyeon,
       beat("s11","sy","1639年初仍可从馆所记录中见到世子。沈阳馆兼是质留住所和交涉窗口，随行人员向朝鲜王廷报告。","盛京城市锚点")
     ],[evidence("《仁祖实录》·世子赴清","https://sillok.history.go.kr/id/kpa_11502008_001"),evidence("韩国学中央研究院·《沈阳日记》","https://encykorea.aks.ac.kr/Article/E0033853"),evidence("《仁祖实录》·馆所见闻","https://sillok.history.go.kr/id/kpa_11701030_001"),evidence("韩国学中央研究院·《沈阳状启》","https://encykorea.aks.ac.kr/Article/E0033854")]),
   ];

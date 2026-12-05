@@ -107,10 +107,12 @@
     const people = catalog.people.map((p)=>{
       const beatGroups = groups.get(p.id);
       const beats = scenes.flatMap((s)=>beatGroups[s.id] || []);
-      // A verified row for each known location is complicated across custom reorderings.
-      // Explicit absent rows prevent a stage implementation from reusing stale estimates.
-      return beats.length ? {...p, beats:scenes.flatMap((s)=>(beatGroups[s.id] || []).length ? beatGroups[s.id] :
-        [{sceneId:s.id,lon:null,lat:null,place:"未核定位置",text:"这一幕未绑定此人物的史料位置。",certainty:"未定位"}])} : null;
+      // Draft endings are not the curated ending: keep identity and exact-reference evidence only.
+      return beats.length ? {
+        id:p.id,name:p.name,role:p.role,side:p.side,
+        beats:scenes.flatMap((s)=>(beatGroups[s.id] || []).length ? beatGroups[s.id] :
+          [{sceneId:s.id,lon:null,lat:null,place:"未核定位置",text:"这一幕未绑定此人物的史料位置。",certainty:"未定位"}])
+      } : null;
     }).filter(Boolean);
     return {story:{title: title.trim() || "我的叙事地图",scenes,people,authoringDraft:true},warnings};
   }

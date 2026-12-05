@@ -1,0 +1,13 @@
+const assert=require('node:assert/strict');
+const {createFrameScheduler}=require('../stage-runtime.js');
+const queue=[], samples=[];
+const frames=createFrameScheduler(fn=>queue.push(fn),dt=>{samples.push(dt);return samples.length===1;});
+frames.request(); frames.request();
+assert.equal(queue.length,1,'coalesce invalidations');
+queue.shift()(10);
+assert.equal(queue.length,1,'continue until motion ends');
+queue.shift()(30);
+assert.equal(queue.length,0,'idle should not request frames');
+frames.request();queue.shift()(4000);
+assert.deepEqual(samples,[16,20,16],'resume without an idle time jump');
+console.log('stage scheduler assertions passed');

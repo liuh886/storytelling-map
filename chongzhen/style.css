@@ -107,7 +107,8 @@ kbd{font-size:10px;border:1px solid var(--stroke);background:#1c2621;padding:0 3
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important}}
 .legend-items{pointer-events:auto}
 .follow-hud{position:absolute;z-index:4;bottom:31px;left:10px;max-width:calc(100% - 20px);pointer-events:none;padding:4px 7px;border:1px solid #a48c59;border-radius:4px;background:#231f13e8;color:#f7d99d;font-size:11px;letter-spacing:.05em}
-.person-detail:focus{outline:none}
+.person-detail:focus:not(:focus-visible){outline:none}
+.person-detail:focus-visible{outline-offset:2px}
 .map-tools button:focus-visible{outline-offset:-3px}
 .north{position:absolute;z-index:4;bottom:37px;right:15px;width:26px;height:39px;display:grid;justify-items:center;align-content:center;gap:2px;pointer-events:none;color:#e7dcc1;filter:drop-shadow(0 1px 3px #08130f);transform:rotate(var(--compass-angle,0deg));}
 .north b{font:600 10px/1 system-ui,sans-serif}
@@ -119,7 +120,6 @@ kbd{font-size:10px;border:1px solid var(--stroke);background:#1c2621;padding:0 3
 .lead-badge{font-size:9px;background:#b79056;color:#281d12;border-radius:2px;padding:0 3px;font-weight:700}
 .marker.protagonist{font-weight:800;background:#3a2d17;border-color:#efd297}
 .postscript{border-left:1px solid #8f754a;padding-left:8px}
-.map-tools #overview{font-family:var(--serif);font-weight:700;font-size:15px}
 .marker-guides{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
 .marker-guide{stroke-width:1;stroke-opacity:.74;stroke-dasharray:1.8 1.5;vector-effect:non-scaling-stroke}
 
@@ -127,6 +127,27 @@ kbd{font-size:10px;border:1px solid var(--stroke);background:#1c2621;padding:0 3
 
 .marker.region{font:700 14px/1 var(--serif);letter-spacing:.06em;color:#f3e8c7;text-shadow:0 1px 3px #00110e,0 0 9px #000;white-space:nowrap}
 .theater-caption{color:#ead4a0;font-size:11px;letter-spacing:.11em;margin-top:5px}
-.map-tools #theaterView,.map-tools #overview{font-family:var(--serif);font-weight:700;font-size:12px}
-.map-tools #theaterView[aria-pressed="true"]{background:#394535;color:#fff1c8}
 @media(max-width:600px){.marker.region{font-size:10px;letter-spacing:0}}
+
+/* Framing controls stay off the historical geography. */
+.stage{border-radius:11px 11px 0 0}
+.camera-strip{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:-8px;padding:5px 10px;border:1px solid #516154;border-top:0;border-radius:0 0 8px 8px;background:#15221d}
+.camera-context{display:flex;align-items:baseline;gap:9px;white-space:nowrap;color:#c5c4af;font-size:11px}
+.camera-context strong{font:700 15px/1.15 var(--serif);letter-spacing:.13em;color:#f3d598}
+.camera-actions{display:flex;align-items:center;gap:5px}
+.camera-actions button{min-height:44px;padding:5px 12px;color:#e3dac3;background:transparent;border:1px solid transparent;border-radius:5px;font-size:13px;font-weight:600;white-space:nowrap}
+.camera-actions button:hover{border-color:#807558;background:#29362c}
+.camera-actions button[aria-pressed=true]{background:#383321;border-color:#9b8154;color:#ffe3a6}
+.camera-actions button:focus-visible{outline-offset:-2px}
+.map-tools button{width:44px;height:44px}
+.present-controls button{min-height:44px}
+@media(max-width:650px){
+  .stage,.immersive .stage{border-radius:7px 7px 0 0}
+  .camera-strip{padding:3px 5px;gap:3px}
+  .camera-context strong{font-size:13px;letter-spacing:.05em}
+  .camera-context span{display:none}
+  .camera-actions{flex:1;gap:2px}
+  .camera-actions button{flex:1;padding-inline:4px;font-size:12px}
+}
+
+.source-locator{display:block;color:#bdcabc;font-size:11px;line-height:1.45;margin:2px 0 6px}

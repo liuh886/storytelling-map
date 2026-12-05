@@ -1,0 +1,164 @@
+{
+  "schemaVersion": 1,
+  "sources": {
+    "injo-fort": {
+      "title": "《仁祖实录》·南汉山城",
+      "url": "https://sillok.history.go.kr/id/kpa_11501001_001",
+      "kind": "官修编年史",
+      "locator": "卷34，仁祖15年正月初一，记山城内情形",
+      "checkedOn": "2026-12-05",
+      "workGroup": "joseon-annals"
+    },
+    "injo-meeting": {
+      "title": "《仁祖实录》·三田渡会面",
+      "url": "https://sillok.history.go.kr/id/kpa_11501030_002",
+      "kind": "官修编年史",
+      "locator": "卷34，仁祖15年正月三十，第二条",
+      "checkedOn": "2026-12-05",
+      "workGroup": "joseon-annals"
+    },
+    "injo-departure": {
+      "title": "《仁祖实录》·世子随清军北行",
+      "url": "https://sillok.history.go.kr/id/kpa_11502008_001",
+      "kind": "官修编年史",
+      "locator": "卷34，仁祖15年二月初八，第一条",
+      "checkedOn": "2026-12-05",
+      "workGroup": "joseon-annals"
+    },
+    "korean-ferry": {
+      "title": "韩国国史编纂委员会·三田渡区域",
+      "url": "https://contents.history.go.kr/mobile/tg/view.do?ganada=&levelId=tg_003_2580&pageUnit=10&subjectCode=tg_ty_100&tabId=02",
+      "kind": "机构历史地理条目",
+      "locator": "三田渡条目，汉江南岸今松坡区",
+      "checkedOn": "2026-12-05",
+      "workGroup": "korean-historical-geography"
+    },
+    "sohyeon-diary": {
+      "title": "韩国学中央研究院·《沈阳日记》",
+      "url": "https://encykorea.aks.ac.kr/Article/E0033853",
+      "kind": "史料解题",
+      "locator": "说明世子在沈阳馆期间的记录",
+      "checkedOn": "2026-12-05",
+      "workGroup": "diary-editorial-guide"
+    },
+    "qing-meeting": {
+      "title": "《清太宗实录》·三田渡会面",
+      "url": "https://www.shidianguji.com/zh/book/LS0027/chapter/1kenrk529ujob",
+      "kind": "官修编年史",
+      "locator": "卷33，崇德二年正月庚午",
+      "checkedOn": "2026-12-05",
+      "workGroup": "qing-annals"
+    }
+  },
+  "places": {
+    "namhansanseong": {
+      "label": "南汉山城",
+      "lon": 127.181,
+      "lat": 37.476,
+      "precision": "site",
+      "limit": "城址范围，不是个人的精确站位"
+    },
+    "samjeondo": {
+      "label": "三田渡一带",
+      "lon": 127.1,
+      "lat": 37.51,
+      "precision": "area",
+      "limit": "今首尔松坡区一带示意，不是礼坛或碑址坐标"
+    },
+    "shenyang": {
+      "label": "盛京（沈阳）",
+      "lon": 123.451,
+      "lat": 41.796,
+      "precision": "city",
+      "limit": "盛京城市锚点，不是沈阳馆址"
+    }
+  },
+  "claims": {
+    "injo-siege": {
+      "subject": "injo",
+      "status": "approved",
+      "year": 1637,
+      "time": {
+        "calendar": "朝鲜农历",
+        "label": "仁祖十五年正月、出城前"
+      },
+      "place": "namhansanseong",
+      "text": "清军入境后，仁祖先退守南汉山城。1637年农历正月三十，他与世子出城，在三田渡会见皇太极。",
+      "evidence": [
+        {
+          "source": "injo-fort",
+          "supports": "仁祖当时在南汉山城"
+        },
+        {
+          "source": "injo-meeting",
+          "supports": "出城及随后会面的时序"
+        }
+      ],
+      "review": {
+        "by": "编审复核",
+        "on": "2026-12-05",
+        "finding": "同一史书前后相互定位，不算两个独立出处"
+      }
+    },
+    "hongtaiji-meeting": {
+      "subject": "hongtaiji",
+      "status": "approved",
+      "year": 1637,
+      "time": {
+        "calendar": "朝鲜农历",
+        "label": "仁祖十五年正月三十"
+      },
+      "place": "samjeondo",
+      "text": "1637年农历正月三十，仁祖与世子出南汉山城。皇太极在三田渡会见他们，清与朝鲜的关系随之改写。",
+      "evidence": [
+        {
+          "source": "injo-meeting",
+          "supports": "三田渡会面与当日人物"
+        },
+        {
+          "source": "qing-meeting",
+          "supports": "另一方官修实录记会面地、仁祖及王世子"
+        },
+        {
+          "source": "korean-ferry",
+          "supports": "历史渡口的现代区域定位，不作礼坛定点"
+        }
+      ],
+      "review": {
+        "by": "编审复核",
+        "on": "2026-12-05",
+        "finding": "会面主干由清、朝鲜两部官修记录互证；不互推私人动机"
+      }
+    },
+    "sohyeon-hostage": {
+      "subject": "sohyeon",
+      "status": "approved",
+      "year": 1637,
+      "time": {
+        "calendar": "朝鲜农历",
+        "label": "仁祖十五年二月初八北行，不是到达日"
+      },
+      "place": "shenyang",
+      "text": "昭显世子曾随仁祖出城赴三田渡；农历二月初八有随清军北行的记录，其后在盛京（沈阳）为质。",
+      "evidence": [
+        {
+          "source": "injo-meeting",
+          "supports": "世子参与会面"
+        },
+        {
+          "source": "injo-departure",
+          "supports": "随清军北行日期"
+        },
+        {
+          "source": "sohyeon-diary",
+          "supports": "其后的沈阳馆居留，不支持精确馆址"
+        }
+      ],
+      "review": {
+        "by": "编审复核",
+        "on": "2026-12-05",
+        "finding": "朝鲜编年与史料解题分辨启程与居留"
+      }
+    }
+  }
+}
