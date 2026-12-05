@@ -31,6 +31,30 @@
     if(key===undefined)return 'neutral';
     requireValue(STYLES.has(key),path,'颜色须为 water、amber 或 neutral');return key;
   }
+  function ms(v,fallback,min,max,path){
+    if(v===undefined)return fallback;
+    requireValue(Number.isInteger(v)&&v>=min&&v<=max,path,'须为 '+min+'–'+max+' 毫秒的整数');
+    return v;
+  }
+  function easing(v,fallback,path){
+    if(v===undefined)return fallback;
+    requireValue(['linear','ease-out','ease-in-out'].includes(v),path,'须为 linear、ease-out 或 ease-in-out');
+    return v;
+  }
+  function cameraMotion(v,path){
+    if(v===undefined)return undefined;
+    fields(v,['durationMs','easing'],path);
+    return {durationMs:ms(v.durationMs,750,0,4000,path+'.durationMs'),
+      easing:easing(v.easing,'ease-in-out',path+'.easing')};
+  }
+  function routeMotion(v,path){
+    fields(v,['effect','delayMs','durationMs','easing'],path);
+    requireValue(['draw','travel','static'].includes(v.effect),path+'.effect','须为 draw、travel 或 static');
+    if(v.effect==='static')requireValue(v.durationMs===undefined&&v.easing===undefined,path,'static 不使用 durationMs 或 easing');
+    return {effect:v.effect,delayMs:ms(v.delayMs,0,0,3000,path+'.delayMs'),
+      durationMs:v.effect==='static'?0:ms(v.durationMs,1100,100,5000,path+'.durationMs'),
+      easing:easing(v.easing,v.effect==='travel'?'linear':'ease-out',path+'.easing')};
+  }
   function compile(input){
     const root=fields(input,['schemaVersion','title','places','people','scenes'],'脚本');
     requireValue(root.schemaVersion===1,'schemaVersion','仅支持版本 1');
@@ -55,7 +79,7 @@
       const sceneId=id(row.id,k+'.id');
       requireValue(!sceneIds.has(sceneId),k+'.id','重复 ID '+sceneId);
       sceneIds.add(sceneId);
-      const camera=fields(row.camera,['mode','at','zoom'],k+'.camera');
+      const camera=fields(row.camera,['mode','at','zoom','motion'],k+'.camera');
       requireValue(['focus','overview','theater'].includes(camera.mode),k+'.camera.mode','须为 focus、overview 或 theater');
       const center=ref(places,camera.at,k+'.camera.at');
       const zoom=camera.zoom===undefined?5:camera.zoom;
@@ -65,11 +89,12 @@
       const visible=new Set(scenePlaces);
       const shown=scenePlaces.map((v,j)=>({...ref(places,v,k+'.places['+j+']')}));
       const routes=list(row.routes??[],0,8,k+'.routes').map((r,j)=>{
-        const rkey=k+'.routes['+j+']';fields(r,['label','via','style'],rkey);
+        const rkey=k+'.routes['+j+']';fields(r,['label','via','style','motion'],rkey);
         const nodes=list(r.via,2,24,rkey+'.via');
         requireValue(nodes.every(v=>visible.has(v)),rkey+'.via','路线节点须同时列入本幕 places');
         requireValue(new Set(nodes).size>=2&&nodes.every((v,l)=>l===0||v!==nodes[l-1]),rkey+'.via','路线节点不能连续重复');
         return {label:string(r.label,48,rkey+'.label'),side:style(r.style,rkey+'.style'),certainty:'导入脚本的示意连线，非核定历史路线',
+          ...(r.motion===undefined?{}:{motion:routeMotion(r.motion,rkey+'.motion')}),
           points:nodes.map(n=>{const p=ref(places,n,rkey+'.via');return [p.lon,p.lat];})};
       });
       const present=new Set();
@@ -88,7 +113,7 @@
       const summary=string(row.summary,350,k+'.summary');
       return {id:sceneId,title:string(row.title,80,k+'.title'),date:string(row.date,48,k+'.date'),
         summary,narration:row.narration===undefined?summary:string(row.narration,4000,k+'.narration'),
-        center:[center.lon,center.lat],zoom,cameraMode:camera.mode,places:shown,routes,sources:[],
+        center:[center.lon,center.lat],zoom,cameraMode:camera.mode,cameraMotion:cameraMotion(camera.motion,k+'.camera.motion'),places:shown,routes,sources:[],
         ...(row.focusPerson!==undefined?{focalPerson:row.focusPerson}:{})};
     });
     return {title,scenes,people:[...people.values()],authoringDraft:true,coverageNote:'本地脚本预演。日期、点位与路线均由脚本提供，未接入历史证据发布。'};

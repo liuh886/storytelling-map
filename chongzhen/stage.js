@@ -83,7 +83,8 @@
   let index=0, selected=null, following=null, mapMode='loading', exploring=false, theater=false;
   let T=null, renderer=null, camera=null, world=null, mesh=null, mapOverlays=null, dem=null;
   let markerEntries=[], routeObjects=[], hasRendered=false;
-  let trajectoryAge=0;
+  let trajectoryAge=0, cameraTween=null;
+  const {ease,routeFrame}=window.StoryMapStage;
   let dirty=true;
   const frames=window.StoryMapStage.createFrameScheduler(requestAnimationFrame.bind(window),renderFrame);
   function invalidate(){dirty=true;frames.request();}
@@ -249,7 +250,7 @@
     const fit=Math.max(WIDTH*h/w,DEPTH);
     return mapMode==='flat' ? fit/(.82*.87) : fit/(2*Math.tan(43*Math.PI/360)*.85)+30;
   }
-  function setCamera({snap=false,keepOrbit=false,overview=false,wide=false,refreshMarkers=true}={}) {
+  function setCamera({snap=false,keepOrbit=false,overview=false,wide=false,refreshMarkers=true,motion}={}) {
     const person=byId.get(following);
     const beat=exactBeat(person);
     const frame=sceneFrame(overview);
@@ -266,7 +267,9 @@
     $('overview').setAttribute('aria-pressed',String(overview));
     $('theaterCaption').hidden=!wide;
     if(changed&&refreshMarkers) drawMarkers();
-    if(snap||reduced)state={...target};
+    cameraTween=null;
+    if(snap||reduced||motion?.durationMs===0)state={...target};
+    else if(motion)cameraTween={...motion,from:{...state},age:0};
     exploring=overview||wide;
     updateFollowHUD();
     invalidate();
@@ -334,8 +337,8 @@
     renderPeople();
     renderDetails();
     setCamera({snap:!hasRendered,wide:!following&&(isProgram?s.cameraMode==='theater':!isPreview&&(index===0||index===scenes.length-1)),
-      overview:!following&&isProgram&&s.cameraMode==='overview',refreshMarkers:false});
-    trajectoryAge=reduced?99999:0;
+      overview:!following&&isProgram&&s.cameraMode==='overview',refreshMarkers:false,motion:following?undefined:s.cameraMotion});
+    trajectoryAge=0;
     rebuildSceneOverlays();
     drawMarkers();
   }
@@ -569,6 +572,9 @@
     if(mapMode==='three') drawThreeOverlay(areas,routes);
     if(mapMode==='flat') drawFlatOverlay(areas,routes);
   }
+  function motionFor(route,index){
+    return route.motion||{effect:'draw',delayMs:index*75,durationMs:1100,easing:'ease-out'};
+  }
   function routeSamples(route) {
     const points=routePoints(route).map(p=>xz(p[0],p[1]));
     const sampled=[];
@@ -614,19 +620,20 @@
       });
       const item=new T.Mesh(geom,mat);item.renderOrder=1;mapOverlays.add(item);
     }
-    for (const r of routes) {
+    for (const [i,r] of routes.entries()) {
       const sampled=routeSamples(r);
+      const motion=motionFor(r,i), curve=new T.CatmullRomCurve3(sampled);
       const side=color(r.side);
-      const stroke=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(sampled),Math.min(sampled.length*2,700),.17,6,false),
-        new T.MeshBasicMaterial({color:side,transparent:true,opacity:.86,depthWrite:false}));
-      const glow=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(sampled),Math.min(sampled.length*2,700),.32,6,false),new T.MeshBasicMaterial({color:side,transparent:true,opacity:.26,depthWrite:false}));
+      const stroke=new T.Mesh(new T.TubeGeometry(curve,Math.min(sampled.length*2,700),.17,6,false),
+        new T.MeshBasicMaterial({color:side,transparent:true,opacity:motion.effect==='travel'?.42:.86,depthWrite:false}));
+      const glow=new T.Mesh(new T.TubeGeometry(curve,Math.min(sampled.length*2,700),.32,6,false),new T.MeshBasicMaterial({color:side,transparent:true,opacity:.26,depthWrite:false}));
       const head=new T.Mesh(new T.SphereGeometry(.70,10,10),new T.MeshBasicMaterial({color:side,transparent:true,opacity:.94}));
       const ring=new T.Mesh(new T.RingGeometry(.75,1.12,30),new T.MeshBasicMaterial({color:side,transparent:true,opacity:.43,side:T.DoubleSide,depthWrite:false}));
       ring.rotation.x=-Math.PI/2;
       head.position.copy(sampled[0]);
       const initial=stroke.geometry.index.count;
       for (const item of [glow,stroke,ring,head]) {item.renderOrder=3;mapOverlays.add(item);}
-      routeObjects.push({stroke,glow,head,ring,sampled,drawTotal:initial});
+      routeObjects.push({stroke,glow,head,ring,curve,motion,drawTotal:initial});
     }
   }
   function drawFlatOverlay(realms,routes) {
@@ -641,12 +648,16 @@
       defs.append(gradient);
       parent.append(svg('circle',{cx:u*RASTER,cy:v*RASTER,r:(realm.radius||10)*3,fill:'url(#glow'+i+')'}));
     }
-    for(const r of routes){
+    for(const [i,r] of routes.entries()){
       const path=routePoints(r).map((p,i)=>{const [u,v]=coords(...p);return(i?'L':'M')+(u*RASTER).toFixed(1)+' '+(v*RASTER).toFixed(1);}).join(' ');
       const item=svg('path',{d:path,fill:'none',stroke:color(r.side),'stroke-width':'2.2','stroke-linecap':'round','stroke-linejoin':'round'});
       parent.append(item);
       const length=item.getTotalLength();item.style.strokeDasharray=String(length);
-      routeObjects.push({item,length});
+      const motion=motionFor(r,i);
+      if(motion.effect==='travel')item.setAttribute('stroke-opacity','.48');
+      const head=svg('circle',{r:'3.5',fill:color(r.side),stroke:'#faf2d4','stroke-width':'1.2',visibility:'hidden','pointer-events':'none'});
+      parent.append(head);
+      routeObjects.push({item,length,head,motion});
     }
   }
 
@@ -720,13 +731,22 @@
     resizeMap();
     hasRendered=true;
     let transitioning=false;
-    for(const k of ['x','z','bearing','tilt','d']){
+    if(cameraTween){
+      cameraTween.age+=dt;
+      const f=Math.min(1,cameraTween.age/cameraTween.durationMs);
+      const progress=ease(f,cameraTween.easing);
+      for(const k of ['x','z','bearing','tilt','d'])state[k]=mix(cameraTween.from[k],target[k],progress);
+      if(f===1)cameraTween=null;
+      transitioning=true;
+    }else for(const k of ['x','z','bearing','tilt','d']){
       const diff=target[k]-state[k];
       if(Math.abs(diff)>.001){
         state[k]+=diff*(reduced||pointers.size?1:(1-Math.exp(-dt/113)));transitioning=true;
-      }else state[k]=target[k];
+      }else if(state[k]!==target[k]){
+        state[k]=target[k];transitioning=true;
+      }
     }
-    const routeAnimation=trajectoryAge<1700&&routeObjects.length>0;
+    const routeAnimation=!reduced&&routeObjects.some(r=>routeFrame(r.motion,trajectoryAge,false).active);
     if(routeAnimation)trajectoryAge+=dt;
     if(!dirty&&!transitioning&&!routeAnimation)return false;
     dirty=false;
@@ -737,19 +757,18 @@
       camera.position.set(state.x+Math.sin(state.bearing)*orbit,look+state.d*Math.sin(state.tilt)+2,state.z+Math.cos(state.bearing)*orbit);
       camera.lookAt(state.x,look,state.z);
       camera.updateMatrixWorld();
-      for (let i=0;i<routeObjects.length;i++){
-        const r=routeObjects[i];
-        const f=reduced?1:clamp((trajectoryAge-i*75)/1100,0,1);
-        const eased=1-(1-f)**3;
+      for (const r of routeObjects){
+        const f=routeFrame(r.motion,trajectoryAge,reduced);
         const stride=36;
-        const n=Math.min(r.drawTotal,Math.ceil(r.drawTotal*eased/stride)*stride);
+        const n=Math.min(r.drawTotal,Math.ceil(r.drawTotal*f.line/stride)*stride);
         r.stroke.geometry.setDrawRange(0,n);
-        r.glow.geometry.setDrawRange(0,Math.min(r.drawTotal,n+stride*2));
-        r.head.position.copy(r.sampled[Math.floor(eased*(r.sampled.length-1))]);
-        r.head.visible=eased>0;
-        r.ring.position.copy(r.head.position);
-        r.ring.scale.setScalar(1+Math.max(0,1.0-f)*1.3);
-        r.ring.visible=eased>0;
+        r.glow.geometry.setDrawRange(0,n===0?0:Math.min(r.drawTotal,n+stride*2));
+        r.head.visible=r.ring.visible=f.head!==null;
+        if(f.head!==null){
+          r.curve.getPointAt(f.head,r.head.position);
+          r.ring.position.copy(r.head.position);
+          r.ring.scale.setScalar(1+(1-f.head)*1.3);
+        }
       }
       renderer.render(world,camera);
     } else if(mapMode==='flat'&&temp.w&&temp.h) {
@@ -757,16 +776,23 @@
       temp.fx=WIDTH*f/RASTER;temp.fz=DEPTH*f/RASTER;
       temp.tx=temp.w/2-(state.x+WIDTH/2)*f;temp.ty=temp.h/2-(state.z+DEPTH/2)*f;
       $('flatSurface').style.transform='translate('+temp.tx+'px,'+temp.ty+'px) scale('+temp.fx+','+temp.fz+')';
-      for(let i=0;i<routeObjects.length;i++){
-        const r=routeObjects[i], f=reduced?1:clamp((trajectoryAge-i*75)/1100,0,1);
-        r.item.style.strokeDashoffset=String(r.length*(1-f)**3);
+      for(const r of routeObjects){
+        const f=routeFrame(r.motion,trajectoryAge,reduced);
+        r.item.style.strokeDashoffset=String(r.length*(1-f.line));
+        r.head.setAttribute('visibility',f.head===null?'hidden':'visible');
+        if(f.head!==null){
+          const p=r.item.getPointAtLength(r.length*f.head);
+          r.head.setAttribute('cx',p.x);
+          r.head.setAttribute('cy',p.y);
+        }
       }
     }
     document.querySelector('.north').style.setProperty('--compass-angle',String(mapMode==='three'?state.bearing*180/Math.PI:0)+'deg');
     positionMarkers();
-    return transitioning||(trajectoryAge<1700&&routeObjects.length>0);
+    return transitioning||routeAnimation;
   }
   function markExploring(){
+    if(cameraTween){cameraTween=null;target={...state};}
     if(theater){
       theater=false;
       $('theaterView').setAttribute('aria-pressed','false');
@@ -777,7 +803,7 @@
     $('overview').setAttribute('aria-pressed','false');
     if(!exploring){exploring=true;updateFollowHUD();}
   }
-  function changeZoom(factor) {target.d=clamp(target.d*factor,30,Math.max(270,theaterDistance()));markExploring();invalidate();}
+  function changeZoom(factor) {markExploring();target.d=clamp(target.d*factor,30,Math.max(270,theaterDistance()));invalidate();}
   function handleWheel(e) {
     e.preventDefault();
     const delta=e.deltaY*(e.deltaMode===1?14:(e.deltaMode===2?220:1));
