@@ -1,5 +1,5 @@
 /* Copy only the public player, local-only authoring tools, and required assets. */
-const {mkdirSync,cpSync,rmSync,readFileSync,writeFileSync}=require('node:fs');
+const {mkdirSync,rmSync,readFileSync,writeFileSync,mkdtempSync,existsSync,renameSync}=require('node:fs');
 const {dirname,join}=require('node:path');
 const {createHash}=require('node:crypto');
 const root=join(__dirname,'..'),dist=join(root,'dist');
@@ -9,11 +9,24 @@ const assets=[
  'program.html','program-editor.js','program-example.json','authoring.html','authoring.css','authoring.js',
  'assets/elevation.png','assets/relief.jpg','evidence/generated-scenes.js'].map(p=>'chongzhen/'+p)
 ];
-rmSync(dist,{recursive:true,force:true});
-const sha256={};
-for(const p of assets){
- const out=join(dist,p);mkdirSync(dirname(out),{recursive:true});cpSync(join(root,p),out);
- sha256[p]=createHash('sha256').update(readFileSync(out)).digest('hex');
+const version='1.0.0';
+const files=assets.map(name=>[name,readFileSync(join(root,name))]);
+const scratch=mkdtempSync(join(root,'.release-stage-'));
+const next=join(scratch,'next'),previous=join(scratch,'previous');
+try{
+ const sha256={};
+ for(const [name,bytes] of files){
+  const out=join(next,name);mkdirSync(dirname(out),{recursive:true});writeFileSync(out,bytes);
+  sha256[name]=createHash('sha256').update(bytes).digest('hex');
+ }
+ writeFileSync(join(next,'release.json'),JSON.stringify({version,entry:'chongzhen/',sha256},null,2)+'\n');
+ if(existsSync(dist))renameSync(dist,previous);
+ try{renameSync(next,dist);}
+ catch(err){if(existsSync(previous))renameSync(previous,dist);throw err;}
+}catch(err){
+ // If a rare swap + restore both fail, preserve the recovery directory.
+ if(existsSync(previous)&&!existsSync(dist)){console.error('Previous release preserved:',previous);throw err;}
+ rmSync(scratch,{recursive:true,force:true});throw err;
 }
-writeFileSync(join(dist,'release.json'),JSON.stringify({version:'1.0.0',entry:'chongzhen/',sha256},null,2)+'\n');
+rmSync(scratch,{recursive:true,force:true});
 console.log('Built '+assets.length+' public files and release.json');
