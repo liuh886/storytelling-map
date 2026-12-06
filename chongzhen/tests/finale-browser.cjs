@@ -40,7 +40,17 @@ const {chromium}=require('playwright');
     assert.ok(await p.locator('#personDetail').isHidden());
     assert.ok(await p.locator('#evidenceCards [data-claim="beijing-shun"]').evaluate(el=>el.hidden));
     if(process.env.SHOTS)await p.screenshot({path:process.env.SHOTS+'/'+kind+'-before.png'});
-    if(kind==='desktop')await p.evaluate(()=>document.getElementById('zoomIn').click());
+    if(kind==='desktop'){
+     const btn=p.locator('#replayMoment');
+     assert.equal(await btn.textContent(),'暂停变化');
+     await btn.evaluate(node=>node.click());
+     assert.equal(await btn.textContent(),'继续变化');
+     await p.evaluate(()=>document.getElementById('zoomIn').click());
+     await advance(45);
+     assert.equal(await phase(),'before','pause survives zoom and elapsed time');
+     assert.equal(await advance(5),0,'paused event stops scheduling frames');
+     await btn.evaluate(node=>node.click());
+    }
     await advance(28);
    }else{
     await advance(4);

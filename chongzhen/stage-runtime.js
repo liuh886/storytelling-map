@@ -33,12 +33,16 @@
   function createMoment(changeAtMs,reduced) {
     return {remaining:changeAtMs&&!reduced?changeAtMs:0,paused:false};
   }
+  function toggleMoment(state,changeAtMs,reduced) {
+    if(reduced)return state;
+    return state.remaining===0?createMoment(changeAtMs,false):{...state,paused:!state.paused};
+  }
   function stepMoment(state,dt,surface) {
     if(state.remaining===0)return state;
     if(surface==='unavailable')return createMoment(0,true);
     if(state.paused||(surface!=='three'&&surface!=='flat'))return state;
     return {...state,remaining:Math.max(0,state.remaining-dt)};
   }
-  if(typeof module==='object'&&module.exports)module.exports={createFrameScheduler,ease,routeFrame,createMoment,stepMoment};
-  else host.StoryMapStage={createFrameScheduler,ease,routeFrame,createMoment,stepMoment};
+  if(typeof module==='object'&&module.exports)module.exports={createFrameScheduler,ease,routeFrame,createMoment,stepMoment,toggleMoment};
+  else host.StoryMapStage={createFrameScheduler,ease,routeFrame,createMoment,stepMoment,toggleMoment};
 })(globalThis);

@@ -84,7 +84,7 @@
   let T=null, renderer=null, camera=null, world=null, mesh=null, mapOverlays=null, dem=null;
   let markerEntries=[], routeObjects=[], hasRendered=false;
   let trajectoryAge=0, cameraTween=null;
-  const {ease,routeFrame,createMoment,stepMoment}=window.StoryMapStage;
+  const {ease,routeFrame,createMoment,stepMoment,toggleMoment}=window.StoryMapStage;
   let momentState=createMoment(0,reduced);
   const momentChanged=()=>momentState.remaining===0;
   let dirty=true;
@@ -271,7 +271,7 @@
     if(changed&&refreshMarkers) drawMarkers();
     cameraTween=null;
     if(snap||reduced||motion?.durationMs===0)state={...target};
-    else if(motion)cameraTween={...motion,from:{...state},age:0};
+    else if(motion&&Object.keys(target).some(k=>state[k]!==target[k]))cameraTween={...motion,from:{...state},age:0};
     exploring=overview||wide;
     updateFollowHUD();
     invalidate();
@@ -318,11 +318,16 @@
     card.open=true;
     card.querySelector('summary').focus();
   }
+  function paintMomentControl(){
+    const control=$('replayMoment');
+    control.hidden=!scenes[index].moment||reduced||mapMode==='unavailable';
+    control.textContent=momentChanged()?'重播变化':momentState.paused?'继续变化':'暂停变化';
+  }
   function paintMoment(pulse=false){
     const moment=scenes[index].moment;
     const card=$('momentCaption');
     card.hidden=!moment;
-    $('replayMoment').hidden=!moment||reduced||mapMode==='unavailable';
+    paintMomentControl();
     const before=Boolean(moment&&!momentChanged());
     document.body.classList.toggle('moment-before',before);
     $('narrationPanel').hidden=before;
@@ -796,14 +801,17 @@
     if(wasBefore&&momentChanged()){paintMoment(mapMode!=='unavailable');dirty=true;}
     const momentRunning=!momentChanged()&&!momentState.paused&&['three','flat'].includes(mapMode);
     if(!dirty&&!transitioning&&!routeAnimation)return momentRunning;
+    const needsPlacement=dirty||transitioning;
     dirty=false;
     if(mapMode==='three'&&temp.w&&temp.h){
-      const look=elevation(state.x,state.z)*.36;
-      world.fog.density=Math.min(.0017,.35/state.d);
-      const orbit=state.d*Math.cos(state.tilt);
-      camera.position.set(state.x+Math.sin(state.bearing)*orbit,look+state.d*Math.sin(state.tilt)+2,state.z+Math.cos(state.bearing)*orbit);
-      camera.lookAt(state.x,look,state.z);
-      camera.updateMatrixWorld();
+      if(needsPlacement){
+        const look=elevation(state.x,state.z)*.36;
+        world.fog.density=Math.min(.0017,.35/state.d);
+        const orbit=state.d*Math.cos(state.tilt);
+        camera.position.set(state.x+Math.sin(state.bearing)*orbit,look+state.d*Math.sin(state.tilt)+2,state.z+Math.cos(state.bearing)*orbit);
+        camera.lookAt(state.x,look,state.z);
+        camera.updateMatrixWorld();
+      }
       for (const r of routeObjects){
         const f=routeFrame(r.motion,trajectoryAge,reduced);
         const stride=36;
@@ -819,10 +827,12 @@
       }
       renderer.render(world,camera);
     } else if(mapMode==='flat'&&temp.w&&temp.h) {
-      const f=temp.h/(state.d*.82);
-      temp.fx=WIDTH*f/RASTER;temp.fz=DEPTH*f/RASTER;
-      temp.tx=temp.w/2-(state.x+WIDTH/2)*f;temp.ty=temp.h/2-(state.z+DEPTH/2)*f;
-      $('flatSurface').style.transform='translate('+temp.tx+'px,'+temp.ty+'px) scale('+temp.fx+','+temp.fz+')';
+      if(needsPlacement){
+        const f=temp.h/(state.d*.82);
+        temp.fx=WIDTH*f/RASTER;temp.fz=DEPTH*f/RASTER;
+        temp.tx=temp.w/2-(state.x+WIDTH/2)*f;temp.ty=temp.h/2-(state.z+DEPTH/2)*f;
+        $('flatSurface').style.transform='translate('+temp.tx+'px,'+temp.ty+'px) scale('+temp.fx+','+temp.fz+')';
+      }
       for(const r of routeObjects){
         const f=routeFrame(r.motion,trajectoryAge,reduced);
         r.item.style.strokeDashoffset=String(r.length*(1-f.line));
@@ -834,8 +844,10 @@
         }
       }
     }
-    document.querySelector('.north').style.setProperty('--compass-angle',String(mapMode==='three'?state.bearing*180/Math.PI:0)+'deg');
-    positionMarkers();
+    if(needsPlacement){
+      document.querySelector('.north').style.setProperty('--compass-angle',String(mapMode==='three'?state.bearing*180/Math.PI:0)+'deg');
+      positionMarkers();
+    }
     return transitioning||routeAnimation||momentRunning;
   }
   function markExploring(){
@@ -907,7 +919,14 @@
   $('zoomIn').addEventListener('click',()=>changeZoom(.78));
   $('zoomOut').addEventListener('click',()=>changeZoom(1.28));
   $('resetView').addEventListener('click',()=>setCamera());
-  $('replayMoment').addEventListener('click',resetMoment);
+  $('replayMoment').addEventListener('click',()=>{
+    const moment=scenes[index].moment;
+    if(!moment||reduced||mapMode==='unavailable')return;
+    const replay=momentChanged();
+    momentState=toggleMoment(momentState,moment.changeAtMs,reduced);
+    if(replay){paintMoment();invalidate();}
+    else{paintMomentControl();frames.request();}
+  });
   $('overview').addEventListener('click',()=>setCamera({overview:true}));
   $('theaterView').addEventListener('click',()=>setCamera({wide:!theater}));
   function immersive(){
