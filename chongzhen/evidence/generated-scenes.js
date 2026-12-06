@@ -140,7 +140,22 @@ window.STORYMAP_EVIDENCE = {
         "url": "https://www.dpm.org.cn/lemmas/243081.html",
         "locator": "西安建号与进入北京段"
       }
-    ]
+    ],
+    "moment": {
+      "claimId": "beijing-shun",
+      "changeAtMs": 1600,
+      "before": {
+        "side": "ming",
+        "label": "明·北京",
+        "caption": "京师尚在明廷",
+        "summary": "易手前：北京仍是明京师。大顺已在西安建号，南京仍是明留都。"
+      },
+      "after": {
+        "side": "shun",
+        "label": "大顺·北京",
+        "caption": "北京易手 · 明 → 大顺"
+      }
+    }
   },
   "s10": {
     "sceneId": "s10",

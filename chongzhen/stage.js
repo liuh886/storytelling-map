@@ -83,7 +83,7 @@
   let index=0, selected=null, following=null, mapMode='loading', exploring=false, theater=false;
   let T=null, renderer=null, camera=null, world=null, mesh=null, mapOverlays=null, dem=null;
   let markerEntries=[], routeObjects=[], hasRendered=false;
-  let trajectoryAge=0, cameraTween=null;
+  let trajectoryAge=0, cameraTween=null, momentAge=0, momentChanged=true;
   const {ease,routeFrame}=window.StoryMapStage;
   let dirty=true;
   const frames=window.StoryMapStage.createFrameScheduler(requestAnimationFrame.bind(window),renderFrame);
@@ -316,6 +316,43 @@
     card.open=true;
     card.querySelector('summary').focus();
   }
+  function paintMoment(pulse=false){
+    const moment=scenes[index].moment;
+    const card=$('momentCaption');
+    card.hidden=!moment;
+    $('replayMoment').hidden=!moment||reduced;
+    const before=Boolean(moment&&!momentChanged);
+    document.body.classList.toggle('moment-before',before);
+    $('narrationPanel').hidden=before;
+    if(before)$('narrationPanel').open=false;
+    if(!moment){delete viewport.dataset.momentPhase;return;}
+    $('sceneSummary').textContent=before?moment.before.summary:scenes[index].summary;
+    const step=momentChanged?moment.after:moment.before;
+    card.textContent=step.caption;
+    card.style.setProperty('--moment-side',color(step.side));
+    viewport.dataset.momentPhase=momentChanged?'after':'before';
+    const evidence=Array.from($('evidenceCards').children).find(c=>c.dataset.claim===moment.claimId);
+    if(evidence){
+      evidence.hidden=!momentChanged;
+      if(!momentChanged)evidence.open=false;
+    }
+    const entry=markerEntries.find(m=>m.node.dataset.evidenceMarker===moment.claimId);
+    if(entry){paintMomentPin(entry.node,step,pulse);entry.width=0;}
+  }
+  function paintMomentPin(node,step,pulse){
+    node.textContent=step.label;
+    node.style.setProperty('--side',color(step.side));
+    node.classList.add('moment-pin');
+    node.classList.toggle('moment-pulse',pulse);
+    node.title=momentChanged?'查看这个城市状态的史料':'京师易手前的状态';
+    node.setAttribute('aria-disabled',String(!momentChanged));
+  }
+  function resetMoment(){
+    momentAge=0;
+    momentChanged=reduced||!scenes[index].moment;
+    paintMoment();
+    invalidate();
+  }
   function setScene(i) {
     if (!Number.isInteger(i)||i<0||i>=scenes.length) return;
     index=i;
@@ -339,6 +376,7 @@
     setCamera({snap:!hasRendered,wide:!following&&(isProgram?s.cameraMode==='theater':!isPreview&&(index===0||index===scenes.length-1)),
       overview:!following&&isProgram&&s.cameraMode==='overview',refreshMarkers:false,motion:following?undefined:s.cameraMotion});
     trajectoryAge=0;
+    resetMoment();
     rebuildSceneOverlays();
     drawMarkers();
   }
@@ -520,10 +558,14 @@
     }
     for (const realm of realms) {
       if(realm.kind==='city'){
-        const mark=button('marker place evidence-pin hub',realm.name,()=>openEvidence(realm.claimId));
+        const change=s.moment?.claimId===realm.claimId?s.moment:null;
+        const mark=button('marker place evidence-pin hub',realm.name,()=>{
+          if(!change||momentChanged)openEvidence(realm.claimId);
+        });
         mark.style.setProperty('--side',color(realm.side));
         mark.dataset.evidenceMarker=realm.claimId;
         mark.title='查看这个城市状态的史料';
+        if(change)paintMomentPin(mark,momentChanged?change.after:change.before,false);
         addMarker(mark,'hub',realm.lon,realm.lat);
       }else if(!theater){
         const mark=el('span','marker realm',realm.name);
@@ -748,7 +790,12 @@
     }
     const routeAnimation=!reduced&&routeObjects.some(r=>routeFrame(r.motion,trajectoryAge,false).active);
     if(routeAnimation)trajectoryAge+=dt;
-    if(!dirty&&!transitioning&&!routeAnimation)return false;
+    const momentRunning=!momentChanged&&['three','flat'].includes(mapMode);
+    if(momentRunning){
+      momentAge+=dt;
+      if(momentAge>=scenes[index].moment.changeAtMs){momentChanged=true;paintMoment(true);dirty=true;}
+    }
+    if(!dirty&&!transitioning&&!routeAnimation)return momentRunning;
     dirty=false;
     if(mapMode==='three'&&temp.w&&temp.h){
       const look=elevation(state.x,state.z)*.36;
@@ -789,7 +836,7 @@
     }
     document.querySelector('.north').style.setProperty('--compass-angle',String(mapMode==='three'?state.bearing*180/Math.PI:0)+'deg');
     positionMarkers();
-    return transitioning||routeAnimation;
+    return transitioning||routeAnimation||(momentRunning&&!momentChanged);
   }
   function markExploring(){
     if(cameraTween){cameraTween=null;target={...state};}
@@ -860,6 +907,7 @@
   $('zoomIn').addEventListener('click',()=>changeZoom(.78));
   $('zoomOut').addEventListener('click',()=>changeZoom(1.28));
   $('resetView').addEventListener('click',()=>setCamera());
+  $('replayMoment').addEventListener('click',resetMoment);
   $('overview').addEventListener('click',()=>setCamera({overview:true}));
   $('theaterView').addEventListener('click',()=>setCamera({wide:!theater}));
   function immersive(){

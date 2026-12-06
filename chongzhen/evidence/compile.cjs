@@ -61,7 +61,19 @@ function compile(catalog,program,{bounds}) {
       hubs.push({kind:'city',name:binding.label,side:binding.side,lon,lat,claimId:binding.claim});
     }
   }
-  return {sceneId:program.sceneId,year:program.year,places,beats,cards,hubs,sources:[...allSources.values()]};
+  let moment;
+  if(program.moment!==undefined){
+    const {claim,changeAtMs,before,after}=program.moment;
+    const hub=hubs.find(h=>h.claimId===claim);
+    assert.ok(hub,'moment must cite a reviewed city marker in this scene');
+    assert.ok(Number.isInteger(changeAtMs)&&changeAtMs>=500&&changeAtMs<=4000,'invalid moment timing');
+    assert.ok(['ming','jin','qing','shun','joseon'].includes(before?.side)&&before.side!==hub.side,'invalid prior city state');
+    const short=value=>typeof value==='string'&&value.trim()&&value.length<=36;
+    assert.ok(short(before.label)&&short(before.caption)&&short(after?.caption)&&
+      typeof before.summary==='string'&&before.summary.trim()&&before.summary.length<=150,'invalid moment captions or summary');
+    moment={claimId:claim,changeAtMs,before,after:{side:hub.side,label:hub.name,caption:after.caption}};
+  }
+  return {sceneId:program.sceneId,year:program.year,places,beats,cards,hubs,sources:[...allSources.values()],...(moment?{moment}:{})};
 }
 
 function compileAll(catalog,programs,terrain){

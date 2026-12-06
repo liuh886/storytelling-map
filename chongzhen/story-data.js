@@ -53,7 +53,7 @@
     });
     const refs=[...new Map([...(program?.sources||[]),...sources].map(d=>[d.url,d])).values()];
     return {id,title,year,date,center:pt(center),zoom,summary,narration,places:mapPlaces,sources:refs,
-      ...(program?{evidenceCards:program.cards}:{}),...more,
+      ...(program?{evidenceCards:program.cards,moment:program.moment}:{}),...more,
       ...(program?.hubs.length?{realms:program.hubs}:{})};
   };
   const scenes=[
