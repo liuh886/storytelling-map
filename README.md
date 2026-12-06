@@ -1,51 +1,22 @@
-# 会讲故事的地图 · Storytelling Map
+# 会讲故事的地图 · 崇祯篇
 
-把文本 / 故事中的地理要素抽取出来，转成一张可交互的近 3D 地图，并让地图本身按幕、按场讲故事。
+用可交互的东亚沙盘讲述崇祯从登基到北京易手的 20 幕。像放幻灯片一样手动翻幕；也可停在任一幕，拖动地图、点人物或跟随皇太极视角。
 
-它不是静态插图，不是几张配图拼贴，也不是可以自由飞行的游戏地图。故事在地图上演，地图就是舞台。
+**首发范围**：20 幕、45 位支线人物、东亚实景地形、可暂停重播的终幕。四幕有逐条史料卡片；其余幕有各幕来源，不标成已经逐点查证。现代地形和水系仅作地理参照，示意不等于精确疆界或行进路线。
 
-## 当前开发：崇祯篇（1627–1644）
+**创作实验室**：讲稿工作台与场景脚本仍可从播放器页尾进入。它们只在浏览器内预演；不上传讲稿或录音，不承诺语音自动切幕，也不自动审核史料。
 
-崇祯篇是一个新的讲述入口，不替换下方的第一幕原型。它面向讲故事的人：像放 PPT 一样手动翻幕；停在某一幕时，可以转动真实地形沙盘，点开人物并跟随其视角。点「讲述提示与史料」可以展开原创建议讲稿与来源。
+- [进入沙盘](chongzhen/index.html) · [来源说明](chongzhen/SOURCES.md)
+- [项目交接](docs/HANDOVER.md) · [可编程地图说明](docs/PROGRAMMABLE_MAP.md)
+- [首轮优化报告](docs/THREE_PASS_REVIEW.md) · [早期原型，仅保留在源码](act-1/index.html)
 
-人物面板可选「皇太极视角」：仍在同一幕，切换为跟随皇太极并聚焦其关系网；退出不换幕。皇太极已有卡片，复用其与旧人物的记录，另新增 15 张卡片，合计 45 位支线人物。
+## 构建与本地验收
 
-- [崇祯篇入口](chongzhen/index.html) · [讲稿工作台](chongzhen/authoring.html)
-- [产品需求与验收](docs/CHONGZHEN_PRD.md) · [史料说明](chongzhen/SOURCES.md)
-- [朝廷与人物证据](chongzhen/evidence/court.md) · [历史地理证据](chongzhen/evidence/geography.md)
+```sh
+node --test chongzhen/tests/*.test.cjs
+node chongzhen/evidence/compile.cjs --check
+node scripts/build-release.cjs
+python3 -m http.server 8000 --directory dist
+```
 
-**本地试讲：** 在仓库根目录运行 `python3 -m http.server 8000`，用浏览器打开 `http://localhost:8000/chongzhen/`。用左右方向键翻幕；用鼠标、触控或按钮调整地图。点击人物可跨幕跟随，若本幕没有可靠位置，地图不沿用以前或未来的位置。
-
-地形与水系是现代物理参照；历史势力和路线按史料能支持的精度示意，不是精确历史国界或路线重建。讲稿工作台基于内置明清资料识别，可人工核对分幕。录音仅作本地参考，不自动上传、转写或驱动演出。
-
-**检查：** `node chongzhen/tests/story-contract.cjs` 与 `node chongzhen/tests/authoring.test.cjs` 可直接运行。可选浏览器检查需要 Playwright 和 Chromium；服务器启动后执行 `node chongzhen/tests/browser-smoke.cjs`。
-
-## 第一个故事
-
-建州女真 / 努尔哈赤崛起，到清军入关，整条线对照明朝的衰落来讲。
-
-- 第一幕《赫图阿拉到萨尔浒》已完成：六场，萨尔浒六步，15 位支线人物，收在 1627 年崇祯登基。
-- 第二幕已定方向、未开工：1628–1630 年崇祯与袁崇焕，皇太极三步作终点，1636 年 4 月沈阳改国号收尾。
-
-## 产品原则
-
-- 按幕 / 按场组织，镜头、版图、人物都随场次推进。
-- 时间非匀速，由戏剧性决定流速，关键战役放慢、拆步细讲。
-- 五档景别有语义：全景讲疆域与大势，中 / 远景讲城池攻防与军队运动，近景讲阵形与兵种，特写讲细节。
-- 每场先介绍主人公，再进入战场。
-- 主线走镜头，支线人物只在地图上放标记，不抢主镜头。
-- 真实地形是硬要求：SRTM DEM + OpenStreetMap，不用程序生成的假山。
-
-## 仓库结构
-
-- `act-1/index.html` — 第一幕的完整可运行版（Three.js 真 3D，真实 DEM + OSM 地形，单文件，本地直接打开即可）。
-- `docs/HANDOVER.md` — 交接文档，本地 Agent 的唯一交接依据，包含第一幕状态、技术路线、第二幕计划和未验证项。
-
-## 数据来源
-
-- 地形：SRTM DEM（Terrain Tiles / OpenDEM 同源数据）
-- 底图：© OpenStreetMap contributors
-
-## 状态
-
-第一幕当前为真实地形版（v5）。WebGL 实际画面、拖拽、滚轮、点人物四项尚未实测，待用户上手验证后再决定下一步。
+打开 http://localhost:8000/。发布产物只包含播放器、创作实验室和两者依赖；早期原型、测试、资料整理文档不随站发布。 `release.json` 提供版本及逐文件校验值。浏览器回归需要 Playwright 和 Chromium。
