@@ -90,7 +90,7 @@ const {chromium}=require('playwright');
    await p.close();
   }
   const broken=await b.newPage({viewport:{width:800,height:710}});
-  await broken.route(/\/assets\/(elevation\.png|relief\.jpg)$/,request=>request.abort());
+  await broken.route(/\/assets\/(elevation\.(?:png|webp)|relief\.jpg)$/,request=>request.abort());
   const errors=[];broken.on('pageerror',e=>errors.push(e.message));
   await broken.goto(root+'/chongzhen/');
   await broken.waitForFunction(()=>document.getElementById('mapViewport').dataset.mapMode==='unavailable');

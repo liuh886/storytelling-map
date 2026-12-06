@@ -226,7 +226,7 @@ async function check(b,root,shots=''){
  await assertWide(f,data.scenes[0].id);
  await f.locator('#nextScene').click();
  assert.equal(await f.locator('#sceneTitle').innerText(),data.scenes[1].title);
- assert.ok(!(await f.evaluate(()=>performance.getEntriesByType('resource').some(r=>r.name.endsWith('/assets/elevation.png')))),'2D cold startup must not download the 3D heightmap');
+ assert.ok(!(await f.evaluate(()=>performance.getEntriesByType('resource').some(r=>r.name.match(/\/assets\/elevation\.(?:png|webp)$/)))),'2D cold startup must not download the 3D heightmap');
  const motion=await b.newContext({viewport:{width:1100,height:800},reducedMotion:'no-preference'});
  const a=await motion.newPage();
  a.on('pageerror',e=>errors.push(e.message));
