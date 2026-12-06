@@ -31,15 +31,15 @@ const sample=require('../program-example.json');
     await p.evaluate(()=>{
      window.stepMotion(65);
      if(document.getElementById('mapViewport').dataset.mapMode==='three'){
-      const ranges=[],camera=[];
+      const ranges=[];let camera;
       const proto=THREE.BufferGeometry.prototype,range=proto.setDrawRange;
       proto.setDrawRange=function(...args){if(this.type==='TubeGeometry')ranges.push(args[1]);return range.apply(this,args);};
       const lens=THREE.PerspectiveCamera.prototype,look=lens.lookAt;
-      lens.lookAt=function(x,y,z){if(typeof x==='number')camera.push([x,z]);return look.apply(this,arguments);};
+      lens.lookAt=function(x,y,z){if(typeof x==='number')camera=[x,z];return look.apply(this,arguments);};
       window.motionSample=(n)=>{
-       ranges.length=camera.length=0;
+       ranges.length=0;
        const pending=window.stepMotion(n);
-       return {ranges:ranges.slice(-4),camera:camera.at(-1),pending};
+       return {ranges:ranges.slice(-4),camera,pending};
       };
      }else{
       window.motionSample=(n)=>{
