@@ -43,7 +43,8 @@ const {chromium}=require('playwright');
     if(kind==='desktop'){
      const btn=p.locator('#replayMoment');
      assert.equal(await btn.textContent(),'暂停变化');
-     await btn.evaluate(node=>node.click());
+     await btn.evaluate(node=>node.focus());
+     await p.keyboard.press('Space');
      assert.equal(await btn.textContent(),'继续变化');
      await p.evaluate(()=>document.getElementById('zoomIn').click());
      await advance(45);
@@ -88,5 +89,24 @@ const {chromium}=require('playwright');
    console.log('PASS finale:',kind);
    await p.close();
   }
+  const broken=await b.newPage({viewport:{width:800,height:710}});
+  await broken.route(/\/assets\/(elevation\.png|relief\.jpg)$/,request=>request.abort());
+  const errors=[];broken.on('pageerror',e=>errors.push(e.message));
+  await broken.goto(root+'/chongzhen/');
+  await broken.waitForFunction(()=>document.getElementById('mapViewport').dataset.mapMode==='unavailable');
+  await broken.locator('#timeline [data-index="19"]').evaluate(el=>el.click());
+  await broken.waitForFunction(()=>document.getElementById('mapViewport').dataset.momentPhase==='after');
+  assert.match(await broken.locator('#sceneSummary').textContent(),/北京失守/);
+  assert.ok(await broken.locator('#replayMoment').isHidden());
+  await broken.locator('#evidencePanel > summary').click();
+  const source=broken.locator('[data-claim="beijing-shun"] > summary');
+  assert.ok(await source.isVisible());
+  await source.click();
+  assert.ok(await broken.locator('[data-claim="beijing-shun"][open] a').count());
+  await broken.locator('#prevScene').click();
+  assert.notEqual(await broken.locator('#mapViewport').getAttribute('data-scene-id'),'s19');
+  assert.deepEqual(errors,[]);
+  await broken.close();
+  console.log('PASS finale: terrain unavailable; story, evidence and navigation remain usable.');
  }finally{await b.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
