@@ -129,7 +129,8 @@
       if (!window.THREE) throw new Error('地图渲染组件未载入');
       T=window.THREE;
       renderer=new T.WebGLRenderer({alpha:true,antialias:true,powerPreference:'high-performance'});
-      const [heightmap, tile]=await Promise.all([loadImage('assets/elevation.png'),loadImage('assets/relief.jpg')]);
+      const heights=loadImage('assets/elevation.webp').catch(()=>loadImage('assets/elevation.png'));
+      const [heightmap, tile]=await Promise.all([heights,loadImage('assets/relief.jpg')]);
       const canvas=document.createElement('canvas');canvas.width=heightmap.width;canvas.height=heightmap.height;
       const ctx=canvas.getContext('2d',{willReadFrequently:true});
       ctx.drawImage(heightmap,0,0);
@@ -373,6 +374,7 @@
     sourceLinks($('sceneSources'),s.sources);
     renderEvidenceCards(s.evidenceCards);
     $('narrationPanel').open=false;
+    $('openingTip').hidden=isPreview||index!==0;
     $('prevScene').disabled=index===0;
     $('nextScene').disabled=index===scenes.length-1;
     if(!following) selected=byId.has(s.focalPerson)?s.focalPerson:(protagonist?.id||null);

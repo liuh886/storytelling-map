@@ -29,7 +29,7 @@ const {chromium}=require('playwright');
   const url=new URL('/chongzhen/',process.env.BASE_URL||'http://127.0.0.1:8000').href;
   await p.goto(url,{waitUntil:'domcontentloaded'});
   await p.waitForFunction(()=>__stagePerf.firstRender!==null,{},{timeout:25000});
-  const cold=await p.evaluate(()=>({firstWebGLRenderMs:Math.round(__stagePerf.firstRender),terrainBytes:performance.getEntriesByType('resource').filter(r=>/\/assets\/(?:elevation\.png|relief\.jpg)$/.test(r.name)).reduce((n,r)=>n+r.encodedBodySize,0)}));
+  const cold=await p.evaluate(()=>({firstWebGLRenderMs:Math.round(__stagePerf.firstRender),terrainBytes:performance.getEntriesByType('resource').filter(r=>/\/assets\/(?:elevation\.(?:png|webp)|relief\.jpg)$/.test(r.name)).reduce((n,r)=>n+r.encodedBodySize,0)}));
   await p.locator('#timeline [data-index="3"]').click();
   await p.locator('#hongtaijiLens').click();
   await p.waitForTimeout(500);

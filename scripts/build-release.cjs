@@ -7,9 +7,9 @@ const assets=[
  'index.html','act-1/assets/three.min.js',
  ...['index.html','style.css','stage.js','stage-runtime.js','story-data.js','program-contract.js',
  'program.html','program-editor.js','program-example.json','authoring.html','authoring.css','authoring.js',
- 'assets/elevation.png','assets/relief.jpg','evidence/generated-scenes.js'].map(p=>'chongzhen/'+p)
+ 'assets/elevation.webp','assets/elevation.png','assets/relief.jpg','evidence/generated-scenes.js'].map(p=>'chongzhen/'+p)
 ];
-const version='1.0.0';
+const version='1.0.1-rc.1';
 const files=assets.map(name=>[name,readFileSync(join(root,name))]);
 const scratch=mkdtempSync(join(root,'.release-stage-'));
 const next=join(scratch,'next'),previous=join(scratch,'previous');
