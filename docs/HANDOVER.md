@@ -151,8 +151,38 @@
 3. **再开第二幕。** 先与用户定场次拆分与己巳之变的分步方案，复用第一幕的数据模型与组件（主人公介绍卡、景别、非匀速时间轴、版图生长、支线人物层），地理范围沿用当前 DEM 覆盖，北京方向如需出图再评估扩图。
 4. **后续幕次**按同一模式推进至 1644 年入关，锦州 / 松锦之战（1641—1642）与山海关（1644）届时再细定，不要提前写进前两幕。
 
+## 2026-12-10 并入沿海经济地图
+
+中国沿海城市地图（54 城，经济 / 人口 / 语言三层，125 个大事记，111 位有名人物）由独立页面并入本仓库，与第一幕平行，不属于幕次叙事。原 space（`zhong-guo-yan-hai-cheng-shi-di-tu`）保持在线不动。
+
+文件清单（本次新增 / 改动）：
+
+- 新增 `index.html` — 仓库根目录入口，只做平行链接。
+- 新增 `coastal-cities/index.html` — 沿海地图页面，由原版复制，仅改 4 处引用路径（`coast.geojson` 走同目录，三个框架文件走 `../shared/`）；其余内容与原版逐行一致。
+- 新增 `coastal-cities/coast.geojson` — 54 城几何数据，沿海地图专属。
+- 新增 `shared/hatch-maps.js`（MapLibre GL JS 5.24.1）、`shared/hatch-maps.css`、`shared/map_helpers.js`（mountMap / mountChoropleth 等通用挂载函数）— 三者均不含具体城市数据，是以后各地图共用的底层。
+- 更新 `README.md`（第二张地图、仓库结构、共享底层、数据来源、状态）。
+- 本文件（HANDOVER）增加本节并更新资产清单。
+
+共享与未共享：
+
+- 已共享：MapLibre 框架与 map_helpers 通用函数，`coastal-cities/index.html` 引用 `shared/` 版本；后续新地图若用同一栈，直接引用 `shared/`。
+- 未共享：第一幕的 Three.js 栈（`act-1/assets/three.min.js` 及 DEM / OSM 底图）与之不同，这次一个字没动，不并入 `shared/`。
+- 不共享：沿海地图页面本身（含 54 城数据与交互逻辑）与 `coast.geojson`，留在 `coastal-cities/` 内。
+
+本地验证（2026-12-10，推送前）：
+
+- 本地 HTTP 服务上，根入口、沿海页、`coast.geojson`、三个共享文件、第一幕页面及 three.min.js 全部返回 200。
+- `hatch-maps.js`、`map_helpers.js` 及沿海页内联脚本（88,708 字符）均通过 Node 语法检查；经服务取回的 `coast.geojson` 解析出 54 个要素；沿海页内无残留 `assets/` 引用。
+- `act-1/` 全部文件推送前后 SHA-256 一致；space 原文件未改动。
+
+未验证项（与第一幕同类，待用户上手确认）：
+
+- 沿海地图在真实浏览器里的实际渲染画面、经济 / 人口指标切换、点城市弹出面板。
+
 ## 资产清单
 
 - 第一幕源码与资产：`~/workspace/ts-spaces/di-yi-mu-he-tu-a-la-dao-sa-er-hu/`（`index.html`、`space.json`、`assets/`、`audits/`）
+- 沿海地图源码与资产：`~/workspace/ts-spaces/zhong-guo-yan-hai-cheng-shi-di-tu/`（`index.html`、`assets/`、`audits/`）；仓库内副本见上节，space 原文件未改动
 - 本交接文档：项目名「会讲故事的地图」以本文档为准，后续所有幕次、文档与代码仓库统一使用此名。
 - 数据来源（产物内已标注）：SRTM DEM（Terrain Tiles / OpenDEM 同源）、© OpenStreetMap contributors。
