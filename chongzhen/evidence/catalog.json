@@ -1,0 +1,550 @@
+{
+  "schemaVersion": 1,
+  "sources": {
+    "injo-fort": {
+      "title": "《仁祖实录》·南汉山城",
+      "url": "https://sillok.history.go.kr/id/kpa_11501001_001",
+      "kind": "官修编年史",
+      "locator": "卷34，仁祖15年正月初一，记山城内情形",
+      "checkedOn": "2026-12-05",
+      "workGroup": "joseon-annals"
+    },
+    "injo-meeting": {
+      "title": "《仁祖实录》·三田渡会面",
+      "url": "https://sillok.history.go.kr/id/kpa_11501030_002",
+      "kind": "官修编年史",
+      "locator": "卷34，仁祖15年正月三十，第二条",
+      "checkedOn": "2026-12-05",
+      "workGroup": "joseon-annals"
+    },
+    "injo-departure": {
+      "title": "《仁祖实录》·世子随清军北行",
+      "url": "https://sillok.history.go.kr/id/kpa_11502008_001",
+      "kind": "官修编年史",
+      "locator": "卷34，仁祖15年二月初八，第一条",
+      "checkedOn": "2026-12-05",
+      "workGroup": "joseon-annals"
+    },
+    "korean-ferry": {
+      "title": "韩国国史编纂委员会·三田渡区域",
+      "url": "https://contents.history.go.kr/mobile/tg/view.do?ganada=&levelId=tg_003_2580&pageUnit=10&subjectCode=tg_ty_100&tabId=02",
+      "kind": "机构历史地理条目",
+      "locator": "三田渡条目，汉江南岸今松坡区",
+      "checkedOn": "2026-12-05",
+      "workGroup": "korean-historical-geography"
+    },
+    "sohyeon-diary": {
+      "title": "韩国学中央研究院·《沈阳日记》",
+      "url": "https://encykorea.aks.ac.kr/Article/E0033853",
+      "kind": "史料解题",
+      "locator": "说明世子在沈阳馆期间的记录",
+      "checkedOn": "2026-12-05",
+      "workGroup": "diary-editorial-guide"
+    },
+    "qing-meeting": {
+      "title": "《清太宗实录》·三田渡会面",
+      "url": "https://www.shidianguji.com/zh/book/LS0027/chapter/1kenrk529ujob",
+      "kind": "官修编年史",
+      "locator": "卷33，崇德二年正月庚午",
+      "checkedOn": "2026-12-05",
+      "workGroup": "qing-annals"
+    },
+    "kong-geng-museum": {
+      "title": "中国国家博物馆 · 孔有德、耿仲明禀帖",
+      "url": "https://www.chnmuseum.cn/zp/zpml/201812/t20181218_24788.shtml",
+      "kind": "馆藏原件与解题",
+      "locator": "天聪七年五月二十四日禀帖及馆方释读",
+      "workGroup": "kong-geng-petition",
+      "checkedOn": "2026-12-05"
+    },
+    "qing-1633": {
+      "title": "《清太宗实录》卷十四",
+      "url": "https://www.shidianguji.com/zh/book/LS0027/chapter/1kenrj31h1q92",
+      "kind": "官修编年史",
+      "locator": "天聪七年五月至七月条",
+      "workGroup": "qing-annals",
+      "checkedOn": "2026-12-05"
+    },
+    "voc-diary-liaoluo": {
+      "title": "《热兰遮城日志》·料罗湾条目索引",
+      "url": "https://tucheng.kenlab.org/en/history/tayouan-38/",
+      "kind": "日志校订版索引",
+      "locator": "第一册（2024版），10月22日条，页230–232",
+      "workGroup": "voc-diary",
+      "checkedOn": "2026-12-05"
+    },
+    "voc-archive-edition": {
+      "title": "中研院台史所 ·《热兰遮城日志》校订",
+      "url": "https://archives.ith.sinica.edu.tw/news_con_en.php?no=242",
+      "kind": "机构档案说明",
+      "locator": "校订版与档案渊源；不是独立战事见证",
+      "workGroup": "voc-diary",
+      "checkedOn": "2026-12-05"
+    },
+    "taiwan-trade-1633": {
+      "title": "Itinerario · 大员港与十七世纪东亚海商",
+      "url": "https://www.cambridge.org/core/journals/itinerario/article/between-segregation-and-permeability-the-vocs-spatial-dilemma-in-zeelandia-facing-external-actors-and-intervening-groups-16241662/0CD6E67357FA73487FCD7A938C30ADE9",
+      "kind": "同行评审研究",
+      "locator": "荷方与郑芝龙的冲突及大员据点段落",
+      "workGroup": "zeelandia-study",
+      "checkedOn": "2026-12-05"
+    },
+    "ming-annals-24": {
+      "title": "《明史》卷二十四·庄烈帝纪",
+      "url": "https://zh.wikisource.org/wiki/明史/卷24",
+      "kind": "官修本纪",
+      "locator": "崇祯十五年松锦与十七年京师诸条",
+      "workGroup": "mingshi",
+      "checkedOn": "2026-12-05"
+    },
+    "qing-songshan-report": {
+      "title": "《清太宗实录》·松山奏报",
+      "url": "https://sillok.history.go.kr/mc/id/qsilok_003_0590_0010_0020_0070_0010",
+      "kind": "官修编年史",
+      "locator": "卷五十九；二月二十一为奏报条，并非城陷日",
+      "workGroup": "qing-annals",
+      "checkedOn": "2026-12-05"
+    },
+    "qing-jinzhou": {
+      "title": "《清太宗实录》卷五十九·锦州",
+      "url": "https://www.shidianguji.com/book/LS0027/chapter/1kenrlc7xr21y",
+      "kind": "官修编年史",
+      "locator": "崇德七年三月锦州相关条",
+      "workGroup": "qing-annals",
+      "checkedOn": "2026-12-05"
+    },
+    "palace-songjin": {
+      "title": "故宫博物院 · 松锦大战",
+      "url": "https://www.dpm.org.cn/lemmas/241599.html",
+      "kind": "机构研究条目",
+      "locator": "松山、锦州相继失守",
+      "workGroup": "palace-songjin",
+      "checkedOn": "2026-12-05"
+    },
+    "palace-nanjing": {
+      "title": "故宫博物院 · 南明弘光政权及其覆灭",
+      "url": "https://www.dpm.org.cn/court/event/159031.html",
+      "kind": "机构历史条目",
+      "locator": "开头：三月十九京师失陷；南京当时尚未获知",
+      "workGroup": "palace-hongguang",
+      "checkedOn": "2026-12-05"
+    },
+    "palace-li": {
+      "title": "故宫博物院 · 李自成",
+      "url": "https://www.dpm.org.cn/lemmas/243081.html",
+      "kind": "机构历史条目",
+      "locator": "西安建号与进入北京段",
+      "workGroup": "palace-li",
+      "checkedOn": "2026-12-05"
+    }
+  },
+  "places": {
+    "namhansanseong": {
+      "label": "南汉山城",
+      "lon": 127.181,
+      "lat": 37.476,
+      "precision": "site",
+      "limit": "城址范围，不是个人的精确站位"
+    },
+    "samjeondo": {
+      "label": "三田渡一带",
+      "lon": 127.1,
+      "lat": 37.51,
+      "precision": "area",
+      "limit": "今首尔松坡区一带示意，不是礼坛或碑址坐标"
+    },
+    "shenyang": {
+      "label": "盛京（沈阳）",
+      "lon": 123.451,
+      "lat": 41.796,
+      "precision": "city",
+      "limit": "盛京城市锚点，不是沈阳馆址"
+    },
+    "dengzhou": {
+      "label": "登州（今蓬莱）",
+      "lon": 120.756,
+      "lat": 37.817,
+      "precision": "city",
+      "limit": "为出海事件的城市锚点，不是登船点、登陆点或航线"
+    },
+    "xiamen": {
+      "label": "厦门一带",
+      "lon": 118.08,
+      "lat": 24.46,
+      "precision": "area",
+      "limit": "广域冲突背景，不是料罗湾交战点"
+    },
+    "liaoluo": {
+      "label": "料罗湾一带",
+      "lon": 118.42,
+      "lat": 24.4,
+      "precision": "area",
+      "limit": "金门南侧海湾的区域锚点，不定位船只"
+    },
+    "dayuan": {
+      "label": "大员（今台南安平一带）",
+      "lon": 120.16,
+      "lat": 23.0,
+      "precision": "area",
+      "limit": "荷方据点地理参照，不是此次交战点"
+    },
+    "songshan": {
+      "label": "松山一带",
+      "lon": 121.11,
+      "lat": 41.01,
+      "precision": "area",
+      "limit": "辽西战区的区域锚点，不是被俘现场坐标"
+    },
+    "jinzhou": {
+      "label": "锦州",
+      "lon": 121.126,
+      "lat": 41.112,
+      "precision": "city",
+      "limit": "城址区域，不是出降位置或围攻范围"
+    },
+    "beijing": {
+      "label": "北京",
+      "lon": 116.391,
+      "lat": 39.917,
+      "precision": "city",
+      "limit": "城级政权标识，不是城门或全国边界"
+    },
+    "xian": {
+      "label": "西安",
+      "lon": 108.943,
+      "lat": 34.261,
+      "precision": "city",
+      "limit": "建号城市，不推断国界或迁都日期"
+    },
+    "nanjing": {
+      "label": "南京",
+      "lon": 118.791,
+      "lat": 32.058,
+      "precision": "city",
+      "limit": "留都城市，仅表示此时仍属明朝"
+    }
+  },
+  "claims": {
+    "injo-siege": {
+      "subject": "injo",
+      "status": "approved",
+      "year": 1637,
+      "time": {
+        "calendar": "朝鲜农历",
+        "label": "仁祖十五年正月、出城前"
+      },
+      "place": "namhansanseong",
+      "text": "清军入境后，仁祖先退守南汉山城。1637年农历正月三十，他与世子出城，在三田渡会见皇太极。",
+      "evidence": [
+        {
+          "source": "injo-fort",
+          "supports": "仁祖当时在南汉山城"
+        },
+        {
+          "source": "injo-meeting",
+          "supports": "出城及随后会面的时序"
+        }
+      ],
+      "review": {
+        "by": "编审复核",
+        "on": "2026-12-05",
+        "finding": "同一史书前后相互定位，不算两个独立出处"
+      }
+    },
+    "hongtaiji-meeting": {
+      "subject": "hongtaiji",
+      "status": "approved",
+      "year": 1637,
+      "time": {
+        "calendar": "朝鲜农历",
+        "label": "仁祖十五年正月三十"
+      },
+      "place": "samjeondo",
+      "text": "1637年农历正月三十，仁祖与世子出南汉山城。皇太极在三田渡会见他们，清与朝鲜的关系随之改写。",
+      "evidence": [
+        {
+          "source": "injo-meeting",
+          "supports": "三田渡会面与当日人物"
+        },
+        {
+          "source": "qing-meeting",
+          "supports": "另一方官修实录记会面地、仁祖及王世子"
+        },
+        {
+          "source": "korean-ferry",
+          "supports": "历史渡口的现代区域定位，不作礼坛定点"
+        }
+      ],
+      "review": {
+        "by": "编审复核",
+        "on": "2026-12-05",
+        "finding": "会面主干由清、朝鲜两部官修记录互证；不互推私人动机"
+      }
+    },
+    "sohyeon-hostage": {
+      "subject": "sohyeon",
+      "status": "approved",
+      "year": 1637,
+      "time": {
+        "calendar": "朝鲜农历",
+        "label": "仁祖十五年二月初八北行，不是到达日"
+      },
+      "place": "shenyang",
+      "text": "昭显世子曾随仁祖出城赴三田渡；农历二月初八有随清军北行的记录，其后在盛京（沈阳）为质。",
+      "evidence": [
+        {
+          "source": "injo-meeting",
+          "supports": "世子参与会面"
+        },
+        {
+          "source": "injo-departure",
+          "supports": "随清军北行日期"
+        },
+        {
+          "source": "sohyeon-diary",
+          "supports": "其后的沈阳馆居留，不支持精确馆址"
+        }
+      ],
+      "review": {
+        "by": "编审复核",
+        "on": "2026-12-05",
+        "finding": "朝鲜编年与史料解题分辨启程与居留"
+      }
+    },
+    "dengzhou-departure": {
+      "subject": "dengzhou",
+      "status": "approved",
+      "year": 1633,
+      "title": "登州出海，归后金在后",
+      "time": {
+        "calendar": "原史料农历",
+        "label": "崇祯六年（天聪七年），先出海、后归附"
+      },
+      "place": "dengzhou",
+      "text": "登州受围后，孔有德、耿仲明部离开登州出海，随后归附后金。登州只标出发城市，不画未经确认的船迹和登陆点。",
+      "evidence": [
+        {
+          "source": "kong-geng-museum",
+          "supports": "原件记双方联系，馆方解题补充登州出海经过"
+        },
+        {
+          "source": "qing-1633",
+          "supports": "清廷记录归附过程；不支持地图上精确航路"
+        }
+      ],
+      "review": {
+        "by": "编审复核",
+        "on": "2026-12-05",
+        "finding": "分开出海与归附，不把登州当成归附时的个人所在。"
+      }
+    },
+    "xiamen-dispute": {
+      "subject": "xiamen",
+      "status": "approved",
+      "year": 1633,
+      "title": "厦门沿海的贸易冲突",
+      "time": {
+        "calendar": "公历",
+        "label": "1633年，料罗湾交战的前情"
+      },
+      "place": "xiamen",
+      "text": "荷兰东印度公司曾在厦门一带施压，试图争取贸易条件。厦门是冲突背景；同年后来记录的海上交锋，地点在金门南侧料罗湾。",
+      "evidence": [
+        {
+          "source": "taiwan-trade-1633",
+          "supports": "交代厦门一带的冲突和贸易背景"
+        }
+      ],
+      "review": {
+        "by": "编审复核",
+        "on": "2026-12-05",
+        "finding": "单一研究出处仅用于背景定位，不添加精确路径。"
+      }
+    },
+    "liaoluo-encounter": {
+      "subject": "liaoluo",
+      "status": "approved",
+      "year": 1633,
+      "title": "金门南侧的料罗湾交战",
+      "time": {
+        "calendar": "公历",
+        "label": "1633年10月22日（按日志校订版条目）"
+      },
+      "place": "liaoluo",
+      "text": "郑芝龙所部与荷兰东印度公司船队在料罗湾交战。只标海湾，不重建船队位置或航迹。",
+      "evidence": [
+        {
+          "source": "voc-diary-liaoluo",
+          "supports": "索引列日期及日志对应页码"
+        },
+        {
+          "source": "voc-archive-edition",
+          "supports": "说明校订出处，不算另一份独立战事见证"
+        }
+      ],
+      "review": {
+        "by": "编审复核",
+        "on": "2026-12-05",
+        "finding": "版本与索引属于同一材料链，日期按校订版条目。"
+      }
+    },
+    "dayuan-base": {
+      "subject": "dayuan",
+      "status": "approved",
+      "year": 1633,
+      "title": "大员是荷方据点，不是交战地",
+      "time": {
+        "calendar": "公历",
+        "label": "1633年背景，同幕不等于同地"
+      },
+      "place": "dayuan",
+      "text": "大员（今台南安平一带）是荷兰东印度公司在海峡对岸的据点；它不是这次料罗湾交战的地点。",
+      "evidence": [
+        {
+          "source": "taiwan-trade-1633",
+          "supports": "支持大员的据点及海贸功能"
+        }
+      ],
+      "review": {
+        "by": "编审复核",
+        "on": "2026-12-05",
+        "finding": "点只代表据点区域，不给整座岛着色。"
+      }
+    },
+    "hong-songshan": {
+      "subject": "hong",
+      "status": "approved",
+      "year": 1642,
+      "title": "松山先陷，洪承畴被俘",
+      "time": {
+        "calendar": "明、清农历",
+        "label": "1642年春，松山先陷"
+      },
+      "place": "songshan",
+      "text": "洪承畴此前率明军援锦，后被困松山。松山失守后被俘；这一定位不提前显示他后来在盛京的处境。",
+      "evidence": [
+        {
+          "source": "ming-annals-24",
+          "supports": "本纪记松山失守与洪承畴被俘"
+        },
+        {
+          "source": "qing-songshan-report",
+          "supports": "从另方记战况；奏报时间不能当作陷城日期"
+        }
+      ],
+      "review": {
+        "by": "编审复核",
+        "on": "2026-12-05",
+        "finding": "两方记录支持主干，仅定位松山区域；不细定公历日。"
+      }
+    },
+    "zu-jinzhou": {
+      "subject": "zu",
+      "status": "approved",
+      "year": 1642,
+      "title": "锦州随后出降，祖大寿在锦州",
+      "time": {
+        "calendar": "明、清农历",
+        "label": "1642年春，晚于松山失守"
+      },
+      "place": "jinzhou",
+      "text": "祖大寿此前守锦州，松山失守后援绝，随后在锦州率部出降。不把两地事件画成同一时间。",
+      "evidence": [
+        {
+          "source": "ming-annals-24",
+          "supports": "本纪把锦州出降另列于松山之后"
+        },
+        {
+          "source": "qing-jinzhou",
+          "supports": "清方记录锦州出降"
+        },
+        {
+          "source": "palace-songjin",
+          "supports": "机构综述区分松山与锦州两阶段"
+        }
+      ],
+      "review": {
+        "by": "编审复核",
+        "on": "2026-12-05",
+        "finding": "城市锚点，停止从共用战区推断人物同时同地。"
+      }
+    },
+    "beijing-shun": {
+      "subject": "beijing",
+      "status": "approved",
+      "year": 1644,
+      "title": "北京：京师失陷后由大顺接管",
+      "time": {
+        "calendar": "明代农历",
+        "label": "崇祯十七年三月十八夜至十九日；显示易手后的状态"
+      },
+      "place": "beijing",
+      "text": "北京在这段时间先后失去外城、内城。终幕在京师失陷后显示大顺接管；不提前显示清军入城，也不把京师易手当作全国同时改朝换代。",
+      "evidence": [
+        {
+          "source": "ming-annals-24",
+          "supports": "本纪区分外城与内城先后失守"
+        },
+        {
+          "source": "palace-nanjing",
+          "supports": "南京当时尚未获知北京失陷"
+        }
+      ],
+      "review": {
+        "by": "编审复核",
+        "on": "2026-12-05",
+        "finding": "只作京师城市标识；本幕不裁定各家公历换算差别。"
+      }
+    },
+    "xian-founded": {
+      "subject": "xian",
+      "status": "approved",
+      "year": 1644,
+      "title": "西安：大顺在较早阶段建号",
+      "time": {
+        "calendar": "明代农历",
+        "label": "崇祯十七年正月；终幕延续此前状态"
+      },
+      "place": "xian",
+      "text": "大顺已在西安建号，终幕保留此为既有状态，不把建号误写成北京易手当日新发生的事件。",
+      "evidence": [
+        {
+          "source": "palace-li",
+          "supports": "支持西安建立大顺政权"
+        },
+        {
+          "source": "ming-annals-24",
+          "supports": "记此前取得西安的时间脉络"
+        }
+      ],
+      "review": {
+        "by": "编审复核",
+        "on": "2026-12-05",
+        "finding": "建号晚于取得城市，并且早于北京失陷。"
+      }
+    },
+    "nanjing-ming": {
+      "subject": "nanjing",
+      "status": "approved",
+      "year": 1644,
+      "title": "南京：北京失陷之际仍是明留都",
+      "time": {
+        "calendar": "明代农历",
+        "label": "崇祯十七年三月十九日局势；弘光在之后"
+      },
+      "place": "nanjing",
+      "text": "北京失陷时，南京仍是明朝留都，故宫的历史条目记述南京当时尚未获知北京已失。不提前标「弘光」或「南明」。",
+      "evidence": [
+        {
+          "source": "palace-nanjing",
+          "supports": "区分京师失陷时留都状态与稍后弘光政权的建立"
+        }
+      ],
+      "review": {
+        "by": "编审复核",
+        "on": "2026-12-05",
+        "finding": "按机构历史条目限定城市状态，不外推晚明江南控制线。"
+      }
+    }
+  }
+}

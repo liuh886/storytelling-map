@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "sceneId": "s19",
+  "year": 1644,
+  "contextPlaces": [
+    "beijing",
+    "xian",
+    "nanjing"
+  ],
+  "moment": {
+    "claim": "beijing-shun",
+    "changeAtMs": 1600,
+    "before": {
+      "side": "ming",
+      "label": "明·北京",
+      "caption": "京师尚在明廷",
+      "summary": "易手前：北京仍是明京师。大顺已在西安建号，南京仍是明留都。"
+    },
+    "after": {"caption": "北京易手 · 明 → 大顺"}
+  },
+  "beats": [
+    {
+      "claim": "beijing-shun",
+      "phase": "京师易手后",
+      "view": "hub",
+      "side": "shun",
+      "label": "大顺·北京"
+    },
+    {
+      "claim": "xian-founded",
+      "phase": "此前已建号",
+      "view": "hub",
+      "side": "shun",
+      "label": "大顺·西安"
+    },
+    {
+      "claim": "nanjing-ming",
+      "phase": "终幕当时",
+      "view": "hub",
+      "side": "ming",
+      "label": "明·南京留都"
+    }
+  ]
+}
