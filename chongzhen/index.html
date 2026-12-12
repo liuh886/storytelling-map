@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101918">
+  <meta name="theme-color" content="#f5efdf">
   <title>会讲故事的地图 · 崇祯十七年</title>
   <link rel="stylesheet" href="style.css">
   <script defer src="../act-1/assets/three.min.js"></script>
@@ -14,11 +14,33 @@
   <script defer src="stage.js"></script>
 </head>
 <body>
+  <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="atlas-symbols">
+    <defs>
+      <symbol id="cloud-scroll" viewBox="0 0 252 175" fill="none" stroke="currentColor">
+        <path d="M-8 155h121c12 0 18-6 18-12h57c21 0 23-26 5-28-10-1-14 6-13 11 2 8 13 6 11 0M-8 141h74c21 0 26-23 10-27s-19 16-9 15c5 0 6-5 3-7M-5 107h45c-11-30 37-40 39-12 1 16-24 17-23 2 1-7 10-8 13-1"/>
+        <path d="M-10 147h74c22 0 28-13 27-24 29 0 39-33 19-48-15-12-35 0-27 16 5 10 18 6 17-2 0-3-6-6-8-2M-4 113h55c-12-16-1-29 10-29M-7 103h40c-7-21 22-39 42-25 8-21 48-19 54 13 10-5 22-4 25 8 3 13-16 17-16 6 0-4 5-6 8-3"/>
+        <path d="M-5 56h42c16 0 16 14 7 14-7 0-5-7-1-5M-4 51h26c-11-20 8-37 27-27 12-19 50-15 50 14 0 16-24 23-28 7-2-11 13-17 16-7 1 3-2 7-6 4M-3 30h14M-8 127h37m-22 6h48m50-82h44m-44-7h12m-10 93h45m-42-5h58m31 19h33m-16-6h24"/>
+        <path d="M29 51c-9-12 3-32 21-20 12-19 43-15 43 8M63 58h33m-29-4h8M-4 119h38m58 12c19-1 32-8 36-21 8 19 37 10 32-13M113 125h47c16 0 19-9 19-17 0-7-11-8-11-2 0 4 4 4 5 2m-13 33h29c21 0 20-29 4-31m-87 39h16"/>
+      </symbol>
+      <symbol id="corner" viewBox="0 0 50 50" fill="none" stroke="currentColor">
+        <path d="M1 50V1H50M6 30V6H30M6 15H15V6M11 11h8v8h-8z"/>
+      </symbol>
+      <symbol id="compass" viewBox="-38 -38 76 76">
+        <g fill="none" stroke="currentColor">
+          <circle r="26"/><circle r="22" stroke-dasharray=".8 3.04" stroke-width="3"/>
+          <path d="M0-35V35M-35 0H35M-20-20L20 20M-20 20L20-20" stroke-width=".7"/>
+          <path d="M0-30 5-5 30 0 5 5 0 30-5 5-30 0-5-5Z" fill="#233738"/>
+        </g>
+        <path d="M0-30V0L-5-5Z M0 0 30 0 5-5Z M0 0 5 5 0 30Z M0 0-5 5-30 0Z" fill="currentColor"/>
+        <circle r="3" fill="#b84931" stroke="currentColor"/>
+      </symbol>
+    </defs>
+  </svg>
   <div class="app">
     <header class="masthead">
-      <div class="brand"><span class="sigil" aria-hidden="true">史</span><div><p>历 史 沙 盘</p><strong>会讲故事的地图</strong></div></div>
+      <div class="brand"><span class="sigil" aria-hidden="true">史</span><div><p>历史沙盘</p><strong>会讲故事的地图</strong></div></div>
       <div class="doc-title" id="docTitle">崇祯十七年</div>
-      <nav aria-label="演示设置"><button type="button" id="presentMode" aria-pressed="false" title="切换沉浸模式（F）" aria-label="沉浸模式"><span aria-hidden="true">⛶</span><span class="wide"> 沉浸</span></button></nav>
+      <nav aria-label="演示设置"><button type="button" id="presentMode" aria-pressed="false" title="切换沉浸模式（F）" aria-label="沉浸模式"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9V4h5M16 4h5v5M21 15v5h-5M8 20H3v-5"/></svg><span class="wide">沉浸</span></button></nav>
     </header>
     <main class="layout">
       <div class="primary">
@@ -30,7 +52,14 @@
             </div>
             <div id="markers" class="markers" aria-label="本幕人物与地名"></div>
           </div>
-          <div class="map-vignette" aria-hidden="true"></div>
+          <div class="map-vignette" aria-hidden="true">
+            <svg class="cloud left"><use href="#cloud-scroll"/></svg>
+            <svg class="cloud right"><use href="#cloud-scroll"/></svg>
+            <svg class="corner nw"><use href="#corner"/></svg>
+            <svg class="corner ne"><use href="#corner"/></svg>
+            <svg class="corner sw"><use href="#corner"/></svg>
+            <svg class="corner se"><use href="#corner"/></svg>
+          </div>
           <div class="map-legend">
             <div class="scene-caption" id="mapDate">崇祯纪事 · 1627–1644</div>
             <div id="theaterCaption" class="theater-caption" hidden>东亚全局 · 地理参照</div>
@@ -42,7 +71,7 @@
             <button id="zoomOut" type="button" aria-label="缩小" title="缩小">−</button>
             <button id="breakFollow" type="button" aria-label="取消跟随，返回主镜头" title="取消跟随" hidden>↶</button>
           </div>
-          <div class="north" aria-label="北向" title="北向"><b aria-hidden="true">N</b><i aria-hidden="true"></i></div>
+          <div class="north" aria-label="北向" title="北向"><b aria-hidden="true">北</b><svg aria-hidden="true"><use href="#compass"/></svg></div>
           <div class="map-footer">
             <span class="map-state" id="mapState" role="status">正在加载真实地形</span>
             <p class="attribution"><a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Mapzen / Tilezen <span class="wide">地形</span></a> · <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener" title="USGS SRTM / GMTED；NOAA ETOPO1">USGS / NOAA</a> · <a href="https://www.naturalearthdata.com/about/terms-of-use/" target="_blank" rel="noopener">Natural Earth</a><span class="wide"> · 现代地形、水系仅供参照</span></p>
@@ -53,9 +82,10 @@
         <div class="camera-strip" role="group" aria-label="镜头取景">
           <div class="camera-context"><strong>镜头</strong><span>只换镜头，不翻幕</span></div>
           <div class="camera-actions">
-            <button id="theaterView" type="button" aria-pressed="false" title="拉远至整个东亚，不翻幕">全局沙盘</button>
-            <button id="overview" type="button" aria-pressed="false" title="纵览本幕地理局势">本幕总览</button>
-            <button id="resetView" type="button" title="回到主镜头，或当前跟随人物的位置">回到焦点</button>
+            <button id="theaterView" type="button" aria-pressed="false" title="拉远至整个东亚，不翻幕"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>全局沙盘</button>
+            <button id="overview" type="button" aria-pressed="false" title="纵览本幕地理局势"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zm6-3v15m6-12v15"/></svg>本幕总览</button>
+            <button id="resetView" type="button" title="回到主镜头，或当前跟随人物的位置"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/></svg>回到焦点</button>
+            <button id="compareMoment" type="button" hidden>三城对照</button>
             <button id="replayMoment" type="button" hidden>重播变化</button>
           </div>
         </div>
@@ -64,19 +94,37 @@
             <div class="kicker"><span id="sceneIndex">序 幕</span><span class="dot"></span><span id="sceneDate"></span><span id="previewBadge" hidden>讲稿预演</span></div>
             <h1 id="sceneTitle">加载历史场景</h1>
             <p id="sceneSummary"></p>
-            <p id="openingTip" hidden>点「下一幕」推进故事；停在这一幕，也可以拖动地图、点人物。</p>
-            <details id="narrationPanel"><summary>讲述提示与史料</summary><div id="narration"></div><ul id="sceneSources" class="sources"></ul></details>
-            <details id="evidencePanel" hidden><summary>逐点查证</summary><div id="evidenceCards"></div></details>
+            <p id="openingTip" hidden>点「下一幕」推进故事。停在这一幕时，可以拖动地图、点选人物。</p>
+            <div class="story-research">
+              <details id="narrationPanel"><summary>讲述提示与史料</summary><div id="narration"></div><ul id="sceneSources" class="sources"></ul></details>
+              <details id="evidencePanel" hidden><summary>逐点查证</summary><div id="evidenceCards"></div></details>
+            </div>
           </div>
           <div class="present-controls" aria-label="翻幕">
-            <button id="prevScene" type="button" disabled><span aria-hidden="true">‹</span> 上一幕</button>
-            <button id="nextScene" type="button" disabled>下一幕 <span aria-hidden="true">›</span></button>
+            <button id="prevScene" type="button" disabled><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m11 5-7 7 7 7m-7-7h16"/></svg>上一幕</button>
+            <button id="nextScene" type="button" disabled>下一幕<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m13 5 7 7-7 7m7-7H4"/></svg></button>
           </div>
         </section>
         <nav id="timeline" class="timeline" aria-label="故事幕次"></nav>
       </div>
       <aside class="side" aria-labelledby="peopleTitle">
-        <div class="side-title"><div><p class="kicker">人物支线</p><h2 id="peopleTitle">此时，人在哪里？</h2></div><span id="peopleCount" class="number"></span></div>
+        <div class="side-title"><div><p class="kicker">人物志</p><h2 id="peopleTitle">此刻人物</h2></div><span id="peopleCount" class="number"></span></div>
+        <div class="moment-guide">
+          <svg viewBox="0 0 280 118" aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round">
+            <g id="gate-wing">
+              <path d="M9 102h102M2 106h117M28 102V87h9v5h8v-5h9v5h8v-5h9v5h8v-5h9v5h8v-5h9"/>
+              <path d="M46 87V76h19v11M34 75q10-1 15-9h12q5 8 15 9H34l8 3h26l8-3M55 77v10m-4-10v10m8-10v10M18 62h18m-25 4h12"/>
+              <path d="M96 102l5-27h13v7h9v-7h17M105 74V59h35M80 56q21-1 36-15h24M80 56h60M90 59h50M112 59v15m7-15v15m7-15v15m7-15v15"/>
+              <path d="M115 41V28h25M121 41V28m6 13V28m6 13V28M96 26q18 0 31-16h13M96 26h44M106 28h34M124 10h16m-13-3v5"/>
+              <path d="M29 46h32c9 0 9-11 1-11-5 0-5 6-2 6m-20 0h10m9-12h27M125 106v-8a15 15 0 0 1 15-15M130 106v-8a10 10 0 0 1 10-10"/>
+            </g>
+            <use href="#gate-wing" transform="translate(280 0) scale(-1 1)"/>
+            <path d="M110 112h60m-105 0h20m101 0h30"/>
+          </svg>
+          <h3>留意城池的变化</h3>
+          <p>看城名旁的标记，比较变化前后，哪些城池仍维持原状。</p>
+          <p>可以暂停，拖动地图细看。变化结束后，可查看本幕人物与相关史料。</p>
+        </div>
         <div id="peopleLenses" class="people-lenses" hidden>
           <div class="lens-controls" role="group" aria-label="人物视角">
             <button type="button" id="allPeople" data-lens="all" aria-pressed="true" aria-controls="peopleList">全部人物</button>
@@ -88,7 +136,7 @@
         <section id="personDetail" class="person-detail" tabindex="-1" aria-label="人物此刻状态">
           <p class="empty-state">点地图上的人物，或者从下方选择一个名字。你可以停在这一幕多看一会儿，时间不会自行前进。</p>
         </section>
-        <label class="search"><span aria-hidden="true">⌕</span><span class="sr">搜索人物</span><input type="search" id="peopleSearch" placeholder="搜索人物"></label>
+        <label class="search"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/></svg><span class="sr">搜索人物</span><input type="search" id="peopleSearch" placeholder="搜索人物"></label>
         <div id="mainCharacter" class="main-character" aria-label="主线人物" hidden></div>
         <div id="peopleList" class="people-list" aria-label="人物名录"></div>
         <p class="side-foot" id="castFooter">位置按本幕史料呈现。区域示意不是精确坐标；无记录时不补写。</p>

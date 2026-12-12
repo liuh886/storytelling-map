@@ -55,16 +55,28 @@
       durationMs:v.effect==='static'?0:ms(v.durationMs,1100,100,5000,path+'.durationMs'),
       easing:easing(v.easing,v.effect==='travel'?'linear':'ease-out',path+'.easing')};
   }
+  function coordinates(lon,lat,path){
+    requireValue(Number.isFinite(lon)&&lon>=BOUNDS.west&&lon<=BOUNDS.east&&
+      Number.isFinite(lat)&&lat>=BOUNDS.south&&lat<=BOUNDS.north,path,'坐标须在东亚沙盘范围（88–143°E、16–53°N）');
+  }
   function compile(input){
-    const root=fields(input,['schemaVersion','title','places','people','scenes'],'脚本');
+    const root=fields(input,['schemaVersion','title','places','people','scenes','regions'],'脚本');
     requireValue(root.schemaVersion===1,'schemaVersion','仅支持版本 1');
     const title=string(root.title,90,'title');
+    // Absent → stock atlas; [] → intentionally unlabelled; no evidence or camera semantics.
+    const regions=new Map();
+    if(root.regions!==undefined)list(root.regions,0,24,'regions').forEach((row,i)=>{
+      const k='regions['+i+']';fields(row,['id','label','ll'],k);
+      const key=id(row.id,k+'.id'), label=string(row.label,12,k+'.label');
+      const [lon,lat]=list(row.ll,2,2,k+'.ll');
+      coordinates(lon,lat,k+'.ll');
+      insert(regions,key,[key,label,lon,lat],k);
+    });
     const places=new Map(),people=new Map(),sceneIds=new Set();
     list(root.places,1,120,'places').forEach((row,i)=>{
       const k='places['+i+']';fields(row,['id','name','lon','lat'],k);
       const name=string(row.name,32,k+'.name');
-      requireValue(Number.isFinite(row.lon)&&row.lon>=BOUNDS.west&&row.lon<=BOUNDS.east&&
-        Number.isFinite(row.lat)&&row.lat>=BOUNDS.south&&row.lat<=BOUNDS.north,k,'坐标须在东亚沙盘范围（88–143°E、16–53°N）');
+      coordinates(row.lon,row.lat,k);
       insert(places,id(row.id,k+'.id'),{name,lon:row.lon,lat:row.lat},k);
     });
     list(root.people??[],0,60,'people').forEach((row,i)=>{
@@ -116,7 +128,7 @@
         center:[center.lon,center.lat],zoom,cameraMode:camera.mode,cameraMotion:cameraMotion(camera.motion,k+'.camera.motion'),places:shown,routes,sources:[],
         ...(row.focusPerson!==undefined?{focalPerson:row.focusPerson}:{})};
     });
-    return {title,scenes,people:[...people.values()],authoringDraft:true,coverageNote:'本地脚本预演。日期、点位与路线均由脚本提供，未接入历史证据发布。'};
+    return {title,scenes,...(root.regions===undefined?{}:{regions:[...regions.values()]}),people:[...people.values()],authoringDraft:true,coverageNote:'本地脚本预演。日期、点位与路线均由脚本提供，未接入历史证据发布。'};
   }
   function parse(text){
     requireValue(typeof text==='string'&&new TextEncoder().encode(text).byteLength<=LIMIT,'文件','JSON 不可超过 128 KiB');

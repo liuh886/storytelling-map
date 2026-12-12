@@ -1,10 +1,12 @@
 (() => {
   'use strict';
   const $ = id => document.getElementById(id);
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const B=window.StoryMapProgram.BOUNDS;
-  // Preserve the previous local scene scale (world units per degree).
-  const WIDTH=(B.east-B.west)*292/36, DEPTH=(B.north-B.south)*10, RASTER=920;
+  const motionPreference=matchMedia('(prefers-reduced-motion: reduce)');
+  let reduced=motionPreference.matches;
+  const runtime=window.StoryMapStage;
+  const projection=runtime.createProjection(window.StoryMapProgram.BOUNDS);
+  const {width:WIDTH,depth:DEPTH,contains:isLL,coords,xz}=projection;
+  const RASTER=920;
   const THEATER_LABELS=[
     ['plateau','青藏高原',93.0,32.6],['steppe','漠南草原',109.0,43.5],
     ['liaodong','辽东',122.5,42.0],['korea','朝鲜半岛',128.0,38.0],
@@ -33,9 +35,6 @@
   const button = (klass,text,fn) => {
     const item=el('button',klass,text); item.type='button'; item.addEventListener('click',fn); return item;
   };
-  const isLL = (lon,lat) => Number.isFinite(lon)&&Number.isFinite(lat)&&lon>=B.west&&lon<=B.east&&lat>=B.south&&lat<=B.north;
-  const coords = (lon,lat) => [(lon-B.west)/(B.east-B.west),(B.north-lat)/(B.north-B.south)];
-  const xz = (lon,lat) => { const [u,v]=coords(lon,lat);return [(u-.5)*WIDTH,(v-.5)*DEPTH]; };
   let data=window.CHONGZHEN_STORY;
   let isPreview=false;
   let isProgram=false;
@@ -71,7 +70,8 @@
   const scenes=data.scenes, people=Array.isArray(data.people)?data.people:[];
   const protagonist=data.protagonist&&typeof data.protagonist.id==='string'?data.protagonist:null;
   const cast=protagonist?[protagonist,...people]:people;
-  const sceneOrder=new Map(scenes.map((s,i)=>[s.id,i]));
+  const beats=runtime.createBeatIndex(scenes,cast);
+  const regions=isProgram&&data.regions!==undefined?data.regions:THEATER_LABELS;
   const byId=new Map(cast.map(p=>[p.id,p]));
   const rawLens=data.lenses?.hongtaiji;
   const hongtaijiLens=rawLens && people.some(p=>p.id===rawLens.focusId) && Array.isArray(rawLens.memberIds)
@@ -82,7 +82,9 @@
   const notice=$('mapNotice');
   let index=0, selected=null, following=null, mapMode='loading', exploring=false, theater=false;
   let T=null, renderer=null, camera=null, world=null, mesh=null, mapOverlays=null, dem=null;
-  let markerEntries=[], routeObjects=[], hasRendered=false;
+  let markerEntries=[], orderedMarkers=[], routeObjects=[], hasRendered=false;
+  let scale='scene', routesDirty=true, routeEnd=0, comparing=false;
+  const compareControl=$('compareMoment');
   let trajectoryAge=0, cameraTween=null;
   const {ease,routeFrame,createMoment,stepMoment,toggleMoment}=window.StoryMapStage;
   let momentState=createMoment(0,reduced);
@@ -141,7 +143,7 @@
       world=new T.Scene();
       world.background=new T.Color(0x0b1513);
       world.fog=new T.FogExp2(0x10201b,.0017);
-      camera=new T.PerspectiveCamera(43,1,.45,2500);
+      camera=new T.PerspectiveCamera(projection.fov,1,.45,2500);
       const geom=new T.PlaneGeometry(WIDTH,DEPTH,342,276);
       geom.rotateX(-Math.PI/2);
       const pos=geom.attributes.position;
@@ -165,7 +167,7 @@
       viewport.dataset.mapMode='three';
       $('mapState').textContent='真实地形 · 3D';
       rebuildSceneOverlays();
-      drawMarkers();
+      invalidate();
     } catch (error) {
       console.warn('3D terrain unavailable:',error.message);
       renderer?.dispose();
@@ -185,9 +187,10 @@
       $('mapState').textContent='真实地形 · 2D 回退';
       $('mapState').title=reason+'，正在显示同一份真实高程的二维地形图。';
       rebuildSceneOverlays();
-      drawMarkers();
+      invalidate();
     } catch (_) {
       mapMode='unavailable';
+      paintMomentControl();
       viewport.dataset.mapMode='unavailable';
       $('mapState').textContent='未能载入地图资源';
       notice.textContent='地形资源未加载。仍可翻幕并阅读本幕史实。';
@@ -196,18 +199,8 @@
     }
   }
 
-  function exactBeat(person, i=index) {
-    return person?.beats?.find(b=>b.sceneId===scenes[i].id) || null;
-  }
-
-  function latestBeat(person,i=index) {
-    let found=null,max=-1;
-    for (const beat of person?.beats||[]) {
-      const ii=sceneOrder.get(beat.sceneId);
-      if (ii!==undefined && ii<=i && ii>=max) {found=beat;max=ii;}
-    }
-    return found;
-  }
+  const exactBeat=(person,i=index)=>beats.exact(person,i);
+  const latestBeat=(person,i=index)=>beats.latest(person,i);
 
   const hasPosition = b => b && b.locationKind !== "context" && isLL(b.lon,b.lat) && !/无确|未知|不详|待考|未确认/.test(b.certainty||'');
   const isApprox = b => /示意|约|推测|范围|争议|并非|大致/.test(b?.certainty||'');
@@ -237,7 +230,7 @@
     const x=mix(authoredX,midX,blend),z=mix(authoredZ,midZ,blend);
     const aspect=Math.max(.95,viewport.clientWidth/Math.max(viewport.clientHeight,1));
     const margin=overview?.7:.81;
-    const halfFov=Math.tan(43*Math.PI/360);
+    const halfFov=projection.halfFov;
     const dx=Math.max(...xs.map(v=>Math.abs(v-x)));
     const dz=Math.max(...zs.map(v=>Math.abs(v-z)));
     const fit=Math.max(dx/(halfFov*aspect*margin), dz*.78/(halfFov*margin))+10;
@@ -249,11 +242,14 @@
     return {x,z,d:clamp(!overview&&s.cameraMode==='focus'?desired:Math.max(fit,overview?desired*1.18:desired),50,255)};
   }
   function theaterDistance(){
-    const w=Math.max(1,viewport.clientWidth),h=Math.max(1,viewport.clientHeight);
-    const fit=Math.max(WIDTH*h/w,DEPTH);
-    return mapMode==='flat' ? fit/(.82*.87) : fit/(2*Math.tan(43*Math.PI/360)*.85)+30;
+    return projection.atlasDistance(viewport.clientWidth,viewport.clientHeight,mapMode);
   }
-  function setCamera({snap=false,keepOrbit=false,overview=false,wide=false,refreshMarkers=true,motion}={}) {
+  function setComparison(value){
+    comparing=value;
+    if(compareControl)compareControl.setAttribute('aria-pressed',String(value));
+  }
+  function setCamera({snap=false,keepOrbit=false,overview=false,wide=false,motion,compare=false}={}) {
+    setComparison(compare);
     const person=byId.get(following);
     const beat=exactBeat(person);
     const frame=sceneFrame(overview);
@@ -263,13 +259,10 @@
     }
     target=wide ? {x:0,z:0,d:theaterDistance(),bearing:0,tilt:1.55}
                 : {...frame,bearing:keepOrbit?target.bearing:-.12,tilt:keepOrbit?target.tilt:.83};
-    const changed=theater!==wide;
     theater=wide;
     viewport.dataset.cameraScope=wide?'theater':overview?'scene-overview':'scene';
     $('theaterView').setAttribute('aria-pressed',String(wide));
-    $('overview').setAttribute('aria-pressed',String(overview));
-    $('theaterCaption').hidden=!wide;
-    if(changed&&refreshMarkers) drawMarkers();
+    $('overview').setAttribute('aria-pressed',String(overview&&!compare));
     cameraTween=null;
     if(snap||reduced||motion?.durationMs===0)state={...target};
     else if(motion&&Object.keys(target).some(k=>state[k]!==target[k]))cameraTween={...motion,from:{...state},age:0};
@@ -322,6 +315,13 @@
   function paintMomentControl(){
     const control=$('replayMoment');
     control.hidden=!scenes[index].moment||reduced||mapMode==='unavailable';
+    if(compareControl){
+      const s=scenes[index];
+      compareControl.hidden=!following||!s.moment||mapMode==='unavailable'||
+        s.realms?.filter(r=>r.kind==='city').length!==3;
+      compareControl.title=reduced?'查看三座城市，保留人物跟随':
+        momentState.paused?'返回变化前的三城对照，保持暂停':'从头对照三座城市，保留人物跟随';
+    }
     control.textContent=momentChanged()?'重播变化':momentState.paused?'继续变化':'暂停变化';
   }
   function paintMoment(pulse=false){
@@ -380,10 +380,9 @@
     if(!following) selected=byId.has(s.focalPerson)?s.focalPerson:(protagonist?.id||null);
     renderTimeline();
     renderPeople();
-    renderDetails();
     setCamera({snap:!hasRendered,wide:!following&&(isProgram?s.cameraMode==='theater':!isPreview&&(index===0||index===scenes.length-1)),
-      overview:!following&&isProgram&&s.cameraMode==='overview',refreshMarkers:false,motion:following?undefined:s.cameraMotion});
-    trajectoryAge=0;
+      overview:!following&&isProgram&&s.cameraMode==='overview',motion:following?undefined:s.cameraMotion});
+    trajectoryAge=reduced?Infinity:0;
     resetMoment();
     rebuildSceneOverlays();
     drawMarkers();
@@ -471,6 +470,11 @@
     $('breakFollow').hidden=!following;
     $('followText').textContent=following?'跟随 '+byId.get(following).name+(hasPosition(fb)?'':' · 此幕无定位'):'';
     updateFollowHUD();
+    paintMomentControl();
+    // Re-prioritize only on scene/selection changes. Panning and zooming keep DOM identity.
+    const priority=m=>m.node.dataset.evidenceMarker?-1:m.type==='place'||m.type==='region'?0:
+      m.personId===following?1:m.personId===selected?2:m.type==='realm'?3:4;
+    orderedMarkers=[...markerEntries].sort((a,b)=>priority(a)-priority(b));
     if(!person){
       detail.append(el('p','empty-state','点地图上的人物，或者从下方选择一个名字。你可以停在这一幕多看一会儿，时间不会自行前进。'));
       return;
@@ -484,7 +488,7 @@
       if(current.evidenceTime)detail.append(el('p','detail-meta',current.evidenceTime));
       detail.append(el('p','',current.text||'本幕暂无详情。'));
     } else if(latest) {
-      const earlier=scenes[sceneOrder.get(latest.sceneId)];
+      const earlier=scenes[beats.sceneIndex(latest.sceneId)];
       detail.append(el('p','detail-meta',(latest.closed?'故事于此收束':'此前最后记录')+' · '+(earlier?.date||earlier?.year||'')+(latest.place?' · '+latest.place:'')));
       detail.append(el('p','',latest.text||'本幕没有可靠定位。'));
       if(!latest.closed) detail.append(el('p','detail-meta','这不是本幕实时位置。'));
@@ -548,6 +552,7 @@
   function addMarker(node,type,lon,lat,personId) {
     if(!isLL(lon,lat)) return;
     const [x,z]=xz(lon,lat);
+    node.hidden=true;
     $('markers').append(node);
     const guide=type==='person'?svg('line',{class:'marker-guide',stroke:node.style.getPropertyValue('--side')||'#c3b08c'}):null;
     if(guide)$('markerGuides').append(guide);
@@ -559,7 +564,7 @@
     $('markers').replaceChildren(svg('svg',{id:'markerGuides',class:'marker-guides','aria-hidden':'true'}));
     const places=Array.isArray(s.places)?s.places:[];
     const realms=Array.isArray(s.realms)?s.realms:[];
-    if(theater) for(const [id,label,lon,lat] of THEATER_LABELS){
+    for(const [id,label,lon,lat] of regions){
       const mark=el('span','marker region',label);
       mark.dataset.region=id;
       addMarker(mark,'region',lon,lat);
@@ -575,13 +580,13 @@
         mark.title='查看这个城市状态的史料';
         if(change)paintMomentPin(mark,momentChanged()?change.after:change.before,false);
         addMarker(mark,'hub',realm.lon,realm.lat);
-      }else if(!theater){
+      }else{
         const mark=el('span','marker realm',realm.name);
         mark.style.setProperty('--side',color(realm.side));
         addMarker(mark,'realm',realm.lon,realm.lat);
       }
     }
-    for (const place of theater?[]:places) {
+    for (const place of places) {
       if(place.claimId&&realms.some(r=>r.kind==='city'&&r.claimId===place.claimId)) continue;
       const label=place.label||place.name;
       const mark=place.claimId?button('marker place evidence-pin',label,()=>openEvidence(place.claimId)):el('span','marker place',label);
@@ -593,7 +598,7 @@
     }
     for(const person of cast){
       const beat=exactBeat(person);
-      if((theater&&person.id!==following)||!hasPosition(beat)) continue;
+      if(!hasPosition(beat)) continue;
       const mark=button('marker person'+(person===protagonist?' protagonist':'')+(isApprox(beat)?' approx':''),person.name+(beat.phase?' · '+beat.phase:''),()=>select(person.id,true));
       mark.title=(beat.place||'点此跟随')+(beat.certainty?' · '+beat.certainty:'');
       mark.style.setProperty('--side',person===protagonist?'#f4ca82':color(beat.side||person.side));
@@ -621,6 +626,8 @@
     if(realms.length!==areas.length)legend.append(el('span','','仅标城市，不代表疆界'));
     if(mapMode==='three') drawThreeOverlay(areas,routes);
     if(mapMode==='flat') drawFlatOverlay(areas,routes);
+    routesDirty=true;
+    routeEnd=routeObjects.reduce((end,{motion})=>Math.max(end,motion.delayMs+motion.durationMs),0);
   }
   function motionFor(route,index){
     return route.motion||{effect:'draw',delayMs:index*75,durationMs:1100,easing:'ease-out'};
@@ -716,6 +723,7 @@
     if(!w||!h)return;
     if(temp.w!==w||temp.h!==h){
       temp.w=w;temp.h=h;
+      for(const m of markerEntries)m.width=0;
       if(theater) target.d=theaterDistance();
       if(renderer&&camera&&mapMode==='three'){
         renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
@@ -723,6 +731,14 @@
       dirty=true;
     }
   }
+  // People may fan out on leader lines. A crowd must never cover a higher-priority
+  // evidence pin. If no nearby slot is free, the person still has a sidebar entry.
+  const personOffsets=[0,72,-72,110,-110].flatMap(dx=>
+    [-28,28,-57,57,-86,86,0].map(dy=>[dx,dy])).filter(([dx,dy])=>dx||dy)
+    .sort(([x,y],[u,v])=>x*x+y*y-u*u-v*v);
+  const placeOffsets=[[0,0],[0,-25],[0,25],[34,-16],[-34,-16],[0,-39],[0,39],[0,-54],[0,54]];
+  const regionOffsets=[[0,0],[0,-16],[0,16],[0,-13],[0,13],[-16,0],[16,0],[-16,-16],[16,-16],[-16,16],[16,16],
+    [0,-25],[0,25],[25,0],[-25,0],[0,-32],[0,32],[-24,32],[24,32],[-24,-32],[24,-32]];
   function positionMarkers() {
     const active=temp.w&&temp.h&&['three','flat'].includes(mapMode);
     const hide=m=>{m.node.hidden=true;if(m.guide)m.guide.style.display='none';};
@@ -730,12 +746,18 @@
     const boxes=[];
     const perspective=mapMode==='three';
     const vec=perspective?new T.Vector3():null;
-    const priority=m=>m.type==='hub'?-1:m.type==='place'||m.type==='region'?0:m.type==='realm'?1:m.personId===following?2:m.personId===selected?3:4;
-    const ordered=[...markerEntries].sort((a,b)=>priority(a)-priority(b));
-    for(const m of ordered){
+    scale=runtime.mapScale(state.d,projection.atlasDistance(temp.w,temp.h,mapMode),scale);
+    if(viewport.dataset.mapScale!==scale){
+      viewport.dataset.mapScale=scale;
+      $('theaterCaption').hidden=scale!=='atlas';
+    }
+    const visible=[];
+    for(const m of orderedMarkers){
+      if(!runtime.layerVisible(m.type,scale,m.personId===following,comparing)){hide(m);continue;}
       let px,py,onscreen=true;
       if(perspective){
-        vec.set(m.x,elevation(m.x,m.z)+(m.type==='realm'?3.8:1.0),m.z).project(camera);
+        m.y??=elevation(m.x,m.z)+(m.type==='realm'?3.8:1.0);
+        vec.set(m.x,m.y,m.z).project(camera);
         px=(vec.x*.5+.5)*temp.w;py=(-vec.y*.5+.5)*temp.h;
         onscreen=vec.z<1&&vec.z>-1;
       }else{
@@ -744,11 +766,16 @@
         py=temp.ty+v*RASTER*temp.fz;
       }
       if(!onscreen||px<3||px>temp.w-3||py<7||py>temp.h-7){hide(m);continue;}
-      m.node.hidden=false;
-      if(!m.width){m.width=m.node.offsetWidth;m.height=m.node.offsetHeight;}
-      const hw=Math.max(12,m.width/2),hh=Math.max(7,m.height/2);
-      const offsets=m.type==='person'?[[0,-21],[0,-47],[31,-34],[-31,-34],[27,-61],[-27,-61],[0,-74],[40,11],[-40,11],[0,35]]:[[0,0],[0,-22],[34,-16],[-34,-16],[0,24],[0,-39]];
-      const contested=box=>boxes.some(b=>box.l<b.r+3&&box.r>b.l-3&&box.t<b.b+2&&box.b>b.t-2);
+      if(m.node.hidden)m.node.hidden=false;
+      visible.push({m,px,py});
+    }
+    // Batch the first measurement of newly shown labels before writing positions.
+    for(const {m} of visible)if(!m.width){m.width=m.node.offsetWidth;m.height=m.node.offsetHeight;}
+    for(const {m,px,py} of visible){
+      const hw=Math.max(12,m.width/2),hh=Math.max(m.type==='region'?5:7,m.height/2);
+      const offsets=m.type==='region'?regionOffsets:m.type==='person'?personOffsets:placeOffsets;
+      const gap=m.type==='region'?0.5:2;
+      const contested=box=>boxes.some(b=>box.l<b.r+3&&box.r>b.l-3&&box.t<b.b+gap&&box.b>b.t-gap);
       const padded=(x,y)=>({l:x-hw,r:x+hw,t:y-hh,b:y+hh});
       const toolWidth=51, toolHeight=following?248:214;
       const constrain=(x,y)=>clamp(x,hw+3,temp.w-hw-(y-hh<toolHeight?toolWidth:3));
@@ -759,11 +786,7 @@
         if(box.t<50&&box.l<Math.min(230,temp.w*.62))continue;
         if(!contested(box)){placement={box,x,y};break;}
       }
-      if(!placement){
-        if(m.type==='realm'){hide(m);continue;}
-        const y=clamp(py-(m.type==='person'?19:0),hh+5,temp.h-hh-5),x=constrain(px,y);
-        placement={box:padded(x,y),x,y};
-      }
+      if(!placement){hide(m);continue;}
       boxes.push(placement.box);
       m.node.style.left=placement.x.toFixed(1)+'px';
       m.node.style.top=placement.y.toFixed(1)+'px';
@@ -796,7 +819,8 @@
         state[k]=target[k];transitioning=true;
       }
     }
-    const routeAnimation=!reduced&&routeObjects.some(r=>routeFrame(r.motion,trajectoryAge,false).active);
+    const routeAnimation=!reduced&&trajectoryAge<routeEnd;
+    const updateRoutes=routesDirty||routeAnimation;
     if(routeAnimation)trajectoryAge+=dt;
     const wasBefore=!momentChanged();
     momentState=stepMoment(momentState,dt,mapMode);
@@ -805,6 +829,7 @@
     if(!dirty&&!transitioning&&!routeAnimation)return momentRunning;
     const needsPlacement=dirty||transitioning;
     dirty=false;
+    routesDirty=false;
     if(mapMode==='three'&&temp.w&&temp.h){
       if(needsPlacement){
         const look=elevation(state.x,state.z)*.36;
@@ -814,7 +839,7 @@
         camera.lookAt(state.x,look,state.z);
         camera.updateMatrixWorld();
       }
-      for (const r of routeObjects){
+      if(updateRoutes)for(const r of routeObjects){
         const f=routeFrame(r.motion,trajectoryAge,reduced);
         const stride=36;
         const n=Math.min(r.drawTotal,Math.ceil(r.drawTotal*f.line/stride)*stride);
@@ -830,12 +855,10 @@
       renderer.render(world,camera);
     } else if(mapMode==='flat'&&temp.w&&temp.h) {
       if(needsPlacement){
-        const f=temp.h/(state.d*.82);
-        temp.fx=WIDTH*f/RASTER;temp.fz=DEPTH*f/RASTER;
-        temp.tx=temp.w/2-(state.x+WIDTH/2)*f;temp.ty=temp.h/2-(state.z+DEPTH/2)*f;
+        Object.assign(temp,projection.flatTransform(state,temp.w,temp.h,RASTER));
         $('flatSurface').style.transform='translate('+temp.tx+'px,'+temp.ty+'px) scale('+temp.fx+','+temp.fz+')';
       }
-      for(const r of routeObjects){
+      if(updateRoutes)for(const r of routeObjects){
         const f=routeFrame(r.motion,trajectoryAge,reduced);
         r.item.style.strokeDashoffset=String(r.length*(1-f.line));
         r.head.setAttribute('visibility',f.head===null?'hidden':'visible');
@@ -853,12 +876,11 @@
     return transitioning||routeAnimation||momentRunning;
   }
   function markExploring(){
+    if(comparing)setComparison(false);
     if(cameraTween){cameraTween=null;target={...state};}
     if(theater){
       theater=false;
       $('theaterView').setAttribute('aria-pressed','false');
-      $('theaterCaption').hidden=true;
-      drawMarkers();
     }
     viewport.dataset.cameraScope='free';
     $('overview').setAttribute('aria-pressed','false');
@@ -929,6 +951,13 @@
     if(replay){paintMoment();invalidate();}
     else{paintMomentControl();frames.request();}
   });
+  compareControl?.addEventListener('click',()=>{
+    if(compareControl.hidden)return;
+    // Deliberate, local detour: replay only the three city states, retaining the follow target.
+    setCamera({overview:true,compare:true,snap:true});
+    momentState=runtime.compareMoment(momentState,scenes[index].moment.changeAtMs,reduced);
+    paintMoment();
+  });
   $('overview').addEventListener('click',()=>setCamera({overview:true}));
   $('theaterView').addEventListener('click',()=>setCamera({wide:!theater}));
   function immersive(){
@@ -951,6 +980,24 @@
   for (const event of ['pointerup','pointercancel','lostpointercapture'])viewport.addEventListener(event,up);
   viewport.addEventListener('contextmenu',e=>e.preventDefault());
 
+  motionPreference.addEventListener?.('change',event=>{
+    reduced=event.matches;
+    if(reduced){
+      cameraTween=null;
+      state={...target};
+      trajectoryAge=Infinity;
+      routesDirty=true;
+      momentState=createMoment(0,true);
+      paintMoment();
+    }
+    // Turning animations back on must not rerun an already settled scene.
+    paintMomentControl();
+    invalidate();
+  });
+  document.fonts?.addEventListener('loadingdone',()=>{
+    for(const m of markerEntries)m.width=0;
+    invalidate();
+  });
   setScene(0);
   if(isPreview) $('sceneIndex').title='此页只在当前标签页展示草稿，原故事未修改。';
   if(typeof ResizeObserver==='function') new ResizeObserver(invalidate).observe(viewport);

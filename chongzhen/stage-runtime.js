@@ -43,6 +43,64 @@
     if(state.paused||(surface!=='three'&&surface!=='flat'))return state;
     return {...state,remaining:Math.max(0,state.remaining-dt)};
   }
-  if(typeof module==='object'&&module.exports)module.exports={createFrameScheduler,ease,routeFrame,createMoment,stepMoment,toggleMoment};
-  else host.StoryMapStage={createFrameScheduler,ease,routeFrame,createMoment,stepMoment,toggleMoment};
+  // Both renderers use the same normalized raster, world extents and scale bands.
+  // Distances are in world units. The current camera, not the last button, chooses detail.
+  function createProjection({west,east,south,north}){
+    const width=(east-west)*292/36, depth=(north-south)*10;
+    const fov=43, halfFov=Math.tan(fov*Math.PI/360), flatUnit=.82;
+    const contains=(lon,lat)=>Number.isFinite(lon)&&Number.isFinite(lat)&&lon>=west&&lon<=east&&lat>=south&&lat<=north;
+    const coords=(lon,lat)=>[(lon-west)/(east-west),(north-lat)/(north-south)];
+    const xz=(lon,lat)=>{
+      const [u,v]=coords(lon,lat);
+      return [(u-.5)*width,(v-.5)*depth];
+    };
+    function atlasDistance(w,h,mode){
+      const fit=Math.max(width*Math.max(1,h)/Math.max(1,w),depth);
+      return mode==='flat'?fit/(flatUnit*.95):fit/(2*halfFov*.95)+10;
+    }
+    function flatTransform({x,z,d},w,h,raster){
+      const f=h/(d*flatUnit);
+      return {fx:width*f/raster,fz:depth*f/raster,tx:w/2-(x+width/2)*f,ty:h/2-(z+depth/2)*f};
+    }
+    return Object.freeze({width,depth,fov,halfFov,contains,coords,xz,atlasDistance,flatTransform});
+  }
+  function mapScale(distance,atlasDistance,previous){
+    return distance>=atlasDistance*(previous==='atlas'?.56:.68)?'atlas':'scene';
+  }
+  function layerVisible(type,scale,followed,comparing=false){
+    if(comparing)return type==='hub';
+    if(type==='region')return scale==='atlas';
+    return scale==='scene'||type==='hub'||(type==='person'&&followed);
+  }
+
+  // Index once per story; sorting the cast never scans its historical records.
+  // "Latest" is strictly reading context; only exact beats may supply a map position.
+  function createBeatIndex(scenes,cast){
+    const order=new Map(scenes.map((s,i)=>[s.id,i]));
+    const byPerson=new Map();
+    for(const p of cast){
+      const exact=[],latest=[];
+      for(const b of p.beats||[]){
+        const i=order.get(b.sceneId);
+        if(i===undefined)continue;
+        exact[i]??=b;
+        latest[i]=b;
+      }
+      for(let i=1;i<scenes.length;i++)latest[i]??=latest[i-1];
+      byPerson.set(p,{exact,latest});
+    }
+    return Object.freeze({
+      exact:(person,i)=>byPerson.get(person)?.exact[i]??null,
+      latest:(person,i)=>byPerson.get(person)?.latest[i]??null,
+      sceneIndex:id=>order.get(id)
+    });
+  }
+  function compareMoment(state,changeAtMs,reduced){
+    const replay=createMoment(changeAtMs,reduced);
+    return {...replay,paused:replay.remaining>0&&state.paused};
+  }
+  const api=Object.freeze({createFrameScheduler,ease,routeFrame,createMoment,stepMoment,toggleMoment,
+    createProjection,mapScale,layerVisible,createBeatIndex,compareMoment});
+  if(typeof module==='object'&&module.exports)module.exports=api;
+  else host.StoryMapStage=api;
 })(globalThis);

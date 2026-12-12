@@ -41,14 +41,25 @@ const {chromium}=require('playwright');
   const scope=await p.evaluate(async()=>{
    const v=document.getElementById('mapViewport'),btn=document.getElementById('theaterView'),m=__stagePerf;
    const orig={...m},handlers=[];
+   let added=0,detail=0;
+   const stage=document.getElementById('markers');
+   const markers=[...stage.querySelectorAll('.marker')];
+   new MutationObserver(rs=>rs.forEach(r=>added+=[...r.addedNodes].filter(n=>n.matches?.('.marker')).length)).observe(stage,{childList:true});
+   new MutationObserver(rs=>rs.forEach(r=>detail+=[...r.addedNodes].length)).observe(document.getElementById('personDetail'),{childList:true});
    for(let i=0;i<12;i++){
     const t=performance.now();btn.click();handlers.push(performance.now()-t);
     await new Promise(r=>setTimeout(r,150));
    }
    handlers.sort((a,b)=>a-b);
-   return {switches:handlers.length,handlerMedianMs:handlers[Math.floor(handlers.length/2)],handlerMaxMs:handlers.at(-1),planes:m.planes-orig.planes,tubes:m.tubes-orig.tubes,renders:m.renders-orig.renders,sceneId:v.dataset.sceneId,following:v.dataset.following};
+   return {markerAdds:added,detailAdds:detail,original:markers.length,retained:markers.filter(n=>n.isConnected).length,switches:handlers.length,handlerMedianMs:handlers[Math.floor(handlers.length/2)],handlerMaxMs:handlers.at(-1),planes:m.planes-orig.planes,tubes:m.tubes-orig.tubes,renders:m.renders-orig.renders,sceneId:v.dataset.sceneId,following:v.dataset.following};
   });
   assert.equal(scope.sceneId,'s04');assert.equal(scope.following,'hongtaiji');
   console.log(JSON.stringify({cold,idle,scope},null,2));
+  assert.ok(scope.original>0);
+  assert.equal(scope.retained,scope.original,'camera changes preserve marker identity');
+  assert.equal(scope.markerAdds,0,'no new markers when changing scale');
+  assert.equal(scope.detailAdds,0,'camera changes must not recreate the detail card');
+  assert.equal(scope.planes+scope.tubes,0,'camera changes reuse overlay geometry');
+  assert.equal(idle.raf+idle.renders,0,'idle should schedule neither frames nor draws');
  }finally{await b.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

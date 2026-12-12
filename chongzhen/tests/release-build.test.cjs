@@ -1,5 +1,6 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path');
 const {spawnSync}=require('node:child_process');
+const {createHash}=require('node:crypto');
 const root=path.join(__dirname,'../..'),tmp=fs.mkdtempSync(path.join(os.tmpdir(),'test-map-release-'));
 const build=()=>spawnSync(process.execPath,[path.join(tmp,'scripts/build-release.cjs')],{encoding:'utf8'});
 try{
@@ -7,7 +8,18 @@ try{
  assert.equal(build().status,0);
  const m=path.join(tmp,'dist/release.json'), first=fs.readFileSync(m,'utf8'), map=JSON.parse(first);
  assert.equal(map.entry,'chongzhen/');
- assert.equal(map.version,'1.0.1-rc.1');
+ assert.equal(map.version,'1.1.0-rc.1');
+ for(const [href,expected] of Object.entries(map.sha256)){
+  assert.equal(createHash('sha256').update(fs.readFileSync(path.join(tmp,'dist',href))).digest('hex'),expected,href);
+ }
+ for(const entry of ['chongzhen/index.html','chongzhen/program.html','chongzhen/authoring.html']){
+  const html=fs.readFileSync(path.join(tmp,'dist',entry),'utf8');
+  for(const [,url] of html.matchAll(/\b(?:src|href)=["']([^"']+)["']/g)){
+   if(/^(?:[a-z][a-z0-9+.-]*:|\/\/|#)/i.test(url))continue;
+   const asset=path.posix.normalize(path.posix.join(path.posix.dirname(entry),url.split(/[?#]/)[0]));
+   assert.ok(map.sha256[asset],entry+' references unpackaged '+asset);
+  }
+ }
  assert.ok(map.sha256['chongzhen/assets/elevation.webp']);
  assert.ok(!fs.existsSync(path.join(tmp,'dist/act-1/index.html')));
  assert.ok(!fs.existsSync(path.join(tmp,'dist/chongzhen/tests')));

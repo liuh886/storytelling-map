@@ -9,7 +9,7 @@ const assets=[
  'program.html','program-editor.js','program-example.json','authoring.html','authoring.css','authoring.js',
  'assets/elevation.webp','assets/elevation.png','assets/relief.jpg','evidence/generated-scenes.js'].map(p=>'chongzhen/'+p)
 ];
-const version='1.0.1-rc.1';
+const version='1.1.0-rc.1';
 const files=assets.map(name=>[name,readFileSync(join(root,name))]);
 const scratch=mkdtempSync(join(root,'.release-stage-'));
 const next=join(scratch,'next'),previous=join(scratch,'previous');

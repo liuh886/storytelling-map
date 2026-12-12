@@ -15,6 +15,11 @@
   <section class="panel" aria-labelledby="program-title">
     <div class="section-head"><div><p class="eyebrow">编排 / 验证 / 播放</p><h2 id="program-title">场景脚本</h2></div>
     <button type="button" class="quiet" id="sample">载入三幕示例</button></div>
+    <details class="hint"><summary>如何自定义全局地名？</summary>
+      <p>载入示例后，在第一行左花括号后插入这一行，点「校验并播放」：</p>
+      <code>"regions": [{"id":"river","label":"长江中游","ll":[114,30]}],</code>
+      <p>每个地名给出唯一 ID、名称和经纬度，最多 24 个，替换默认全局标注。拉近后切换到本幕地点，人物定位和路线不变。</p>
+    </details>
     <label for="program-file">导入 JSON 文件（≤128 KiB）</label>
     <input id="program-file" type="file" accept=".json,application/json">
     <label for="program-text">或粘贴、编辑 JSON</label>
