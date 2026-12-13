@@ -134,3 +134,33 @@ test('storage disabled or over quota leaves an in-memory playable session', () =
     assert.equal(p.restore().speaking.name, '皇太子');
   }
 });
+
+test('a stale tab can adjust settings or play without erasing another tab’s endings', () => {
+  const storage = memory();
+  const a = profile.create(story, storage), b = profile.create(story, storage);
+  const first = a.restore().game, second = b.restore().game;
+  a.setPrefs({sound:true});
+  first.talk('memorial');
+  first.choose('seal');
+  first.talk('authority');
+  first.talk('reply');
+  a.save(first.choose('commission'));
+  b.setPrefs({staticMode:true});
+  const afterSettings = profile.create(story, storage);
+  assert.deepEqual(afterSettings.prefs, {sound:true, staticMode:true});
+  assert.deepEqual(afterSettings.endings, ['regent']);
+  assert.deepEqual(afterSettings.restore().game.view(), first.view());
+  assert.equal(b.hasSave, false); // no unrequested switch of the in-flight player
+  second.talk('son');
+  second.choose('listen');
+  b.save(second.choose('remain'));
+  a.setPrefs({sound:false});
+  const afterPlay = profile.create(story, storage);
+  assert.deepEqual(afterPlay.endings, ['stay', 'regent']);
+  assert.deepEqual(afterPlay.restore().game.view(), second.view());
+  assert.deepEqual(afterPlay.prefs, {sound:false, staticMode:true});
+  a.save(first.restart());
+  b.setPrefs({staticMode:false});
+  assert.equal(profile.create(story, storage).hasSave, false);
+  assert.deepEqual(profile.create(story, storage).endings, ['stay', 'regent']);
+});

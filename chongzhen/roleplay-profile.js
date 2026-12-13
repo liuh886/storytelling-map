@@ -71,21 +71,23 @@
       const view = restored.game.view();
       // Repack rather than carrying unknown fields forward on the next write.
       const clean = pack(view, restored.speaking);
-      if (isSlot && (view.history.length || view.talked.length)) slot = clean;
+      if (isSlot && (view.history.length || view.talked.length)) sharedSlot = clean;
       if (view.ending) remember(clean, view);
     }
 
-    let raw;
-    try {
-      if (storage === undefined) storage = host.localStorage;
-      raw = storage.getItem(key);
-      persistent = true;
-    } catch { storage = null; } // sandboxed frame / blocked storage
-    if (raw && raw.length <= MAX_BYTES) {
+    // Another tab may have finished while this player was left open. Revalidate
+    // changed storage before writing. Never transplant its run into the live UI.
+    let raw, sharedSlot = null, sharedPrefs = preferences();
+    function refresh() {
+      const latest = storage.getItem(key);
+      if (latest === raw) return;
+      raw = latest;
+      if (!raw || raw.length > MAX_BYTES) return;
       try {
         const data = JSON.parse(raw);
         if (data?.version === VERSION && data.story === story.id) {
-          prefs = preferences(data.prefs);
+          sharedPrefs = preferences(data.prefs);
+          sharedSlot = null;
           if (Array.isArray(data.pages)) {
             for (const page of data.pages.slice(0, MAX_PAGES).reverse()) hydrate(page, false);
           }
@@ -93,13 +95,31 @@
         }
       } catch { /* Broken JSON is not a reason to prevent play. */ }
     }
+    try {
+      if (storage === undefined) storage = host.localStorage;
+      refresh();
+      slot = sharedSlot;
+      prefs = sharedPrefs;
+      persistent = true;
+    } catch { storage = null; } // sandboxed frame / blocked storage
 
-    function persist() {
+    function persist(patch, view) {
+      try {
+        if (storage) refresh();
+      } catch { storage = null; persistent = false; }
+      // Settings only patch their own fields. A deliberate game action owns
+      // the single resume slot; the journal accumulates validated variants.
+      if (view) {
+        sharedSlot = slot;
+        if (view.ending) remember(slot, view);
+      } else sharedPrefs = preferences({...sharedPrefs, ...patch});
       try {
         if (!storage) return false;
-        storage.setItem(key, JSON.stringify({
-          version:VERSION, story:story.id, prefs, slot, pages:pages.map(p => p.run)
-        }));
+        const next = JSON.stringify({
+          version:VERSION, story:story.id, prefs:sharedPrefs, slot:sharedSlot, pages:pages.map(p => p.run)
+        });
+        storage.setItem(key, next);
+        raw = next;
         persistent = true;
       } catch { persistent = false; } // quota or access revoked; retain in-memory progress
       return persistent;
@@ -113,13 +133,12 @@
       get journal() { return JSON.parse(JSON.stringify(pages.map(p => p.summary))); },
       setPrefs(patch) {
         prefs = preferences({...prefs, ...patch});
-        return persist();
+        return persist(patch);
       },
       restore() { return replay(slot); },
       save(view, speaking) {
         slot = view.history.length || view.talked.length ? pack(view, speaking) : null;
-        if (view.ending) remember(slot, view);
-        return persist();
+        return persist(null, view);
       }
     });
   }
