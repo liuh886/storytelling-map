@@ -55,3 +55,11 @@
 阶段 A 独立验证命令：`node scripts/check-atlas-v2.cjs`，并运行 `node --test chongzhen/tests/*.test.cjs`、`node chongzhen/evidence/compile.cjs --check`、`node scripts/build-release.cjs`。导演模块暂不在现网发布清单内。需要浏览器与真实观众的出口单独验收。
 
 **阶段 A 的已知界限**：历史资料的 `claim` 级别只表示该幕有已审主张，不能自动断定每一个拍都可提前展示相同证据。已有同幕跨时段而未声明状态变化的幕（如松锦），迁移快照不等于某一历史日期的同时状态。接入正式导演播放前，必须增加逐拍证据可见窗口，旧的兼容快照不可用来替代导演稿。导演状态是地图与字幕的唯一播放输入，未审稿不能用旧叙事整幕正文泄漏结果。
+
+### 阶段 B 的第一步：唯一画面输出（尚未接玩家 UI）
+
+`AtlasDirectorSession.create(compiled,{rawScenes,evidence,windows,onChange,...})` 是时间与画面的唯一接缝。两套渲染器只读取 `publication.render`，字幕也从该对象取值；证据抽屉只读 `publication.visibleCards`。当前输出是完整状态，回退后应替换旧图层，不能累加。主程序必须把拖动、页隐藏、抽屉、角色推演和渲染器失联分别接到对应的 `setInterrupted`；关闭其中一项不会盖过另外一项，清除最后一项也不会自动续播。
+
+编排脚本里的 `changes` 是已经生效的绘图边；它不自动开放史料卡。史料卡需要已编排的幕、当前拍显式引用、可信生成记录、且落在编辑批准的含首尾拍窗口内。兼容幕和外部草稿默认不展示史料卡。未编排的兼容幕公开画面不得使用整幕摘要作节拍字幕；终幕已审的前后两句保留，导入草稿字幕仍标为未审稿。窗口按拍 ID，不按毫秒；重新剪辑时须确认开放窗口不被改坏。
+
+二维和三维实际画面接入前，不把此模块写入发布清单。验证接缝：`node --test chongzhen/tests/atlas-director-*.test.cjs`。20 幕、导入剧本与受控证据的发布语义可重复验证，不替代浏览器和真人验收。
