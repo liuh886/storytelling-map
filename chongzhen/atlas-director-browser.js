@@ -6,7 +6,7 @@ import './atlas-narrative-runtime.js';
 import './atlas-director-evidence.js';
 import './atlas-director-view.js';
 import './atlas-director-session.js';
-import {score,windows} from './atlas-director-score.js';
+import {score,windows,editorialNotes} from './atlas-director-score.js';
 
 const $=id=>document.getElementById(id);
 const questions={
@@ -15,9 +15,11 @@ const questions={
 };
 export function create(story,evidence,reduced,onFrame) {
   const compiled=window.AtlasNarrativeCompiler.compile(story,{evidence,score});
-  // Metadata is restricted to ID and the curated date; do not use source
-  // titles as chapter labels: many titles already reveal the resolution.
-  const scenes=compiled.scenes.map(({id,date})=>({id,date,year:date.match(/[0-9]{4}/)?.[0]||'—',title:questions[id]||'地理底图'}));
+  // Only chronology and a readback question, not legacy titles that may spoil later beats.
+  const scenes=compiled.scenes.map(({id,date})=>({
+    id,date:editorialNotes[id]?.displayDate||date,year:date.match(/[0-9]{4}/)?.[0]||'—',
+    title:questions[id]||editorialNotes[id]?.question||'地理底图'
+  }));
   const positions=new Map(scenes.map((s,i)=>[s.id,i]));
   const container=$('mapViewport');
   const inspector=$('evidencePanel');
@@ -99,7 +101,7 @@ export function create(story,evidence,reduced,onFrame) {
     $('sceneSummary').textContent=f.captionWithheld?'本幕尚未编排，当前仅供查看地形。':f.caption;
     $('mapDate').textContent=scene.date;
     $('previewBadge').hidden=false;
-    $('previewBadge').textContent=f.isDraft?'未审稿':f.compatibilityOnly?'底图预览':'分镜预演';
+    $('previewBadge').textContent=f.isDraft?'未审稿':f.compatibilityOnly?'底图预览':f.isEditorial?'编排稿 · 待核':'分镜预演';
     container.dataset.sceneId=f.sceneId;
     onFrame(i,frame,visibleCards);
   }

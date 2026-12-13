@@ -63,10 +63,8 @@ async function check(browser,width,height,flat,delay){
     await show(i);await tick(35);
     assert.equal(await map.getAttribute('data-scene-id'),id);
     if(!curated.includes(id)){
-      assert.equal(await map.getAttribute('data-beat-id'),'legacy');
-      assert.equal(await page.locator('#directorControls').isHidden(),true);
-      assert.equal(await page.locator('.marker:not(.region)').count(),0);
-      continue;
+      assert.equal(await page.locator('#previewBadge').textContent(),'编排稿 · 待核');
+      assert.deepEqual(await panels(),[]);
     }
     while(true){
       for(const claim of await panels())seen.add(claim);
@@ -101,7 +99,7 @@ async function check(browser,width,height,flat,delay){
     assert.deepEqual(await panels(),['beijing-shun','xian-founded','nanjing-ming']);
   }
   assert.deepEqual(errors,[]);
-  console.log('PASS',width,flat?'flat':'WebGL + context loss',delay+'ms','20 scenes, 4 preview scores / 12 cards; interruption and rewind');
+  console.log('PASS',width,flat?'flat':'WebGL + context loss',delay+'ms','20 scores, 12 trusted cards; interruption and rewind');
   await page.close();
 }
 (async()=>{

@@ -140,10 +140,16 @@
       const before=!!moment && !changed;
       const refs=unique(list(beat.claimIds===undefined?[]:beat.claimIds,k+'.claimIds'),k+'.claimIds');
       for (const id of refs) check(cards.has(id) && !before,k+'.claimIds','unavailable-claim');
-      const cp=object(beat.caption,k+'.caption',['source','claimId','excerpt']);
+      const cp=object(beat.caption,k+'.caption',beat.caption?.source==='editorial'?['source','text']:['source','claimId','excerpt']);
       check(!before || cp.source==='before',k+'.caption','premature-disclosure');
       let original;
-      if (cp.source==='claim') {
+      if (cp.source==='editorial') {
+        check(!draft && score && !cards.size && !moment && !refs.length && !changes.length,
+          k+'.caption','editorial-cannot-claim-evidence');
+        check(text(cp.text) && cp.text.length<=100 && cp.text===cp.text.trim(),
+          k+'.caption.text','invalid-editorial-caption');
+        original=cp.text;
+      } else if (cp.source==='claim') {
         check(refs.includes(cp.claimId),k+'.caption','missing-claim-ref');
         original=cards.get(cp.claimId).text;
       } else {
@@ -163,6 +169,8 @@
       const places=unique(list(emphasis.places,k+'.emphasis.places'),k+'.emphasis.places');
       for (const name of places) findPlace(name,k+'.emphasis.places');
       const routeIndices=unique(list(own(emphasis,'routeIndices')?emphasis.routeIndices:[],k+'.routes',0,8),k+'.routes');
+      if(cp.source==='editorial') check(places.length>0 && routeIndices.length===0,
+        k+'.emphasis','editorial-requires-anchors-and-no-routes');
       for (const n of routeIndices) {
         const route=scene.routes?.[n];
         check(Number.isInteger(n) && n>=0 && route && text(route.certainty),k+'.routes','unknown-route');

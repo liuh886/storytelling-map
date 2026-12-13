@@ -1,6 +1,15 @@
 /* Source-only editorial preview. No other source or imported JSON is trusted
    here. All montage points are place names in the curated source, not paths.
    The first statement in each group intentionally has no future claim IDs. */
+import opening, {notes as openingNotes} from './atlas-scenes-opening.js';
+import widen, {notes as widenNotes} from './atlas-scenes-widen.js';
+import middle, {notes as middleNotes} from './atlas-scenes-middle.js';
+import late, {notes as lateNotes} from './atlas-scenes-late.js';
+
+export const editorialNotes=Object.freeze(Object.fromEntries(
+  [...openingNotes,...widenNotes,...middleNotes,...lateNotes].map(note=>[note.id,Object.freeze(note)])
+));
+
 const claimBeat = (id, claimId, place, excerpt, extraPlaces=[], extraClaims=[]) => ({
   id, durationMs:5200, camera:{mode:'overview',place,zoom:8},
   caption:{source:'claim',claimId,excerpt}, claimIds:[claimId,...extraClaims],
@@ -34,4 +43,4 @@ export const windows={
   s14:[at('hong-songshan','songshan'),at('zu-jinzhou','jinzhou')],
   s19:[at('beijing-shun','after'),at('xian-founded','after'),at('nanjing-ming','after')]
 };
-export const score={version:2,scenes};
+export const score={version:2,scenes:[...scenes,...opening,...widen,...middle,...late]};
