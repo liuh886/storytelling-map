@@ -1,4 +1,4 @@
-(() => {
+(async () => {
   'use strict';
   const $ = id => document.getElementById(id);
   const motionPreference=matchMedia('(prefers-reduced-motion: reduce)');
@@ -67,6 +67,21 @@
     $('mapState').textContent='故事数据未加载';
     return;
   }
+  let director;
+  if(params.get('director')==='1'&&!requestedPreview&&!isProgram){
+    try {
+      // Source tree preview only; no director code is loaded by default.
+      const adapter=await import('./atlas-director-browser.js');
+      director=adapter.create(data,window.STORYMAP_EVIDENCE,reduced,displayBeat);
+      data=director.story;
+    } catch(error) {
+      console.warn('Director preview unavailable:',error.message);
+      $('sceneTitle').textContent='分镜预演未就绪';
+      $('sceneSummary').textContent='请移除网址中的 director 参数，返回原版沙盘。';
+      $('mapState').textContent='未载入分镜';
+      return;
+    }
+  }
   const scenes=data.scenes, people=Array.isArray(data.people)?data.people:[];
   const protagonist=data.protagonist&&typeof data.protagonist.id==='string'?data.protagonist:null;
   const cast=protagonist?[protagonist,...people]:people;
@@ -92,7 +107,7 @@
   let dirty=true;
   const frames=window.StoryMapStage.createFrameScheduler(requestAnimationFrame.bind(window),renderFrame);
   function invalidate(){dirty=true;frames.request();}
-  const roleplay=window.StoryMapRoleplay?.mount(invalidate);
+  const roleplay=director?null:window.StoryMapRoleplay?.mount(invalidate);
   let state={x:0,z:0,d:115,bearing:-0.10,tilt:.83};
   let target={...state};
   const temp={w:0,h:0,scale:1,tx:0,ty:0,fx:1,fz:1};
@@ -172,11 +187,12 @@
     } catch (error) {
       console.warn('3D terrain unavailable:',error.message);
       renderer?.dispose();
-      useFlat('3D 不可用');
+      await useFlat('3D 不可用');
     }
   }
 
   async function useFlat(reason) {
+    director?.interrupt('renderer',true);
     try {
       const im=$('flatSurface').querySelector('img');
       if (!im.complete||!im.naturalWidth) await loadImage(im.getAttribute('src'));
@@ -191,12 +207,14 @@
       invalidate();
     } catch (_) {
       mapMode='unavailable';
-      paintMomentControl();
+      if(!director)paintMomentControl();
       viewport.dataset.mapMode='unavailable';
       $('mapState').textContent='未能载入地图资源';
       notice.textContent='地形资源未加载。仍可翻幕并阅读本幕史实。';
       notice.hidden=false;
       invalidate();
+    } finally {
+      director?.interrupt('renderer',false);
     }
   }
 
@@ -218,7 +236,8 @@
     const points=[[authoredX,authoredZ]];
     for(const place of s.places||[])if(isLL(place.lon,place.lat))points.push(xz(place.lon,place.lat));
     for(const r of s.routes||[])for(const p of routePoints(r))points.push(xz(...p));
-    if(overview) {
+    if(director)for(const city of s.realms||[])points.push(xz(city.lon,city.lat));
+    if(overview&&!director) {
       for(const realm of s.realms||[])if (isLL(realm.lon,realm.lat))points.push(xz(realm.lon,realm.lat));
       for(const p of cast) {
         const b=exactBeat(p);
@@ -229,8 +248,8 @@
     const midX=(Math.min(...xs)+Math.max(...xs))/2,midZ=(Math.min(...zs)+Math.max(...zs))/2;
     const blend=overview?1:s.cameraMode==='focus'?0:.48;
     const x=mix(authoredX,midX,blend),z=mix(authoredZ,midZ,blend);
-    const aspect=Math.max(.95,viewport.clientWidth/Math.max(viewport.clientHeight,1));
-    const margin=overview?.7:.81;
+    const aspect=Math.max(director ? .3 : .95,viewport.clientWidth/Math.max(viewport.clientHeight,1));
+    const margin=director ? .51 : overview ? .7 : .81;
     const halfFov=projection.halfFov;
     const dx=Math.max(...xs.map(v=>Math.abs(v-x)));
     const dz=Math.max(...zs.map(v=>Math.abs(v-z)));
@@ -361,8 +380,19 @@
     paintMoment();
     invalidate();
   }
+  // A director publication is a complete replacement. A play/pause event
+  // never re-enters this block and never resets the observer's camera.
+  function displayBeat(i,frame,cards) {
+    index=i;
+    renderEvidenceCards(cards);
+    renderTimeline();
+    setCamera({snap:true,overview:frame.cameraMode==='overview',wide:frame.cameraMode==='theater'});
+    rebuildSceneOverlays();
+    drawMarkers();
+  }
   function setScene(i) {
     if (!Number.isInteger(i)||i<0||i>=scenes.length) return;
+    if(director)return director.select(i);
     index=i;
     const s=scenes[index];
     viewport.dataset.sceneId=s.id;
@@ -573,6 +603,13 @@
     }
     for (const realm of realms) {
       if(realm.kind==='city'){
+        if(director){
+          const mark=el('span','marker place evidence-pin hub'+(realm.changed?' moment-pin':''),realm.name);
+          mark.style.setProperty('--side',color(realm.side));
+          mark.style.pointerEvents='none';
+          addMarker(mark,'hub',realm.lon,realm.lat);
+          continue;
+        }
         const change=s.moment?.claimId===realm.claimId?s.moment:null;
         const mark=button('marker place evidence-pin hub',realm.name,()=>{
           if(!change||momentChanged())openEvidence(realm.claimId);
@@ -607,7 +644,8 @@
       mark.dataset.personMarker=person.id;
       addMarker(mark,'person',beat.lon,beat.lat,person.id);
     }
-    renderDetails();
+    if(director)orderedMarkers=[...markerEntries].sort((a,b)=>Number(a.type==='region')-Number(b.type==='region'));
+    else renderDetails();
     invalidate();
   }
   function rebuildSceneOverlays(){
@@ -746,6 +784,13 @@
     const hide=m=>{m.node.hidden=true;if(m.guide)m.guide.style.display='none';};
     if(!active){for(const m of markerEntries)hide(m);return;}
     const boxes=[];
+    if(director){
+      const rect=viewport.getBoundingClientRect();
+      for(const node of document.querySelectorAll('.map-legend,.map-tools,.north,.map-footer')){
+        const b=node.getBoundingClientRect();
+        boxes.push({l:b.left-rect.left,r:b.right-rect.left,t:b.top-rect.top,b:b.bottom-rect.top});
+      }
+    }
     const perspective=mapMode==='three';
     const vec=perspective?new T.Vector3():null;
     scale=runtime.mapScale(state.d,projection.atlasDistance(temp.w,temp.h,mapMode),scale);
@@ -755,7 +800,7 @@
     }
     const visible=[];
     for(const m of orderedMarkers){
-      if(!runtime.layerVisible(m.type,scale,m.personId===following,comparing)){hide(m);continue;}
+      if(!(director&&m.type==='place')&&!runtime.layerVisible(m.type,scale,m.personId===following,comparing)){hide(m);continue;}
       let px,py,onscreen=true;
       if(perspective){
         m.y??=elevation(m.x,m.z)+(m.type==='realm'?3.8:1.0);
@@ -822,11 +867,11 @@
         state[k]=target[k];transitioning=true;
       }
     }
-    const routeAnimation=!reduced&&trajectoryAge<routeEnd;
+    const routeAnimation=!director&&!reduced&&trajectoryAge<routeEnd;
     const updateRoutes=routesDirty||routeAnimation;
     if(routeAnimation)trajectoryAge+=dt;
     const wasBefore=!momentChanged();
-    momentState=stepMoment(momentState,dt,mapMode);
+    if(!director)momentState=stepMoment(momentState,dt,mapMode);
     if(wasBefore&&momentChanged()){paintMoment(mapMode!=='unavailable');dirty=true;}
     const momentRunning=!momentChanged()&&!momentState.paused&&['three','flat'].includes(mapMode);
     if(!dirty&&!transitioning&&!routeAnimation)return momentRunning;
@@ -879,6 +924,7 @@
     return transitioning||routeAnimation||momentRunning;
   }
   function markExploring(){
+    if(!pointers.size)director?.pauseExplore();
     if(comparing)setComparison(false);
     if(cameraTween){cameraTween=null;target={...state};}
     if(theater){
@@ -898,6 +944,7 @@
   function down(e) {
     if(e.target.closest('button')||!['three','flat'].includes(mapMode))return;
     if(e.button!==0&&e.button!==2)return;
+    if(!pointers.size)director?.interrupt('explore',true);
     if(pointers.size===0)lastPinch=0;
     const mode=(e.shiftKey||e.button===2)&&mapMode==='three'?'rotate':'pan';
     pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
@@ -934,7 +981,10 @@
   function up(e) {
     pointers.delete(e.pointerId);
     if(pointers.size<2) lastPinch=0;
-    if(!pointers.size)viewport.classList.remove('dragging');
+    if(!pointers.size){
+      viewport.classList.remove('dragging');
+      director?.interrupt('explore',false);
+    }
   }
   $('prevScene').addEventListener('click',()=>setScene(index-1));
   $('nextScene').addEventListener('click',()=>setScene(index+1));
@@ -945,6 +995,9 @@
   $('peopleSearch').addEventListener('input',renderPeople);
   $('zoomIn').addEventListener('click',()=>changeZoom(.78));
   $('zoomOut').addEventListener('click',()=>changeZoom(1.28));
+  if(director)for(const id of ['resetView','overview','theaterView']){
+    $(id).addEventListener('click',()=>director.pauseExplore());
+  }
   $('resetView').addEventListener('click',()=>setCamera());
   $('replayMoment').addEventListener('click',()=>{
     const moment=scenes[index].moment;
@@ -987,6 +1040,12 @@
 
   motionPreference.addEventListener?.('change',event=>{
     reduced=event.matches;
+    if(director){
+      director.reduce(reduced);
+      if(reduced)state={...target};
+      invalidate();
+      return;
+    }
     if(reduced){
       cameraTween=null;
       state={...target};
@@ -1008,5 +1067,6 @@
   if(isPreview) $('sceneIndex').title='此页只在当前标签页展示草稿，原故事未修改。';
   if(typeof ResizeObserver==='function') new ResizeObserver(invalidate).observe(viewport);
   else window.addEventListener('resize',invalidate);
-  setupMap();
+  if(director)director.interrupt('renderer',true);
+  setupMap().finally(()=>director?.interrupt('renderer',false));
 })();
