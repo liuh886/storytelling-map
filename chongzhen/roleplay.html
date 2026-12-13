@@ -8,10 +8,13 @@
   <link rel="stylesheet" href="roleplay.css">
   <link rel="stylesheet" href="roleplay-art.css">
   <link rel="stylesheet" href="roleplay-motion.css">
-  <link rel="prefetch" as="image" href="assets/palace-dawn.webp">
-  <link rel="prefetch" as="image" href="assets/palace-after.webp">
+  <link rel="stylesheet" href="roleplay-deluxe.css">
+  <link rel="stylesheet" href="roleplay-cinema.css">
   <script src="palace-runtime.js" defer></script>
   <script src="palace-story.js" defer></script>
+  <script src="roleplay-profile.js" defer></script>
+  <script src="roleplay-briefing.js" defer></script>
+  <script src="roleplay-cinema.js" defer></script>
   <script src="roleplay.js" defer></script>
 </head>
 <body>
@@ -66,19 +69,31 @@
     <header>
       <a class="back" href="index.html"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M12 3L6 9 12 15" stroke="currentColor" stroke-width="1.65" fill="none"/></svg>回沙盘</a>
       <h1 id="storyTitle">两京一纸书</h1>
-      <nav aria-label="卷宗"><button data-action="review">回看</button><button data-action="source">史实</button></nav>
+      <nav class="experience-tools" aria-label="卷宗与设置">
+        <button type="button" data-action="chronicle">结局卷</button><button type="button" data-action="settings">设置</button>
+      </nav>
     </header>
-    <main>
+    <section class="premiere" id="premiere" aria-labelledby="premiereTitle">
+      <div class="premiere-copy">
+        <p class="chapter-kicker">甲申 · 两京未定</p>
+        <h2 id="premiereTitle" tabindex="-1"><span class="title-ink">两京一纸书</span><span class="era-seal" aria-hidden="true">甲申</span></h2>
+        <p>留在北京，还是把明廷的一线生机交给南京？今晚，你得以崇祯的身份，听完来人，再写下那道旨意。</p>
+        <div class="premiere-actions">
+          <button type="button" id="continueGame" data-action="continue" hidden>继续此局</button>
+          <button type="button" data-action="start">入殿听议</button>
+        </div>
+        <small class="premiere-meta">两幕 · 四种结局 · 取材于史实的虚构推演</small>
+      </div>
+      <noscript>请启用 JavaScript 进行互动。</noscript>
+    </section>
+    <main id="playStage" hidden>
       <div class="setting">
         <div class="heading">
           <p id="time"></p>
           <h2 id="sceneTitle" tabindex="-1"></h2>
           <p class="character">你是崇祯<span>剧情演绎</span></p>
         </div>
-        <aside aria-label="两京示意" class="capitals">
-          <button data-action="city" data-id="north"><svg aria-hidden="true"><use href="#city"/></svg>北京</button>
-          <button data-action="city" data-id="south"><svg aria-hidden="true"><use href="#city"/></svg>南京</button>
-        </aside>
+        <aside aria-label="两京议案" class="decision-board" id="decisionBoard"></aside>
       </div>
       <div id="cast">
         <p id="talkHint"></p>
@@ -100,10 +115,9 @@
         </div>
       </section>
     </main>
-    <footer><span id="disclaimer">本篇为历史情境推演，对话为虚构。</span><div class="stage-preferences"><button type="button" data-action="motion" aria-label="静态画面" aria-pressed="false">静态</button><button type="button" data-action="reset">重来</button></div></footer>
-    <noscript>请启用 JavaScript 进行互动。<a href="index.html">返回沙盘</a></noscript>
+    <footer id="playFooter" hidden><span id="disclaimer">本篇为历史情境推演，对话为虚构。</span><div class="stage-preferences"><button type="button" data-action="review">本局回看</button><button type="button" data-action="source">对照史实</button><button type="button" data-action="reset">重来</button></div></footer>
   </div>
-  <dialog aria-labelledby="folioTitle" id="folio">
+  <dialog aria-labelledby="folioTitle" class="experience-dialog" id="folio">
     <form method="dialog"><button aria-label="关闭">关闭</button></form>
     <h2 id="folioTitle"></h2>
     <div id="folioBody"></div>

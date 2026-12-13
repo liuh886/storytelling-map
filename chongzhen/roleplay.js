@@ -1,10 +1,15 @@
-/* An ephemeral playthrough. Only the runtime decides which actions are legal.
-   Keep a transcript of resolved dialogue, not the script's alternate lines. */
+/* View controller. Story decisions belong to the runtime; local progress belongs to the profile. */
 (() => {
   'use strict';
   const $ = id => document.getElementById(id);
   const story = globalThis.PalaceStory;
-  const game = globalThis.PalaceRuntime.create(story);
+  const profile = globalThis.PalaceProfile.create(story);
+  const {game, transcript, speaking: restoredLine} = profile.restore();
+  const cinema = globalThis.PalaceCinema;
+  const board = $('decisionBoard');
+  let playing = false;
+  let speaking = restoredLine;
+  let sound = profile.prefs.sound;
   const params = new URLSearchParams(location.search);
   const back = document.querySelector('.back');
   const requestedScene = params.get('return');
@@ -12,6 +17,7 @@
   const embedded = params.get('embedded') === '1' && window.parent !== window && /^https?:$/.test(location.protocol);
   if (/^https?:$/.test(location.protocol) && back?.getAttribute('href') === 'index.html') back.href = 'index.html?scene=' + encodeURIComponent(returnScene);
   function leave(event) {
+    cinema?.silence();
     if (!embedded) return;
     event.preventDefault();
     window.parent.postMessage('storymap-roleplay-close',location.origin);
@@ -20,7 +26,6 @@
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape' && embedded && !$('folio').open && !event.defaultPrevented) leave(event);
   });
-  const transcript = [];
   const folio = $('folio'), paper = $('folioBody');
   const portraits = {李邦华:'elder',李明睿:'minister',皇太子:'heir'};
   const number = n => new Intl.NumberFormat('zh-CN-u-nu-hanidec').format(n);
@@ -52,29 +57,25 @@
   // A cue decorates the already resolved story. No timer advances or locks play.
   // Clear it when motion is disabled so re-enabling cannot re-play a stale cue.
   const motion = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
-  const motionButton = document.querySelector('[data-action="motion"]');
-  let staticMode = false;
+  let staticMode = profile.prefs.staticMode;
   function syncMotion() {
     delete document.body.dataset.cue;
     const reduced = staticMode || !!motion?.matches;
     document.body.toggleAttribute('data-static', reduced);
-    if (motionButton) {
-      motionButton.disabled = !!motion?.matches;
-      motionButton.setAttribute('aria-pressed', String(reduced));
-      motionButton.title = motion?.matches ? '已跟随系统减少动态效果' : (reduced ? '恢复动效' : '关闭动效');
+    const control = paper.querySelector('[data-action="motion"]');
+    if (control) {
+      control.disabled = !!motion?.matches;
+      control.setAttribute('aria-pressed', String(reduced));
+      control.textContent = motion?.matches ? '已跟随系统减少动效' : reduced ? '静态画面：开' : '静态画面：关';
     }
   }
   motion?.addEventListener?.('change', syncMotion);
-  motionButton?.addEventListener('click', () => {
-    staticMode = !staticMode;
-    syncMotion();
-  });
   syncMotion();
 
   function render(view, speaking = null, previous = null) {
     const {node, history, ending, talks, choices, talked} = view;
     const last = history.at(-1);
-    const firstHearing = speaking && !previous.talked.includes(speaking.id);
+    const firstHearing = speaking && previous && !previous.talked.includes(speaking.id);
     const sceneCue = ending ? 'ending' : last ? 'decision' : 'opening';
     const voiceCue = talked.length % 2 ? 'voiceA' : 'voiceB';
     const cue = speaking ? (firstHearing ? voiceCue : 'reread') : sceneCue;
@@ -125,9 +126,11 @@
   }
 
   function open(title, ...contents) {
+    if (!folio.open) cinema?.play('page');
     $('folioTitle').textContent = title;
     paper.replaceChildren(...contents);
-    folio.showModal();
+    if (!folio.open) folio.showModal();
+    else folio.querySelector('form button').focus({preventScroll:true});
     folio.scrollTop = 0;
   }
 
@@ -156,55 +159,131 @@
     if (transcript.length === view.history.length) transcript.push({title:view.node.title,lines:[]});
     return transcript.at(-1);
   }
-  function enter(view) {
-    render(view);
+  function enter(view, line = null) {
+    speaking = line;
+    render(view, line);
     $('sceneTitle').focus({preventScroll:true});
     window.scrollTo(0,0);
+  }
+  function begin(restart) {
+    if (folio.open) folio.close();
+    if (restart) {
+      transcript.length = 0;
+      speaking = null;
+      profile.save(game.restart());
+    }
+    playing = true;
+    $('premiere').hidden = true;
+    $('playStage').hidden = false;
+    $('playFooter').hidden = false;
+    document.body.dataset.screen = 'play';
+    if (profile.prefs.sound && !setSound(true)) profile.setPrefs({sound:false});
+    enter(game.view(), speaking);
+    cinema?.play(game.view().ending ? 'ending' : 'opening');
+  }
+  function setSound(enabled) {
+    sound = enabled ? !!cinema?.setSound(true) : false;
+    if (!enabled) cinema?.setSound(false);
+    return sound;
+  }
+  function settings() {
+    const soundControl = button('sound','');
+    const motionControl = button('motion','');
+    open('声画设置',element('p','声音默认关闭。开启后，入场、翻页、问话和落印会有短声效。'),
+      soundControl, motionControl, button('source','查看史实依据'));
+    updateSoundControl();
+    syncMotion();
+  }
+  function updateSoundControl(message) {
+    const control = paper.querySelector('[data-action="sound"]');
+    if (!control) return;
+    control.textContent = message || (sound ? '声效：开' : '声效：关');
+    control.setAttribute('aria-pressed', String(sound));
+  }
+  function chronicle() {
+    const endings = Object.entries(story.nodes).filter(([, node]) => node.ending);
+    const list = element('ol','','chronicle-list');
+    for (const [id] of endings) {
+      const variants = profile.journal.map((entry, index) => ({entry,index})).filter(row=>row.entry.id===id);
+      const item = element('li');
+      item.dataset.unlocked = String(!!variants.length);
+      if (variants.length) {
+        variants.forEach(({entry,index}, i)=>{
+          const label = variants.length > 1 ? entry.title + ' · 结局异文 ' + (i + 1) : entry.title;
+          item.append(button('archive',label,String(index)));
+        });
+      } else item.append(element('span','尚未解锁'));
+      list.append(item);
+    }
+    open('两京结局卷',element('p','已见 ' + profile.endings.length + ' / ' + endings.length + ' 种结局。' +
+      (profile.persistent ? '卷宗保存在本浏览器。' : '当前浏览器无法跨次保留卷宗。')),list);
+  }
+  function archive(id) {
+    const entry = profile.journal[Number(id)];
+    if (!entry) return;
+    const items = entry.history.flatMap(h=>[element('h3',h.label), element('p',h.effect)]);
+    open(entry.title,element('p',entry.text),...items,button('chronicle','返回结局卷'));
+    paper.lastElementChild.focus();
   }
   document.addEventListener('click', event => {
     const b = event.target.closest('button[data-action]');
     if (!b || b.disabled) return;
     const {action, id} = b.dataset;
     const view = game.view();
-    if (action === 'talk') {
+    if (action === 'talk' && playing) {
       const next = game.talk(id);
       const line = next.talks.find(t => t.id === id);
-      if (!view.talked.includes(id)) current(view).lines.push(line);
+      const first = !view.talked.includes(id);
+      if (first) current(view).lines.push(line);
+      speaking = line;
+      profile.save(next,line);
       render(next, line, view);
+      cinema?.play(first ? 'voice' : 'reread', line.name);
       const active = $('talks').querySelector('[aria-pressed="true"]');
       active.focus({preventScroll:true});
       if ($('speech').getBoundingClientRect().bottom > innerHeight - 15) {
         $('speech').scrollIntoView({block:'nearest'});
       }
-    } else if (action === 'choose') {
+    } else if (action === 'choose' && playing) {
       const next = game.choose(id);
       current(view).decision = next.history.at(-1);
+      profile.save(next);
       enter(next);
-    } else if (action === 'restart') {
-      if (folio.open) folio.close();
-      transcript.length = 0;
-      enter(game.restart());
-    } else if (action === 'reset') {
-      open('重回灯下？',element('p','本局的对话与抉择将清空。'),button('restart','重新开始'));
-    } else if (action === 'review') review(view);
+      cinema?.play(next.ending ? 'ending' : 'decision');
+    } else if (action === 'start') {
+      if (profile.hasSave && !view.ending) open('另开一局？',element('p','此操作会覆盖当前进度，已解锁的结局会保留。'),button('restart','另开一局'));
+      else begin(true);
+    } else if (action === 'continue') begin(false);
+    else if (action === 'restart') begin(true);
+    else if (action === 'reset') open('重回灯下？',element('p','本局的对话与抉择将清空，已解锁的结局会保留。'),button('restart','重新开始'));
+    else if (action === 'review') review(view);
     else if (action === 'source') sources();
     else if (action === 'leave') back.click();
-    else if (action === 'city') {
-      const map = story.map;
-      const text = (map?.states?.[view.node.mapState] || map?.states?.debate)?.[id];
-      if (text) open(map.places[id] + ' · 本局推演', element('p',text),
-        element('p',map.disclaimer,'note'));
+    else if (action === 'settings') settings();
+    else if (action === 'chronicle') chronicle();
+    else if (action === 'archive') archive(id);
+    else if (action === 'sound') {
+      const enabled = sound || profile.prefs.sound ? false : true;
+      const active = setSound(enabled);
+      profile.setPrefs({sound:active});
+      updateSoundControl(enabled && !active ? '此环境无法播放声效' : '');
+      if (active) cinema?.play('page');
+    } else if (action === 'motion') {
+      staticMode = !staticMode;
+      profile.setPrefs({staticMode});
+      syncMotion();
+    } else if (action === 'city') {
+      if (!playing || !Object.hasOwn(story.map.places,id)) return;
+      const details = element('section','','decision-board');
+      globalThis.PalaceBriefing.render(details, view, story, {city:id});
+      open('北京与南京 · 本局推演', details);
     }
   });
-  for (const b of document.querySelectorAll('[data-action="city"]')) {
-    const label = story.map?.places?.[b.dataset.id];
-    b.hidden = !label;
-    if (label) {
-      const icon = b.querySelector('svg');
-      b.replaceChildren(icon, document.createTextNode(label));
-    }
-  }
+  globalThis.PalaceBriefing.mountMini(board,story);
   $('storyTitle').textContent = story.title;
   $('disclaimer').textContent = story.disclaimer;
-  render(game.view());
+  document.body.dataset.screen = 'premiere';
+  document.body.dataset.art = 'lantern';
+  $('continueGame').hidden = !profile.hasSave;
+  if (game.view().ending) $('continueGame').textContent = '回看上局结局';
 })();

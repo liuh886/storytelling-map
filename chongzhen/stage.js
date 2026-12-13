@@ -970,6 +970,8 @@
   }
   $('presentMode').addEventListener('click',immersive);
   window.addEventListener('keydown',e=>{
+    // Keys from the outer dialog controls must not advance or unfollow the atlas.
+    if(roleplay?.isOpen())return;
     if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.defaultPrevented||
       (e.target instanceof HTMLElement&&e.target.closest('input,textarea,select,[contenteditable]')))return;
     if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();setScene(index+1);}

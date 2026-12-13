@@ -1,0 +1,67 @@
+/* Transient stage lighting above the painted scenery, not a blocking cutscene.
+   Restrained glints on the actor and the imperial seal use their own geometry,
+   so both stay attached to the right subject on a scrolling phone. */
+.cinema-light { display:none }
+@media(prefers-reduced-motion:no-preference) {
+  body:not([data-static]) .cinema-light {
+    display:block; position:fixed; inset:0; z-index:6; overflow:hidden;
+    pointer-events:none; user-select:none; contain:strict;
+    animation: hall-fade 920ms both;
+  }
+  .cinema-light::before,.cinema-light::after {
+    content:""; position:absolute; pointer-events:none;
+  }
+
+  /* Paired lacquer doors. A brass fillet catches the lantern just as they part. */
+  .cinema-opening::before,.cinema-opening::after {
+    inset:0 auto 0 0; width:37%;
+    background:
+      linear-gradient(90deg,#160e10,#2e1111b0 45%,#2e11112e 96%,#edb75590),
+      repeating-linear-gradient(90deg,#150e0f 0 4px,transparent 5px 44px),
+      repeating-linear-gradient(0deg,#100d11 0 4px,transparent 5px 44px),
+      linear-gradient(135deg,#260f15,#793723 62%,#100c13);
+    border-right:2px solid #e5b878; box-shadow:8px 0 40px #f5b8604d;
+    animation:hall-doors 620ms cubic-bezier(.22,.78,.29,1) both;
+  }
+  .cinema-opening::after { left:auto; right:0; scale:-1 1; --out:108% }
+
+  /* The warm lamplight turns to cold, oblique light from a lattice window. */
+  .cinema-decision::before {
+    inset:0 0 42%; opacity:0;
+    background:repeating-linear-gradient(117deg,transparent 0 3vw,#9ecfe929 3.1vw 7vw,#9ecfe910 7.1vw 7.5vw,transparent 8vw 10vw);
+    mask-image:radial-gradient(ellipse at 68% top,#000,transparent 70%);
+    animation:hall-windows 780ms ease-out;
+  }
+  .cinema-decision::after,.cinema-ending::before {
+    width:80%; left:15%; top:0; bottom:34%;
+    background:radial-gradient(ellipse at 65% 25%,#badcfe36,transparent 56%);
+    animation:hall-first-light 870ms ease-out both;
+  }
+  .cinema-ending::before {
+    background:radial-gradient(ellipse at 65% 45%,#ffd58555,#ffbc5724 18%,transparent 59%);
+  }
+  .cinema-ending::after {
+    top:29%; right:11%; width:48%; height:2px;
+    background:linear-gradient(90deg,transparent,#ffe1a28c 64%,transparent);
+    animation:hall-horizon 590ms 240ms ease-out both;
+  }
+
+  body:is([data-cue=voiceA],[data-cue=voiceB]) [aria-pressed=true] .portrait::before {
+    content:""; position:absolute; inset:0; z-index:1; pointer-events:none;
+    background:linear-gradient(112deg,transparent 25%,#ffe7aa45 46%,transparent 61%);
+    animation:hall-glint 490ms ease-out both;
+  }
+  body[data-cue=ending] .ending-seal { position:relative }
+  body[data-cue=ending] .ending-seal::before {
+    content:""; position:absolute; inset:-8%; pointer-events:none;
+    border:1px solid #a63320; outline:1px solid #a633206e; outline-offset:3px;
+    animation:hall-imprint 395ms 273ms ease-out both;
+  }
+}
+@keyframes hall-fade { 0%,90%{opacity:1} 100%{opacity:0} }
+@keyframes hall-doors { from{translate:0;opacity:.68} to{translate:var(--out,-108%) 0;opacity:0} }
+@keyframes hall-windows { 0%{translate:6% 0;opacity:0} 30%{opacity:1} 100%{translate:-4% 0;opacity:0} }
+@keyframes hall-first-light { from{opacity:0;scale:.8} 33%{opacity:1} to{opacity:0;scale:1.06} }
+@keyframes hall-horizon { from{opacity:0;scale:.1 1} 24%{opacity:1} to{opacity:0;scale:1.24 1} }
+@keyframes hall-glint { from{translate:-88% 0;opacity:0} 33%{opacity:1} to{translate:93% 0;opacity:0} }
+@keyframes hall-imprint { from{scale:.91;opacity:.7} to{scale:1.38;opacity:0} }

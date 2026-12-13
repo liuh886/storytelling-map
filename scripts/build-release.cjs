@@ -6,10 +6,10 @@ const root=join(__dirname,'..'),dist=join(root,'dist');
 const assets=[
  'index.html','act-1/assets/three.min.js',
  ...['index.html','style.css','stage.js','stage-runtime.js','story-data.js','program-contract.js',
- 'program.html','program-editor.js','program-example.json','authoring.html','authoring.css','authoring.js','roleplay.html','roleplay.css','roleplay-art.css','roleplay-motion.css','roleplay-bridge.js','roleplay.js','palace-runtime.js','palace-story.js','assets/palace-dusk.webp','assets/palace-dawn.webp','assets/palace-after.webp','assets/palace-portraits.webp',
+ 'program.html','program-editor.js','program-example.json','authoring.html','authoring.css','authoring.js','roleplay.html','roleplay.css','roleplay-art.css','roleplay-motion.css','roleplay-deluxe.css','roleplay-cinema.css','roleplay-profile.js','roleplay-briefing.js','roleplay-cinema.js','roleplay-bridge.js','roleplay.js','palace-runtime.js','palace-story.js','assets/palace-cover.webp','assets/palace-dusk.webp','assets/palace-dawn.webp','assets/palace-after.webp','assets/palace-portraits.webp',
  'assets/elevation.webp','assets/elevation.png','assets/relief.jpg','evidence/generated-scenes.js'].map(p=>'chongzhen/'+p)
 ];
-const version='1.2.0-rc.3';
+const version='1.3.0-rc.1';
 const files=assets.map(name=>[name,readFileSync(join(root,name==='index.html'?'scripts/release-index.html':name))]);
 const scratch=mkdtempSync(join(root,'.release-stage-'));
 const next=join(scratch,'next'),previous=join(scratch,'previous');

@@ -20,7 +20,7 @@ function paths(){
  return ends;
 }
 (async()=>{
- const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH || '/usr/bin/chromium',args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+ const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH || undefined,args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
  try{
   const routes=paths();assert.ok(routes.size>=4);
   for(const [width,height] of [[1280,720],[390,844],[320,568]]){
@@ -30,14 +30,30 @@ function paths(){
    await page.goto(entry);
    await page.locator('#timeline [data-index="18"]').click();
    const heading=await page.locator('#sceneTitle').innerText();
+   await page.locator('#peopleList [data-person-id="wu"]').click();
+   const map=page.locator('#mapViewport');
+   assert.equal(await map.getAttribute('data-following'),'wu');
    const link=page.getByRole('link',{name:'入戏 · 两京一纸书'});
    assert.ok(await link.isVisible());
    if(mobile)await link.tap();else {await link.focus();await page.keyboard.press('Enter')}
    const game=page.frameLocator('#roleplayFrame');
    await page.locator('#roleplayDialog[open]').waitFor();
+   await game.getByRole('heading',{name:'两京一纸书'}).last().waitFor();
+   // The outer dialog's button receives these keys in the parent window.
+   const outer=page.locator('#closeRoleplay');
+   await outer.focus();
+   for (const key of ['ArrowRight','PageDown','f']) await page.keyboard.press(key);
+   assert.equal(await page.locator('#sceneTitle').innerText(),heading);
+   assert.equal(await page.locator('body').evaluate(el=>el.classList.contains('immersive')),false);
+   await page.keyboard.press('Escape');
+   await page.locator('#roleplayDialog').waitFor({state:'hidden'});
+   assert.equal(await page.evaluate(()=>document.activeElement.id),'openSceneRoleplay');
+   assert.equal(await map.getAttribute('data-following'),'wu');
+   await link.click();
+   await game.locator('[data-action=start]').click();
    await game.locator('[data-action=talk]').first().waitFor();
    assert.ok(await game.locator('body').evaluate(b=>b.ownerDocument.documentElement.scrollWidth<=b.ownerDocument.defaultView.innerWidth),'horizontal overflow at '+width);
-   await game.locator('header [data-action=source]').click();
+   await game.locator('footer [data-action=source]').click();
    assert.match(await game.locator('#folioBody').innerText(),/史书没有替另一种选择写下结局/);
    await page.keyboard.press('Escape');
    for(const [ending,path] of routes){
@@ -74,6 +90,7 @@ function paths(){
    await page.locator('#roleplayDialog').waitFor({state:'hidden'});
    assert.equal(await page.locator('#sceneTitle').innerText(),heading);
    assert.equal(await page.evaluate(()=>document.activeElement.id),'openSceneRoleplay');
+   assert.equal(await map.getAttribute('data-following'),'wu');
    assert.deepEqual(errors,[]);
    console.log(width+'px: '+routes.size+' endings; atlas entry, focus, replay and no overflow');
    await page.close();

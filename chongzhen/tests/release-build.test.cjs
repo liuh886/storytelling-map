@@ -8,7 +8,7 @@ try{
  assert.equal(build().status,0);
  const m=path.join(tmp,'dist/release.json'), first=fs.readFileSync(m,'utf8'), map=JSON.parse(first);
  assert.equal(map.entry,'chongzhen/');
- assert.equal(map.version,'1.2.0-rc.3');
+ assert.equal(map.version,'1.3.0-rc.1');
  for(const [href,expected] of Object.entries(map.sha256)){
   assert.equal(createHash('sha256').update(fs.readFileSync(path.join(tmp,'dist',href))).digest('hex'),expected,href);
  }
@@ -20,7 +20,7 @@ try{
    assert.ok(map.sha256[asset],entry+' references unpackaged '+asset);
   }
  }
- const css=['roleplay.css','roleplay-art.css','roleplay-motion.css'].map(f=>fs.readFileSync(path.join(tmp,'dist/chongzhen',f),'utf8')).join('\n');
+ const css=['roleplay.css','roleplay-art.css','roleplay-motion.css','roleplay-deluxe.css','roleplay-cinema.css'].map(f=>fs.readFileSync(path.join(tmp,'dist/chongzhen',f),'utf8')).join('\n');
  for(const [,url] of css.matchAll(/url\(["']?(assets\/[^)'"]+)["']?\)/g)){
   assert.ok(map.sha256['chongzhen/'+url], 'roleplay.css references unpackaged '+url);
  }
