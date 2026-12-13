@@ -1,0 +1,308 @@
+/* Two Capitals · The Lantern Edition
+ * Each composition has a single light source. The title sits opposite the
+ * painted lantern; the same vermilion moves to the current speaker and seal.
+ * No external fonts, bitmap derivatives, perpetual effects or timing gates. */
+:root {
+  --lacquer:#101e26;
+  --cinnabar:#8d2d21;
+  --fine-gold:#d9af71;
+  --paper:#f7ecd2;
+  --ink:#2e241f;
+  --seal:#81291e;
+  --foil:linear-gradient(167deg,#fff3d2 25%,#f6e1af 52%,#e6ba79 78%,#f9da9c);
+  --display:"STKaiti","Kaiti SC","KaiTi","BiauKai",var(--serif);
+}
+body { background-color:#100f17 }
+body[data-art=dawn] { --lacquer:#142937; --fine-gold:#e3cf9d }
+body[data-art=after] { --lacquer:#29201d; --fine-gold:#eabe87 }
+.theatre { padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px) }
+header { position:relative; z-index:1; gap:6px }
+.experience-tools { gap:clamp(5px,1.6vw,32px) }
+.experience-tools button,.stage-preferences button,.back { white-space:nowrap }
+.experience-tools button:hover,.stage-preferences button:hover,.back:hover {
+  color:#ffe3a9; text-decoration:underline; text-underline-offset:6px;
+}
+button:focus-visible,a:focus-visible { outline:3px solid #ffd586; outline-offset:3px }
+:is(.book,dialog) :is(button,a):focus-visible { outline-color:#933c21 }
+button,a { -webkit-tap-highlight-color:#e4b16a33 }
+
+/* Title screen. Use the negative space below the moon on narrow screens;
+ * full-height unbroken typography on desktop, no separate landing-page box. */
+body[data-screen=premiere] { --cover-art:url("assets/palace-cover.webp") }
+body[data-screen=premiere]::before {
+  background:
+    linear-gradient(to bottom,#0b1019ab,transparent 15% 74%,#0c0e1790),
+    linear-gradient(78deg,#0b111b94 4%,#100f1942 35%,transparent 60%),
+    var(--cover-art) center 40%/cover no-repeat,
+    #151825;
+}
+body[data-screen=premiere] h1 { visibility:hidden }
+.premiere {
+  flex:1; position:relative; display:grid; align-items:center;
+  padding:clamp(32px,8svh,128px) 0 clamp(42px,12svh,160px) 4vw;
+  min-inline-size:0;
+}
+.premiere-copy { text-shadow:0 2px 8px #130c0c,0 8px 32px #090b11ab }
+.chapter-kicker {
+  display:flex; align-items:center; gap:1em;
+  font:600 clamp(14px,1.15vw,20px)/1.6 var(--serif);
+  letter-spacing:.32em; color:#f7d7a0;
+}
+.chapter-kicker::before {
+  content:""; width:clamp(36px,6.3vw,112px); height:7px;
+  background:linear-gradient(90deg,transparent,#edc681) left center/calc(100% - 5px) 1px no-repeat,
+    linear-gradient(45deg,transparent 24%,#f3cd91 25% 74%,transparent 75%) right center/6px 6px no-repeat;
+}
+#premiereTitle {
+  position:relative; display:block; width:fit-content; margin:.18em 0 .3em -.033em;
+  font:700 clamp(50px,min(8.45vw,13.3svh),144px)/1.19 var(--display);
+  color:#ffe7b4; white-space:nowrap; letter-spacing:.05em; outline:none;
+}
+@supports (background-clip:text) {
+  #premiereTitle .title-ink {
+    background:var(--foil); background-clip:text; color:transparent;
+    text-shadow:none; filter:drop-shadow(0 4px 9px #120c11b0);
+  }
+}
+/* A narrow owner's seal, typeset like a scroll colophon. */
+#premiereTitle .era-seal {
+  display:inline-block; vertical-align:middle; font:700 .19em/1.12 var(--serif);
+  letter-spacing:.15em; writing-mode:vertical-rl; padding:.28em .16em .12em;
+  margin-left:.45em; transform:rotate(-3deg); color:#ffe5b0;
+  background:#9b2d22; border:1px solid #deb57f; outline:2px solid #92291d;
+}
+.premiere-copy>p:not(.chapter-kicker) {
+  font:500 clamp(17px,1.42vw,24px)/1.95 var(--serif);
+  max-inline-size:24em; letter-spacing:.06em; text-wrap:pretty; color:#fff1d6;
+}
+.premiere-actions {
+  display:flex; flex-wrap:wrap; align-items:center; gap:14px;
+  margin:clamp(24px,5svh,74px) 0 20px;
+}
+.premiere-actions button {
+  position:relative; min-height:54px; min-width:9em;
+  padding:.67em 1.5em; font:600 clamp(17px,1.45vw,24px)/1.55 var(--serif);
+  letter-spacing:.17em; text-indent:.17em; color:#fff3cf; text-shadow:0 1px 4px #2d1616;
+  border:1px solid #e5bd82; outline-offset:3px;
+  background:linear-gradient(135deg,#a94430,#852517 54%,#651b16);
+  box-shadow:inset 0 0 0 4px #8c2a1d,inset 0 0 0 5px #edc7886b,0 6px 26px #220b0d80;
+}
+.premiere-actions button:not([hidden])~button {
+  min-width:auto; background:#101c27db;
+  box-shadow:inset 0 0 0 4px #111c27,inset 0 0 0 5px #e5bd824a;
+}
+.premiere-actions button::before,.premiere-actions button::after {
+  position:absolute; content:""; top:calc(50% - 3px); width:6px; height:6px;
+  transform:rotate(45deg); background:#ffdf9c;
+}
+.premiere-actions button::before { left:.9em }
+.premiere-actions button::after { right:.9em }
+.premiere-meta { display:block; color:#efd8b4; font:14px/1.65 var(--sans); letter-spacing:.08em }
+@media (prefers-reduced-motion:no-preference) {
+  body[data-screen=premiere]:not([data-static]) #premiereTitle {
+    animation:unroll-title .82s cubic-bezier(.22,.85,.27,1) both;
+  }
+  body[data-screen=premiere]:not([data-static]) #premiereTitle .era-seal {
+    animation:set-era-seal .42s .35s cubic-bezier(.28,.92,.36,1) backwards;
+  }
+  .premiere-actions button,[data-action=talk],#choices button,.board-cities button {
+    transition:background-color .2s,color .18s,box-shadow .22s,translate .18s;
+  }
+}
+@keyframes unroll-title { from { opacity:.35; translate:0 .10em } }
+@keyframes set-era-seal { from { opacity:0; scale:1.34 } 54% { opacity:1; scale:.92 } }
+@media (hover:hover) and (pointer:fine) {
+  .premiere-actions button:hover { translate:0 -2px; box-shadow:inset 0 0 0 4px #521e1e66,inset 0 0 0 5px #ffe6b2b8,0 6px 32px #db65264f }
+  [data-action=talk]:enabled:hover { translate:0 -3px }
+}
+.premiere-actions button:active,[data-action=talk]:enabled:active,#choices button:enabled:active { translate:0 1px }
+
+/* The palace is the stage. Keep the faces readable at tablet widths and
+ * place a thin, illuminated pin against the face whose words are on paper. */
+#sceneTitle { font-family:var(--display); color:#fff0cd }
+#talkHint { font-weight:600; text-shadow:0 1px 3px #080c14,0 1px 14px #02070b }
+[data-action=talk] { background:var(--lacquer) }
+[data-action=talk][aria-pressed=true] {
+  background:var(--cinnabar);
+  box-shadow:0 0 0 2px #ffdb8f,0 3px 22px #c7612d70;
+}
+[data-action=talk][aria-pressed=true]::after {
+  content:""; position:absolute; width:9px; height:9px; z-index:2;
+  bottom:-5px; left:calc(50% - 5px); transform:rotate(45deg);
+  background:#fdcf88; box-shadow:0 0 0 1px #75422d,0 1px 8px #ffe9ab86;
+}
+.book,.experience-dialog {
+  background:
+    linear-gradient(105deg,#b07c2630,transparent 16% 82%,#ae7c342d),
+    repeating-linear-gradient(0deg,transparent 0 3px,#94683207 3px 4px),
+    var(--paper);
+}
+#choices button { background:#14373a; padding-inline:clamp(10px,1.2vw,22px) }
+#choices button:disabled {
+  background:transparent; border:1px solid #a188625e;
+  color:#594739; font-weight:500;
+}
+#choices button:disabled small { color:#6c4939 }
+#choices button:enabled:hover { background:var(--cinnabar) }
+.ending #choices button:enabled:not([data-action=restart])::after {
+  border-color:#744425; box-shadow:inset 0 0 0 2px var(--paper); background:#883721;
+}
+.ending .reading { position:relative }
+.ending #endingSeal { display:grid; margin-inline:auto .35em }
+.ending #storyText { line-height:1.82 }
+footer { padding-block:4px }
+
+/* Two small city engravings open the evidence desk. Expanded controls live
+ * only in the folio so consulting the map never moves the dialogue. */
+.setting .decision-board {
+  flex:none; width:clamp(180px,15vw,270px); padding:4px;
+  border-block:1px solid #e5bd819e;
+  background:linear-gradient(110deg,#0e1723ee,#14202bd9);
+  box-shadow:0 6px 22px #0a111b40;
+}
+.board-cities { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:2px }
+.board-cities button {
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:4px; padding:6px 2px; color:var(--fine-gold);
+}
+.decision-map { width:min(76px,95%); height:auto; display:block; flex:none }
+.board-cities strong { color:#fff2d3; letter-spacing:.18em; text-indent:.18em; font-size:16px }
+.board-caption { display:block; text-align:center; font:13px/1.6 var(--sans); color:#f5ddb6; padding:3px 0 }
+.setting .board-cities button+button { border-inline-start:1px solid #b483533d }
+[data-map=stay] .setting [data-city=north],
+:is([data-map=heir],[data-map=court]) .setting [data-city=south],
+.board-cities button:is(:hover,[aria-pressed=true]) { background:var(--cinnabar); color:#ffdc91 }
+
+/* Paper folios are actual dialogs, including on short horizontal screens. */
+.experience-dialog { width:min(94%,620px); max-height:min(90svh,900px); scrollbar-color:#9c6f43 transparent }
+.experience-dialog::backdrop { background:#060d17c9 }
+.experience-dialog h2 { color:#402f27; letter-spacing:.07em; font-family:var(--display) }
+.experience-dialog form button { text-decoration:underline; text-underline-offset:.3em }
+#folioBody { clear:both; overflow-wrap:anywhere }
+#folioBody>button,.board-action,.board-clues button,.board-options button {
+  min-block-size:44px; padding:8px 14px; line-height:1.52;
+  border:1px solid #a37a4d; color:#553823; text-align:start; background:#fff6df51;
+}
+#folioBody>button { display:block; width:100%; margin-block:9px; font-weight:600 }
+#folioBody>button:is([data-action=restart],[aria-pressed=true]),.board-action,
+.board-clues button[aria-pressed=true],.board-options button[aria-pressed=true] {
+  background:#183b3e; color:#ffedcb;
+}
+#folioBody>button:disabled { color:#736354; background:#d5c8af6b }
+#folioBody button:enabled:is(:hover,:focus-visible) { background:var(--cinnabar); color:#fff0c6 }
+.chronicle-list { counter-reset:chapter; padding:0; list-style:none; margin:18px 0 6px }
+.chronicle-list li {
+  display:grid; align-items:center; align-content:center; min-block-size:64px;
+  position:relative; counter-increment:chapter; padding:9px 0 9px 58px;
+  border-top:1px solid #ae845e73;
+}
+.chronicle-list li::before {
+  content:counter(chapter,cjk-ideographic); color:#6c5541;
+  position:absolute; left:5px; top:15px; display:grid; place-items:center;
+  width:31px; height:31px; border:1px solid currentColor; font:700 18px var(--serif);
+}
+.chronicle-list [data-unlocked=true]::before {
+  color:#fff2ce; outline:1px solid var(--seal); outline-offset:1px;
+  background:var(--seal); transform:rotate(-4deg);
+}
+.chronicle-list li>span { font:15px var(--sans); color:#6e5f4f }
+.chronicle-list button {
+  padding:6px; font-weight:600; color:var(--seal); text-align:start;
+  display:flex; justify-content:space-between; align-items:center; gap:8px;
+}
+.chronicle-list button::after { content:"›"; font-size:20px }
+#folioBody .board-cities { padding:4px; background:var(--lacquer) }
+#folioBody .board-report { padding:9px 12px; border-left:2px solid var(--seal); background:#b0875117 }
+.board-clues { display:flex; flex-wrap:wrap; gap:6px; margin:8px 0 }
+#folioBody :is(.board-note,.board-caption) { color:#704329; font:14px/1.75 var(--sans); margin:8px 0; text-align:start }
+.board-action { display:block; width:100%; margin-block:7px }
+.board-trace { padding-inline-start:1.6em; line-height:1.85; list-style-type:cjk-ideographic }
+.board-trace li { margin-block:.45em }
+#folioBody .board-hint { margin-block:10px; font:14px/1.75 var(--sans); color:#23444a }
+#folioBody .board-options .board-note { color:#522b23; font-size:16px }
+@media (min-width:801px) and (max-height:780px) {
+  .setting .decision-board { padding:2px }
+  .setting .board-cities button { padding:3px }
+  .setting .decision-map { width:59px }
+  .setting .board-caption { padding:1px }
+  .book { gap:18px; padding-inline:24px }
+  .decide { padding-left:18px }
+  .ending .setting { min-height:28svh }
+}
+@media (max-width:800px) {
+  .theatre { padding-inline:max(var(--edge),env(safe-area-inset-left,0px)) max(var(--edge),env(safe-area-inset-right,0px)) }
+  header { grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) }
+  .experience-tools { gap:6px }
+  .premiere { padding-inline:2vw; padding-block:24px 54px }
+  #premiereTitle { font-size:clamp(50px,9.1vw,80px) }
+  .premiere-actions { margin:26px 0 14px; gap:10px }
+  .premiere-actions button { min-width:8em; min-height:49px; padding:.61em 1.4em; font-size:17px }
+  .premiere-meta { font-size:13px; letter-spacing:.025em }
+  .setting { gap:8px; padding-block:15px 12px }
+  .setting .decision-board { width:clamp(114px,33vw,168px); padding:2px }
+  .setting .board-cities button { padding:5px 1px 3px; gap:2px }
+  .setting .board-cities strong { font-size:15px; letter-spacing:.1em }
+  .setting .decision-map { width:min(88%,60px) }
+  .setting .board-caption { font-size:12px; letter-spacing:.1em; padding:2px }
+  .ending .setting { min-height:30svh }
+  .ending #endingSeal { margin-top:12px }
+  .book { padding:18px 20px; gap:10px }
+  .stage-preferences { gap:11px }
+  .stage-preferences button { font-size:14px }
+  footer { flex-direction:column-reverse; align-items:stretch; gap:0; padding-bottom:10px }
+  footer .stage-preferences { justify-content:space-between; padding-inline:6px }
+  footer #disclaimer { text-align:center; color:#d7ccbb }
+}
+@media (max-width:600px) and (orientation:portrait) {
+  body[data-screen=premiere]::before {
+    background:
+      linear-gradient(to bottom,#0c101bb3,transparent 13% 30%,#100f19c4 49%,#161420 58%),
+      var(--cover-art) 83% top/auto max(58svh,80vw) no-repeat,
+      #161420;
+  }
+  .premiere { align-items:end; padding:14svh 3vw clamp(36px,9svh,104px) }
+  #premiereTitle { font-size:13.1vw; margin-block:.21em .4em }
+  .premiere-copy>p:not(.chapter-kicker) { font-size:clamp(16px,4.3vw,19px); line-height:1.83; letter-spacing:.045em }
+  .premiere-actions button { font-size:clamp(16px,4.1vw,18px) }
+  .premiere-actions button:not([hidden])~button { flex:1 0 auto }
+  .premiere-actions button:only-child,.premiere-actions [hidden]+button { min-width:10em }
+  .experience-dialog { padding:21px 19px }
+  .experience-dialog h2 { font-size:21px }
+  .experience-dialog h3 { font-size:17px }
+  #folioBody .board-clues button { padding-inline:11px }
+  .chronicle-list li { padding-left:49px }
+}
+@media (max-width:360px) {
+  header { min-height:48px; grid-template-columns:1fr auto 1fr; gap:4px }
+  h1 { letter-spacing:.03em; font-size:15px }
+  .experience-tools { gap:2px }
+  .experience-tools button,.back { font-size:13px }
+  .setting .decision-board { width:108px }
+  #sceneTitle { font-size:23px }
+  .character { font-size:14px; gap:6px }
+  .book { padding-inline:15px }
+  .premiere { padding-inline:1.5vw }
+  .premiere-actions { gap:8px; margin:18px 0 13px }
+  .premiere-actions button { letter-spacing:.1em; text-indent:.1em; min-width:7.4em; padding-inline:1.35em }
+  .premiere-meta { font-size:12px }
+}
+@media (max-height:500px) and (orientation:landscape) {
+  .premiere { padding-block:12px 20px }
+  .premiere-copy>p:not(.chapter-kicker) { font-size:15px; line-height:1.65; max-width:30em }
+  #premiereTitle { font-size:clamp(39px,12svh,58px) }
+  .premiere-actions { margin-block:16px 10px }
+  .premiere-actions button { min-height:44px; font-size:16px; padding-block:8px }
+}
+@media (forced-colors:active) {
+  #premiereTitle { color:CanvasText; background:none; filter:none }
+  button,[data-action=talk] { border:1px solid ButtonText }
+  button[aria-pressed=true] { outline:2px solid Highlight }
+}
+@media print {
+  body::before,body::after,.experience-tools,.premiere-actions,.stage-preferences,header,.back { display:none!important }
+  body,.book,.premiere-copy,.premiere-copy>p:not(.chapter-kicker),.premiere-meta,#premiereTitle,#sceneTitle,#time,.character,.chapter-kicker {
+    color:#111; background:none; filter:none; text-shadow:none; box-shadow:none;
+  }
+  .theatre,.premiere,.setting { min-height:0; display:block; padding:8pt 0 }
+  .book { break-inside:avoid }
+}
