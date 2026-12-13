@@ -1,0 +1,132 @@
+:root{
+  --serif:"Songti SC","Noto Serif CJK SC",STSong,SimSun,serif;
+  --sans:"PingFang SC","Noto Sans CJK SC","Microsoft YaHei",system-ui,sans-serif;
+  --ink:#272c2b;--gold:#f4cd8d;--light:#fff1d2;--paper:#f6ecd6;--seal:#922e20;
+  --night:#0e1922;--edge:clamp(18px,4vw,64px);
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--night);color:var(--light);font:16px/1.55 var(--serif)}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:
+ linear-gradient(to bottom,#091321a6,transparent 32%,#111c2ac9 66%,var(--night) 96%),
+ linear-gradient(to right,#121c2aee,transparent 42%,transparent 70%,#10192c96),
+ url("assets/palace-dusk.webp") center 39%/cover no-repeat,
+ radial-gradient(ellipse at 60% 26%,#915129,#263541 58%,#091824)}
+h1,h2,h3,p{margin:0}
+button,a{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button{border:0;background:none;min-height:44px;padding:0}
+a{text-underline-offset:.24em}
+:focus-visible{outline:3px solid #d5772c;outline-offset:3px}
+button:disabled{cursor:not-allowed}
+.symbols{position:absolute}
+.theatre{max-width:1460px;min-height:100vh;min-height:100svh;margin:auto;display:flex;flex-direction:column;padding:0 var(--edge)}
+header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;border-bottom:1px solid #e7be796b;min-height:62px;text-shadow:0 1px 3px #07161f}
+.back{display:flex;align-items:center;gap:7px;min-height:44px;width:fit-content;text-decoration:none}
+.back svg{width:17px}
+h1{font-size:20px;letter-spacing:.19em;color:var(--gold)}
+nav{display:flex;justify-content:flex-end;gap:clamp(12px,2vw,32px)}
+nav button,.back,footer button{font:15px var(--sans);text-shadow:0 1px 3px #07161f}
+nav button:hover,.back:hover,footer button:hover{color:var(--gold)}
+main{display:flex;flex-direction:column;flex:1}
+.setting{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:clamp(20px,4vh,50px) 0 12px;flex:1}
+.heading{text-shadow:0 2px 10px #06131c,0 1px 2px #081820}
+#time{font:14px var(--sans);letter-spacing:.14em;color:var(--gold)}
+#sceneTitle{margin:8px 0 12px;font-size:clamp(32px,4vw,67px);line-height:1.27;letter-spacing:.09em;outline:none}
+.character{font-weight:bold;letter-spacing:.1em;display:flex;align-items:center;gap:14px}
+.character span{font:13px var(--sans);border:1px solid #eeb4779e;padding:2px 7px;color:#ffefcf;background:#852c1fc9}
+.capitals{display:flex;flex-direction:column;align-items:flex-start;gap:8px;flex:none;margin:4px}
+.capitals button{display:flex;align-items:center;gap:6px;font:600 16px var(--serif);background:#0f1f2bd9;border:1px solid #af926a;padding:3px 12px;color:var(--light);box-shadow:0 2px 12px #120c132e}
+.capitals button:last-child{margin-left:24px}
+.capitals svg{width:26px;height:24px;color:var(--gold)}
+.capitals button:hover,[data-map=stay] [data-id=north],[data-map=heir] [data-id=south],[data-map=court] [data-id=south]{background:#863221;box-shadow:0 0 19px #ef9d483d}
+#cast{display:flex;flex-direction:column;align-items:center;gap:10px;padding:12px 0 18px}
+#talkHint{font-size:16px;text-shadow:0 1px 3px #07121e,0 0 8px #131923;color:#fff3da;letter-spacing:.12em}
+#talkHint::before,#talkHint::after{content:"";display:inline-block;width:38px;height:1px;vertical-align:middle;background:#edc691;margin:0 12px}
+#talks{display:flex;justify-content:center;gap:clamp(18px,3vw,60px)}
+[data-action=talk]{display:grid;grid-template-columns:auto 1fr;grid-template-rows:1fr 1fr;align-items:center;text-align:left;padding:0 20px 0 0;column-gap:12px;background:linear-gradient(105deg,#18273600 18%,#101e2bf7 46%,#142330e6);border-block:1px solid #ccae7c99;transition:transform .18s,background .2s}
+.portrait{width:clamp(75px,10vh,128px);aspect-ratio:1;grid-row:1/3;position:relative;display:block;border-radius:50%;box-shadow:0 0 0 1px #c3905f, 0 3px 14px #0e182d87;overflow:hidden;background:radial-gradient(ellipse at 46% 60%,#ffe2ac,#b27b46);color:#8b3226}
+.portrait svg{width:100%;height:100%}
+[data-person=李明睿] .portrait{color:#234755;--crop:100% 0%}
+[data-person=李邦华] .portrait{--crop:0% 0%}
+[data-person=皇太子] .portrait{color:#9b582d;--crop:0% 100%}
+.portrait::after{content:"";position:absolute;inset:0;background:url("assets/palace-portraits.webp") var(--crop,100% 100%) / 200% 200% no-repeat}
+[data-action=talk] strong{align-self:end;font-size:21px;font-weight:600;letter-spacing:.12em}
+[data-action=talk] small{align-self:start;font:14px/1.9 var(--sans);letter-spacing:.17em;color:var(--gold)}
+[data-action=talk][aria-pressed=true],[data-action=talk]:enabled:hover{background:linear-gradient(95deg,transparent,#90311edb 40%,#702d1e);border-color:#facc82;transform:translateY(-3px)}
+[data-action=talk]:disabled{filter:grayscale(.9);opacity:.74}
+.book,dialog{background:linear-gradient(105deg,#ceb48340,transparent 17% 80%,#c7a56326),var(--paper);color:var(--ink);border:1px solid #76572e;outline:1px solid #ae8b53;outline-offset:-6px;box-shadow:0 10px 40px #0c111953}
+.book{display:grid;grid-template-columns:1.15fr 1fr;gap:clamp(16px,2.5vw,44px);padding:clamp(20px,2vw,34px) clamp(22px,3vw,50px);align-items:center}
+.reading{font-size:clamp(17px,1.45vw,23px);line-height:1.8;text-wrap:pretty}
+#lastEffect{font:15px/1.6 var(--sans);color:#77402b;margin-bottom:8px}
+#lastEffect::before{content:"前情";padding:1px 5px;border:1px solid #a2724d;margin-right:8px;font-size:13px;white-space:nowrap}
+#speaker{display:flex;align-items:center;gap:12px;margin:10px 0 2px;color:var(--seal);font-weight:700;letter-spacing:.13em}
+#speaker::after{content:"";height:1px;background:#b893655e;flex:1}
+#speech{font-weight:600;animation:enter .23s both}
+#speech::before{content:"“";color:var(--seal)}
+#speech::after{content:"”";color:var(--seal)}
+.decide{border-left:1px solid #b49b70;padding-left:clamp(16px,2.5vw,44px)}
+#prompt{font-size:17px;letter-spacing:.12em;margin-bottom:10px;color:var(--seal)}
+#choices{display:grid;gap:7px}
+#choices button,dialog [data-action=restart]{text-align:left;display:flex;align-items:center;justify-content:space-between;gap:10px;background:#183c40;color:#fff0cf;border:1px solid #816539;padding:9px 14px;font-size:clamp(16px,1.24vw,21px);font-weight:600;line-height:1.5}
+#choices button:enabled::after{content:"";width:8px;height:8px;flex:none;transform:rotate(45deg);border:1px solid #ffe1a5;box-shadow:inset 0 0 0 2px #442c23;background:#efc88d}
+#choices button:enabled:hover,dialog [data-action=restart]:hover{background:var(--seal)}
+#choices button:disabled{color:#5f594a;background:#dfd2b6a6;border-color:#b8a785}
+#choices small{font:13px/1.45 var(--sans);color:#665b48;max-width:45%}
+footer{display:flex;align-items:center;justify-content:space-between;gap:18px;min-height:52px;font:13px/1.55 var(--sans);color:#e5dbc6;padding:3px 0}
+footer button{flex:none;color:var(--gold)}
+.ending .setting{min-height:30svh}
+.ending #storyText{font-weight:600}
+dialog{width:min(92%,560px);max-height:84svh;padding:26px 30px;overflow:auto;overscroll-behavior:contain}
+dialog::backdrop{background:#071320bd}
+dialog form{float:right}
+dialog form button{font:15px var(--sans);color:var(--seal)}
+dialog h2{font-size:24px;line-height:44px}
+dialog h3{font-size:19px;margin-top:20px;color:var(--seal)}
+dialog p,dialog a{display:block;margin:12px 0;line-height:1.9}
+dialog a{font:15px/1.7 var(--sans);color:#184949}
+.note{color:#744129;font:14px/1.7 var(--sans)}
+@keyframes enter{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media(max-width:800px){
+  :root{--edge:14px}
+  header{min-height:53px}
+  h1{font-size:17px;letter-spacing:.07em}
+  .back,nav button{font-size:14px}
+  .back{gap:0}
+  nav{gap:10px}
+  .setting{padding-top:22px}
+  #time{font-size:12px;letter-spacing:.04em}
+  #sceneTitle{font-size:clamp(25px,6.7vw,36px);margin:10px 0;letter-spacing:.05em}
+  .character{font-size:15px;gap:10px}
+  .capitals{margin:0;gap:6px}
+  .capitals button{font-size:14px;gap:4px;padding:3px 8px}
+  .capitals button:last-child{margin-left:12px}
+  .capitals svg{width:20px}
+  #cast{padding:14px 0;gap:8px}
+  #talkHint{font-size:14px}
+  #talks{gap:clamp(8px,4vw,28px)}
+  [data-action=talk]{grid-template-columns:auto;grid-template-rows:auto auto auto;justify-items:center;padding:4px 6px;gap:1px;min-width:78px;border:1px solid #c6a2758c;background:#101e2bde}
+  .portrait{grid-row:auto;width:clamp(56px,16vw,92px)}
+  [data-action=talk] strong{font-size:16px}
+  [data-action=talk] small{font-size:12px;line-height:1.3}
+  .book{grid-template-columns:auto;gap:12px;padding:20px}
+  .reading{font-size:16px;line-height:1.7}
+  #lastEffect{font-size:14px}
+  .decide{border-left:none;border-top:1px solid #beab87;padding:9px 0 0}
+  #prompt{font-size:16px;margin:0 0 6px}
+  #choices button{padding:8px 10px;flex-wrap:wrap;gap:2px 6px}
+  #choices button:enabled{flex-wrap:nowrap}
+  #choices small{max-width:none}
+  footer{font-size:12px;gap:8px;padding:6px 0}
+  dialog{padding:20px}
+}
+@media(max-width:360px){
+  :root{--edge:10px}
+  #talks{gap:8px}
+  #time{letter-spacing:0}
+  .book{padding:16px}
+  .capitals button:last-child{margin-left:6px}
+  h1{font-size:16px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::after,*::before{transition:none!important;animation:none!important}
+}

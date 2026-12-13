@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#131e27">
+  <title>两京一纸书 · 崇祯抉择</title>
+  <link rel="stylesheet" href="roleplay.css">
+  <script src="palace-runtime.js" defer></script>
+  <script src="palace-story.js" defer></script>
+  <script src="roleplay.js" defer></script>
+</head>
+<body>
+  <!-- Original cut-paper portraits: mirror and recolour the clothing, not the face. -->
+  <svg width="0" height="0" class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs>
+      <linearGradient id="skin"><stop stop-color="#aa6546"/><stop offset=".5" stop-color="#efbd83"/><stop offset="1" stop-color="#f5d7a1"/></linearGradient>
+      <linearGradient id="ink"><stop stop-color="#0a1522"/><stop offset="1" stop-color="#354047"/></linearGradient>
+      <symbol id="official" viewBox="0 0 150 144">
+        <path d="M3 146Q6 117 45 105L62 90H92L105 106Q144 116 149 146" fill="currentColor" stroke="#b38750"/>
+        <path d="M43 110L78 141 104 108 93 99 66 129 50 107" fill="#d4b57b"/>
+        <path d="M93 99L65 128 53 118 48 108 60 88 92 84" fill="#c69063"/>
+        <path d="M23 144L36 123 53 144M106 138L119 121 132 144M107 141L117 135 125 144" fill="none" stroke="#edd59b" opacity=".55"/>
+        <path d="M48 59Q44 29 77 28L102 45 101 69 105 80 100 82Q99 108 86 109L68 104 55 86Z" fill="url(#skin)" stroke="#1c2025" stroke-width="1.5"/>
+        <path d="M60 74C45 55 43 84 59 87M81 69L79 82 88 85" fill="#c17c53" stroke="#975239"/>
+        <path d="M68 69L78 70 75 72M89 70L98 68 95 71M66 63Q74 62 79 66M89 65L99 61M80 92L92 91" fill="none" stroke="#402a25" stroke-width="2.1" stroke-linecap="round"/>
+        <path d="M46 56L47 31Q46 7 72 7Q98 7 99 30L105 48 97 55 62 57 58 76 56 58Z" fill="url(#ink)" stroke="#222224"/>
+        <path d="M47 40L21 33 2 35 5 46 48 48M98 37L139 26 147 28 145 39 100 46" fill="url(#ink)" stroke="#826443"/>
+        <path d="M46 42Q81 36 103 40L104 54Q76 51 47 56Z" fill="#151e26"/>
+        <path d="M47 51Q74 46 103 49L96 24M53 39L54 28M76 13L80 39" fill="none" stroke="#859093" opacity=".52"/>
+      </symbol>
+      <symbol id="elder" viewBox="0 0 150 144">
+        <use href="#official"/>
+        <path d="M57 55Q60 88 72 91L80 96 86 93 96 93 99 85Q101 112 87 140L84 124 79 135Q68 114 64 107Z" fill="#6b5f50"/>
+        <path d="M84 85Q70 85 67 97L84 89 101 95Q98 85 84 85" fill="#52463c"/>
+        <path d="M62 76Q61 105 81 124M94 97L87 129M74 98L84 114M58 75L60 56M70 76L77 75M90 75L97 73" fill="none" stroke="#f4d6a4" stroke-width="1.6"/>
+      </symbol>
+      <symbol id="minister" viewBox="0 0 150 144">
+        <g transform="translate(150 0) scale(-1 1)">
+          <use href="#official"/>
+          <path d="M57 60Q62 102 85 101L99 92Q99 113 81 130L80 118Q57 102 57 60M84 85Q69 85 68 96L84 89 101 95Q98 85 84 85" fill="#291e1d"/>
+          <path d="M61 84Q67 105 81 112M92 101L84 120" fill="none" stroke="#b28154"/>
+        </g>
+      </symbol>
+      <symbol id="heir" viewBox="0 0 150 144">
+        <path d="M4 148Q7 121 45 114L62 97 88 96 103 112Q141 120 145 148" fill="currentColor" stroke="#deb775"/>
+        <path d="M44 115L65 102 89 101 103 112 77 142Z" fill="#edc289"/>
+        <path d="M53 116L78 134 100 113M11 143Q36 125 56 138M95 139Q112 124 133 145" fill="none" stroke="#b98342" stroke-width="3"/>
+        <path d="M49 66Q47 42 73 41L100 51 100 86Q92 109 78 111L56 99Z" fill="url(#skin)" stroke="#412e29"/>
+        <path d="M58 74C44 58 42 86 57 87M81 75L78 86 83 88" fill="#c17c53" stroke="#975239"/>
+        <path d="M64 72L75 73M85 73L95 71M72 95L85 95M63 67Q67 63 75 68M84 68Q88 64 94 65" fill="none" stroke="#422821" stroke-width="2" stroke-linecap="round"/>
+        <path d="M47 69L40 49 44 22Q46 7 74 10Q104 11 105 29L105 64 99 66 98 55Q73 56 59 62L57 76Z" fill="url(#ink)" stroke="#ac8c53"/>
+        <path d="M44 53Q74 43 104 47M48 29L52 50M88 16L90 45M98 20L101 46" fill="none" stroke="#c1985b" stroke-width="2"/>
+        <path d="M75 45L81 37 87 44 81 52Z" fill="#e9bb71"/>
+      </symbol>
+      <symbol id="city" viewBox="0 0 40 30">
+        <path fill="currentColor" d="M2 28V15H6V18H10V11H7Q15 8 20 2 25 8 33 11H30V18H34V15H38V28H24V23A4 4 0 0 0 16 23V28ZM13 12V18H16V12ZM19 12V18H22V12ZM25 12V18H28V12Z"/>
+      </symbol>
+    </defs>
+  </svg>
+  <div class="theatre">
+    <header>
+      <a class="back" href="index.html"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M12 3L6 9 12 15" stroke="currentColor" stroke-width="1.65" fill="none"/></svg>回沙盘</a>
+      <h1 id="storyTitle">两京一纸书</h1>
+      <nav aria-label="卷宗"><button data-action="review">回看</button><button data-action="source">史实</button></nav>
+    </header>
+    <main>
+      <div class="setting">
+        <div class="heading">
+          <p id="time"></p>
+          <h2 id="sceneTitle" tabindex="-1"></h2>
+          <p class="character">你是崇祯<span>剧情演绎</span></p>
+        </div>
+        <aside aria-label="两京示意" class="capitals">
+          <button data-action="city" data-id="north"><svg aria-hidden="true"><use href="#city"/></svg>北京</button>
+          <button data-action="city" data-id="south"><svg aria-hidden="true"><use href="#city"/></svg>南京</button>
+        </aside>
+      </div>
+      <div id="cast">
+        <p id="talkHint"></p>
+        <div id="talks" role="group" aria-labelledby="talkHint"></div>
+      </div>
+      <section class="book" aria-labelledby="sceneTitle">
+        <div class="reading">
+          <p id="lastEffect" hidden></p>
+          <p id="storyText"></p>
+          <div aria-live="polite" aria-atomic="true">
+            <div id="speaker"></div>
+            <p id="speech"></p>
+          </div>
+        </div>
+        <div class="decide">
+          <h3 id="prompt">如何回话？</h3>
+          <div id="choices" role="group" aria-labelledby="prompt"></div>
+        </div>
+      </section>
+    </main>
+    <footer><span id="disclaimer">本篇为历史情境推演，对话为虚构。</span><button data-action="reset">重来</button></footer>
+    <noscript>请启用 JavaScript 进行互动。<a href="index.html">返回沙盘</a></noscript>
+  </div>
+  <dialog aria-labelledby="folioTitle" id="folio">
+    <form method="dialog"><button aria-label="关闭">关闭</button></form>
+    <h2 id="folioTitle"></h2>
+    <div id="folioBody"></div>
+  </dialog>
+</body>
+</html>

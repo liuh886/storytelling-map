@@ -289,3 +289,9 @@ kbd{font-size:11px;border:1px solid var(--rule);padding:0 3px;border-radius:2px}
 }
 @keyframes moment-signal{0%{opacity:.92;transform:scale(1)}100%{opacity:0;transform:scale(1.35,1.7)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important}}
+
+/* The roleplay entry remains separate from the documented chronology. */
+.masthead nav{display:flex;align-items:center;gap:4px}
+.roleplay-link{min-height:44px;display:inline-flex;align-items:center;white-space:nowrap;font-size:13px;font-weight:700;color:var(--seal);padding:0 8px;text-decoration:none}
+.roleplay-link:hover,.roleplay-link:focus-visible{text-decoration:underline;text-underline-offset:4px}
+@media(max-width:420px){.roleplay-link{padding:0 3px;font-size:12px}.masthead .doc-title{font-size:11px}}
