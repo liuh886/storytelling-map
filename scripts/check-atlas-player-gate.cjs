@@ -77,11 +77,12 @@ function inspect(compiled, synthetic) {
       const f = result.render;
       assert.equal(f.beatId,b.id);
       assert.equal(f.sceneId,s.id);
-      const withheld = !synthetic && s.id!=='s19';
+      const withheld = s.id!=='s19';
       assert.equal(f.compatibilityOnly,!synthetic);
+      assert.equal(f.isDraft,false);
       assert.equal(f.captionWithheld,withheld);
       assert.equal(f.caption,withheld ? '' : b.caption);
-      if (!synthetic && s.id==='s14') {
+      if (s.id==='s14') {
         assert.match(b.caption,/祖大寿最终降清/);
         assert.doesNotMatch(JSON.stringify(result),/祖大寿最终降清|洪承畴被俘/);
       }

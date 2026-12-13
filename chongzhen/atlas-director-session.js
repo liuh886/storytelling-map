@@ -25,11 +25,13 @@
       const visibleCards=policies.get(view.sceneId).visible(view);
       const projection=View.project(view,raw.get(view.sceneId),{visibleCards});
       const scene=scenes.get(view.sceneId);
-      // An undirected first beat may contain the whole scene's later outcome.
-      // External drafts do not claim this editorial gate; retain their captions.
-      const compatibilityOnly=scene.authorship==='migrated' && scene.support!=='draft';
-      const cannotUseSummary=compatibilityOnly && view.beat.captionSource==='summary';
-      const projected=Object.freeze({...projection,compatibilityOnly,...(cannotUseSummary?
+      // Whole-scene summaries may disclose later outcomes even in authored tracks.
+      // External drafts retain their captions, but the renderer must label them.
+      const isDraft=scene.support==='draft';
+      const compatibilityOnly=scene.authorship==='migrated' && !isDraft;
+      const cannotUseSummary=!isDraft && (compatibilityOnly || view.count>1) &&
+        view.beat.captionSource==='summary';
+      const projected=Object.freeze({...projection,compatibilityOnly,isDraft,...(cannotUseSummary?
         {caption:'',captionWithheld:true}:{})});
       const controls=blockers.size ? Object.freeze({...projected.controls,canPrev:false,canNext:false,
         canPlay:false,canPause:false,canReplay:false}) : projected.controls;

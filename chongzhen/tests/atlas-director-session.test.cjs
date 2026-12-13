@@ -23,6 +23,7 @@ test('whole atlas and curated final state both share one renderer view',()=>{
     assert.equal(start.render.sceneId,scene.id);
     assert.deepEqual(start.visibleCards,[]);
     assert.equal(start.render.compatibilityOnly,true);
+    assert.equal(start.render.isDraft,false);
     if (scene.id !== 's19') {
       assert.equal(start.render.captionWithheld,true);
       assert.equal(start.render.caption,'');
@@ -32,6 +33,8 @@ test('whole atlas and curated final state both share one renderer view',()=>{
   }
   const first=d.select('s19');
   const second=d.step();
+  assert.equal(first.render.caption,evidence.s19.moment.before.summary);
+  assert.equal(second.render.caption,evidence.s19.moment.after.caption);
   assert.equal(second.render.changes.length,1);
   assert.equal(second.render.changes[0].side,'shun');
   assert.equal(first.render.changes.length,0);
@@ -86,6 +89,28 @@ test('authorized card and final city state enter the same publication and both r
   assert.ok(!prev.render.cities.some(c=>c.lon===evidence.s19.places.beijing.lon&&c.side==='shun'));
   d.destroy();
 });
+test('authored multi-beat tracks never publish whole-scene summaries',()=>{
+  const beat=(id,caption,claimIds=[])=>({id,durationMs:1000,caption,claimIds,
+    camera:{mode:'focus'},emphasis:{places:[]}});
+  const claimId='zu-jinzhou';
+  const score={version:2,scenes:[{id:'s14',beats:[
+    beat('songshan',{source:'summary'}),
+    beat('jinzhou',{source:'claim',claimId},[claimId])
+  ]}]};
+  const directed=Compiler.compile(story,{evidence,score});
+  const d=Director.create(directed,{...defaults,windows:{s14:[{claimId,first:'jinzhou',last:'jinzhou'}]}});
+  const first=d.select('s14');
+  assert.equal(first.render.compatibilityOnly,false);
+  assert.equal(first.render.isDraft,false);
+  assert.equal(first.render.captionWithheld,true);
+  assert.equal(first.render.caption,'');
+  assert.doesNotMatch(JSON.stringify(first),/祖大寿最终降清|洪承畴被俘/);
+  const next=d.step();
+  assert.equal(next.render.captionWithheld,false);
+  assert.equal(next.render.caption,evidence.s14.cards.find(card=>card.claimId===claimId).text);
+  assert.deepEqual(d.step(-1),first);
+  d.destroy();
+});
 test('second story uses the same session without inheriting curated geography or claims',()=>{
   const input=require('../program-example.json');
   const normal=require('../program-contract.js').compile(input);
@@ -94,6 +119,8 @@ test('second story uses the same session without inheriting curated geography or
   for(const scene of second.scenes){
     const view=d.select(scene.id);
     assert.equal(view.render.sceneId,scene.id);
+    assert.equal(view.render.isDraft,true);
+    assert.equal(view.render.compatibilityOnly,false);
     assert.deepEqual(view.render.cities,[]);
     assert.deepEqual(view.visibleCards,[]);
     assert.equal(view.render.caption,scene.beats[0].caption);
