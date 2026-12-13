@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "sceneId": "s07",
+  "year": 1633,
+  "contextPlaces": [
+    "dengzhou",
+    "xiamen",
+    "liaoluo",
+    "dayuan"
+  ],
+  "beats": [
+    {
+      "claim": "dengzhou-departure",
+      "phase": "渤海 · 先后两步",
+      "view": "card"
+    },
+    {
+      "claim": "xiamen-dispute",
+      "phase": "东南 · 冲突背景",
+      "view": "card"
+    },
+    {
+      "claim": "liaoluo-encounter",
+      "phase": "东南 · 交战点",
+      "view": "card"
+    },
+    {
+      "claim": "dayuan-base",
+      "phase": "东南 · 对岸据点",
+      "view": "card"
+    }
+  ]
+}

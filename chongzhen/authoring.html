@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>编排讲稿 · 会讲故事的地图</title><link rel="stylesheet" href="authoring.css">
+<script defer src="evidence/generated-scenes.js"></script>
+  <script src="story-data.js" defer></script><script src="authoring.js" defer></script>
+</head>
+<body>
+<header class="mast"><a href="index.html">← 返回历史沙盘</a><span>会讲故事的地图</span></header>
+<main>
+  <section class="hero" aria-labelledby="page-title">
+    <p class="eyebrow">讲述者工作台 / 01</p><h1 id="page-title">先写故事，再布置地图</h1>
+    <p>由你的讲稿决定分幕。工作台从内置的明清资料识别地名和人物，生成可核对的分幕草稿；正式讲述时，你自己翻到下一幕。要完全掌控镜头和路线，也可以<a href="program.html">导入场景脚本</a>。</p>
+  </section>
+  <section class="panel" aria-labelledby="input-title">
+    <div class="section-head"><div><p class="eyebrow">01 / 写入</p><h2 id="input-title">你的讲稿</h2></div><button type="button" class="quiet" id="insert-example">填入短讲示例</button></div>
+    <label for="story-title">故事标题</label><input id="story-title" type="text" placeholder="例如：崇祯初年的两幕" maxlength="100">
+    <label for="script">讲稿</label>
+    <p class="hint" id="split-help">用 <code>## 幕标题</code> 明确分幕；没有标题时，每个空行分隔一幕。按你的顺序保留，不会重新拆分或排序。</p>
+    <textarea id="script" aria-describedby="split-help" rows="8" placeholder="## 第一幕 · 崇祯登基&#10;在北京，新帝登基。&#10;&#10;## 第二幕 · ……" maxlength="16000"></textarea>
+    <details class="audio"><summary>添加本地录音作讲稿参考（可选）</summary><p class="hint">录音不会上传，也不会自动转写或控制翻幕。请把你想呈现在台词区的文字写入讲稿。</p><label for="recording">选择录音</label><input type="file" id="recording" accept="audio/*"><audio id="audio" controls hidden></audio></details>
+    <div class="actions"><button type="button" class="primary" id="generate">生成分幕草稿</button><button type="button" class="quiet" id="reset">清空工作台</button><span class="hint" id="source-status"></span></div>
+  </section>
+  <section class="panel" aria-labelledby="review-title" id="review" hidden>
+    <div class="section-head"><div><p class="eyebrow">02 / 核对</p><h2 id="review-title" tabindex="-1">分幕核对</h2></div><span class="hint" id="scene-count"></span></div>
+    <p class="hint">可改幕名、地点和时间。只有明确选择相同时刻的参考场景，而且日期一致，才会带入该场景中可核对的人物位置、路线和局势信息。其它地点只显示为地理标记，提到的人物不会被自动放到地图上。</p>
+    <div id="cards"></div>
+    <div class="actions"><button type="button" class="primary" id="preview">打开试讲预览 →</button></div>
+  </section>
+  <p id="feedback" role="status" aria-live="polite"></p>
+</main>
+</body></html>
