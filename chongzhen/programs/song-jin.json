@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "sceneId": "s14",
+  "year": 1642,
+  "contextPlaces": [
+    "songshan",
+    "jinzhou"
+  ],
+  "beats": [
+    {
+      "claim": "hong-songshan",
+      "phase": "松山先陷",
+      "view": "person"
+    },
+    {
+      "claim": "zu-jinzhou",
+      "phase": "锦州后降",
+      "view": "person",
+      "side": "qing"
+    }
+  ]
+}

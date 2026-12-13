@@ -1,0 +1,19 @@
+{
+  "bounds": {
+    "west": 88,
+    "east": 143,
+    "south": 16,
+    "north": 53
+  },
+  "size": [
+    1464,
+    1152
+  ],
+  "mapzenZoom": 6,
+  "coordinateReference": "linear longitude/latitude image; network tiles sampled in Web Mercator",
+  "heightEncoding": "red * 256 + green = integer metres above sea level; blue 255 = land",
+  "elevationAttribution": "Mapzen/Tilezen Terrain Tiles, SRTM/GMTED/ETOPO1 where applicable",
+  "elevationSource": "https://registry.opendata.aws/terrain-tiles/",
+  "physicalFeatures": "Natural Earth, 1:50m physical vectors, public domain",
+  "featuresSource": "https://www.naturalearthdata.com/about/terms-of-use/"
+}
