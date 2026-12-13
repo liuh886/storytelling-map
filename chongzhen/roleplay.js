@@ -34,10 +34,43 @@
     return outer;
   }
 
-  function render(view, speaking = null) {
+  // A cue decorates the already resolved story. No timer advances or locks play.
+  // Clear it when motion is disabled so re-enabling cannot re-play a stale cue.
+  const motion = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
+  const motionButton = document.querySelector('[data-action="motion"]');
+  let staticMode = false;
+  function syncMotion() {
+    delete document.body.dataset.cue;
+    const reduced = staticMode || !!motion?.matches;
+    document.body.toggleAttribute('data-static', reduced);
+    if (motionButton) {
+      motionButton.disabled = !!motion?.matches;
+      motionButton.setAttribute('aria-pressed', String(reduced));
+      motionButton.title = motion?.matches ? '已跟随系统减少动态效果' : (reduced ? '恢复动效' : '关闭动效');
+    }
+  }
+  motion?.addEventListener?.('change', syncMotion);
+  motionButton?.addEventListener('click', () => {
+    staticMode = !staticMode;
+    syncMotion();
+  });
+  syncMotion();
+
+  function render(view, speaking = null, previous = null) {
     const {node, history, ending, talks, choices, talked} = view;
     const last = history.at(-1);
+    const firstHearing = speaking && !previous.talked.includes(speaking.id);
+    const sceneCue = ending ? 'ending' : last ? 'decision' : 'opening';
+    const voiceCue = talked.length % 2 ? 'voiceA' : 'voiceB';
+    const cue = speaking ? (firstHearing ? voiceCue : 'reread') : sceneCue;
+    if (!document.body.hasAttribute('data-static')) document.body.dataset.cue = cue;
     document.body.dataset.scene = node.id;
+    document.body.dataset.art = node.art || 'lantern';
+    const seal = $('endingSeal');
+    if (seal) {
+      seal.textContent = ending ? node.seal || '' : '';
+      seal.hidden = !seal.textContent;
+    }
     document.body.dataset.map = node.mapState || 'debate';
     document.body.classList.toggle('ending',ending);
     $('sceneTitle').textContent = node.title;
@@ -65,6 +98,8 @@
     $('choices').replaceChildren(...choices.map(c => {
       const el = button('choose','',c.id);
       el.disabled = !c.enabled;
+      if (document.body.dataset.cue && firstHearing && c.enabled &&
+          previous.choices.some(old => old.id === c.id && !old.enabled)) el.dataset.arrived = '';
       el.append(element('span', c.label));
       if (!c.enabled) el.append(element('small',(left === 0 ? '本幕问话已毕 · ' : '') + (c.locked || '尚不可选')));
       return el;
@@ -120,7 +155,7 @@
       const next = game.talk(id);
       const line = next.talks.find(t => t.id === id);
       if (!view.talked.includes(id)) current(view).lines.push(line);
-      render(next, line);
+      render(next, line, view);
       const active = $('talks').querySelector('[aria-pressed="true"]');
       active.focus({preventScroll:true});
       if ($('speech').getBoundingClientRect().bottom > innerHeight - 15) {

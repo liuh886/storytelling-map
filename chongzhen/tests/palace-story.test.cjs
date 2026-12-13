@@ -8,7 +8,15 @@ for (const file of ['palace-runtime.js', 'palace-story.js']) {
   vm.runInContext(fs.readFileSync(require.resolve('../' + file), 'utf8'), ctx, {filename:file});
 }
 const { PalaceRuntime, PalaceStory } = ctx;
+const seals = new Set();
 for (const node of Object.values(PalaceStory.nodes)) {
+  assert.ok(['lantern','dawn','after'].includes(node.art), 'scene art must be known');
+  if (node.ending) {
+    assert.equal(node.art,'after');
+    assert.match(node.seal,/^\p{Script=Han}{4}$/u);
+    assert.ok(!seals.has(node.seal),'each ending gets a distinct seal');
+    seals.add(node.seal);
+  }
   const state = PalaceStory.map.states[node.mapState];
   assert.ok(state?.north && state?.south, 'both cities need a scenario note: '+node.title);
 }

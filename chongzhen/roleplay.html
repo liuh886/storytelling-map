@@ -6,6 +6,10 @@
   <meta name="theme-color" content="#131e27">
   <title>两京一纸书 · 崇祯抉择</title>
   <link rel="stylesheet" href="roleplay.css">
+  <link rel="stylesheet" href="roleplay-art.css">
+  <link rel="stylesheet" href="roleplay-motion.css">
+  <link rel="prefetch" as="image" href="assets/palace-dawn.webp">
+  <link rel="prefetch" as="image" href="assets/palace-after.webp">
   <script src="palace-runtime.js" defer></script>
   <script src="palace-story.js" defer></script>
   <script src="roleplay.js" defer></script>
@@ -84,6 +88,7 @@
         <div class="reading">
           <p id="lastEffect" hidden></p>
           <p id="storyText"></p>
+          <span id="endingSeal" class="ending-seal" aria-hidden="true" hidden></span>
           <div aria-live="polite" aria-atomic="true">
             <div id="speaker"></div>
             <p id="speech"></p>
@@ -95,7 +100,7 @@
         </div>
       </section>
     </main>
-    <footer><span id="disclaimer">本篇为历史情境推演，对话为虚构。</span><button data-action="reset">重来</button></footer>
+    <footer><span id="disclaimer">本篇为历史情境推演，对话为虚构。</span><div class="stage-preferences"><button type="button" data-action="motion" aria-label="静态画面" aria-pressed="false">静态</button><button type="button" data-action="reset">重来</button></div></footer>
     <noscript>请启用 JavaScript 进行互动。<a href="index.html">返回沙盘</a></noscript>
   </div>
   <dialog aria-labelledby="folioTitle" id="folio">

@@ -1,0 +1,72 @@
+/* Dramatic cues are finite and interruptible. Keep the whole line available to
+   readers and screen readers from frame one. No button changes size or moves. */
+#speech { animation: none }
+@media (prefers-reduced-motion: no-preference) {
+  body[data-cue] { --court-ease: cubic-bezier(.19,.8,.26,1) }
+  body[data-cue=opening]::before { animation: court-lantern 240ms ease-out }
+  body[data-cue=decision]::before { animation: court-light 240ms ease-out }
+  body[data-cue=ending]::before { animation: court-dawn 240ms ease-out }
+  body[data-cue=opening] #sceneTitle { animation: court-open 360ms var(--court-ease) }
+  body[data-cue=decision] #sceneTitle { animation: court-title 300ms var(--court-ease) }
+  body[data-cue=ending] #sceneTitle { animation: court-close 340ms var(--court-ease) }
+  body[data-cue=decision] #lastEffect { animation: court-ink 260ms var(--court-ease) }
+  body[data-cue=ending] #endingSeal:not([hidden]) {
+    transform-origin: center;
+    animation: court-seal 325ms 85ms cubic-bezier(.5,.03,.35,1) backwards;
+  }
+
+  /* A new speaker takes the light. Alternating names restart the shared
+     dialogue rule without forcing layout. A re-read has no entrance. */
+  body:is([data-cue=voiceA],[data-cue=voiceB]) [aria-pressed=true] .portrait {
+    animation: court-portrait 280ms var(--court-ease)
+  }
+  body[data-cue=voiceA] #speaker::after {
+    transform-origin: left; animation: court-line-a 310ms var(--court-ease)
+  }
+  body[data-cue=voiceB] #speaker::after {
+    transform-origin: left; animation: court-line-b 310ms var(--court-ease)
+  }
+  body[data-cue=voiceA] #speech { animation: court-voice-a 200ms var(--court-ease) }
+  body[data-cue=voiceB] #speech { animation: court-voice-b 200ms var(--court-ease) }
+  body:is([data-cue=voiceA],[data-cue=voiceB]) #choices [data-arrived]::after {
+    animation: court-reply 400ms var(--court-ease)
+  }
+  body[data-cue] dialog[open] { animation: court-folio 165ms ease-out }
+}
+@keyframes court-lantern { from { opacity:.72 } }
+@keyframes court-light { from { opacity:.62 } }
+@keyframes court-dawn { from { opacity:.68 } }
+@keyframes court-open { from { opacity:.65; translate:0 7px } }
+@keyframes court-title { from { opacity:.7; translate:-6px 0 } }
+@keyframes court-close { from { opacity:.74; translate:0 -5px } }
+@keyframes court-ink { from { opacity:.72; translate:-5px 0 } }
+@keyframes court-seal {
+  0% { opacity:0; scale:1.27; translate:0 -5px }
+  58% { opacity:1; scale:.94; translate:0 1px }
+  78% { scale:1.025; translate:0 0 }
+  100% { scale:1 }
+}
+@keyframes court-portrait {
+  from { opacity:.84; scale:.95 }
+  65% { scale:1.035 }
+}
+@keyframes court-line-a { from { scale:.1 1 } }
+@keyframes court-line-b { from { scale:.1 1 } }
+@keyframes court-voice-a { from { opacity:.75; translate:0 3px } }
+@keyframes court-voice-b { from { opacity:.75; translate:0 3px } }
+@keyframes court-reply {
+  from { scale:.6; opacity:.45 }
+  45% { scale:1.35; opacity:1 }
+}
+@keyframes court-folio { from { opacity:.86; translate:0 4px } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation:none !important; transition:none !important }
+}
+
+body[data-static], body[data-static]::before, body[data-static]::after,
+body[data-static] *, body[data-static] *::before, body[data-static] *::after {
+  animation:none !important; transition:none !important;
+}
+[data-action=motion][aria-pressed=true] {
+  text-decoration: underline; text-underline-offset: .28em;
+}

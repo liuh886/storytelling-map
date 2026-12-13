@@ -24,7 +24,7 @@ globalThis.PalaceStory = {
   start: 'lamp',
   nodes: {
     lamp: {
-      title: '灯下的密疏', mapState: 'debate', talkLimit: 2,
+      title: '灯下的密疏', art: 'lantern', mapState: 'debate', talkLimit: 2,
       text: '你是崇祯。太原失守的消息刚到。儿子伏在舆图前，拿两枚镇纸压住北京和南京。殿外，两位姓李的大臣都在等你。钟响之前，只够问两个人。',
       talks: [
         {id: 'memorial', name: '李邦华', set: ['secret'],
@@ -44,7 +44,7 @@ globalThis.PalaceStory = {
       ]
     },
     draft: {
-      title: '谁来落笔', mapState: 'debate', talkLimit: 2,
+      title: '谁来落笔', art: 'dawn', mapState: 'debate', talkLimit: 2,
       text: '天将亮了。拟旨的纸摊在案头，第一行还是空的。你可以再问两个人。',
       variants: [
         {requires: ['private'], text: '太子读完密疏，在“监国”两字下点了一点。“父皇，这两个字，到底有多重？”'},
@@ -76,22 +76,22 @@ globalThis.PalaceStory = {
       ]
     },
     regent: {
-      title: '朱笔留在他手里', ending: true, mapState: 'heir',
+      title: '朱笔留在他手里', art: 'after', seal: '留京授权', ending: true, mapState: 'heir',
       text: '太子把纸折好，照例要把朱笔还你。这回你摇了摇头。他先是一喜，继而问：“若我准错了呢？”窗外天亮，你才发觉，自己也没想好怎么回答。',
       variants: [{requires: ['father'],text: '儿子把写着“家”的纸角撕下，折进袖中。他答应接旨，却请你也答应一件事：“将来给我写信，偶尔也叫一声儿子。”'}]
     },
     journey: {
-      title: '诏书上的两个字', ending: true, mapState: 'court',
+      title: '诏书上的两个字', art: 'after', seal: '亲议南迁', ending: true, mapState: 'court',
       text: '诏稿上写明你要亲赴南京。李明睿轻轻吐出一口气。门口传来个小吏的声音：“那明日，京里的百姓到哪儿递状子？”抄诏的人停下了笔。',
       variants: [{requires: ['public'],text: '听到“朕意”，李明睿终于站了起来。方才要问他罪的人转身向你行礼：“敢问陛下，明日京里百姓的状子，谁来接？”'}]
     },
     stay: {
-      title: '两枚镇纸', ending: true, mapState: 'stay',
+      title: '两枚镇纸', art: 'after', seal: '两议俱罢', ending: true, mapState: 'stay',
       text: '你把南京那枚镇纸移回北京。儿子把两枚靠在一起。李邦华收好密疏，走到门口，又回头看了一眼空下来的南京。',
       variants: [{requires: ['public'], text: '众人齐声称是。李明睿最后一个退出去。你想起是自己叫他先说的。隔日，他的奏疏送进来，通篇只有一句“臣谨遵旨”。'}]
     },
     wait: {
-      title: '只有一个名字', ending: true, mapState: 'reconsider',
+      title: '只有一个名字', art: 'after', seal: '具名再议', ending: true, mapState: 'reconsider',
       text: '纸从殿尾传回，还是只有李明睿一个名字。你把奏疏翻了个面，背后也空着。太子小声问：“父皇，明天还要叫他第一个说吗？”'
     }
   }

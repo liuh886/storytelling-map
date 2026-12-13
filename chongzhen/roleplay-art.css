@@ -1,0 +1,23 @@
+/* Scene lighting changes with the screenplay, never with pointer movement. */
+body[data-art=lantern]{--scene-position:center 39%}
+body[data-art=dawn]{--palace-scene:url("assets/palace-dawn.webp");--scene-position:center 51%}
+body[data-art=after]{--palace-scene:url("assets/palace-after.webp");--scene-position:center 44%}
+.ending-seal{
+  display:inline-grid;place-items:center;
+  box-sizing:content-box;inline-size:2.05em;margin:17px 1px 3px;padding:.28em .32em;
+  color:#a63a28;border:2px solid currentColor;outline:1px solid currentColor;outline-offset:2px;
+  background:
+    repeating-linear-gradient(110deg,transparent 0 5px,#b9493020 6px 7px,transparent 8px 13px),
+    #b6492514;
+  font:800 clamp(18px,2.1vw,27px)/1.12 var(--serif);
+  letter-spacing:0;word-break:break-all;opacity:.92;transform:rotate(-5deg);
+}
+@media(max-width:650px){
+  body[data-art=lantern]{--scene-position:55% 34%}
+  body[data-art=dawn]{--scene-position:57% 45%}
+  body[data-art=after]{--scene-position:60% 45%}
+}
+.stage-preferences{display:flex;flex:none;align-items:center;gap:14px}
+.stage-preferences button{min-inline-size:44px}
+.stage-preferences [aria-pressed=true]{text-decoration:underline;text-underline-offset:4px}
+@media(max-width:420px){.stage-preferences{gap:3px}}
