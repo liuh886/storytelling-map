@@ -74,6 +74,7 @@
       track[index].decision=freeze({id:decisionId,prompt:text(row.prompt),options:display});
     }
 
+    let restored=false;
     let cursor=0, selected=new Map(), exploring=false, finished=false, persistent=false, conflict=false, raw;
     // Persist only references; derive every journal line and consequence anew.
     function restore(data) {
@@ -89,6 +90,7 @@
       cursor=index;
       finished=data.finished;
       selected=entries;
+      restored=true;
     }
     try {
       if(storage===undefined) storage=host.localStorage;
@@ -147,6 +149,16 @@
       return view();
     }
     return Object.freeze({
+      // Initial valid checkpoint, including beat zero and rewound journeys.
+      restored,
+      // A warning must cover filling a previously skipped choice, too. Never
+      // expose future text (or even the option IDs) just to ask for consent.
+      wouldDiscard(optionId) {
+        const d=track[cursor].decision;
+        check(d && decisions.get(d.id).options.has(optionId),'choice not available here');
+        if(selected.get(d.id)===optionId)return 0;
+        return [...selected.keys()].filter(k=>decisions.get(k).index>cursor).length;
+      },
       view,choose,next:()=>move(cursor+1),previous:()=>move(cursor-1),
       select(sceneId,beatId=scenes.get(sceneId)?.keys().next().value) {
         return move(position(sceneId,beatId));

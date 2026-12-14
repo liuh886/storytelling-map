@@ -41,7 +41,7 @@ export const notes=[
     notInfer:'两地同年并置，不主张同日来报；米脂只作陕北方位参照，不指认起事点。',
     sources:[annals,{title:'《明史纪事本末》卷78',url:'https://zh.wikisource.org/wiki/明史紀事本末/卷78'}]},
   {id:'s03',question:'毛文龙驻在哪里，事又发在哪里？',
-    notInfer:'两岛仅为区域示意，不复原航程。纪、传记月有异，叙事止于夏季。',
+    notInfer:'两岛仅为区域示意，不复原航程。传文记月前后不一，叙事止于夏季。',
     sources:[annals,biography]},
   {id:'s04',question:'同在北京，两次召见有何不同？',
     notInfer:'不把地点对照当作精确路线，或由位置推定袁崇焕的动机、罪责。',

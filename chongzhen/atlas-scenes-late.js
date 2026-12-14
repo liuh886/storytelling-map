@@ -37,12 +37,12 @@ export default [
 const ming=volume=>({title:'《明史》卷'+volume,url:'https://zh.wikisource.org/wiki/明史/卷'+volume});
 export const notes=[
   {id:'s15',question:'水进了哪座城？',notInfer:'今河道不能还原历史河道、决口位置或淹没范围。北京一拍是倒叙，议和失败不是水患的后果。',
-    sources:[ming(24),ming(309),ming(257)]},
+    sources:[ming(24),ming(309),ming(257),{title:'开封 1642 年洪水考古研究（Scientific Reports）',url:'https://pubmed.ncbi.nlm.nih.gov/32111852/'}]},
   {id:'s16',question:'两座江城，各是谁的故事？',notInfer:'两处人事不能拼成单一辖区；不提前加后来国号。',
     sources:[ming(309),ming(24)]},
   {id:'s17',question:'盛京和潼关，各发生了什么？',notInfer:'八月与十月先后，不是同日，也不证明两地事件有因果关系。',
     sources:[{title:'《清史稿》卷4',url:'https://zh.wikisource.org/wiki/清史稿/卷4'},
       {title:'故宫博物院·顺治皇帝',url:'https://www.dpm.org.cn/court/lineage/226262.html'},ming(24)]},
   {id:'s18',question:'西安已建号，北京在争论什么？',notInfer:'京师未变；南迁只是提议，不从下一幕借南京坐标，也不绘制行进路线。',
-    sources:[ming(309),ming(24)]}
+    sources:[ming(309),ming(24),ming(265)]}
 ];

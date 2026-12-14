@@ -13,7 +13,7 @@ export default [
     cue('julu',['巨鹿一带'],'巨鹿一带。卢象升向高起潜求援，没有等到援兵。这个冬天，他战死在这里。',6500)
   ]},
   {id:'s12',beats:[
-    cue('submission',['谷城'],'把日历翻回崇祯十一年春。熊文灿接受张献忠归降，张献忠和部众留在谷城。'),
+    cue('submission',['谷城'],'把日历翻回崇祯十一年。熊文灿接受张献忠归降，张献忠和部众留在谷城。'),
     cue('return',['谷城'],'崇祯十二年夏。还是谷城，还是张献忠。这一次，他又举起了反旗。')
   ]},
   {id:'s12b',beats:[
@@ -32,11 +32,11 @@ export const notes=[
     notInfer:'巨鹿一带只指事件区域；不能把高起潜标在同一点，也不能把失援归结为性格。',
     sources:[volume(261),volume(24)]},
   {id:'s12',question:'谷城没动，变的是什么？',
-    notInfer:'两拍相隔一年多。归降不是长久安定，也不等于城池改属。',
+    notInfer:'两拍分属崇祯十一年与十二年。列传行文与本纪月次有别，不锁定受降季节；归降不等于城池改属。',
     sources:[volume(309),volume(24)]},
   {id:'s12b',displayDate:'崇祯十三年',question:'京畿之外，哪里也在闹饥荒？',
     notInfer:'开封与洛阳只供辨认河南方位，不标灾区边界、灾情强度或饥民加入的具体地点。',
-    sources:[volume(24),volume(260)]},
+    sources:[volume(24),volume(309)]},
   {id:'s13',question:'两座城，来的是同一个人吗？',
     notInfer:'正月和二月是农历。两地相继失守，不是一支人马的连续行程。',
     sources:[volume(24),volume(309)]}

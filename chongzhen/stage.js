@@ -67,13 +67,18 @@
     $('mapState').textContent='故事数据未加载';
     return;
   }
-  let director;
+  let director,guide;
   if(params.get('director')==='1'&&!requestedPreview&&!isProgram){
     try {
       // Source tree preview only; no director code is loaded by default.
       const adapter=await import('./atlas-director-browser.js');
+      await import('./atlas-director-people.js');
       director=adapter.create(data,window.STORYMAP_EVIDENCE,reduced,displayBeat);
       data=director.story;
+      guide=window.AtlasDirectorPeople.mount({
+        pause:()=>{if(!pointers.size)director.pauseExplore();},
+        refocus:()=>{fitBeat(scenes[index]);drawMarkers();}
+      });
     } catch(error) {
       console.warn('Director preview unavailable:',error.message);
       $('sceneTitle').textContent='分镜预演未就绪';
@@ -247,7 +252,8 @@
     const xs=points.map(p=>p[0]),zs=points.map(p=>p[1]);
     const midX=(Math.min(...xs)+Math.max(...xs))/2,midZ=(Math.min(...zs)+Math.max(...zs))/2;
     const blend=overview?1:s.cameraMode==='focus'?0:.48;
-    const x=mix(authoredX,midX,blend),z=mix(authoredZ,midZ,blend);
+    const spot=!overview&&guide?.current()?.position;
+    const [x,z]=spot?xz(spot.lon,spot.lat):[mix(authoredX,midX,blend),mix(authoredZ,midZ,blend)];
     const aspect=Math.max(director ? .3 : .95,viewport.clientWidth/Math.max(viewport.clientHeight,1));
     const margin=director ? .51 : overview ? .7 : .81;
     const halfFov=projection.halfFov;
@@ -382,13 +388,18 @@
   }
   // A director publication is a complete replacement. A play/pause event
   // never re-enters this block and never resets the observer's camera.
-  function displayBeat(i,frame,cards) {
+  function displayBeat(i,frame,cards,projection) {
     index=i;
+    guide.replace(projection,cards,window.STORYMAP_EVIDENCE[frame.id]);
     renderEvidenceCards(cards);
     renderTimeline();
-    setCamera({snap:true,overview:frame.cameraMode==='overview',wide:frame.cameraMode==='theater'});
+    fitBeat(frame);
     rebuildSceneOverlays();
     drawMarkers();
+  }
+  function fitBeat(frame) {
+    const focus=guide.current();
+    setCamera({snap:true,overview:!focus&&frame.cameraMode==='overview',wide:!focus&&frame.cameraMode==='theater'});
   }
   function setScene(i) {
     if (!Number.isInteger(i)||i<0||i>=scenes.length) return;
@@ -629,6 +640,11 @@
       if(place.claimId&&realms.some(r=>r.kind==='city'&&r.claimId===place.claimId)) continue;
       const label=place.label||place.name;
       const mark=place.claimId?button('marker place evidence-pin',label,()=>openEvidence(place.claimId)):el('span','marker place',label);
+      const focus=guide?.current();
+      if(focus&&focus.position.name===place.name){
+        mark.dataset.directorPerson=focus.id;
+        mark.textContent=focus.name+' · '+label;
+      }
       if(place.claimId){
         mark.dataset.evidenceMarker=place.claimId;
         mark.title='查看这个地点的史料';

@@ -131,3 +131,26 @@ test('browser namespace and all 20 real compiled scenes, including s12b and the 
   assert.equal(game.view().beatId,'after');
   assert.equal(game.finish().finished,true);
 });
+test('restored beat zero can hide later choices; even filling a gap needs a warning',()=>{
+  const storage=memory(), open=()=>Campaign.create(sample(),{storage});
+  const a=open();
+  assert.equal(a.restored,false);
+  a.next();
+  a.choose('scribe');
+  a.previous();
+  const b=open(), start=b.view();
+  assert.equal(b.restored,true);
+  assert.deepEqual(start.journal,[]);
+  assert.equal(start.choice,null);
+  assert.equal(b.wouldDiscard('wait'),1);
+  assert.throws(()=>b.wouldDiscard('scribe'));
+  assert.deepEqual(b.view(),start);
+  b.choose('ask');
+  assert.equal(b.next().choice,null);
+  b.choose('reply');
+  b.previous();
+  assert.equal(b.wouldDiscard('ask'),0);
+  assert.equal(b.wouldDiscard('wait'),1);
+  storage.setItem([...storage.map.keys()][0],'{');
+  assert.equal(open().restored,false);
+});

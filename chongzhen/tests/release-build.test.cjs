@@ -30,6 +30,9 @@ try{
  assert.match(fs.readFileSync(path.join(tmp,'dist/index.html'),'utf8'),/url=chongzhen\//);
  assert.doesNotMatch(fs.readFileSync(path.join(tmp,'dist/index.html'),'utf8'),/coastal-cities/);
  assert.ok(!fs.existsSync(path.join(tmp,'dist/chongzhen/tests')));
+ // This release is not yet the unified campaign candidate. Explicitly
+ // exclude source-preview affordances until that release is authorized.
+ assert.ok(!Object.keys(map.sha256).some(name=>/chongzhen\/atlas-(director|campaign|scenes|narrative)/.test(name)));
  assert.equal(build().status,0);
  assert.equal(fs.readFileSync(m,'utf8'),first);
  fs.unlinkSync(path.join(tmp,'chongzhen/assets/elevation.webp'));

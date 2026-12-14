@@ -46,5 +46,5 @@ export const notes=[
     sources:[qing2,ming23]},
   {id:'s09',question:'哪里改国号，哪里传来擒获消息？',
     notInfer:'盛京指皇太极改国号，并非此时改城名；盩厔只到县域。两件事同年不同日，不能据此填涂疆界或推定其余人物退场。',
-    sources:[{title:'故宫博物院 · 皇太极 · 崇德元年',url:'https://www.dpm.org.cn/court/lineage/226251.html'},ming23]}
+    sources:[{title:'《清史稿》卷3 · 崇德元年四月',url:'https://zh.wikisource.org/wiki/清史稿/卷3'},ming23]}
 ];

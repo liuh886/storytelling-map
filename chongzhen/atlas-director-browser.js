@@ -6,6 +6,7 @@ import './atlas-narrative-runtime.js';
 import './atlas-director-evidence.js';
 import './atlas-director-view.js';
 import './atlas-director-session.js';
+import {mountCampaign} from './atlas-campaign-browser.js';
 import {score,windows,editorialNotes} from './atlas-director-score.js';
 
 const $=id=>document.getElementById(id);
@@ -71,7 +72,21 @@ export function create(story,evidence,reduced,onFrame) {
   $('markers').setAttribute('aria-label','本拍地名与城市示意');
   $('roleplayCallout').remove();$('roleplayDialog').remove();$('openRoleplay').remove();
   $('resetView').title='回到本拍的主镜头';
+  // Restoring a checkpoint may require load + seek. Only publish the final
+  // projection to the UI and save adapter, never the transient opening beat.
+  let restoring=false;
+  function restore({sceneId,beatIndex}) {
+    if(session.view().interruptedBy.length)return;
+    restoring=true;
+    try {
+      session.select(sceneId);
+      if(beatIndex)session.seek(beatIndex);
+    } finally {restoring=false;}
+    publish(session.view());
+  }
+  const campaign=mountCampaign(compiled,session,restore);
   function publish({render:f,visibleCards,controls:c,interruptedBy}) {
+    if(restoring)return;
     const i=positions.get(f.sceneId), scene=scenes[i];
     const moved=!previous||previous.sceneId!==f.sceneId||previous.beatId!==f.beatId;
     const blocked=interruptedBy.length>0;
@@ -87,6 +102,7 @@ export function create(story,evidence,reduced,onFrame) {
     $('prevScene').disabled=blocked||i===0;
     $('nextScene').disabled=blocked||i===scenes.length-1;
     $('timeline').inert=blocked;
+    campaign.update(f,interruptedBy);
     if(!moved)return;
     previous=f;
     // The only adapter between a semantic frame and BOTH existing backends.
@@ -103,7 +119,7 @@ export function create(story,evidence,reduced,onFrame) {
     $('previewBadge').hidden=false;
     $('previewBadge').textContent=f.isDraft?'未审稿':f.compatibilityOnly?'底图预览':f.isEditorial?'编排稿 · 待核':'分镜预演';
     container.dataset.sceneId=f.sceneId;
-    onFrame(i,frame,visibleCards);
+    onFrame(i,frame,visibleCards,f);
   }
   function pauseFor(reason) {
     session.setInterrupted(reason,true);

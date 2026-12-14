@@ -75,3 +75,47 @@ test('full route: three journeys share the exact historical atlas, but remember 
   assert.deepEqual(b.callbacks,[['s10','先翻过的陕北册回到案头。']]);
   assert.deepEqual(skipped.callbacks,[]);
 });
+
+test('two candidate conversations bind to the 53 real cues and never change historical output',async()=>{
+  const {score,windows}=await import('../atlas-director-score.js');
+  const {campaignPlan}=await import('../atlas-campaign-content.js');
+  const authored=Compiler.compile(story,{evidence,score});
+  const actual=campaignPlan(authored);
+  assert.equal(actual.scenes.length,20);
+  assert.deepEqual(actual.decisions.map(d=>[d.sceneId,d.beatId]),[['s12b','henan'],['s18','beijing']]);
+  assert.deepEqual(actual.decisions.map(d=>d.options.map(o=>o.callback.sceneId+'/'+o.callback.beatId)),
+    [['s15/kaifeng','s15/kaifeng'],['s19/after','s19/after']]);
+  function play(options){
+    const disk=storage(), game=AtlasCampaign.create(actual,{storage:disk});
+    const historical=[],callbacks=[];
+    const director=Director.create(authored,{rawScenes:story.scenes,evidence,windows,reducedMotion:true,
+      onChange(publication){
+        const state=game.select(...address(publication));
+        historical.push(publication);
+        const decision=state.decision;
+        if(decision && options[decision.id])game.choose(options[decision.id]);
+        if(state.callbacks.length)callbacks.push([state.sceneId,state.beatId,state.callbacks.map(c=>c.text)]);
+      }});
+    for(const scene of actual.scenes){
+      director.select(scene.id);
+      for(let i=1;i<scene.beats.length;i++)director.seek(i);
+    }
+    assert.equal(historical.length,53);
+    assert.equal(game.view().canFinish,true);
+    game.finish();
+    const restored=AtlasCampaign.create(actual,{storage:disk}).view();
+    assert.equal(restored.finished,true);
+    assert.deepEqual([restored.sceneId,restored.beatId],['s19','after']);
+    director.destroy();
+    return {historical,callbacks};
+  }
+  const left=play({'relief-ledger':'register','unposted-letter':'heir'});
+  const right=play({'relief-ledger':'household','unposted-letter':'court'});
+  const skipped=play({});
+  assert.deepEqual(left.historical,right.historical);
+  assert.deepEqual(left.historical,skipped.historical);
+  for(const trace of [left,right])assert.deepEqual(trace.callbacks.map(row=>row.slice(0,2)),
+    [['s15','kaifeng'],['s19','after']]);
+  assert.notDeepEqual(left.callbacks,right.callbacks);
+  assert.deepEqual(skipped.callbacks,[]);
+});
