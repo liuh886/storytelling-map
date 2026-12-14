@@ -106,6 +106,21 @@ test('three candidate conversations bind to the 54 real cues and never change hi
     const restored=AtlasCampaign.create(actual,{storage:disk}).view();
     assert.equal(restored.finished,true);
     assert.deepEqual([restored.sceneId,restored.beatId],['s19','after']);
+    // Inspect every foldout, including skipped decisions. A reload must keep
+    // the reading cursor without leaking the remainder of the ending journal.
+    for (const d of actual.decisions) {
+      const review=AtlasCampaign.create(actual,{storage:disk});
+      const page=review.select(d.sceneId,d.beatId);
+      assert.equal(page.finished,true);
+      assert.equal(page.canFinish,false);
+      assert.ok(page.journal.every(entry=>actual.decisions.findIndex(row=>row.id===entry.decisionId)<=actual.decisions.indexOf(d)));
+      const reopened=AtlasCampaign.create(actual,{storage:disk});
+      assert.deepEqual(reopened.view(),page);
+      if(page.choice) assert.deepEqual(reopened.choose(page.choice.id),page);
+      reopened.previous();
+      reopened.next();
+      assert.deepEqual(reopened.select('s19','after'),restored);
+    }
     director.destroy();
     return {historical,callbacks};
   }

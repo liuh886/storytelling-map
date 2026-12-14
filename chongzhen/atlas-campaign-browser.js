@@ -96,8 +96,9 @@ export function mountCampaign(compiled,session,restore) {
           button(null,(choice?'改选 · ':'')+option.label,()=>{
             const lost=game.wouldDiscard(option.id);
             const choose=()=>{game.choose(option.id);draw(true);};
-            if(lost||choice)confirmChange('改为「'+option.label+'」？'+
-              (lost?'这会清除后面 '+lost+' 项选择和对应的回响。':'原先的折页将被替换。'),choose);
+            if(lost||choice||v.finished)confirmChange('改为「'+option.label+'」？'+
+              (v.finished?'本局将重新打开。':'')+
+              (lost?'这会清除后面 '+lost+' 项选择和对应的回响。':choice?'原先的折页将被替换。':''),choose);
             else choose();
           }).dataset.campaignChoice=option.id;
         }
@@ -113,7 +114,14 @@ export function mountCampaign(compiled,session,restore) {
         body.append(page);
       }
       if(v.canFinish)button('Finish','结束本局',()=>{game.finish();draw(true);});
-      if(v.finished){
+      if(v.finished&&!v.atEnding){
+        const last=plan.scenes.at(-1);
+        button('Return','返回本局回顾',()=>{
+          go({sceneId:last.id,beatIndex:last.beats.length-1});
+          panel.focus({preventScroll:false});
+        });
+      }
+      if(v.finished&&v.atEnding){
         line('本局回顾 · 我的折页','Ending');
         // A jumped-to ending is not a claim of completion. Leave unplayed
         // pages blank and never synthesize a choice on the player's behalf.

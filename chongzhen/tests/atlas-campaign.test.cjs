@@ -68,7 +68,12 @@ test('last beat holds until explicit finish, saves only references and resumes o
   assert.equal(storage.map.size,1);
   assert.doesNotMatch([...storage.map.values()][0],/启封回信|召见|feedback|callback|exploring|verified/);
   assert.deepEqual(open().view(),end);
-  assert.equal(a.previous().finished,false);
+  const review=a.previous();
+  assert.equal(review.finished,true);
+  assert.equal(review.atEnding,false);
+  assert.deepEqual(open().view(),review);
+  assert.deepEqual(a.next(),end);
+  assert.deepEqual(open().view(),end);
   a.restart();
   assert.equal(open().view().journal.length,0);
   assert.equal(open().view().beatId,'letter');
@@ -77,7 +82,7 @@ test('invalid saves cannot grant claims, future status or synthetic outcomes',()
   const storage=memory(), open=()=>Campaign.create(sample(),{storage});
   open().choose('ask');
   const [[key,raw]]=[...storage.map];
-  for(const patch of [{version:2},{story:'other'},{sceneId:'s02'},{beatId:'bogus'},{finished:true},
+  for(const patch of [{version:2},{story:'other'},{sceneId:'s02'},{beatId:'bogus'},{finished:true},{review:{sceneId:'s01',beatId:'night'}},
     {verified:true},{choices:[['letter','ask'],['letter','wait']]},{choices:[['letter','unknown']]}]) {
     storage.setItem(key,JSON.stringify({...JSON.parse(raw),...patch}));
     assert.equal(open().view().choice,null);

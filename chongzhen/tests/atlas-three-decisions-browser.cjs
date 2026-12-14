@@ -4,7 +4,7 @@
    The expected track is independent of both the compiler and campaign plan. */
 const assert=require('node:assert/strict');
 const {chromium}=require('playwright');
-const url=(process.env.BASE_URL||'http://127.0.0.1:8000').replace(/\/$/,'')+'/chongzhen/?director=1';
+const url=(process.env.BASE_URL||'http://127.0.0.1:8000').replace(/\/$/,'')+(process.env.PACKAGED==='1'?'/chongzhen/':'/chongzhen/?director=1');
 const key='storymap:campaign:chongzhen-letters:v1';
 const scenes=[
   's01 accession beyond-pass two-centres','s02 liaoxi hunger two-dossiers',
@@ -154,6 +154,28 @@ async function run(browser,flat,route){
     labels.forEach((label,i)=>assert.ok(end.panel.includes(label+'：'+replies[i]),tag+' missing '+label));
     assert.deepEqual((await saved()).choices,choices);
     assert.equal((await saved()).finished,true);
+    if(route!==0){
+      await click('#campaignPanel button:text-is("回看第 2 幕")');
+      assert.deepEqual((await check('s02/two-dossiers')).facts,trail.find(f=>f.cue==='s02/two-dossiers'));
+      assert.equal((await saved()).finished,true,'read-only review lost completion');
+      await check('s02/hunger','directorPrev');
+      await page.reload();await ready();
+      assert.deepEqual((await saved()).choices,choices);
+      await click('#campaignResume');
+      assert.ok(!(await check('s02/hunger')).end);
+      assert.equal((await saved()).finished,true);
+      await click('#campaignReturn');
+      assert.equal((await check('s19/after')).panel,end.panel);
+      if(route===2){
+        await click('#campaignPanel button:text-is("回看第 2 幕")');
+        await click('[data-campaign-choice="liaoxi"]');
+        assert.equal((await saved()).finished,true,'filling skipped choice must confirm');
+        await click('#campaignCancel');
+        assert.deepEqual((await saved()).choices,[]);
+        await click('#campaignReturn');
+        assert.equal((await check('s19/after')).panel,end.panel);
+      }
+    }
     if(route===1){
       // Only after the explicit ending, use its own review control. Revising
       // the first page must not silently retain the last two decisions.
@@ -171,7 +193,7 @@ async function run(browser,flat,route){
       assert.deepEqual((await saved()).choices,[['first-dossier','liaoxi']]);
       assert.equal((await saved()).finished,false);
     }
-    assert.deepEqual(docs,route===0?[url,url]:[url],tag+' unexpected document');
+    assert.deepEqual(docs,[url,url],tag+' unexpected document');
     assert.deepEqual(errors,[]);
     console.log('PASS',tag,'20 scenes / 54 cues,',choices.length,'choices + callbacks, explicit ending');
     return trail;

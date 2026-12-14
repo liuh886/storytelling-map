@@ -78,7 +78,7 @@
     let cursor=0, selected=new Map(), exploring=false, finished=false, persistent=false, conflict=false, raw;
     // Persist only references; derive every journal line and consequence anew.
     function restore(data) {
-      fields(data,['version','story','sceneId','beatId','choices','finished']);
+      fields(data,['version','story','sceneId','beatId','choices','finished','review']);
       check(data.version===VERSION && data.story===story,'wrong campaign');
       const index=position(data.sceneId,data.beatId), entries=new Map();
       for(const pair of list(data.choices,0,decisions.size)) {
@@ -87,7 +87,13 @@
         entries.set(d,o);
       }
       check(typeof data.finished==='boolean' && (!data.finished || index===track.length-1),'invalid finish');
-      cursor=index;
+      let review=index;
+      if(data.review!==undefined) {
+        check(data.finished,'review requires completion');
+        fields(data.review,['sceneId','beatId']);
+        review=position(data.review.sceneId,data.review.beatId);
+      }
+      cursor=review;
       finished=data.finished;
       selected=entries;
       restored=true;
@@ -108,8 +114,14 @@
           persistent=false;
           return;
         }
-        const {sceneId,beatId}=track[cursor];
-        const next=JSON.stringify({version:VERSION,story,sceneId,beatId,finished,choices:[...selected]});
+        const last=track.length-1;
+        const {sceneId,beatId}=track[finished?last:cursor];
+        const record={version:VERSION,story,sceneId,beatId,finished,choices:[...selected]};
+        if(finished && cursor!==last) {
+          const {sceneId,beatId}=track[cursor];
+          record.review={sceneId,beatId};
+        }
+        const next=JSON.stringify(record);
         storage.setItem(key,next);
         raw=next;
       } catch { persistent=false; }
@@ -128,11 +140,11 @@
       }
       return freeze({sceneId,beatId,sceneIndex,beatIndex,exploring,persistent,conflict,
         canNext:!exploring && cursor<track.length-1,canPrev:!exploring && cursor>0,
-        finished,canFinish:!exploring && !finished && cursor===track.length-1,
+        finished,atEnding:cursor===track.length-1,canFinish:!exploring && !finished && cursor===track.length-1,
         decision,choice,callbacks,journal});
     }
     function move(n) {
-      if(!exploring && n!==cursor && n>=0 && n<track.length) {cursor=n;finished=false;save();}
+      if(!exploring && n!==cursor && n>=0 && n<track.length) {cursor=n;save();}
       return view();
     }
     function choose(optionId) {
