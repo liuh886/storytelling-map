@@ -52,6 +52,8 @@ function read(action){
       const r=n.getBoundingClientRect();
       return !r.width||!r.height||r.left<0||r.right>innerWidth+1||r.top<0||r.bottom>innerHeight+1;
     }).map(n=>n.textContent),
+    dossier:all('.campaign-papers').map(x=>({ kept:x.dataset.kept, returned:x.dataset.returned,
+      pages:[...x.children].map(n=>[n.className,n.querySelector('b').textContent,n.querySelector('span').textContent]) })),
     panel:txt('campaignPanel'),response:txt('campaignFeedback'),review:txt('campaignReview'),
     callbacks:all('#campaignCallback').map(n=>[n.textContent,n.checkVisibility()]),
     finish:!!$('campaignFinish'),end:!!$('campaignEnding')
@@ -76,11 +78,20 @@ async function run(browser,flat,route){
   },mode,{polling:50,timeout:45000});
   const click=q=>flat?page.locator(q).tap():page.locator(q).click();
   const saved=()=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);
+  function checkDossier(papers,option,returned){
+    if(!option){assert.deepEqual(papers,[]);return;}
+    assert.deepEqual(papers,[{kept:option,returned:String(returned),pages:[
+      option==='liaoxi'?['kept','辽西册','宁远旧账 · 留有细目']:['tab','辽西册','仅题签'],
+      option==='shanbei'?['kept','陕北册','收成一页 · 记有歉收']:['tab','陕北册','仅题签']
+    ]}]);
+  }
   async function check(cue,action=null){
     const s=await page.evaluate(read,action),where=tag+' '+cue;
     assert.deepEqual([s.facts.cue,s.same,s.extra,s.mode,s.playing],[cue,true,0,mode,'false'],where);
     assert.ok(s.facts.title&&s.facts.summary&&s.facts.labels.length,where+' missing story or map');
     const due=decisions.find(d=>d.due===cue)?.options[route];
+    if(cue==='s10/beijing-ledger')checkDossier(s.dossier,due,true);
+    else if(cue!=='s02/two-dossiers')checkDossier(s.dossier,null,false);
     assert.equal(s.callbacks.length,due?1:0,where+' callback timing');
     if(due){
       const [[text,visible]]=s.callbacks;
@@ -112,6 +123,7 @@ async function run(browser,flat,route){
           await click(id?'[data-campaign-choice="'+id+'"]':'#campaignSkip');
           const result=await check(cue);
           assert.deepEqual(result.facts,s.facts,where+' changed history');
+          checkDossier(result.dossier,d.id==='first-dossier'?id:null,false);
           if(id){
             const label=s.options[route][1];
             assert.ok(result.response.startsWith(label+' · '),where+' missing response');
@@ -182,6 +194,7 @@ async function run(browser,flat,route){
       await click('#campaignPanel button:text-is("回看第 2 幕")');
       const first=await check('s02/two-dossiers');
       assert.ok(first.response.includes(replies[0]));
+      checkDossier(first.dossier,'shanbei',false);
       assert.deepEqual(first.facts,trail.find(f=>f.cue==='s02/two-dossiers'));
       await click('[data-campaign-choice="liaoxi"]');
       assert.match((await check('s02/two-dossiers')).panel,/清除后面 2 项选择/);
@@ -189,6 +202,7 @@ async function run(browser,flat,route){
       await click('#campaignConfirm');
       const revised=await check('s02/two-dossiers');
       assert.deepEqual(revised.facts,first.facts);
+      checkDossier(revised.dossier,'liaoxi',false);
       assert.ok(revised.response&&!replies.some(r=>revised.panel.includes(r)));
       assert.deepEqual((await saved()).choices,[['first-dossier','liaoxi']]);
       assert.equal((await saved()).finished,false);

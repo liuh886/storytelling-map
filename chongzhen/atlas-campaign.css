@@ -42,3 +42,71 @@
     grid-area:1/2/3/3;align-self:center;margin:0
   }
 }
+
+/* Thread binding and a narrow red ruling carry through choices and review.
+   Flat inks, no bitmap fonts, and no new controls in the document index. */
+#campaignPanel {
+  border-inline-start:0;
+  padding-inline-start:18px;
+  background:
+    radial-gradient(ellipse at center,#705337 1px,transparent 1.7px) 2px 0/7px 16px repeat-y,
+    linear-gradient(to right,transparent 5px,#9e7e50 5px 6px,transparent 6px 10px,#a9362366 10px 11px,transparent 11px),
+    linear-gradient(104deg,#e7dcc3,var(--paper) 18%,#f3ebd8 84%,#e9dec6);
+  box-shadow:inset 0 1px #ad9c7980,inset 0 -1px #ad9c7980,0 2px 3px #37290e0c;
+}
+#campaignPanel .campaign-label {
+  display:flex;align-items:center;gap:8px;letter-spacing:.04em;
+}
+#campaignPanel .campaign-label::after {
+  content:'';flex:1;min-width:0;height:3px;
+  background:linear-gradient(90deg,#a9362361,transparent) top/100% 1px no-repeat,
+             linear-gradient(90deg,#a936233d,transparent) bottom/100% 1px no-repeat;
+}
+#campaignPanel [data-campaign-choice],#campaignPanel #campaignFinish,#campaignPanel #campaignResume {
+  background:linear-gradient(110deg,#153d3e,#24524c);
+  box-shadow:inset 0 0 0 2px #153d3e,inset 0 0 0 3px #edd09a70;
+}
+#campaignPanel button:hover {box-shadow:inset 0 0 0 2px var(--gold)}
+#campaignPanel #campaignEnding {font-weight:bold;letter-spacing:.08em;color:var(--seal)}
+#campaignPanel #campaignEnding~p:not(.campaign-note){border-top:1px solid var(--hairline);padding-block:4px}
+#campaignPanel .campaign-papers {
+  display:grid;align-items:center;grid-template-columns:minmax(0,1fr) auto;
+  gap:5px;margin:5px 0;max-width:25rem;
+  color:#213832;font:14px/1.4 var(--serif);
+}
+#campaignPanel .campaign-papers[data-kept=shanbei] {grid-template-columns:auto minmax(0,1fr)}
+.campaign-papers .kept {
+  position:relative;padding:7px 16px 7px 9px;
+  border-left:2px solid #973322;
+  background:linear-gradient(to right,#e0cd9e55,transparent 30%),#fff8e6;
+  box-shadow:inset 0 0 0 1px #b39c68,0 2px 3px #47330d22;
+  clip-path:polygon(0 0,calc(100% - 13px) 0,100% 13px,100% 100%,0 100%);
+}
+.campaign-papers .kept::after {
+  content:'';position:absolute;top:0;right:0;width:13px;height:13px;
+  background:linear-gradient(45deg,#ba9764,#ebd7a3 49%,transparent 50%);
+  box-shadow:-1px 2px 3px #37290e33;
+}
+.campaign-papers .kept b {margin-inline-end:8px;color:#8c3020;border-bottom:1px solid currentColor}
+.campaign-papers .kept span {display:inline-block}
+.campaign-papers .tab {
+  display:flex;align-items:center;gap:6px;padding:3px 6px;
+  border:1px dashed #96815d;font-size:13px;color:#554d3d;
+}
+@media(max-width:420px){
+  .campaign-papers .tab {flex-direction:column;gap:0}
+  #campaignPanel .campaign-papers {font-size:13px}
+}
+@media(min-width:1100px) and (max-height:780px){
+  #campaignPanel:has(.campaign-papers) .campaign-actions {grid-row:1/4}
+}
+@media(prefers-reduced-motion:no-preference){
+  .campaign-papers[data-returned=true] .kept {
+    transform-origin:left center;animation:campaign-unfold 380ms ease-out both;
+  }
+  .campaign-papers[data-kept=shanbei] .kept {transform-origin:right center}
+}
+@keyframes campaign-unfold {
+  from {transform:perspective(450px) rotateY(24deg);opacity:.6}
+  to {transform:none;opacity:1}
+}

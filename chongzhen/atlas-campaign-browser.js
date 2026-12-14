@@ -58,6 +58,25 @@ export function mountCampaign(compiled,session,restore) {
     actions.className='campaign-actions';
     const line=(text,id)=>{const el=node('p',text,id);body.append(el);return el;};
     const note=text=>{line(text).className='campaign-note';};
+    // A visual index of the fictional copy kept by the player. Never
+    // read future journal entries or infer a sheet from a scene alone.
+    function dossier(choiceId,returned=false) {
+      const pair=node('div');
+      pair.className='campaign-papers';
+      pair.dataset.kept=choiceId;
+      pair.dataset.returned=String(returned);
+      for(const [id,title,detail] of [
+        ['liaoxi','辽西册','宁远旧账 · 留有细目'],
+        ['shanbei','陕北册','收成一页 · 记有歉收']
+      ]){
+        const kept=id===choiceId;
+        const leaf=node('div');
+        leaf.className=kept?'kept':'tab';
+        leaf.append(node('b',title),node('span',kept?detail:'仅题签'));
+        pair.append(leaf);
+      }
+      body.append(pair);
+    }
     function button(id,text,handler) {
       const b=node('button',text,id);
       b.type='button';
@@ -91,6 +110,7 @@ export function mountCampaign(compiled,session,restore) {
         const {decision,choice}=v;
         if(choice)line(choice.label+' · '+choice.feedback,'Feedback');
         else line(decision.prompt,'Prompt');
+        if(choice&&decision.id==='first-dossier')dossier(choice.id);
         for(const option of decision.options){
           if(option.id===choice?.id)continue;
           button(null,(choice?'改选 · ':'')+option.label,()=>{
@@ -108,6 +128,7 @@ export function mountCampaign(compiled,session,restore) {
       }
       for(const callback of v.callbacks){
         const item=v.journal.find(entry=>entry.decisionId===callback.decisionId);
+        if(item?.decisionId==='first-dossier')dossier(item.id,true);
         line('回响 · '+callback.text,'Callback');
         const page=node('details',null,'Review');
         page.append(node('summary','重读旧页 · '+item.label),node('p',item.feedback));

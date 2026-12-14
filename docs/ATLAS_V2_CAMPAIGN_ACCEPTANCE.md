@@ -32,3 +32,9 @@
 - 完成记录继续指向最终拍；另记回看位置。查看早期折页、翻拍或刷新不会重开本局。玩家可继续上次回看的位置，再手动返回完整回顾；提前浏览时不会显示未来折页。
 - 已通关后，即使原先跳过，也要确认才能补写。取消不影响记录；确认改选才重开本局，并清除受影响的后续选择。史实播放仍由同一导演脚本控制。
 - 回归入口：先 `node scripts/build-release.cjs --campaign`、用静态服务器提供 `dist`，然后设置 `PACKAGED=1 BASE_URL=<地址>` 运行 `node chongzhen/tests/atlas-three-decisions-browser.cjs`。自动测试不代表真机或观众验收。
+
+## 美术：雕版沙盘与折角旧页
+
+- 参考 [ArcGIS StoryMaps 的地图编排](https://doc.esri.com/en/arcgis-storymaps/latest/learn/choreography.html)：靠稳定地理参照承接镜头；[《文明 VI》](https://store.steampowered.com/app/289070/Civilization_VI/)：让地形有质感、局势可扫读；[《Pentiment》](https://pentiment.obsidian.net/)：让纸张本身承担叙事。没有引入参考作品的贴图、界面、六角网格或历史雾区。
+- 2D 和 3D 共用新版图框与地名标识。开篇与末幕的北京以符号屋脊呼应，并非建筑考证。结尾只突出变化的北京，西安、南京仍用常态标签；不更改坐标、地形数据、时间、史料或播放脚本。
+- S02 把抉择变成可看的信息缺口；S10 北京问账时重现同一页，朝鲜段落不提前透出回响。折角、细目与虚线题签都可以静态阅读，跳过不显示虚构折页。另两组抉择保留现有机制；当前没有改成同款双册。真人静音理解仍需独立验收。
