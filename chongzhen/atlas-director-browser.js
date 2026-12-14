@@ -66,11 +66,14 @@ export function create(story,evidence,reduced,onFrame) {
   const replay=action('Replay','重看',()=>session.replay());
   document.querySelector('.camera-strip').after(rail);
   document.querySelector('.side').hidden=true;
-  document.querySelector('.hint').hidden=true;
+  const live=document.documentElement.dataset.storymapRelease==='campaign';
+  const footer=document.querySelector('.hint');
+  if(live)for(const part of footer.children)part.hidden=!part.classList.contains('lab-links');
+  else footer.hidden=true;
   $('narrationPanel').hidden=true;
   $('sceneSummary').setAttribute('aria-live','polite');
   $('markers').setAttribute('aria-label','本拍地名与城市示意');
-  $('roleplayCallout').remove();$('roleplayDialog').remove();$('openRoleplay').remove();
+  $('roleplayCallout')?.remove();$('roleplayDialog')?.remove();$('openRoleplay')?.remove();
   $('resetView').title='回到本拍的主镜头';
   // Restoring a checkpoint may require load + seek. Only publish the final
   // projection to the UI and save adapter, never the transient opening beat.
@@ -130,7 +133,7 @@ export function create(story,evidence,reduced,onFrame) {
   inspector.addEventListener('toggle',()=>session.setInterrupted('overlay',inspector.open));
   document.addEventListener('visibilitychange',()=>session.setInterrupted('hidden',document.hidden));
   return {
-    story:{title:'崇祯篇 · 分镜预演',scenes},
+    story:{title:live?'崇祯篇':'崇祯篇 · 分镜预演',scenes},
     select(i){
       if(inspector.open)return;
       session.select(scenes[i].id);

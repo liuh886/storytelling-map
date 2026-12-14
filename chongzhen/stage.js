@@ -68,9 +68,10 @@
     return;
   }
   let director,guide;
-  if(params.get('director')==='1'&&!requestedPreview&&!isProgram){
+  const campaignRelease=document.documentElement.dataset.storymapRelease==='campaign';
+  if((campaignRelease||params.get('director')==='1')&&!requestedPreview&&!isProgram){
     try {
-      // Source tree preview only; no director code is loaded by default.
+      // Source opt-in or the explicit campaign build marker, never imported drafts.
       const adapter=await import('./atlas-director-browser.js');
       await import('./atlas-director-people.js');
       director=adapter.create(data,window.STORYMAP_EVIDENCE,reduced,displayBeat);
@@ -82,7 +83,7 @@
     } catch(error) {
       console.warn('Director preview unavailable:',error.message);
       $('sceneTitle').textContent='分镜预演未就绪';
-      $('sceneSummary').textContent='请移除网址中的 director 参数，返回原版沙盘。';
+      $('sceneSummary').textContent=campaignRelease?'正篇暂未载入，请刷新页面重试。':'请移除网址中的 director 参数，返回原版沙盘。';
       $('mapState').textContent='未载入分镜';
       return;
     }

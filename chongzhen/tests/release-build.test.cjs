@@ -2,7 +2,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),os=require('nod
 const {spawnSync}=require('node:child_process');
 const {createHash}=require('node:crypto');
 const root=path.join(__dirname,'../..'),tmp=fs.mkdtempSync(path.join(os.tmpdir(),'test-map-release-'));
-const build=()=>spawnSync(process.execPath,[path.join(tmp,'scripts/build-release.cjs')],{encoding:'utf8'});
+const build=(...args)=>spawnSync(process.execPath,[path.join(tmp,'scripts/build-release.cjs'),...args],{encoding:'utf8'});
 try{
  for(const name of ['index.html','scripts','act-1','chongzhen']) fs.cpSync(path.join(root,name),path.join(tmp,name),{recursive:true});
  assert.equal(build().status,0);
@@ -33,6 +33,36 @@ try{
  // This release is not yet the unified campaign candidate. Explicitly
  // exclude source-preview affordances until that release is authorized.
  assert.ok(!Object.keys(map.sha256).some(name=>/chongzhen\/atlas-(director|campaign|scenes|narrative)/.test(name)));
+ assert.equal(build().status,0);
+ assert.equal(fs.readFileSync(m,'utf8'),first);
+ const alternate=build('--campaign');
+ assert.equal(alternate.status,0,alternate.stderr);
+ const unifiedBytes=fs.readFileSync(m,'utf8'),unified=JSON.parse(unifiedBytes);
+ assert.equal(unified.version,'2.0.0-beta.1');
+ assert.equal(unified.entry,'chongzhen/');
+ assert.ok(!Object.keys(unified.sha256).some(name=>/chongzhen\/(?:roleplay|palace|assets\/palace)/.test(name)));
+ const main=fs.readFileSync(path.join(tmp,'dist/chongzhen/index.html'),'utf8');
+ assert.match(main,/data-storymap-release="campaign"/);
+ assert.doesNotMatch(main,/roleplay\.html|<iframe|roleplay-bridge|兩京一紙書|两京一纸书/);
+ const stage=fs.readFileSync(path.join(tmp,'dist/chongzhen/stage.js'),'utf8');
+ assert.match(stage,/campaignRelease\|\|params\.get\('director'\)/);
+ for(const [href,expected] of Object.entries(unified.sha256)){
+  const content=fs.readFileSync(path.join(tmp,'dist',href));
+  assert.equal(createHash('sha256').update(content).digest('hex'),expected,href);
+  if(!href.endsWith('.html')&&!href.includes('atlas-')&&href!=='chongzhen/stage.js')continue;
+  if(href.endsWith('.css'))continue;
+  const links=href.endsWith('.html')?/\b(?:src|href)=["']([^"']+)["']/g:/["'](\.\/atlas-[^"']+|\.\/program-contract\.js)["']/g;
+  for(const [,url] of content.toString('utf8').matchAll(links)){
+   if(/^(?:[a-z][a-z0-9+.-]*:|\/\/|#)/i.test(url))continue;
+   const asset=path.posix.normalize(path.posix.join(path.posix.dirname(href),url.split(/[?#]/)[0]));
+   assert.ok(unified.sha256[asset.endsWith('/')?asset+'index.html':asset],href+' references unpackaged '+asset);
+  }
+ }
+ assert.equal(build('--campaign').status,0);
+ assert.equal(fs.readFileSync(m,'utf8'),unifiedBytes);
+ fs.unlinkSync(path.join(tmp,'chongzhen/atlas-director-browser.js'));
+ assert.notEqual(build('--campaign').status,0);
+ assert.equal(fs.readFileSync(m,'utf8'),unifiedBytes);
  assert.equal(build().status,0);
  assert.equal(fs.readFileSync(m,'utf8'),first);
  fs.unlinkSync(path.join(tmp,'chongzhen/assets/elevation.webp'));
