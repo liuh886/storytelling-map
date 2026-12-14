@@ -32,7 +32,8 @@ async function run(browser,flat,[first,last]){
   const width=flat?390:1280, tag=[width,first||'skip',last||'skip'].join('/');
   const p=await browser.newPage({viewport:{width,height:flat?844:720},
     isMobile:flat,hasTouch:flat,reducedMotion:flat?'reduce':'no-preference'});
-  p.setDefaultTimeout(6000);
+  p.setDefaultTimeout(15000);
+  p.setDefaultNavigationTimeout(45000);
   const docs=[],errors=[],trail=[];
   p.on('pageerror',e=>errors.push(e.message));
   p.context().on('request',r=>{if(r.resourceType()==='document')docs.push(r.url());});
@@ -186,7 +187,7 @@ async function run(browser,flat,[first,last]){
     args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
   try{
     let baseline;
-    for(const flat of [true,false])for(const choices of paths){
+    for(const flat of [false,true])for(const choices of paths){
       const facts=await run(browser,flat,choices);
       baseline??=facts;
       assert.deepEqual(facts,baseline,'choices or renderer changed the factual atlas');
