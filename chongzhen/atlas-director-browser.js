@@ -7,7 +7,7 @@ import './atlas-director-evidence.js';
 import './atlas-director-view.js';
 import './atlas-director-session.js';
 import {mountCampaign} from './atlas-campaign-browser.js';
-import {score,windows,editorialNotes} from './atlas-director-score.js';
+import {score,windows,editorialNotes,beijingLedger} from './atlas-director-score.js';
 
 const $=id=>document.getElementById(id);
 const questions={
@@ -112,7 +112,7 @@ export function create(story,evidence,reduced,onFrame) {
       routes:f.routes.map(r=>({...r,motion:{effect:'static',delayMs:0,durationMs:0}}))};
     scenes[i]=frame;
     $('sceneIndex').textContent='第 '+(i+1)+' 幕 / '+scenes.length+' · '+(f.index+1)+' / '+f.count+' 拍';
-    $('sceneTitle').textContent=scene.title;
+    $('sceneTitle').textContent=f.sceneId===beijingLedger.sceneId&&f.beatId===beijingLedger.beatId?beijingLedger.title:scene.title;
     $('sceneDate').textContent=scene.date;
     $('sceneSummary').textContent=f.captionWithheld?'本幕尚未编排，当前仅供查看地形。':f.caption;
     $('mapDate').textContent=scene.date;

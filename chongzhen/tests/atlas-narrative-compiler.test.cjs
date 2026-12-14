@@ -162,3 +162,24 @@ test('editorial captions remain detached from evidence and cannot bypass timing'
   score.scenes[0].beats[0].caption.text='x'.repeat(101);
   assert.throws(()=>compile(score),{code:'invalid-editorial-caption'});
 });
+
+test('a claim scene may cut to an editorial beat only without claim, route or city authority',async()=>{
+  const {score}=await import('../atlas-director-score.js');
+  const two=structuredClone(score);
+  const row=two.scenes.find(s=>s.id==='s10');
+  const fresh=compile(two).scenes.find(s=>s.id==='s10').beats.at(-1);
+  assert.equal(fresh.id,'beijing-ledger');
+  assert.equal(fresh.captionSource,'editorial-interlude');
+  assert.deepEqual(fresh.emphasis.places,['北京']);
+  assert.deepEqual(fresh.claimIds,[]);
+  assert.deepEqual(fresh.cities,[]);
+  const ledger=row.beats.pop();
+  row.beats.unshift(ledger);
+  assert.throws(()=>compile(two),{code:'editorial-cannot-claim-evidence'});
+  row.beats.push(row.beats.shift());
+  ledger.claimIds=['sohyeon-hostage'];
+  assert.throws(()=>compile(two),{code:'editorial-cannot-claim-evidence'});
+  ledger.claimIds=[];
+  ledger.emphasis.routeIndices=[0];
+  assert.throws(()=>compile(two),{code:'editorial-requires-anchors-and-no-routes'});
+});

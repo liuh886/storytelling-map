@@ -15,6 +15,9 @@ const claimBeat = (id, claimId, place, excerpt, extraPlaces=[], extraClaims=[]) 
   caption:{source:'claim',claimId,excerpt}, claimIds:[claimId,...extraClaims],
   emphasis:{places:[place,...extraPlaces]}
 });
+export const beijingLedger=Object.freeze({
+  sceneId:'s10',beatId:'beijing-ledger',title:'另看北京：银粮从哪儿来？'
+});
 const scenes=[
   {id:'s07',beats:[
     claimBeat('dengzhou','dengzhou-departure','登州（今蓬莱）','登州受围后，孔有德、耿仲明部离开登州出海，随后归附后金。'),
@@ -23,7 +26,10 @@ const scenes=[
   ]},
   {id:'s10',beats:[
     claimBeat('meeting','hongtaiji-meeting','三田渡一带','1637年农历正月三十，仁祖与世子出南汉山城。皇太极在三田渡会见他们，清与朝鲜的关系随之改写。',['南汉山城'],['injo-siege']),
-    claimBeat('hostage','sohyeon-hostage','盛京（沈阳）','昭显世子曾随仁祖出城赴三田渡；农历二月初八有随清军北行的记录，其后在盛京（沈阳）为质。',['三田渡一带'])
+    claimBeat('hostage','sohyeon-hostage','盛京（沈阳）','昭显世子曾随仁祖出城赴三田渡；农历二月初八有随清军北行的记录，其后在盛京（沈阳）为质。',['三田渡一带']),
+    {id:beijingLedger.beatId,durationMs:6200,camera:{mode:'focus',place:'北京',zoom:8},
+      caption:{source:'editorial-interlude',text:'另看同年的北京。崇祯十年农历三月，杨嗣昌抵京受召；其后，他提出增饷。'},
+      emphasis:{places:['北京']}}
   ]},
   {id:'s14',beats:[
     claimBeat('songshan','hong-songshan','松山一带','洪承畴此前率明军援锦，后被困松山。松山失守后被俘'),

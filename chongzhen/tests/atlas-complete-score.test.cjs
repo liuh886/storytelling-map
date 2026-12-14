@@ -29,11 +29,12 @@ test('all 20 native scenes have deliberate beats, with 16 candidate tracks grant
     const first=director.select(s.id);
     for(const [i,b] of s.beats.entries()){
       const result=director.seek(i);
-      assert.equal(result.render.isEditorial,isEditorial,s.id+'/'+b.id);
+      const editorialBeat=isEditorial||b.captionSource==='editorial-interlude';
+      assert.equal(result.render.isEditorial,editorialBeat,s.id+'/'+b.id);
       assert.equal(result.render.beatId,b.id);
       assert.ok(result.render.caption.length>0);
       assert.ok(result.render.places.length+result.render.cities.length>0,s.id+'/'+b.id+' has no marker');
-      if(isEditorial){
+      if(editorialBeat){
         assert.deepEqual(result.visibleCards,[]);
         assert.deepEqual(result.render.cities,[]);
         assert.deepEqual(result.render.routes,[]);

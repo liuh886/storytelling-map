@@ -90,7 +90,7 @@ async function run(browser,width,height,flat) {
         assert.doesNotMatch(frame.title+frame.caption,/地理底图|本幕尚未编排|仅供查看地形/,where);
         assert.ok(!captions.has(frame.caption),where+' repeated caption');
         captions.add(frame.caption);
-        const reviewed=claimScenes.has(id);
+        const reviewed=claimScenes.has(id)&&beat.caption.source!=='editorial-interlude';
         assert.equal(frame.badge,reviewed?'分镜预演':'编排稿 · 待核',where);
         if(!reviewed){
           assert.deepEqual(frame.cards,[],where+' unapproved evidence cards');

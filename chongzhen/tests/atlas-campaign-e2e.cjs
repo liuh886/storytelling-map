@@ -161,7 +161,7 @@ async function run(browser,flat,[first,last]){
     await click('#campaignFinish');
     const end=await check('s19','after',last);
     assert.ok(await p.locator('#campaignEnding').isVisible());
-    assert.equal((end.panel.match(/未留折页/g)||[]).length,last?0:2);
+    assert.equal((end.panel.match(/未留折页/g)||[]).length,last?1:3);
     assert.equal((await saved()).finished,true);
     await click('#campaignRestart');
     await p.keyboard.press('ArrowLeft');

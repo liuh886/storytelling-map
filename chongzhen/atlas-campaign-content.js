@@ -1,10 +1,25 @@
 // Creative rehearsal only. Deliberately no locations, evidence IDs or city
-// permissions. first-dossier must wait for a dedicated Beijing ledger cue.
+// permissions. Beijing is a separate cue, never a callback on Korea.
+import {beijingLedger} from './atlas-director-score.js';
 export function campaignPlan(compiled) {
   return {
     version:1,id:'chongzhen-letters',
     scenes:compiled.scenes.map(scene=>({id:scene.id,beats:scene.beats.map(beat=>beat.id)})),
     decisions:[
+      {
+        id:'first-dossier',sceneId:'s02',beatId:'two-dossiers',
+        prompt:'两份急报到了北京。今夜只来得及细问一处，你先翻哪一册？',
+        options:[
+          {id:'liaoxi',label:'细看辽西册',
+            feedback:'你把宁远那页折起。陕北的来报只留了题签，没有抄下细目。',
+            callback:{sceneId:beijingLedger.sceneId,beatId:beijingLedger.beatId,
+              text:'书吏翻出辽西册。宁远的旧账还有细目，等他问起陕北哪一处已经交不出，你手边却只有题签。'}},
+          {id:'shanbei',label:'细看陕北册',
+            feedback:'你把陕北收成那页折起。辽西的来报只留了题签，没有抄下细目。',
+            callback:{sceneId:beijingLedger.sceneId,beatId:beijingLedger.beatId,
+              text:'书吏翻出陕北册。你找得到哪一页记着歉收，可辽西还有多少缺项？当年那页没抄下来。'}}
+        ]
+      },
       {
         id:'relief-ledger',sceneId:'s12b',beatId:'henan',
         prompt:'赈务书吏问：“陛下，河南来文只来得及抄一页。留哪一页？”',
