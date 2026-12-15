@@ -1,0 +1,348 @@
+{
+  "sceneId": "s07",
+  "title": "两片海，三处地名",
+  "stage": "editorial-draft",
+  "durationMs": 334000,
+  "transitionsMs": [
+    104000,
+    114000,
+    201000
+  ],
+  "shots": [
+    {
+      "id": "s07-01",
+      "startMs": 0,
+      "endMs": 13000,
+      "phase": "dengzhou",
+      "shot": "wide",
+      "visual": "全国沿海底图；三个空栏目，不显示未授权地名",
+      "narration": "一本书翻过来，还是一六三三年。先认一个地名，登州。后面我们还要记两个。从这些地名里，看看什么能连，什么不能连。",
+      "sourceKeys": [
+        "Y"
+      ],
+      "label": null
+    },
+    {
+      "id": "s07-02",
+      "startMs": 13000,
+      "endMs": 25000,
+      "phase": "dengzhou",
+      "shot": "map",
+      "visual": "登州区域题签，注明今蓬莱；渤海作为阅读背景",
+      "narration": "登州，在今天山东蓬莱一带。城面向渤海。顺着海岸看，你认得这地方，就够读下面这件事了。",
+      "sourceKeys": [
+        "D"
+      ],
+      "label": null
+    },
+    {
+      "id": "s07-03",
+      "startMs": 25000,
+      "endMs": 39000,
+      "phase": "dengzhou",
+      "shot": "map",
+      "visual": "登州海岸不动；画外出发城市提示",
+      "narration": "孔有德、耿仲明的部众在登州受围后，离开登州出海。地图上这一点，标的是他们离开的城市。",
+      "sourceKeys": [
+        "D"
+      ],
+      "label": null
+    },
+    {
+      "id": "s07-04",
+      "startMs": 39000,
+      "endMs": 53000,
+      "phase": "dengzhou",
+      "shot": "map",
+      "visual": "海面保持空；无幸存船、风向、航程暗示",
+      "narration": "说到出海，你大概会下意识找下一站。这里先不要画。能从记载里认出的登州，不等于我们能逐段认出船走在什么地方。",
+      "sourceKeys": [
+        "D"
+      ],
+      "label": null
+    },
+    {
+      "id": "s07-05",
+      "startMs": 53000,
+      "endMs": 67000,
+      "phase": "dengzhou",
+      "shot": "insert",
+      "visual": "纸片只压住一角；手将悬在空白处的笔收回",
+      "narration": "出发能写在纸上。中间这截先空着。空着不是说他们没有走，而是说，我们不知道该把那条线落在纸上的哪儿。",
+      "sourceKeys": [
+        "D"
+      ],
+      "label": "情景演绎"
+    },
+    {
+      "id": "s07-06",
+      "startMs": 67000,
+      "endMs": 82000,
+      "phase": "dengzhou",
+      "shot": "map",
+      "visual": "登州原点保留；“随后归附后金”只在画外",
+      "narration": "随后，他们归附了后金。这是后一件事。登州不能因为这句话换上归附的标记，也不能跟着一支虚构的船队，游到水中央。",
+      "sourceKeys": [
+        "D"
+      ],
+      "label": null
+    },
+    {
+      "id": "s07-07",
+      "startMs": 82000,
+      "endMs": 95000,
+      "phase": "dengzhou",
+      "shot": "map",
+      "visual": "画外“离开登州｜后来归附”；不补后者的地标",
+      "narration": "这两个动作能读出先后。可是时间上的先后，并不自动给我们两个能用线连起来的地方。",
+      "sourceKeys": [
+        "D"
+      ],
+      "label": null
+    },
+    {
+      "id": "s07-08",
+      "startMs": 95000,
+      "endMs": 104000,
+      "phase": "dengzhou",
+      "shot": "map",
+      "visual": "北部地图退远，同时盖上第一栏“登州·出海”，不切有方向感的航拍",
+      "narration": "北边这一页先到这里。留在纸角上的，是登州，一个出发地。",
+      "sourceKeys": [
+        "D"
+      ],
+      "label": null
+    },
+    {
+      "id": "s07-09",
+      "startMs": 104000,
+      "endMs": 114000,
+      "phase": "separator",
+      "shot": "title",
+      "visual": "短章题“另一片海｜同一年”；干净剪切而非行旅推移",
+      "narration": "现在另起一页。同一年，但换了海面，换了一批人。",
+      "sourceKeys": [
+        "Y"
+      ],
+      "label": null
+    },
+    {
+      "id": "s07-10",
+      "startMs": 114000,
+      "endMs": 129000,
+      "phase": "liaoluo",
+      "shot": "map",
+      "visual": "台湾海峡底图，厦门为背景小签，不做主事件状态",
+      "narration": "这一页讲的是郑芝龙所部和荷兰东印度公司。厦门一带的贸易冲突，是读这件事的前情。",
+      "sourceKeys": [
+        "L"
+      ],
+      "label": null
+    },
+    {
+      "id": "s07-11",
+      "startMs": 129000,
+      "endMs": 144000,
+      "phase": "liaoluo",
+      "shot": "map",
+      "visual": "厦门降层；料罗湾亮起，二者之间不连线",
+      "narration": "可我们要找的那次交锋，不该把标记直接放在厦门。看金门南侧。名字在这里：料罗湾。",
+      "sourceKeys": [
+        "L"
+      ],
+      "label": null
+    },
+    {
+      "id": "s07-12",
+      "startMs": 144000,
+      "endMs": 158000,
+      "phase": "liaoluo",
+      "shot": "map",
+      "visual": "料罗湾位置固定，海面保留地形明暗，不画船位",
+      "narration": "交锋发生在这里。图上认得出哪片海，认得出哪一湾。再去画船的位置，就不是我们这张图能回答的了。",
+      "sourceKeys": [
+        "L"
+      ],
+      "label": null
+    },
+    {
+      "id": "s07-13",
+      "startMs": 158000,
+      "endMs": 173000,
+      "phase": "liaoluo",
+      "shot": "map",
+      "visual": "“发生在这里”锚在料罗湾；沉默一拍",
+      "narration": "到这里，第二个地名有了。登州，是另一群人出海的地方。料罗湾，是这一场交锋发生的地方。",
+      "sourceKeys": [
+        "D",
+        "L"
+      ],
+      "label": null
+    },
+    {
+      "id": "s07-14",
+      "startMs": 173000,
+      "endMs": 187000,
+      "phase": "liaoluo",
+      "shot": "insert",
+      "visual": "两张现代编辑卡“在哪里发生／从哪份记录知道”；纸页翻动",
+      "narration": "还有一件容易弄混的事：我们是从什么记录知道料罗湾的？写到这里，书名里偏偏又出现了一个别的地方。",
+      "sourceKeys": [
+        "V"
+      ],
+      "label": "情景演绎"
+    },
+    {
+      "id": "s07-15",
+      "startMs": 187000,
+      "endMs": 201000,
+      "phase": "liaoluo",
+      "shot": "map",
+      "visual": "回到料罗湾；版边仅显示《热兰遮城日志》书名，不增加地点",
+      "narration": "这份记录，是《热兰遮城日志》。翻开它的校订本，能查到料罗湾那次交锋的记载。书名却没有叫料罗湾。",
+      "sourceKeys": [
+        "V"
+      ],
+      "label": null
+    },
+    {
+      "id": "s07-16",
+      "startMs": 201000,
+      "endMs": 216000,
+      "phase": "dayuan",
+      "shot": "map",
+      "visual": "保留料罗湾，构图扩到对岸；大员与料罗湾可同框",
+      "narration": "看向海峡对岸。大员，今天台南安平一带。这里是荷兰东印度公司的据点。躲在书名背后的，是这边的地名。",
+      "sourceKeys": [
+        "V"
+      ],
+      "label": null
+    },
+    {
+      "id": "s07-17",
+      "startMs": 216000,
+      "endMs": 231000,
+      "phase": "dayuan",
+      "shot": "map",
+      "visual": "大员“据点｜日志背景”，料罗湾“交锋地”；用字义不只靠颜色",
+      "narration": "料罗湾仍在刚才那一边。大员的标记可以拿来找记录的背景，却不该拿来替代那场交锋发生的地点。",
+      "sourceKeys": [
+        "L",
+        "V"
+      ],
+      "label": null
+    },
+    {
+      "id": "s07-18",
+      "startMs": 231000,
+      "endMs": 247000,
+      "phase": "dayuan",
+      "shot": "insert",
+      "visual": "将两张编辑卡并排，把两地分别排在各栏；不拟原稿、不写作者",
+      "narration": "把这两张卡分开，一张回答事情在哪，一张回答记录和哪座据点有关。别急着写记录是由谁、坐在哪间屋子写的。我们不知道。",
+      "sourceKeys": [
+        "V"
+      ],
+      "label": "情景演绎"
+    },
+    {
+      "id": "s07-19",
+      "startMs": 247000,
+      "endMs": 262000,
+      "phase": "dayuan",
+      "shot": "map",
+      "visual": "回海峡双点，镜头持稳，水面不出现航迹",
+      "narration": "一处是事发地，一处是写在材料背后的据点。你可以同时在地图上找到它们，不必替它们再编一条船走过的路线。",
+      "sourceKeys": [
+        "L",
+        "V"
+      ],
+      "label": null
+    },
+    {
+      "id": "s07-20",
+      "startMs": 262000,
+      "endMs": 277000,
+      "phase": "dayuan",
+      "shot": "map",
+      "visual": "把海峡排成独立画框，再次启北侧小画框；边框明显",
+      "narration": "现在把两片海都放回眼前。两个画框里，写着同一个年份。可是北边写在前头的，不是南边故事里那个人。",
+      "sourceKeys": [
+        "Y",
+        "D",
+        "L"
+      ],
+      "label": null
+    },
+    {
+      "id": "s07-21",
+      "startMs": 277000,
+      "endMs": 292000,
+      "phase": "dayuan",
+      "shot": "map",
+      "visual": "三地点分列“离开地／事件地／记载背景”，北南保持独立",
+      "narration": "从登州离开的是孔有德、耿仲明的部众。料罗湾这页，写的是郑芝龙所部与荷兰东印度公司。大员是后者的据点。",
+      "sourceKeys": [
+        "D",
+        "L",
+        "V"
+      ],
+      "label": null
+    },
+    {
+      "id": "s07-22",
+      "startMs": 292000,
+      "endMs": 307000,
+      "phase": "dayuan",
+      "shot": "map",
+      "visual": "三点本身不移动；画外三栏依次停在词上",
+      "narration": "我们留下三个动词：离开，发生，记录。先问这个地名在句里跟着哪个动词，再决定要把它放在图上的哪一层。",
+      "sourceKeys": [
+        "D",
+        "L",
+        "V"
+      ],
+      "label": null
+    },
+    {
+      "id": "s07-23",
+      "startMs": 307000,
+      "endMs": 321000,
+      "phase": "dayuan",
+      "shot": "wide",
+      "visual": "两张海图并置，三地结构清楚；不给厦门第四主签",
+      "narration": "以后读到一份海上的旧记载，可以先问一句：它是在告诉我事情在哪儿，还是在告诉我，这份消息从哪里留下来？",
+      "sourceKeys": [
+        "V"
+      ],
+      "label": null
+    },
+    {
+      "id": "s07-24",
+      "startMs": 321000,
+      "endMs": 328000,
+      "phase": "dayuan",
+      "shot": "wide",
+      "visual": "作者题签淡出，停帧；不自动过场",
+      "narration": "这一次，答案分别在海峡的两边。",
+      "sourceKeys": [
+        "L",
+        "V"
+      ],
+      "label": null
+    },
+    {
+      "id": "s07-25",
+      "startMs": 328000,
+      "endMs": 334000,
+      "phase": "dayuan",
+      "shot": "wide",
+      "visual": "地图停帧；淡出音乐，不淡出地点",
+      "narration": "",
+      "sourceKeys": [
+        "Y"
+      ],
+      "label": null
+    }
+  ]
+}

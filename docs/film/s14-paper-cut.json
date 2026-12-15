@@ -1,0 +1,357 @@
+{
+  "sceneId": "s14",
+  "title": "两座城的先后",
+  "stage": "editorial-draft",
+  "durationMs": 332000,
+  "transitionsMs": [
+    98000,
+    214000
+  ],
+  "shots": [
+    {
+      "id": "s14-01",
+      "startMs": 0,
+      "endMs": 12000,
+      "phase": "leadup",
+      "shot": "wide",
+      "visual": "两城同框，焦点中立，无后果",
+      "narration": "先别把这两个字连读。松山，锦州。书上的一场松锦之战，到了地图上，是两座城。",
+      "sourceKeys": [
+        "G"
+      ],
+      "label": null
+    },
+    {
+      "id": "s14-02",
+      "startMs": 12000,
+      "endMs": 24000,
+      "phase": "leadup",
+      "shot": "map",
+      "visual": "镜头不移，两地同色且留可辨间距",
+      "narration": "两座城在同一个战区。可在一座城里发生的事，并不会因为它们离得近，就同时发生在另一座。",
+      "sourceKeys": [
+        "G"
+      ],
+      "label": null
+    },
+    {
+      "id": "s14-03",
+      "startMs": 24000,
+      "endMs": 36000,
+      "phase": "leadup",
+      "shot": "map",
+      "visual": "地名保留；1641，崇祯十四年；地图只作定位",
+      "narration": "把这一页翻到一六四一年。看这一年的记载，锦州还守着。守锦州的是祖大寿。",
+      "sourceKeys": [
+        "A"
+      ],
+      "label": null
+    },
+    {
+      "id": "s14-04",
+      "startMs": 36000,
+      "endMs": 49000,
+      "phase": "leadup",
+      "shot": "map",
+      "visual": "先读锦州画外人签，再读松山另一行",
+      "narration": "朝廷派洪承畴来援锦州。《明史》写他驻在松山。来援的人，和正在守城的那个人，没有站在同一个点上。",
+      "sourceKeys": [
+        "A"
+      ],
+      "label": null
+    },
+    {
+      "id": "s14-05",
+      "startMs": 49000,
+      "endMs": 60000,
+      "phase": "leadup",
+      "shot": "map",
+      "visual": "双栏“洪承畴｜松山”“祖大寿｜锦州”，编辑题签不开放人物",
+      "narration": "松山旁边，写洪承畴。锦州旁边，写祖大寿。先把这两行读清楚。",
+      "sourceKeys": [
+        "A"
+      ],
+      "label": null
+    },
+    {
+      "id": "s14-06",
+      "startMs": 60000,
+      "endMs": 73000,
+      "phase": "leadup",
+      "shot": "insert",
+      "visual": "两条独立排字压在同一纸镇下；“情景演绎”",
+      "narration": "如果把这两张签叠起来，最容易漏看一个字。洪承畴是去援，不是去接替锦州的祖大寿。",
+      "sourceKeys": [
+        "A"
+      ],
+      "label": "情景演绎"
+    },
+    {
+      "id": "s14-07",
+      "startMs": 73000,
+      "endMs": 87000,
+      "phase": "leadup",
+      "shot": "map",
+      "visual": "回到原构图，纸签与地图位置配准，不画路线",
+      "narration": "两座城的处境因此有关，但两座城仍各有自己的日子。过了这一年，我们得留着两行，不能只翻一行。",
+      "sourceKeys": [
+        "A"
+      ],
+      "label": null
+    },
+    {
+      "id": "s14-08",
+      "startMs": 87000,
+      "endMs": 98000,
+      "phase": "leadup",
+      "shot": "map",
+      "visual": "1642 春；松山先进入焦点，锦州仍完整可读",
+      "narration": "再翻到一六四二年。春天。先只看松山。锦州还留在原来的位置。",
+      "sourceKeys": [
+        "S"
+      ],
+      "label": null
+    },
+    {
+      "id": "s14-09",
+      "startMs": 98000,
+      "endMs": 109000,
+      "phase": "songshan",
+      "shot": "map",
+      "visual": "“松山”起字时松山改变；锦州不变。依导演权限发松山卡",
+      "narration": "松山失守。洪承畴被俘。这里只有一个城名旁的字变了。",
+      "sourceKeys": [
+        "S"
+      ],
+      "label": null
+    },
+    {
+      "id": "s14-10",
+      "startMs": 109000,
+      "endMs": 122000,
+      "phase": "songshan",
+      "shot": "map",
+      "visual": "松山为主；两城保持同框，不添加盛京人标",
+      "narration": "锦州没有跟着变。祖大寿也不是在松山被俘。看完一座城，再到下一座，我们手里还缺一条记录。",
+      "sourceKeys": [
+        "S"
+      ],
+      "label": null
+    },
+    {
+      "id": "s14-11",
+      "startMs": 122000,
+      "endMs": 135000,
+      "phase": "songshan",
+      "shot": "map",
+      "visual": "松山标记稳定，画外字幕拆“发生”“见报”，无时差数字",
+      "narration": "还有一个容易读错的地方。另一方把消息写进奏报，奏报本身也有日期。但那不是另一座城的日子，也未必是事情发生的日期。",
+      "sourceKeys": [
+        "P"
+      ],
+      "label": null
+    },
+    {
+      "id": "s14-12",
+      "startMs": 135000,
+      "endMs": 150000,
+      "phase": "songshan",
+      "shot": "insert",
+      "visual": "两页相同版式、不同栏目“事件”“奏报”；无印章日期仿件",
+      "narration": "桌上这两栏，一栏问发生了什么，一栏问这件事写进哪条记录。把页眉调换，就可能从一本书里读出一件没有发生的事。",
+      "sourceKeys": [
+        "P"
+      ],
+      "label": "情景演绎"
+    },
+    {
+      "id": "s14-13",
+      "startMs": 150000,
+      "endMs": 164000,
+      "phase": "songshan",
+      "shot": "map",
+      "visual": "回同一张图；维持松山已变，锦州未变，双方不跳",
+      "narration": "先别往后读。只凭松山这一条，我们能够给松山落笔。锦州这另一行，到它自己的记载出现为止，不能提前写完。",
+      "sourceKeys": [
+        "S"
+      ],
+      "label": null
+    },
+    {
+      "id": "s14-14",
+      "startMs": 164000,
+      "endMs": 180000,
+      "phase": "songshan",
+      "shot": "map",
+      "visual": "锦州得到阅读焦点，松山仍保留无人物跟随的局势提示",
+      "narration": "现在，看锦州。原先要来支援锦州的人，已经没有办法从松山来援了。可援绝，与城已经易手，是两件不同的事。",
+      "sourceKeys": [
+        "J"
+      ],
+      "label": null
+    },
+    {
+      "id": "s14-15",
+      "startMs": 180000,
+      "endMs": 191000,
+      "phase": "songshan",
+      "shot": "map",
+      "visual": "两个标签“援绝”与“出降”分先后，后一词仍不显示",
+      "narration": "读到援绝，先停一下。这里说的是支援没有了，不是说这行已经读到了最后。",
+      "sourceKeys": [
+        "J"
+      ],
+      "label": null
+    },
+    {
+      "id": "s14-16",
+      "startMs": 191000,
+      "endMs": 203000,
+      "phase": "songshan",
+      "shot": "insert",
+      "visual": "创作镜头：纸镇向第一行移动，第二行笔尖悬空；不演人物",
+      "narration": "同一张账上，外援那一栏停了。守着的城那一栏，还得等史书自己写下去。",
+      "sourceKeys": [
+        "J"
+      ],
+      "label": "情景演绎"
+    },
+    {
+      "id": "s14-17",
+      "startMs": 203000,
+      "endMs": 214000,
+      "phase": "songshan",
+      "shot": "map",
+      "visual": "锁双城机位回切，维持状态；“后来”角标",
+      "narration": "再把镜头放回原位。我们还要等锦州自己的那一条。",
+      "sourceKeys": [
+        "J"
+      ],
+      "label": null
+    },
+    {
+      "id": "s14-18",
+      "startMs": 214000,
+      "endMs": 227000,
+      "phase": "jinzhou",
+      "shot": "map",
+      "visual": "“锦州”起字只改变锦州；松山不再变化；锦州卡此后才开",
+      "narration": "后来，锦州的祖大寿率部出降。这一次才轮到锦州换签。不要让松山再闪一次。",
+      "sourceKeys": [
+        "J"
+      ],
+      "label": null
+    },
+    {
+      "id": "s14-19",
+      "startMs": 227000,
+      "endMs": 241000,
+      "phase": "jinzhou",
+      "shot": "map",
+      "visual": "同一镜头，保留两条次序签和宽裕阅读停顿",
+      "narration": "你现在看到的，是两座城都已变化之后的一张图。它回答了最后是什么样，却不能单凭颜色告诉你哪个在前。",
+      "sourceKeys": [
+        "S",
+        "J"
+      ],
+      "label": null
+    },
+    {
+      "id": "s14-20",
+      "startMs": 241000,
+      "endMs": 255000,
+      "phase": "jinzhou",
+      "shot": "map",
+      "visual": "画外双栏分别读“先·松山”“后·锦州”；位置不重新回放",
+      "narration": "《明史》把松山列在农历二月，把锦州列在农历三月。要读的是卷里分开的两条记录，不是一个包办两地的日子。",
+      "sourceKeys": [
+        "S",
+        "J"
+      ],
+      "label": null
+    },
+    {
+      "id": "s14-21",
+      "startMs": 255000,
+      "endMs": 270000,
+      "phase": "jinzhou",
+      "shot": "insert",
+      "visual": "同一纸镇下两张纸抽开，露出错开的栏线；不仿公文",
+      "narration": "刚才叠在一起的两张签，现在把它们错开。一起读，仍然叫松锦。可这两张纸，不能翻成一张。",
+      "sourceKeys": [
+        "D"
+      ],
+      "label": "情景演绎"
+    },
+    {
+      "id": "s14-22",
+      "startMs": 270000,
+      "endMs": 286000,
+      "phase": "jinzhou",
+      "shot": "map",
+      "visual": "地理层拉远只显早先既有中性锚，不改域面，不出现调整边界",
+      "narration": "镜头拉远一点。还有别的城在视野里。这两处的变化，只落在松山和锦州。没有证据的地方，不能顺手跟着它们变。",
+      "sourceKeys": [
+        "G",
+        "S",
+        "J"
+      ],
+      "label": null
+    },
+    {
+      "id": "s14-23",
+      "startMs": 286000,
+      "endMs": 303000,
+      "phase": "jinzhou",
+      "shot": "map",
+      "visual": "回到首帧等构图，作者只对比标记，不放回历史状态",
+      "narration": "再读一遍最早的那两行。洪承畴在松山，祖大寿在锦州。这个次序不是靠线条推出来的，是卷里的两条记载给的。",
+      "sourceKeys": [
+        "A",
+        "S",
+        "J"
+      ],
+      "label": null
+    },
+    {
+      "id": "s14-24",
+      "startMs": 303000,
+      "endMs": 319000,
+      "phase": "jinzhou",
+      "shot": "wide",
+      "visual": "地图末态；分开显示“松山失守”“锦州出降”",
+      "narration": "所以如果有人问，松锦发生了什么，我会先说两座城的名字。然后停一下，再告诉他：松山先变，锦州后来才变。",
+      "sourceKeys": [
+        "S",
+        "J"
+      ],
+      "label": null
+    },
+    {
+      "id": "s14-25",
+      "startMs": 319000,
+      "endMs": 327000,
+      "phase": "jinzhou",
+      "shot": "wide",
+      "visual": "由作者排版推入章尾但不自动翻幕，留两城",
+      "narration": "两处可以在一张图上看清。两件事，还是得分开看。",
+      "sourceKeys": [
+        "G"
+      ],
+      "label": null
+    },
+    {
+      "id": "s14-26",
+      "startMs": 327000,
+      "endMs": 332000,
+      "phase": "jinzhou",
+      "shot": "wide",
+      "visual": "静止尾帧，不转入下一幕",
+      "narration": "",
+      "sourceKeys": [
+        "G"
+      ],
+      "label": null
+    }
+  ]
+}
