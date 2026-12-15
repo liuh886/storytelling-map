@@ -69,7 +69,21 @@
   }
   let director,guide;
   const campaignRelease=document.documentElement.dataset.storymapRelease==='campaign';
-  if((campaignRelease||params.get('director')==='1')&&!requestedPreview&&!isProgram){
+  const film=document.documentElement.dataset.storymapFilm==='preview'&&['1','s19','s10'].includes(params.get('film'))&&!requestedPreview&&!isProgram;
+  if(film){
+    try {
+      const adapter=await import('./atlas-film-browser.js');
+      director=await adapter.create(data,window.STORYMAP_EVIDENCE,reduced,displayBeat,{
+        xz,camera:filmCamera,draw:()=>renderFrame(0)
+      });
+      data=director.story;
+    } catch(error) {
+      console.warn('Film preview unavailable:', error.message);
+      $('sceneTitle').textContent='短片预演未就绪';
+      $('sceneSummary').textContent='请移除 film 参数，返回原版沙盘。';
+      return;
+    }
+  } else if((campaignRelease||params.get('director')==='1')&&!requestedPreview&&!isProgram){
     try {
       // Source opt-in or the explicit campaign build marker, never imported drafts.
       const adapter=await import('./atlas-director-browser.js');
@@ -242,6 +256,7 @@
     const points=[[authoredX,authoredZ]];
     for(const place of s.places||[])if(isLL(place.lon,place.lat))points.push(xz(place.lon,place.lat));
     for(const r of s.routes||[])for(const p of routePoints(r))points.push(xz(...p));
+    if(film)for(const [lon,lat] of s.filmFraming||[])if(isLL(lon,lat))points.push(xz(lon,lat));
     if(director)for(const city of s.realms||[])points.push(xz(city.lon,city.lat));
     if(overview&&!director) {
       for(const realm of s.realms||[])if (isLL(realm.lon,realm.lat))points.push(xz(realm.lon,realm.lat));
@@ -298,6 +313,24 @@
     invalidate();
   }
 
+  let filmZoom=1;
+  function filmCamera(zoom){
+    filmZoom=zoom;
+    const frame=sceneFrame(true);
+    // The legacy distance cap clips eastern anchors on portrait screens.
+    const span=Math.max(0,...[...scenes[index].places,...scenes[index].realms].map(p=>Math.abs(xz(p.lon,p.lat)[0]-frame.x)),...(scenes[index].filmFraming||[]).map(p=>Math.abs(xz(...p)[0]-frame.x)));
+    const portraitFit=span*temp.h/(Math.max(55,temp.w/2-62)*.70);
+    target={...frame,d:Math.max(frame.d/zoom,portraitFit),bearing:-.12,tilt:.89};
+    state={...target};cameraTween=null;dirty=true;exploring=false;
+  }
+  function filmProject([x,z]){
+    if(mapMode==='three'){
+      const v=new T.Vector3(x,elevation(x,z)+1,z).project(camera);
+      return [(v.x*.5+.5)*temp.w,(-v.y*.5+.5)*temp.h];
+    }
+    if(mapMode==='flat')return [temp.tx+(x/WIDTH+.5)*RASTER*temp.fx,temp.ty+(z/DEPTH+.5)*RASTER*temp.fz];
+    return null;
+  }
   function routePoints(route) {
     return (Array.isArray(route?.points)?route.points:[]).filter(p=>Array.isArray(p)&&isLL(p[0],p[1]));
   }
@@ -391,7 +424,7 @@
   // never re-enters this block and never resets the observer's camera.
   function displayBeat(i,frame,cards,projection) {
     index=i;
-    guide.replace(projection,cards,window.STORYMAP_EVIDENCE[frame.id]);
+    guide?.replace(projection,cards,window.STORYMAP_EVIDENCE[frame.id]);
     renderEvidenceCards(cards);
     renderTimeline();
     fitBeat(frame);
@@ -399,7 +432,7 @@
     drawMarkers();
   }
   function fitBeat(frame) {
-    const focus=guide.current();
+    const focus=guide?.current();
     setCamera({snap:true,overview:!focus&&frame.cameraMode==='overview',wide:!focus&&frame.cameraMode==='theater'});
   }
   function setScene(i) {
@@ -866,7 +899,9 @@
   }
   function renderFrame(dt) {
     if(roleplay?.isOpen())return false;
+    const resized=film&&(temp.w!==viewport.clientWidth||temp.h!==viewport.clientHeight);
     resizeMap();
+    if(resized&&!exploring)filmCamera(filmZoom);
     hasRendered=true;
     let transitioning=false;
     if(cameraTween){
@@ -937,6 +972,7 @@
     if(needsPlacement){
       document.querySelector('.north').style.setProperty('--compass-angle',String(mapMode==='three'?state.bearing*180/Math.PI:0)+'deg');
       positionMarkers();
+      if(film)director.project(filmProject);
     }
     return transitioning||routeAnimation||momentRunning;
   }
@@ -1041,7 +1077,7 @@
   $('presentMode').addEventListener('click',immersive);
   window.addEventListener('keydown',e=>{
     // Keys from the outer dialog controls must not advance or unfollow the atlas.
-    if(roleplay?.isOpen())return;
+    if(film||roleplay?.isOpen())return;
     if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.defaultPrevented||
       (e.target instanceof HTMLElement&&e.target.closest('input,textarea,select,[contenteditable]')))return;
     if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();setScene(index+1);}

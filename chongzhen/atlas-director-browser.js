@@ -39,6 +39,7 @@ export function create(story,evidence,reduced,onFrame) {
     #directorControls button{min-height:44px;min-width:56px;flex:none;padding-inline:7px;color:inherit}
     #directorControls button:focus-visible{outline-color:var(--gold)}
     #directorControls button:not(:disabled):hover{background:#304f4a}
+    #directorFilm:not([hidden]){display:grid;place-items:center;min-height:44px;padding-inline:8px;color:var(--gold);text-decoration:underline;text-underline-offset:3px}
     #directorPlay:not(:disabled){color:var(--gold)}
     .layout{grid-template-columns:minmax(0,1fr)}
     .marker.evidence-pin.hub{pointer-events:none}
@@ -64,6 +65,16 @@ export function create(story,evidence,reduced,onFrame) {
   const play=action('Play','播放',()=>session.view().render.playing?session.pause():session.play());
   const next=action('Next','下一拍',()=>session.step());
   const replay=action('Replay','重看',()=>session.replay());
+  let filmLink;
+  if(document.documentElement.dataset.storymapFilm==='preview'){
+    filmLink=document.createElement('a');
+    filmLink.id='directorFilm';filmLink.hidden=true;
+    filmLink.textContent='本幕短片';
+    filmLink.setAttribute('aria-label','观看本幕短片（包含本幕完整情节）');
+    filmLink.target='_blank';filmLink.rel='noopener';
+    filmLink.addEventListener('click',()=>session.pause());
+    rail.append(filmLink);
+  }
   document.querySelector('.camera-strip').after(rail);
   document.querySelector('.side').hidden=true;
   const live=document.documentElement.dataset.storymapRelease==='campaign';
@@ -102,6 +113,11 @@ export function create(story,evidence,reduced,onFrame) {
     play.textContent=f.playing?'暂停':f.reducedMotion?'手动':f.ended?'已停':'播放';
     replay.disabled=!c.canReplay;
     rail.hidden=f.count<2;
+    if(filmLink){
+      filmLink.hidden=blocked||!['s10','s19'].includes(f.sceneId);
+      if(filmLink.hidden)filmLink.removeAttribute('href');
+      else filmLink.href='./?film='+f.sceneId;
+    }
     $('prevScene').disabled=blocked||i===0;
     $('nextScene').disabled=blocked||i===scenes.length-1;
     $('timeline').inert=blocked;

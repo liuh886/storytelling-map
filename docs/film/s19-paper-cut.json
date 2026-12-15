@@ -1,0 +1,396 @@
+{
+  "sceneId": "s19",
+  "title": "南京还不知道",
+  "stage": "editorial-draft",
+  "durationMs": 330000,
+  "changeAtMs": 20000,
+  "shots": [
+    {
+      "id": "s19-01",
+      "startMs": 0,
+      "endMs": 5000,
+      "phase": "before",
+      "shot": "wide",
+      "visual": "西安轻亮；北京、南京同框，不移城标",
+      "narration": "先别急着看北京。把目光往西挪，找到西安。",
+      "sourceKeys": [
+        "W"
+      ],
+      "label": null
+    },
+    {
+      "id": "s19-02",
+      "startMs": 5000,
+      "endMs": 10000,
+      "phase": "before",
+      "shot": "wide",
+      "visual": "长江底纹已有则保留；南京轻亮，无连线",
+      "narration": "再沿着地图往东看。长江边，还有一座南京。",
+      "sourceKeys": [
+        "W"
+      ],
+      "label": null
+    },
+    {
+      "id": "s19-03",
+      "startMs": 10000,
+      "endMs": 15000,
+      "phase": "before",
+      "shot": "wide",
+      "visual": "西安、南京等重，绝不亮出证据卡",
+      "narration": "一座是大顺建号的地方，一座是明朝的留都。",
+      "sourceKeys": [
+        "W"
+      ],
+      "label": null
+    },
+    {
+      "id": "s19-04",
+      "startMs": 15000,
+      "endMs": 20000,
+      "phase": "before",
+      "shot": "wide",
+      "visual": "锁机位，三个政权签等高",
+      "narration": "现在，三座城都在眼前。只看城名旁边的那个字。",
+      "sourceKeys": [
+        "W"
+      ],
+      "label": null
+    },
+    {
+      "id": "s19-05",
+      "startMs": 20000,
+      "endMs": 24000,
+      "phase": "after",
+      "shot": "wide",
+      "visual": "“北京”声起替换仅北京政权签，余两城不变",
+      "narration": "北京易手。入城的是李自成的大顺。",
+      "sourceKeys": [
+        "B"
+      ],
+      "label": null
+    },
+    {
+      "id": "s19-06",
+      "startMs": 24000,
+      "endMs": 30000,
+      "phase": "after",
+      "shot": "wide",
+      "visual": "留出一个无声呼吸，西安南京不动",
+      "narration": "西安没有换。南京也没有换。",
+      "sourceKeys": [
+        "X",
+        "N"
+      ],
+      "label": null
+    },
+    {
+      "id": "s19-07",
+      "startMs": 30000,
+      "endMs": 34000,
+      "phase": "after",
+      "shot": "insert",
+      "visual": "一张空白笺有一道旧折，侧光扫过，无信封无墨迹",
+      "narration": "纸上只改了一处。",
+      "sourceKeys": [
+        "D"
+      ],
+      "label": "情景演绎"
+    },
+    {
+      "id": "s19-08",
+      "startMs": 34000,
+      "endMs": 38000,
+      "phase": "after",
+      "shot": "wide",
+      "visual": "折痕匹配山脊，回原机位",
+      "narration": "可明朝的两京，还剩几京？",
+      "sourceKeys": [
+        "B",
+        "N"
+      ],
+      "label": null
+    },
+    {
+      "id": "s19-09",
+      "startMs": 38000,
+      "endMs": 52000,
+      "phase": "after",
+      "shot": "map",
+      "visual": "北京南京双焦；西安仍留在侧边",
+      "narration": "如果你站在北京，答案好像已经很清楚了。可是，换一个地方，去南京问呢？有一条确切的消息，南京的官员还没等到。",
+      "sourceKeys": [
+        "N"
+      ],
+      "label": null
+    },
+    {
+      "id": "s19-10",
+      "startMs": 52000,
+      "endMs": 67000,
+      "phase": "after",
+      "shot": "map",
+      "visual": "南京居中，留北方负空间。版面旁注“消息”",
+      "narration": "从北京望到南京，目光挪一下就够了。可消息要走过的，是这两座城之间实实在在的距离。",
+      "sourceKeys": [
+        "N"
+      ],
+      "label": null
+    },
+    {
+      "id": "s19-11",
+      "startMs": 67000,
+      "endMs": 82000,
+      "phase": "after",
+      "shot": "insert",
+      "visual": "情景演绎，不作档案；纸窗前，一双手分开两张空白纸；纸响，音乐抽去",
+      "narration": "把两张纸铺在一起。一张，记事情发生的日子。另一张，记你知道这件事的日子。第二张，先留着。",
+      "sourceKeys": [
+        "D"
+      ],
+      "label": "情景演绎"
+    },
+    {
+      "id": "s19-12",
+      "startMs": 82000,
+      "endMs": 96000,
+      "phase": "after",
+      "shot": "map",
+      "visual": "手指离开，纸边退到画幅外；西安重新获得焦点",
+      "narration": "西安倒有一张写得更早的日历。崇祯十七年，正月。李自成已经在这里建号大顺。",
+      "sourceKeys": [
+        "X"
+      ],
+      "label": null
+    },
+    {
+      "id": "s19-13",
+      "startMs": 96000,
+      "endMs": 110000,
+      "phase": "after",
+      "shot": "map",
+      "visual": "左栏“西安 · 建号”与右栏“北京 · 易手”；不是地图换代",
+      "narration": "这就有点奇怪了。同一张图上，两个地方都写着大顺。可西安旁边这个名字，比北京的早得多。",
+      "sourceKeys": [
+        "X",
+        "B"
+      ],
+      "label": null
+    },
+    {
+      "id": "s19-14",
+      "startMs": 110000,
+      "endMs": 124000,
+      "phase": "after",
+      "shot": "map",
+      "visual": "两张城市签只保留动词，呼吸后恢复",
+      "narration": "在西安，问的是这个政权已经叫什么名字。到了北京，问的却是，谁接管了明朝的京师。",
+      "sourceKeys": [
+        "X",
+        "B"
+      ],
+      "label": null
+    },
+    {
+      "id": "s19-15",
+      "startMs": 124000,
+      "endMs": 140000,
+      "phase": "after",
+      "shot": "map",
+      "visual": "画面收向北京，不出现宫城坐标；纸页边上一行“天启七年 · 回望”",
+      "narration": "还记得第一次见到这座城吗？那一年，坐上皇位的年轻人，原先叫信王。翻开那一页，页首写的还不是崇祯。",
+      "sourceKeys": [
+        "A"
+      ],
+      "label": null
+    },
+    {
+      "id": "s19-16",
+      "startMs": 140000,
+      "endMs": 156000,
+      "phase": "after",
+      "shot": "insert",
+      "visual": "同一屋脊的虚焦剪影，虚拟纸签翻页；无皇帝肖像",
+      "narration": "天启七年，朱由检即位。到了下一年，才是崇祯元年。一个新年号，要等翻过年去，才写上第一页。",
+      "sourceKeys": [
+        "A"
+      ],
+      "label": "情景演绎"
+    },
+    {
+      "id": "s19-17",
+      "startMs": 156000,
+      "endMs": 170000,
+      "phase": "after",
+      "shot": "map",
+      "visual": "北京仍持 after 状态。回望小签退回“崇祯十七年”",
+      "narration": "后来，每过一年，这个年号后面的数字就添上一笔。添到十七，北京城里的人又一次谈起南京。",
+      "sourceKeys": [
+        "A",
+        "P"
+      ],
+      "label": null
+    },
+    {
+      "id": "s19-18",
+      "startMs": 170000,
+      "endMs": 185000,
+      "phase": "after",
+      "shot": "map",
+      "visual": "左侧保留北京，南京在右下；提议置画外小字，不连线",
+      "narration": "说到南迁，很容易以为，朝廷只在商量一件事：皇帝去，还是不去？可翻到下一行，换了一个人。",
+      "sourceKeys": [
+        "P"
+      ],
+      "label": null
+    },
+    {
+      "id": "s19-19",
+      "startMs": 185000,
+      "endMs": 201000,
+      "phase": "after",
+      "shot": "map",
+      "visual": "北京旁的编辑栏依次排入“皇帝”“太子”，不作人标",
+      "narration": "有人请皇帝南迁。另一个主意，是让太子去南京。父亲留在京师，儿子到南方。议的是两种不同的安排。",
+      "sourceKeys": [
+        "P"
+      ],
+      "label": null
+    },
+    {
+      "id": "s19-20",
+      "startMs": 201000,
+      "endMs": 214000,
+      "phase": "after",
+      "shot": "insert",
+      "visual": "两条空签并排，手停在纸边，收回；不盖印，不伪造奏疏",
+      "narration": "一个是皇帝，一个是太子。只换两个字，留下来的人、要走的人，就全不一样了。",
+      "sourceKeys": [
+        "P",
+        "D"
+      ],
+      "label": "情景演绎"
+    },
+    {
+      "id": "s19-21",
+      "startMs": 214000,
+      "endMs": 230000,
+      "phase": "after",
+      "shot": "map",
+      "visual": "回三城；提案文字淡出，南京原签始终可读",
+      "narration": "可这两种安排，都没有变成行程。南京一直在那里。京师失陷的时候，这对父子都没有按提议来到南京。",
+      "sourceKeys": [
+        "P",
+        "N"
+      ],
+      "label": null
+    },
+    {
+      "id": "s19-22",
+      "startMs": 230000,
+      "endMs": 246000,
+      "phase": "after",
+      "shot": "map",
+      "visual": "北京轻推；钟声停，不复原现场",
+      "narration": "《明史》记下了崇祯生命的最后一个地名。万岁山。当年在北京即位的那个人，死在了北京。",
+      "sourceKeys": [
+        "A",
+        "B"
+      ],
+      "label": null
+    },
+    {
+      "id": "s19-23",
+      "startMs": 246000,
+      "endMs": 257000,
+      "phase": "after",
+      "shot": "map",
+      "visual": "北京维持；边栏只排《明史》卷二十四末“明亡”；留白三秒",
+      "narration": "写到这一段的末尾，史官落下两个字。明亡。",
+      "sourceKeys": [
+        "B"
+      ],
+      "label": null
+    },
+    {
+      "id": "s19-24",
+      "startMs": 257000,
+      "endMs": 265000,
+      "phase": "after",
+      "shot": "map",
+      "visual": "“明亡”退去，南京的“明”留在画面，静止两秒",
+      "narration": "可是，看向南京。这个明字，怎么还在？",
+      "sourceKeys": [
+        "N"
+      ],
+      "label": null
+    },
+    {
+      "id": "s19-25",
+      "startMs": 265000,
+      "endMs": 282000,
+      "phase": "after",
+      "shot": "map",
+      "visual": "南京为主，北京仍可见；两栏分别为“京师已失”“确讯未至”",
+      "narration": "写史书的人，已经知道了后来。南京的官员却还在过他们的三月。我们刚才留出的那张纸，到这里，还是空的。",
+      "sourceKeys": [
+        "N"
+      ],
+      "label": null
+    },
+    {
+      "id": "s19-26",
+      "startMs": 282000,
+      "endMs": 296000,
+      "phase": "after",
+      "shot": "insert",
+      "visual": "两张空笺再次同框；画外排字“后记 · 据故宫博物院｜农历四月十二”，不作游戏日期",
+      "narration": "要到农历四月十二，按故宫博物院整理的记载，京师失陷的确切消息，才传到南京。",
+      "sourceKeys": [
+        "N"
+      ],
+      "label": "情景演绎"
+    },
+    {
+      "id": "s19-27",
+      "startMs": 296000,
+      "endMs": 309000,
+      "phase": "after",
+      "shot": "map",
+      "visual": "后记消失，回同一三月局面，三城完整复位",
+      "narration": "现在再看这三座城。西安，早已建号。北京，刚刚易手。南京，还没等到确讯。",
+      "sourceKeys": [
+        "X",
+        "B",
+        "N"
+      ],
+      "label": null
+    },
+    {
+      "id": "s19-28",
+      "startMs": 309000,
+      "endMs": 325000,
+      "phase": "after",
+      "shot": "wide",
+      "visual": "不出新的政权签；保留地图，镜头拉开至首帧",
+      "narration": "我们常说，明清之际。把这四个字说完，只用一口气。可在北京，明字撤下来，换上去的，是大顺。",
+      "sourceKeys": [
+        "B"
+      ],
+      "label": null
+    },
+    {
+      "id": "s19-29",
+      "startMs": 325000,
+      "endMs": 330000,
+      "phase": "after",
+      "shot": "wide",
+      "visual": "尾音后留五秒。停帧等用户手动返回；不弹推演",
+      "narration": "",
+      "sourceKeys": [
+        "B"
+      ],
+      "label": null
+    }
+  ]
+}

@@ -55,11 +55,27 @@ try{
   for(const [,url] of content.toString('utf8').matchAll(links)){
    if(/^(?:[a-z][a-z0-9+.-]*:|\/\/|#)/i.test(url))continue;
    const asset=path.posix.normalize(path.posix.join(path.posix.dirname(href),url.split(/[?#]/)[0]));
+   if(href==='chongzhen/stage.js'&&url==='./atlas-film-browser.js'){
+    assert.match(stage,/dataset\.storymapFilm==='preview'/);
+    assert.doesNotMatch(main,/data-storymap-film=/);
+    assert.ok(!unified.sha256[asset]);
+    continue;
+   }
    assert.ok(unified.sha256[asset.endsWith('/')?asset+'index.html':asset],href+' references unpackaged '+asset);
   }
  }
  assert.equal(build('--campaign').status,0);
  assert.equal(fs.readFileSync(m,'utf8'),unifiedBytes);
+ assert.equal(build('--film-preview').status,0);
+ const cinematic=JSON.parse(fs.readFileSync(m,'utf8'));
+ assert.equal(cinematic.version,'2.1.0-film-preview.1');
+ assert.match(fs.readFileSync(path.join(tmp,'dist/chongzhen/index.html'),'utf8'),/data-storymap-film="preview"/);
+ assert.match(fs.readFileSync(path.join(tmp,'dist/index.html'),'utf8'),/film=s19/);
+ assert.doesNotMatch(fs.readFileSync(path.join(tmp,'dist/index.html'),'utf8'),/http-equiv="refresh"/i);
+ for(const asset of ['atlas-film-browser.js','atlas-film-score.js','assets/film/s19.mp3','assets/film/s10.mp3']){
+   assert.ok(cinematic.sha256['chongzhen/'+asset]);
+ }
+ assert.equal(build('--campaign').status,0);
  fs.unlinkSync(path.join(tmp,'chongzhen/atlas-director-browser.js'));
  assert.notEqual(build('--campaign').status,0);
  assert.equal(fs.readFileSync(m,'utf8'),unifiedBytes);
