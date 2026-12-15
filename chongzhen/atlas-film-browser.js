@@ -9,6 +9,7 @@ import './atlas-march-motion.js';
 import './atlas-film-clock.js';
 import './atlas-film-score.js';
 import './atlas-film-s14.js';
+import './atlas-film-s07.js';
 import {score,windows} from './atlas-director-score.js';
 
 const $=id=>document.getElementById(id);
@@ -40,7 +41,7 @@ async function loadTake(path){
 }
 export async function create(raw,evidence,reducedMotion,display,stage) {
   const key=new URLSearchParams(location.search).get('film');
-  const id=['s10','s14'].includes(key)?key:'s19';
+  const id=['s07','s10','s14'].includes(key)?key:'s19';
   const film=window.AtlasFilmScores?.[id]??(id==='s19'?window.AtlasFilmScore:null);
   const timeline=window.AtlasFilmTimeline.create(film);
   const take=await loadTake(film.audioSrc);
@@ -59,8 +60,10 @@ export async function create(raw,evidence,reducedMotion,display,stage) {
   }
   session.destroy();
   const s14=id==='s14'?window.AtlasFilmS14.create(evidence.s14,views):null;
+  const s07=id==='s07'?window.AtlasFilmS07.create(evidence.s07,views):null;
   const motion=new Map();
   for(const s of film.shots){
+    if(s07){s07.validate(s,timeline.sample(s.atMs).shot.endMs);continue;}
     if(s.kind!=='map')continue;
     if(s14){s14.validate(s,timeline.sample(s.atMs).shot.endMs);continue;}
     const v=views.get(s.beatId);
@@ -91,7 +94,7 @@ export async function create(raw,evidence,reducedMotion,display,stage) {
       <g><ellipse rx="16" ry="5" cy="-3" fill="#ffad5b" opacity=".19"/>
         <path stroke="#dca86b" stroke-width="2" d="M0-6V-27"/><path d="M1-26Q7-30 20-25L16-20L21-15Q12-19 1-14Z" fill="#a83322" stroke="#ffda92"/></g>
     </svg>
-    <div id="filmCut"><img alt=""><span></span><h2></h2></div>
+    <div id="filmCut"><img alt=""><span></span><h2></h2><div id="filmReview" hidden></div></div>
     <div id="filmSlug"></div><div id="filmNote"></div>
     <div id="filmCaption"></div>`);
   box.insertAdjacentHTML('afterend',`<nav id="filmControls" aria-label="短片播放">
@@ -128,12 +131,35 @@ export async function create(raw,evidence,reducedMotion,display,stage) {
   }
   function onFrame(ms,{reducedMotion:still}){
     const {shot:s,progress,cue}=timeline.sample(ms);
-    const map=s.kind==='map',view=map?(s14?s14.project(ms):views.get(s.beatId)):null;
+    const map=s.kind==='map',p07=s07?.project(ms,s.kind),
+      view=map?(s14?s14.project(ms):p07||views.get(s.beatId)):null;
     const p=still?0:ease(progress);
     if(last!==s.id){
       last=s.id;
       clearMovement();
       cut.dataset.kind=s.kind;cut.dataset.shot=s.id;
+      const review=$('filmReview');
+      review.hidden=!p07?.reviewPanels;
+      // One absolute cue per cut; no animation timers to drift on reverse seek.
+      const recall=p07?.reviewPanels
+        ? s.atMs<277000?['pair','两片海']
+        : s.atMs<292000?['names','两组人']
+        : s.atMs<307000?['roles','三个地名']
+        : s.atMs<321000?['source','事与书']
+        : ['south','海峡两边'] : null;
+      review.dataset.reading=recall?.[0]||'';
+      review.replaceChildren();
+      for(const panel of p07?.reviewPanels||[]){
+        const section=document.createElement('section'), title=document.createElement('strong');
+        title.textContent=recall?.[0]==='names'
+          ? (review.childElementCount?'郑芝龙所部与荷兰东印度公司':'孔有德、耿仲明部')
+          : panel.title;section.append(title);
+        for(const item of panel.items){
+          const row=document.createElement('p'),name=document.createElement('b'),role=document.createElement('small');
+          name.textContent=item.name;role.textContent=item.role;row.append(name,role);section.append(row);
+        }
+        review.append(section);
+      }
       viewport.inert=!map;
       viewport.dataset.sceneId=id;
       viewport.dataset.beatId=view?.f.beatId||'';
@@ -146,14 +172,14 @@ export async function create(raw,evidence,reducedMotion,display,stage) {
         caption:'昭显世子随清军北行。这里只概示方向，不标抵达。',cards:[],sources:[]}:view?.f;
       display(0,frame,early?[]:view?.visibleCards||[],render);
       cut.hidden=map;
-      cut.querySelector('span').textContent=map?'':s.kind==='chapter'?'崇 祯 纪 事':'现场演绎 · 非史料影像';
-      cut.querySelector('h2').textContent=map?'':s.title||'';
+      cut.querySelector('span').textContent=map?'':s.kind==='chapter'?(p07?.reviewPanels?'1633 年 · 两片海，非同一事件':'崇 祯 纪 事'):'现场演绎 · 非史料影像';
+      cut.querySelector('h2').textContent=map?'':(recall?recall[1]:s.title)||'';
       if(s.kind==='closeup')img.src=s.image||'assets/palace-dusk.webp';
       else img.removeAttribute('src');
       $('filmSlug').textContent=map?(s14?view.frame.date:s.title||scene.date):'';
-      $('filmNote').textContent=map?(s14?view.people:s.note||''):'';
-      const focus=({beijing:'北京',xian:'西安',nanjing:'南京'})[s.focus]||s.focus;
-      for(const mark of viewport.querySelectorAll('.marker.hub')){
+      $('filmNote').textContent=map?(s14?view.people:p07&&s.atMs===201000?'大员 · 热兰遮城所在':s.note||''):'';
+      const focus=({beijing:'北京',xian:'西安',nanjing:'南京'})[s.focus]||s.focus||(p07?({114000:'厦门',129000:'料罗湾',144000:'料罗湾',201000:'大员',216000:'料罗湾',247000:'大员'})[s.atMs]:null);
+      for(const mark of viewport.querySelectorAll(p07?'.marker.place':'.marker.hub')){
         mark.classList.toggle('film-focus',!!focus&&mark.textContent.includes(focus));
       }
     }

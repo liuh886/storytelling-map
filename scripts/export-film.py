@@ -18,7 +18,7 @@ class QuietHandler(SimpleHTTPRequestHandler):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--root', type=Path, default=Path('dist'))
-    parser.add_argument('--act', choices=('s19','s10','s14'), default='s19')
+    parser.add_argument('--act', choices=('s19','s10','s14','s07'), default='s19')
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--chromium', type=str)
     parser.add_argument('--width', type=int, default=1280)

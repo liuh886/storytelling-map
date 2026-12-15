@@ -114,7 +114,7 @@ export function create(story,evidence,reduced,onFrame) {
     replay.disabled=!c.canReplay;
     rail.hidden=f.count<2;
     if(filmLink){
-      filmLink.hidden=blocked||!['s10','s14','s19'].includes(f.sceneId);
+      filmLink.hidden=blocked||!['s07','s10','s14','s19'].includes(f.sceneId);
       if(filmLink.hidden)filmLink.removeAttribute('href');
       else filmLink.href='./?film='+f.sceneId;
     }

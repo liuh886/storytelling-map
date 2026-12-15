@@ -69,7 +69,7 @@
   }
   let director,guide;
   const campaignRelease=document.documentElement.dataset.storymapRelease==='campaign';
-  const film=document.documentElement.dataset.storymapFilm==='preview'&&['1','s19','s10','s14'].includes(params.get('film'))&&!requestedPreview&&!isProgram;
+  const film=document.documentElement.dataset.storymapFilm==='preview'&&['1','s19','s10','s14','s07'].includes(params.get('film'))&&!requestedPreview&&!isProgram;
   if(film){
     try {
       const adapter=await import('./atlas-film-browser.js');
@@ -631,9 +631,12 @@
     const [x,z]=xz(lon,lat);
     node.hidden=true;
     $('markers').append(node);
-    const guide=type==='person'?svg('line',{class:'marker-guide',stroke:node.style.getPropertyValue('--side')||'#c3b08c'}):null;
+    const s07Place=film&&params.get('film')==='s07'&&type==='place';
+    const anchor=s07Place?svg('circle',{class:'film-region-anchor',r:'4.5'}):null;
+    const guide=type==='person'||s07Place?svg('line',{class:'marker-guide',stroke:node.style.getPropertyValue('--side')||'#c3b08c'}):null;
     if(guide)$('markerGuides').append(guide);
-    markerEntries.push({node,type,lon,lat,x,z,personId,guide,width:0,height:0});
+    if(anchor)$('markerGuides').append(anchor);
+    markerEntries.push({node,type,lon,lat,x,z,personId,guide,anchor,width:0,height:0});
   }
   function drawMarkers() {
     const s=scenes[index];
@@ -831,7 +834,7 @@
     [0,-25],[0,25],[25,0],[-25,0],[0,-32],[0,32],[-24,32],[24,32],[-24,-32],[24,-32]];
   function positionMarkers() {
     const active=temp.w&&temp.h&&['three','flat'].includes(mapMode);
-    const hide=m=>{m.node.hidden=true;if(m.guide)m.guide.style.display='none';};
+    const hide=m=>{m.node.hidden=true;if(m.guide)m.guide.style.display='none';if(m.anchor)m.anchor.style.display='none';};
     if(!active){for(const m of markerEntries)hide(m);return;}
     const boxes=[];
     if(director){
@@ -870,7 +873,7 @@
     for(const {m} of visible)if(!m.width){m.width=m.node.offsetWidth;m.height=m.node.offsetHeight;}
     for(const {m,px,py} of visible){
       const hw=Math.max(12,m.width/2),hh=Math.max(m.type==='region'?5:7,m.height/2);
-      const offsets=m.type==='region'?regionOffsets:m.type==='person'?personOffsets:placeOffsets;
+      const offsets=m.type==='region'?regionOffsets:m.type==='person'?personOffsets:m.anchor?[[0,-26],[0,26],[0,-46],[0,46],...placeOffsets]:placeOffsets;
       const gap=m.type==='region'?0.5:2;
       const contested=box=>boxes.some(b=>box.l<b.r+3&&box.r>b.l-3&&box.t<b.b+gap&&box.b>b.t-gap);
       const padded=(x,y)=>({l:x-hw,r:x+hw,t:y-hh,b:y+hh});
@@ -887,6 +890,11 @@
       boxes.push(placement.box);
       m.node.style.left=placement.x.toFixed(1)+'px';
       m.node.style.top=placement.y.toFixed(1)+'px';
+      if(m.anchor){
+        m.anchor.style.display='';
+        m.anchor.setAttribute('cx',px.toFixed(1));
+        m.anchor.setAttribute('cy',py.toFixed(1));
+      }
       if(m.guide){
         const distance=Math.hypot(placement.x-px,placement.y-py);
         m.guide.style.display=distance>11?'':'none';

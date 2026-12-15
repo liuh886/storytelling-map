@@ -117,7 +117,7 @@ def main():
     source.add_argument('--kokoro-dir',type=Path)
     pa.add_argument('--speed',type=float,default=1.05)
     pa.add_argument('--voice',choices=('zm_010','zf_001'),default='zm_010')
-    pa.add_argument('--acts',nargs='+',choices=('s19','s10','s14'),default=['s19','s10','s14'])
+    pa.add_argument('--acts',nargs='+',choices=('s19','s10','s14','s07'),default=['s19','s10','s14'])
     pa.add_argument('--pace', type=float, default=1.06)
     args = pa.parse_args()
     if args.kokoro_dir:

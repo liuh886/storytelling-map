@@ -1272,5 +1272,361 @@ globalThis.AtlasFilmScores = {
         "text": "两处可以在一张图上看清。两件事，还是得分开看。"
       }
     ]
+  },
+  "s07": {
+    "label": "两片海，三处地名",
+    "durationMs": 334000,
+    "audioSrc": "assets/film/s07.mp3",
+    "shots": [
+      {
+        "sceneId": "s07",
+        "beatId": "dengzhou",
+        "kind": "map",
+        "title": "两片海，三处地名",
+        "id": "cut-01",
+        "atMs": 0
+      },
+      {
+        "sceneId": "s07",
+        "beatId": "dengzhou",
+        "kind": "map",
+        "title": "两片海，三处地名",
+        "id": "cut-02",
+        "atMs": 13000
+      },
+      {
+        "sceneId": "s07",
+        "beatId": "dengzhou",
+        "kind": "map",
+        "title": "两片海，三处地名",
+        "id": "cut-03",
+        "atMs": 25000
+      },
+      {
+        "sceneId": "s07",
+        "beatId": "dengzhou",
+        "kind": "map",
+        "title": "两片海，三处地名",
+        "id": "cut-04",
+        "atMs": 39000
+      },
+      {
+        "sceneId": "s07",
+        "beatId": "dengzhou",
+        "kind": "closeup",
+        "title": "中间这一截，留白",
+        "image": "assets/film/papers-crease.webp",
+        "id": "cut-05",
+        "atMs": 53000
+      },
+      {
+        "sceneId": "s07",
+        "beatId": "dengzhou",
+        "kind": "map",
+        "title": "两片海，三处地名",
+        "id": "cut-06",
+        "atMs": 67000
+      },
+      {
+        "sceneId": "s07",
+        "beatId": "dengzhou",
+        "kind": "map",
+        "title": "两片海，三处地名",
+        "id": "cut-07",
+        "atMs": 82000
+      },
+      {
+        "sceneId": "s07",
+        "beatId": "dengzhou",
+        "kind": "map",
+        "title": "两片海，三处地名",
+        "id": "cut-08",
+        "atMs": 95000
+      },
+      {
+        "sceneId": "s07",
+        "beatId": "separator",
+        "kind": "chapter",
+        "title": "同一年，另一片海",
+        "id": "cut-09",
+        "atMs": 104000
+      },
+      {
+        "sceneId": "s07",
+        "beatId": "liaoluo",
+        "kind": "map",
+        "title": "两片海，三处地名",
+        "id": "cut-10",
+        "atMs": 114000
+      },
+      {
+        "sceneId": "s07",
+        "beatId": "liaoluo",
+        "kind": "map",
+        "title": "两片海，三处地名",
+        "id": "cut-11",
+        "atMs": 129000
+      },
+      {
+        "sceneId": "s07",
+        "beatId": "liaoluo",
+        "kind": "map",
+        "title": "两片海，三处地名",
+        "id": "cut-12",
+        "atMs": 144000
+      },
+      {
+        "sceneId": "s07",
+        "beatId": "liaoluo",
+        "kind": "map",
+        "title": "两片海，三处地名",
+        "id": "cut-13",
+        "atMs": 158000
+      },
+      {
+        "sceneId": "s07",
+        "beatId": "liaoluo",
+        "kind": "closeup",
+        "title": "旧书的名字",
+        "image": "assets/film/papers-window.webp",
+        "id": "cut-14",
+        "atMs": 173000
+      },
+      {
+        "sceneId": "s07",
+        "beatId": "liaoluo",
+        "kind": "map",
+        "title": "两片海，三处地名",
+        "id": "cut-15",
+        "atMs": 187000
+      },
+      {
+        "sceneId": "s07",
+        "beatId": "dayuan",
+        "kind": "map",
+        "title": "两片海，三处地名",
+        "id": "cut-16",
+        "atMs": 201000
+      },
+      {
+        "sceneId": "s07",
+        "beatId": "dayuan",
+        "kind": "map",
+        "title": "两片海，三处地名",
+        "id": "cut-17",
+        "atMs": 216000
+      },
+      {
+        "sceneId": "s07",
+        "beatId": "dayuan",
+        "kind": "closeup",
+        "title": "事发地与记载背景",
+        "image": "assets/film/papers-negative.webp",
+        "id": "cut-18",
+        "atMs": 231000
+      },
+      {
+        "sceneId": "s07",
+        "beatId": "dayuan",
+        "kind": "map",
+        "title": "两片海，三处地名",
+        "id": "cut-19",
+        "atMs": 247000
+      },
+      {
+        "sceneId": "s07",
+        "beatId": "review",
+        "kind": "chapter",
+        "title": "三处地名",
+        "id": "cut-20",
+        "atMs": 262000
+      },
+      {
+        "sceneId": "s07",
+        "beatId": "review",
+        "kind": "chapter",
+        "title": "三处地名",
+        "id": "cut-21",
+        "atMs": 277000
+      },
+      {
+        "sceneId": "s07",
+        "beatId": "review",
+        "kind": "chapter",
+        "title": "三处地名",
+        "id": "cut-22",
+        "atMs": 292000
+      },
+      {
+        "sceneId": "s07",
+        "beatId": "review",
+        "kind": "chapter",
+        "title": "三处地名",
+        "id": "cut-23",
+        "atMs": 307000
+      },
+      {
+        "sceneId": "s07",
+        "beatId": "review",
+        "kind": "chapter",
+        "title": "三处地名",
+        "id": "cut-24",
+        "atMs": 321000
+      },
+      {
+        "sceneId": "s07",
+        "beatId": "review",
+        "kind": "chapter",
+        "title": "三处地名",
+        "id": "cut-25",
+        "atMs": 328000
+      }
+    ],
+    "cues": [
+      {
+        "id": "line-01",
+        "atMs": 0,
+        "endMs": 12610,
+        "text": "一本书翻过来，还是一六三三年。先认一个地名，登州。后面我们还要记两个。从这些地名里，看看什么能连，什么不能连。"
+      },
+      {
+        "id": "line-02",
+        "atMs": 13000,
+        "endMs": 23453,
+        "text": "登州，在今天山东蓬莱一带。城面向渤海。顺着海岸看，你认得这地方，就够读下面这件事了。"
+      },
+      {
+        "id": "line-03",
+        "atMs": 25000,
+        "endMs": 34364,
+        "text": "孔有德、耿仲明的部众在登州受围后，离开登州出海。地图上这一点，标的是他们离开的城市。"
+      },
+      {
+        "id": "line-04",
+        "atMs": 39000,
+        "endMs": 51073,
+        "text": "说到出海，你大概会下意识找下一站。这里先不要画。能从记载里认出的登州，不等于我们能逐段认出船走在什么地方。"
+      },
+      {
+        "id": "line-05",
+        "atMs": 53000,
+        "endMs": 64453,
+        "text": "出发能写在纸上。中间这截先空着。空着不是说他们没有走，而是说，我们不知道该把那条线落在纸上的哪儿。"
+      },
+      {
+        "id": "line-06",
+        "atMs": 67000,
+        "endMs": 76254,
+        "text": "后来，这些人归附了后金。再看登州。它还是刚才那座城，是这段故事里的出发地。"
+      },
+      {
+        "id": "line-07",
+        "atMs": 82000,
+        "endMs": 90603,
+        "text": "这两个动作能读出先后。可是时间上的先后，并不自动给我们两个能用线连起来的地方。"
+      },
+      {
+        "id": "line-08",
+        "atMs": 95000,
+        "endMs": 101263,
+        "text": "北边这一页先到这里。留在纸角上的，是登州，一个出发地。"
+      },
+      {
+        "id": "line-09",
+        "atMs": 104000,
+        "endMs": 109344,
+        "text": "现在另起一页。同一年，但换了海面，换了一批人。"
+      },
+      {
+        "id": "line-10",
+        "atMs": 114000,
+        "endMs": 122913,
+        "text": "这一页讲的是郑芝龙所部和荷兰东印度公司。厦门一带的贸易冲突，是读这件事的前情。"
+      },
+      {
+        "id": "line-11",
+        "atMs": 129000,
+        "endMs": 138873,
+        "text": "可我们要找的那次交锋，不该把标记直接放在厦门。看金门南侧。名字在这里：料罗湾。"
+      },
+      {
+        "id": "line-12",
+        "atMs": 144000,
+        "endMs": 151984,
+        "text": "交锋就在料罗湾。我们能从材料认出这一湾，却不能用它指认每一条船所在的位置。"
+      },
+      {
+        "id": "line-13",
+        "atMs": 158000,
+        "endMs": 168053,
+        "text": "到这里，第二个地名有了。登州，是另一群人出海的地方。料罗湾，是这一场交锋发生的地方。"
+      },
+      {
+        "id": "line-14",
+        "atMs": 173000,
+        "endMs": 182813,
+        "text": "还有一件容易弄混的事：我们是从什么记录知道料罗湾的？写到这里，书名里偏偏又出现了一个别的地方。"
+      },
+      {
+        "id": "line-15",
+        "atMs": 187000,
+        "endMs": 197884,
+        "text": "这份记录，是《热兰遮城日志》。翻开它的校订本，能查到料罗湾那次交锋的记载。书名却没有叫料罗湾。"
+      },
+      {
+        "id": "line-16",
+        "atMs": 201000,
+        "endMs": 212443,
+        "text": "看海峡对岸。大员，今天台南安平一带。荷兰东印度公司的据点就在这里。书名里藏着这一边。"
+      },
+      {
+        "id": "line-17",
+        "atMs": 216000,
+        "endMs": 225253,
+        "text": "料罗湾仍在刚才那一边。大员的标记可以拿来找记录的背景，却不该拿来替代那场交锋发生的地点。"
+      },
+      {
+        "id": "line-18",
+        "atMs": 231000,
+        "endMs": 241544,
+        "text": "一张纸问事情发生在哪，一张问材料与哪个据点有关。具体是谁记下的，又坐在哪间屋里，不能从这张图得出。"
+      },
+      {
+        "id": "line-19",
+        "atMs": 247000,
+        "endMs": 257033,
+        "text": "一处发生了事情，一处是留存材料的机构背景。哪怕能把两处放进一张图，也不能说知道消息走了哪条路。"
+      },
+      {
+        "id": "line-20",
+        "atMs": 262000,
+        "endMs": 273623,
+        "text": "现在把两片海都放回眼前。两个画框里，写着同一个年份。可是北边写在前头的，不是南边故事里那个人。"
+      },
+      {
+        "id": "line-21",
+        "atMs": 277000,
+        "endMs": 288804,
+        "text": "从登州离开的是孔有德、耿仲明的部众。料罗湾这页，写的是郑芝龙所部与荷兰东印度公司。大员是后者的据点。"
+      },
+      {
+        "id": "line-22",
+        "atMs": 292000,
+        "endMs": 302093,
+        "text": "我们留下三个动词：离开，发生，记录。先问这个地名在句里跟着哪个动词，再决定要把它放在图上的哪一层。"
+      },
+      {
+        "id": "line-23",
+        "atMs": 307000,
+        "endMs": 316083,
+        "text": "以后读到一份海上的旧记载，可以先问一句：它是在告诉我事情在哪儿，还是在告诉我，这份消息从哪里留下来？"
+      },
+      {
+        "id": "line-24",
+        "atMs": 321000,
+        "endMs": 324024,
+        "text": "这一次，答案分别在海峡的两边。"
+      }
+    ]
   }
 };
