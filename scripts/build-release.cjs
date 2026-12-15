@@ -21,8 +21,8 @@ const campaignAssets=[
 ].map(p=>'chongzhen/'+p);
 const filmAssets=[
  'atlas-film-browser.js','atlas-film-clock.js','atlas-film-score.js','atlas-film-timeline.js',
- 'atlas-film.css','atlas-march-motion.js',
- 'assets/film/s19.mp3','assets/film/s10.mp3','assets/palace-dusk.webp',
+ 'atlas-film.css','atlas-march-motion.js','atlas-film-s14.js',
+ 'assets/film/s19.mp3','assets/film/s10.mp3','assets/film/s14.mp3','assets/film/paired-slips.webp','assets/palace-dusk.webp',
  'assets/film/papers-window.webp','assets/film/papers-crease.webp','assets/film/papers-negative.webp','assets/film/warm-quilt.webp'
 ].map(p=>'chongzhen/'+p);
 const assets=campaign
@@ -52,7 +52,7 @@ const files=assets.map(name=>{
 if(film){
  const home=files.find(entry=>entry[0]==='index.html');
  home[1]=Buffer.from(home[1].toString('utf8').replace(/<meta http-equiv="refresh"[^>]*>/i,'').replace('</body>',
-   '<nav aria-label="短片预演" style="text-align:center;padding:0 1rem 1rem"><a href="chongzhen/?film=s19">第十九幕 · 南京还不知道（5:30）</a><br><a href="chongzhen/?film=s10">第十幕 · 父亲回去了（5:32）</a></nav></body>'));
+   '<nav aria-label="短片预演" style="text-align:center;padding:0 1rem 1rem"><a href="chongzhen/?film=s19">第十九幕 · 南京还不知道（5:30）</a><br><a href="chongzhen/?film=s10">第十幕 · 父亲回去了（5:32）</a><br><a href="chongzhen/?film=s14">第十四幕 · 两座城的先后（5:32）</a></nav></body>'));
 }
 const scratch=mkdtempSync(join(root,'.release-stage-'));
 const next=join(scratch,'next'),previous=join(scratch,'previous');

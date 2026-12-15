@@ -909,5 +909,368 @@ globalThis.AtlasFilmScores = {
         "text": "那天会面有一个地方。父子分开以后，地图上才有了我们现在看见的距离。"
       }
     ]
+  },
+  "s14": {
+    "label": "两座城的先后",
+    "durationMs": 332000,
+    "audioSrc": "assets/film/s14.mp3",
+    "shots": [
+      {
+        "kind": "map",
+        "sceneId": "s14",
+        "beatId": "leadup",
+        "title": "两座城的先后",
+        "id": "cut-01",
+        "atMs": 0
+      },
+      {
+        "kind": "map",
+        "sceneId": "s14",
+        "beatId": "leadup",
+        "title": "两座城的先后",
+        "id": "cut-02",
+        "atMs": 12000
+      },
+      {
+        "kind": "map",
+        "sceneId": "s14",
+        "beatId": "leadup",
+        "title": "两座城的先后",
+        "id": "cut-03",
+        "atMs": 24000
+      },
+      {
+        "kind": "map",
+        "sceneId": "s14",
+        "beatId": "leadup",
+        "title": "两座城的先后",
+        "id": "cut-04",
+        "atMs": 36000
+      },
+      {
+        "kind": "map",
+        "sceneId": "s14",
+        "beatId": "leadup",
+        "title": "两座城的先后",
+        "id": "cut-05",
+        "atMs": 49000
+      },
+      {
+        "kind": "closeup",
+        "title": "援谁，不等于人在哪",
+        "image": "assets/film/paired-slips.webp",
+        "id": "cut-06",
+        "atMs": 60000
+      },
+      {
+        "kind": "map",
+        "sceneId": "s14",
+        "beatId": "leadup",
+        "title": "两座城的先后",
+        "id": "cut-07",
+        "atMs": 73000
+      },
+      {
+        "kind": "map",
+        "sceneId": "s14",
+        "beatId": "leadup",
+        "title": "两座城的先后",
+        "id": "cut-08",
+        "atMs": 87000
+      },
+      {
+        "kind": "map",
+        "sceneId": "s14",
+        "beatId": "songshan",
+        "title": "两座城的先后",
+        "id": "cut-09",
+        "atMs": 98000
+      },
+      {
+        "kind": "map",
+        "sceneId": "s14",
+        "beatId": "songshan",
+        "title": "两座城的先后",
+        "id": "cut-10",
+        "atMs": 109000
+      },
+      {
+        "kind": "map",
+        "sceneId": "s14",
+        "beatId": "songshan",
+        "title": "两座城的先后",
+        "id": "cut-11",
+        "atMs": 122000
+      },
+      {
+        "kind": "closeup",
+        "title": "事件与奏报",
+        "image": "assets/film/paired-slips.webp",
+        "id": "cut-12",
+        "atMs": 135000
+      },
+      {
+        "kind": "map",
+        "sceneId": "s14",
+        "beatId": "songshan",
+        "title": "两座城的先后",
+        "id": "cut-13",
+        "atMs": 150000
+      },
+      {
+        "kind": "map",
+        "sceneId": "s14",
+        "beatId": "songshan",
+        "title": "两座城的先后",
+        "id": "cut-14",
+        "atMs": 164000
+      },
+      {
+        "kind": "map",
+        "sceneId": "s14",
+        "beatId": "songshan",
+        "title": "两座城的先后",
+        "id": "cut-15",
+        "atMs": 180000
+      },
+      {
+        "kind": "closeup",
+        "title": "援绝，不等于出降",
+        "image": "assets/film/paired-slips.webp",
+        "id": "cut-16",
+        "atMs": 191000
+      },
+      {
+        "kind": "map",
+        "sceneId": "s14",
+        "beatId": "songshan",
+        "title": "两座城的先后",
+        "id": "cut-17",
+        "atMs": 203000
+      },
+      {
+        "kind": "map",
+        "sceneId": "s14",
+        "beatId": "jinzhou",
+        "title": "两座城的先后",
+        "id": "cut-18",
+        "atMs": 214000
+      },
+      {
+        "kind": "map",
+        "sceneId": "s14",
+        "beatId": "jinzhou",
+        "title": "两座城的先后",
+        "id": "cut-19",
+        "atMs": 227000
+      },
+      {
+        "kind": "map",
+        "sceneId": "s14",
+        "beatId": "jinzhou",
+        "title": "两座城的先后",
+        "id": "cut-20",
+        "atMs": 241000
+      },
+      {
+        "kind": "closeup",
+        "title": "两张错开的纸签",
+        "image": "assets/film/paired-slips.webp",
+        "id": "cut-21",
+        "atMs": 255000
+      },
+      {
+        "kind": "map",
+        "sceneId": "s14",
+        "beatId": "jinzhou",
+        "title": "两座城的先后",
+        "id": "cut-22",
+        "atMs": 270000
+      },
+      {
+        "kind": "map",
+        "sceneId": "s14",
+        "beatId": "jinzhou",
+        "title": "两座城的先后",
+        "id": "cut-23",
+        "atMs": 286000
+      },
+      {
+        "kind": "map",
+        "sceneId": "s14",
+        "beatId": "jinzhou",
+        "title": "两座城的先后",
+        "id": "cut-24",
+        "atMs": 303000
+      },
+      {
+        "kind": "map",
+        "sceneId": "s14",
+        "beatId": "jinzhou",
+        "title": "两座城的先后",
+        "id": "cut-25",
+        "atMs": 319000
+      },
+      {
+        "kind": "map",
+        "sceneId": "s14",
+        "beatId": "jinzhou",
+        "title": "两座城的先后",
+        "id": "cut-26",
+        "atMs": 327000
+      }
+    ],
+    "cues": [
+      {
+        "id": "line-01",
+        "atMs": 0,
+        "endMs": 8873,
+        "text": "先别把两个地名连读。松山，锦州。书上的松锦之战，到了地图上，是两座城。"
+      },
+      {
+        "id": "line-02",
+        "atMs": 12000,
+        "endMs": 20974,
+        "text": "两座城在同一个战区。可在一座城里发生的事，并不会因为它们离得近，就同时发生在另一座。"
+      },
+      {
+        "id": "line-03",
+        "atMs": 24000,
+        "endMs": 33213,
+        "text": "把这一页翻到一六四一年。看这一年的记载，锦州还守着。守锦州的是祖大寿。"
+      },
+      {
+        "id": "line-04",
+        "atMs": 36000,
+        "endMs": 47253,
+        "text": "朝廷派洪承畴来援锦州。《明史》写他驻在松山。来援的人，和正在守城的那个人，没有站在同一个点上。"
+      },
+      {
+        "id": "line-05",
+        "atMs": 49000,
+        "endMs": 57114,
+        "text": "松山旁边，写洪承畴。锦州旁边，写祖大寿。先把这两行读清楚。"
+      },
+      {
+        "id": "line-06",
+        "atMs": 60000,
+        "endMs": 68643,
+        "text": "如果把这两张签叠起来，最容易漏看一个字。洪承畴是去援，不是去接替锦州的祖大寿。"
+      },
+      {
+        "id": "line-07",
+        "atMs": 73000,
+        "endMs": 82353,
+        "text": "两座城的处境因此有关，但两座城仍各有自己的日子。过了这一年，我们得留着两行，不能只翻一行。"
+      },
+      {
+        "id": "line-08",
+        "atMs": 87000,
+        "endMs": 92614,
+        "text": "翻到一六四二年。先看松山，别让锦州离开视线。"
+      },
+      {
+        "id": "line-09",
+        "atMs": 98000,
+        "endMs": 105003,
+        "text": "松山失守。洪承畴被俘。这里只有一个城名旁的字变了。"
+      },
+      {
+        "id": "line-10",
+        "atMs": 109000,
+        "endMs": 119503,
+        "text": "锦州没有跟着变。祖大寿也不是在松山被俘。看完一座城，再到下一座，我们手里还缺一条记录。"
+      },
+      {
+        "id": "line-11",
+        "atMs": 122000,
+        "endMs": 134603,
+        "text": "还有一个容易读错的地方。另一方把消息写进奏报，奏报本身也有日期。但那不是另一座城的日子，也未必是事情发生的日期。"
+      },
+      {
+        "id": "line-12",
+        "atMs": 135000,
+        "endMs": 146054,
+        "text": "桌上这两栏，一栏问发生了什么，一栏问这件事写进哪条记录。把页眉调换，就可能从一本书里读出一件没有发生的事。"
+      },
+      {
+        "id": "line-13",
+        "atMs": 150000,
+        "endMs": 161953,
+        "text": "先别往后读。只凭松山这一条，我们能够给松山落笔。锦州这另一行，到它自己的记载出现为止，不能提前写完。"
+      },
+      {
+        "id": "line-14",
+        "atMs": 164000,
+        "endMs": 175283,
+        "text": "现在，看锦州。原先要来支援锦州的人，已经没有办法从松山来援了。可援绝，与城已经易手，是两件不同的事。"
+      },
+      {
+        "id": "line-15",
+        "atMs": 180000,
+        "endMs": 187364,
+        "text": "读到援绝，先停一下。这里说的是支援没有了，不是说这行已经读到了最后。"
+      },
+      {
+        "id": "line-16",
+        "atMs": 191000,
+        "endMs": 198633,
+        "text": "同一张账上，外援那一栏停了。守着的城那一栏，还得等史书自己写下去。"
+      },
+      {
+        "id": "line-17",
+        "atMs": 203000,
+        "endMs": 208683,
+        "text": "再把镜头放回原位。我们还要等锦州自己的那一条。"
+      },
+      {
+        "id": "line-18",
+        "atMs": 214000,
+        "endMs": 223304,
+        "text": "后来，锦州的祖大寿率部出降。这一次才轮到锦州换签。松山仍是刚才那一行。"
+      },
+      {
+        "id": "line-19",
+        "atMs": 227000,
+        "endMs": 237213,
+        "text": "你现在看到的，是两座城都已变化之后的一张图。它回答了最后是什么样，却不能单凭颜色告诉你哪个在前。"
+      },
+      {
+        "id": "line-20",
+        "atMs": 241000,
+        "endMs": 248543,
+        "text": "在《明史》里，松山和锦州分列在两个月份。不能把两条记成同一个日子。"
+      },
+      {
+        "id": "line-21",
+        "atMs": 255000,
+        "endMs": 265364,
+        "text": "刚才叠在一起的两张签，现在把它们错开。一起读，仍然叫松锦。可这两张纸，不能翻成一张。"
+      },
+      {
+        "id": "line-22",
+        "atMs": 270000,
+        "endMs": 283173,
+        "text": "镜头拉远一点。还有别的城在视野里。这两处的变化，只落在松山和锦州。没有证据的地方，不能顺手跟着它们变。"
+      },
+      {
+        "id": "line-23",
+        "atMs": 286000,
+        "endMs": 298183,
+        "text": "再读一遍最早的那两行。洪承畴在松山，祖大寿在锦州。这个次序不是靠线条推出来的，是卷里的两条记载给的。"
+      },
+      {
+        "id": "line-24",
+        "atMs": 303000,
+        "endMs": 313484,
+        "text": "所以如果有人问，松锦发生了什么，我会先说两座城的名字。然后停一下，再告诉他：松山先变，锦州后来才变。"
+      },
+      {
+        "id": "line-25",
+        "atMs": 319000,
+        "endMs": 324703,
+        "text": "两处可以在一张图上看清。两件事，还是得分开看。"
+      }
+    ]
   }
 };

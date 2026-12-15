@@ -156,7 +156,63 @@ def march(b,w):
  print('S10 full PASS',w,flush=True)
  p.close()
 
+def two_cities(b,w):
+ p=get(b,w,'film=s14')
+ p.wait_for_function('!!window.AtlasFilmPreview')
+ s=p.evaluate("AtlasFilmScores.s14")
+ assert s['durationMs']==332000 and s['audioSrc'].endswith('s14.mp3')
+ def verify(t,fixed=True):
+  if fixed:p.evaluate("t=>AtlasFilmPreview.seek(t)",t)
+  v=p.evaluate("""()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    const nodes=[...document.querySelectorAll('.marker.hub')];
+    resolve({kind:filmCut.dataset.kind,shot:filmCut.dataset.shot,beat:mapViewport.dataset.beatId,
+      city:nodes.map(n=>[n.textContent,n.style.left,n.style.top,n.style.getPropertyValue('--side'),
+        n.classList.contains('moment-pin'),!n.hidden,n.getBoundingClientRect().left,n.getBoundingClientRect().right]),
+      cards:[...document.querySelectorAll('.evidence-card')].map(n=>n.dataset.claim),
+      cue:filmCaption.textContent,note:filmNote.textContent,cut:filmCut.textContent,
+      width:document.documentElement.scrollWidth,scale:mapViewport.dataset.mapScale,
+      camera:mapViewport.dataset.cameraScope,writes:qaWrites.length});
+  })))""")
+  shot=next(shot for shot in reversed(s['shots']) if shot['atMs']<=t)
+  assert v['kind']==shot['kind'] and v['shot']==shot['id'],(w,t,v)
+  assert v['width']<=w+1 and v['writes']==0,(w,t,v)
+  if fixed:assert v['cue']==next((c['text'] for c in s['cues'] if c['atMs']<=t<c['endMs']),''),(w,t,v)
+  if shot['kind']=='map':
+   phase=0 if t<98000 else 1 if t<214000 else 2
+   labels=[('松山一带' if phase==0 else '松山一带 · 已失守'),('锦州' if phase<2 else '锦州 · 已出降')]
+   assert [n[0] for n in v['city']]==labels,(w,t,v)
+   assert [n[4] for n in v['city']]==[phase>=1,phase==2],(w,t,v)
+   assert all(n[5] and n[6]>=0 and n[7]<=w for n in v['city']),(w,t,v)
+   assert v['cards']==[[],['hong-songshan'],['zu-jinzhou']][phase],(w,t,v)
+   assert v['note']==['','松山一带：洪承畴被俘','锦州：祖大寿出降'][phase],(w,t,v)
+  else:
+   assert not v['city'] and not v['cards'] and not v['note'],(w,t,v)
+   if shot['kind']=='closeup':
+    assert '演绎' in v['cut'] and p.locator('#filmCut img').evaluate("async im=>{try{await im.decode();return im.naturalWidth>0}catch{return false}}"),(w,t,v)
+  return v
+ stamps=[shot['atMs'] for shot in s['shots']]
+ frames={t:verify(t) for t in sorted({max(0,t+d) for t in stamps for d in [-1,0]}|{332000})}
+ for t in reversed(stamps):
+  after=verify(t);assert after==frames[t],(w,t,after,frames[t])
+ for t in (98000,214000):
+  lhs,rhs=frames[t-1],frames[t]
+  assert [a[1:3] for a in lhs['city']]==[a[1:3] for a in rhs['city']],(w,t,lhs,rhs)
+  assert [lhs['scale'],lhs['camera']]==[rhs['scale'],rhs['camera']],(w,t,lhs,rhs)
+  unchanged=1 if t==98000 else 0
+  assert lhs['city'][unchanged]==rhs['city'][unchanged],(w,t,lhs,rhs)
+  if os.getenv('QA_REQUIRE_AUDIO'):
+   verify(t-500);p.locator('#filmPlay').click()
+   p.wait_for_function("t=>{const s=AtlasFilmPreview.getState();return s.playing&&!s.silent&&s.ms>=t}",arg=t)
+   p.locator('#filmPlay').click()
+   verify(int(p.evaluate("AtlasFilmPreview.getState().ms")),fixed=False)
+ assert not p.faults,p.faults
+ if os.getenv('QA_OUT'):
+  for t in [97999,98000,135000,213999,214000]:
+   verify(t);p.screenshot(path=str(out/f's14-{w}-{t}.png'))
+ p.close()
+ print('S14 full PASS',w,flush=True)
+
 with sync_playwright() as pw:
  b=browser(pw)
  for w in (390,320,1280):
-  campaign(b,w);test(b,w);march(b,w)
+  campaign(b,w);test(b,w);march(b,w);two_cities(b,w)

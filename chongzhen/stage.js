@@ -69,7 +69,7 @@
   }
   let director,guide;
   const campaignRelease=document.documentElement.dataset.storymapRelease==='campaign';
-  const film=document.documentElement.dataset.storymapFilm==='preview'&&['1','s19','s10'].includes(params.get('film'))&&!requestedPreview&&!isProgram;
+  const film=document.documentElement.dataset.storymapFilm==='preview'&&['1','s19','s10','s14'].includes(params.get('film'))&&!requestedPreview&&!isProgram;
   if(film){
     try {
       const adapter=await import('./atlas-film-browser.js');
@@ -320,7 +320,7 @@
     // The legacy distance cap clips eastern anchors on portrait screens.
     const span=Math.max(0,...[...scenes[index].places,...scenes[index].realms].map(p=>Math.abs(xz(p.lon,p.lat)[0]-frame.x)),...(scenes[index].filmFraming||[]).map(p=>Math.abs(xz(...p)[0]-frame.x)));
     const portraitFit=span*temp.h/(Math.max(55,temp.w/2-62)*.70);
-    target={...frame,d:Math.max(frame.d/zoom,portraitFit),bearing:-.12,tilt:.89};
+    target={...frame,d:Math.max((scenes[index].filmDistance??frame.d)/zoom,portraitFit),bearing:-.12,tilt:.89};
     state={...target};cameraTween=null;dirty=true;exploring=false;
   }
   function filmProject([x,z]){

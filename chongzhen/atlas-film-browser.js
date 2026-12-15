@@ -8,6 +8,7 @@ import './atlas-film-timeline.js';
 import './atlas-march-motion.js';
 import './atlas-film-clock.js';
 import './atlas-film-score.js';
+import './atlas-film-s14.js';
 import {score,windows} from './atlas-director-score.js';
 
 const $=id=>document.getElementById(id);
@@ -38,7 +39,8 @@ async function loadTake(path){
   }
 }
 export async function create(raw,evidence,reducedMotion,display,stage) {
-  const id=new URLSearchParams(location.search).get('film')==='s10'?'s10':'s19';
+  const key=new URLSearchParams(location.search).get('film');
+  const id=['s10','s14'].includes(key)?key:'s19';
   const film=window.AtlasFilmScores?.[id]??(id==='s19'?window.AtlasFilmScore:null);
   const timeline=window.AtlasFilmTimeline.create(film);
   const take=await loadTake(film.audioSrc);
@@ -56,9 +58,11 @@ export async function create(raw,evidence,reducedMotion,display,stage) {
     }});
   }
   session.destroy();
+  const s14=id==='s14'?window.AtlasFilmS14.create(evidence.s14,views):null;
   const motion=new Map();
   for(const s of film.shots){
     if(s.kind!=='map')continue;
+    if(s14){s14.validate(s,timeline.sample(s.atMs).shot.endMs);continue;}
     const v=views.get(s.beatId);
     if(!v||s.sceneId!==id)throw new Error('Unbound map shot: '+s.id);
     if(s.stage && (s.stage!=='departure' || id!=='s10'||s.beatId!=='hostage'))
@@ -124,7 +128,7 @@ export async function create(raw,evidence,reducedMotion,display,stage) {
   }
   function onFrame(ms,{reducedMotion:still}){
     const {shot:s,progress,cue}=timeline.sample(ms);
-    const map=s.kind==='map',view=map?views.get(s.beatId):null;
+    const map=s.kind==='map',view=map?(s14?s14.project(ms):views.get(s.beatId)):null;
     const p=still?0:ease(progress);
     if(last!==s.id){
       last=s.id;
@@ -146,15 +150,15 @@ export async function create(raw,evidence,reducedMotion,display,stage) {
       cut.querySelector('h2').textContent=map?'':s.title||'';
       if(s.kind==='closeup')img.src=s.image||'assets/palace-dusk.webp';
       else img.removeAttribute('src');
-      $('filmSlug').textContent=map?(s.title||scene.date):'';
-      $('filmNote').textContent=map?s.note||'':'';
+      $('filmSlug').textContent=map?(s14?view.frame.date:s.title||scene.date):'';
+      $('filmNote').textContent=map?(s14?view.people:s.note||''):'';
       const focus=({beijing:'北京',xian:'西安',nanjing:'南京'})[s.focus]||s.focus;
       for(const mark of viewport.querySelectorAll('.marker.hub')){
         mark.classList.toggle('film-focus',!!focus&&mark.textContent.includes(focus));
       }
     }
     if(map){
-      const from=s.camera?.from??1,to=s.camera?.to??from;
+      const from=s14?1:s.camera?.from??1,to=s14?1:s.camera?.to??from;
       const sample=motion.get(s.id)?.sample(ms,{reducedMotion:still});
       const fade=s.march?Math.max(0,Math.min(1,1-(ms-s.march.endMs)/620)):0;
       // Fade a directional graphic; never make it look as if the party encamped
