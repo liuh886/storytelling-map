@@ -31,7 +31,7 @@
       const compatibilityOnly=scene.authorship==='migrated' && !isDraft;
       const cannotUseSummary=!isDraft && (compatibilityOnly || view.count>1) &&
         view.beat.captionSource==='summary';
-      const projected=Object.freeze({...projection,compatibilityOnly,isDraft,...(cannotUseSummary?
+      const projected=Object.freeze({...projection,compatibilityOnly,isDraft,isEditorial:['editorial','editorial-interlude'].includes(view.beat.captionSource),...(cannotUseSummary?
         {caption:'',captionWithheld:true}:{})});
       const controls=blockers.size ? Object.freeze({...projected.controls,canPrev:false,canNext:false,
         canPlay:false,canPause:false,canReplay:false}) : projected.controls;

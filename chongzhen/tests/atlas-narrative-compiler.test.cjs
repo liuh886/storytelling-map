@@ -137,3 +137,49 @@ test('v1 draft: no hidden promotion, no invented city, compatible browser namesp
     vm.runInNewContext(readFileSync(require.resolve(f),'utf8'),browser);
   assert.deepEqual(structuredClone(browser.AtlasNarrativeCompiler.compileProgram(input)),result);
 });
+
+test('editorial captions remain detached from evidence and cannot bypass timing',()=>{
+  function scene(id='s01') {
+    const place=story.scenes.find(s=>s.id===id).places[0].name;
+    return {version:2,scenes:[{id,beats:[{
+      id:'candidate',durationMs:3500,camera:{mode:'overview',place},
+      caption:{source:'editorial',text:'这里是候选编排。'},emphasis:{places:[place]}
+    }]}]};
+  }
+  const score=scene();
+  const out=compile(score).scenes[0];
+  assert.equal(out.authorship,'authored');
+  assert.equal(out.support,'scene');
+  assert.equal(out.beats[0].caption,'这里是候选编排。');
+  assert.equal(out.beats[0].captionClaimId,null);
+  assert.deepEqual(out.beats[0].claimIds,[]);
+  assert.throws(()=>compile(scene('s07')), {code:'editorial-cannot-claim-evidence'});
+  assert.throws(()=>compile(scene('s19')), {code:'premature-disclosure'});
+  assert.throws(()=>C.compile({...story,scenes:[story.scenes[0]],authoringDraft:true},{score}),
+    {code:'editorial-cannot-claim-evidence'});
+  score.scenes[0].beats[0].emphasis.places=[];
+  assert.throws(()=>compile(score),{code:'editorial-requires-anchors-and-no-routes'});
+  score.scenes[0].beats[0].caption.text='x'.repeat(101);
+  assert.throws(()=>compile(score),{code:'invalid-editorial-caption'});
+});
+
+test('a claim scene may cut to an editorial beat only without claim, route or city authority',async()=>{
+  const {score}=await import('../atlas-director-score.js');
+  const two=structuredClone(score);
+  const row=two.scenes.find(s=>s.id==='s10');
+  const fresh=compile(two).scenes.find(s=>s.id==='s10').beats.at(-1);
+  assert.equal(fresh.id,'beijing-ledger');
+  assert.equal(fresh.captionSource,'editorial-interlude');
+  assert.deepEqual(fresh.emphasis.places,['北京']);
+  assert.deepEqual(fresh.claimIds,[]);
+  assert.deepEqual(fresh.cities,[]);
+  const ledger=row.beats.pop();
+  row.beats.unshift(ledger);
+  assert.throws(()=>compile(two),{code:'editorial-cannot-claim-evidence'});
+  row.beats.push(row.beats.shift());
+  ledger.claimIds=['sohyeon-hostage'];
+  assert.throws(()=>compile(two),{code:'editorial-cannot-claim-evidence'});
+  ledger.claimIds=[];
+  ledger.emphasis.routeIndices=[0];
+  assert.throws(()=>compile(two),{code:'editorial-requires-anchors-and-no-routes'});
+});

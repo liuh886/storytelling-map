@@ -316,3 +316,73 @@ body.roleplay-open{overflow:hidden}
  .roleplay-callout{padding:5px 8px;gap:5px}
  .roleplay-callout a{padding:5px 8px;font-size:13px}
 }
+
+/* Director's atlas: shared, non-geographic surface treatment for the flat
+   relief and the lit mesh. Never shift the projected centre of a place. */
+.viewport[data-beat-id] ~ .map-vignette {
+  background:
+    radial-gradient(ellipse 86% 100% at 50% 48%,transparent 37%,#061b2080 96%),
+    linear-gradient(180deg,#06191d8a,transparent 24%,transparent 77%,#06191db0),
+    linear-gradient(120deg,#f2bc6714,transparent 48%,#1461722b);
+  box-shadow:inset 0 0 36px #041415a6;
+}
+.viewport[data-beat-id] ~ .map-vignette::after {
+  content:"";position:absolute;inset:8px;
+  border-block:1px solid #e1c28240;border-inline:1px solid #e1c28226;
+}
+.viewport[data-beat-id] ~ .map-vignette .corner{opacity:.88}
+.viewport[data-beat-id] ~ .map-legend .scene-caption {
+  color:#fff3d5;letter-spacing:.08em;font-variant-numeric:tabular-nums;
+  text-shadow:0 1px 3px #021010,0 0 10px #031817;
+}
+.viewport[data-beat-id] ~ .map-tools {
+  border-color:#c8ac74b0;box-shadow:0 4px 12px #03141566,inset 0 0 0 2px #06191e;
+}
+.viewport[data-beat-id] ~ .map-tools button:not(:hover){background:#0b2829e6;color:#f3d8a6}
+.viewport[data-beat-id] .marker.place {
+  font:700 13px/1.1 var(--serif);letter-spacing:.035em;
+  background:linear-gradient(#ffefc9,#ead6a9);
+  color:#172c29;border:1px solid #f9e6b5;border-radius:1px;
+  box-shadow:0 0 0 1px #382e1d,inset 0 0 0 1px #8e744480,0 2px 5px #08161380;
+  padding:5px 8px;
+}
+.viewport[data-beat-id] .marker.place::before {
+  content:"";display:inline-block;width:6px;height:6px;vertical-align:2px;
+  margin-right:6px;transform:rotate(45deg);
+  background:#aa3b23;outline:1px solid #aa3b2366;outline-offset:1px;
+}
+.viewport[data-beat-id] .marker.place:is(.hub,[data-director-person]) {
+  color:#fff1cf;background:linear-gradient(#214347,#102b2c);
+  border-color:var(--side,#f0ca89);box-shadow:inset 0 0 0 2px #0d2425,0 2px 6px #03101199;
+}
+.viewport[data-beat-id] .marker.place:is(.hub,[data-director-person])::before {
+  background:var(--side,#f0ca89);outline-color:var(--side,#f0ca89);
+}
+.viewport[data-beat-id] .marker.place.moment-pin {
+  background:linear-gradient(#ad4126,#7f2418);border-color:#ffdfa0;
+  box-shadow:0 0 0 2px #571d14,0 0 0 3px #f8d393,0 4px 12px #341c1499;
+}
+.viewport[data-beat-id] .marker.place.moment-pin::before{background:#ffdfa0;outline-color:#ffdfa0}
+.viewport[data-beat-id] button.marker.place:is(:hover,:focus-visible){
+  background:#163b38;color:#fff1cf;border-color:#ffdfa0;
+}
+.viewport[data-beat-id] button.marker.place:is(:hover,:focus-visible)::before{background:#ffdfa0}
+/* Symbolic rooflines echo at the opening and the capital's final change.
+   This is a print ornament, not historical building geometry or a new point. */
+@media(min-width:651px) {
+  .viewport[data-beat-id] .marker.place {font-size:15px;padding:6px 11px;letter-spacing:.07em}
+  .viewport[data-scene-id="s01"][data-beat-id="accession"] .marker.place,
+  .viewport[data-scene-id="s19"] .marker.hub {font-size:16px;padding:7px 12px}
+  .viewport[data-scene-id="s01"][data-beat-id="accession"] .marker.place:not(:has(~ .place)):not(.place ~ .place)::after,
+  .viewport[data-scene-id="s19"] .marker.hub.moment-pin::after {
+    content:"";display:block;position:absolute;inset:auto auto 100% 50%;
+    width:78px;height:31px;transform:translateX(-50%);
+    border:0;opacity:1;pointer-events:none;
+    background:center bottom / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 40'%3E%3Cg fill='%23152d2c' stroke='%23f2d398' stroke-width='1.35' stroke-linejoin='round'%3E%3Cpath d='M9 39V30H91V39M28 32V20H72V32M34 23V14H66V23'/%3E%3Cpath d='M39 6H61Q68 15 77 12L71 17H29L23 12Q33 15 39 6ZM31 22H69Q78 29 96 26L90 31H10L4 26Q22 29 31 22Z'/%3E%3Cpath d='M38 3L39 6M61 6L62 3M31 22L29 19M69 22L71 19M18 32V39M25 32V39M34 32V39M42 32V39M58 32V39M66 32V39M75 32V39M82 32V39M40 17V22M46 17V22M54 17V22M60 17V22'/%3E%3C/g%3E%3C/svg%3E");
+  }
+  .viewport[data-scene-id="s01"][data-beat-id="accession"] .marker.place:not(:has(~ .place)):not(.place ~ .place)::after{width:112px;height:45px}
+  .viewport[data-beat-id] ~ .map-legend .scene-caption{font-size:16px}
+}
+@media(max-width:410px){
+  .viewport[data-beat-id] .marker.place{font-size:12px;letter-spacing:0;padding:5px 6px}
+}
