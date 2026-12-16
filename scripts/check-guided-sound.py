@@ -3,8 +3,9 @@ import argparse,json,math,subprocess
 import numpy as np
 p=argparse.ArgumentParser()
 p.add_argument('root',type=Path)
+p.add_argument('chapters',nargs='*',default=['s07','s10','s14','s19'])
 a=p.parse_args()
-for name in ('s07','s10'):
+for name in a.chapters:
  d=json.loads((a.root/f'{name}.json').read_text())
  mp3=a.root/f'{name}.mp3'
  info=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_entries','format=duration,size:stream=codec_name,channels,sample_rate','-of','json',str(mp3)]))
@@ -21,5 +22,5 @@ for name in ('s07','s10'):
  assert all(cues[i]['endMs']<=cues[i+1]['atMs'] for i in range(len(cues)-1))
  print(name, f'{ms/1000:.3f}s, {len(cues)} subtitle cues, {len(shots)} shots, {20*math.log10(r):.1f} dBFS RMS, {20*math.log10(m):.1f} dBFS sample peak')
  for i,s in enumerate(shots):
-  phase=shots[i-1].get('beatId') if i else None
-  if s.get('beatId')!=phase:print(s['atMs'],s.get('beatId'),s.get('stage'))
+  phase=(shots[i-1].get('stage') or shots[i-1].get('beatId')) if i else None
+  if (s.get('stage') or s.get('beatId'))!=phase:print(s['atMs'],s.get('beatId'),s.get('stage'))

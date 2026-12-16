@@ -103,10 +103,10 @@ export function create(story,evidence,reduced,onFrame,mountGuided,stage) {
     show(f,cards){
       const i=positions.get(f.sceneId);
       const frame=scenes[i]={...scenes[i],center:f.camera.center,zoom:f.camera.zoom,filmDistance:f.distance,
-        cameraMode:'overview',places:f.places,realms:[],routes:[]};
+        cameraMode:'overview',places:f.places,realms:f.guidedCities?.map(c=>({...c,name:c.label}))||[],routes:[]};
       container.dataset.beatId=f.beatId;
       container.dataset.beatIndex=String(f.index);
-      $('sceneTitle').textContent=f.sceneId==='s07'?'登州与料罗湾':'父亲回去了';
+      $('sceneTitle').textContent=({s07:'登州与料罗湾',s10:'父亲回去了',s14:'辽西两城',s19:'京师与两处远方'})[f.sceneId];
       $('sceneIndex').textContent='第 '+(i+1)+' 幕 / '+scenes.length;
       onFrame(i,frame,cards,f);
     },

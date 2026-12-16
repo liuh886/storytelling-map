@@ -1,0 +1,652 @@
+{
+  "id": "s14",
+  "title": "两座城的先后",
+  "audio": "assets/guided/s14.mp3",
+  "durationMs": 320418,
+  "shots": [
+    {
+      "id": "overview.open",
+      "sceneId": "s14",
+      "beatId": "songshan",
+      "atMs": 0,
+      "stage": "overview",
+      "kind": "map",
+      "title": "两座城的先后"
+    },
+    {
+      "id": "overview.open.3",
+      "sceneId": "s14",
+      "beatId": "songshan",
+      "atMs": 14069,
+      "stage": "overview",
+      "kind": "map",
+      "title": "两座城，两个人"
+    },
+    {
+      "id": "overview.zu",
+      "sceneId": "s14",
+      "beatId": "songshan",
+      "atMs": 26581,
+      "stage": "overview",
+      "kind": "map",
+      "title": "祖大寿守锦州"
+    },
+    {
+      "id": "overview.zu.4",
+      "sceneId": "s14",
+      "beatId": "songshan",
+      "atMs": 38294,
+      "stage": "overview",
+      "kind": "map",
+      "title": "援军能到吗？"
+    },
+    {
+      "id": "relief.hong",
+      "sceneId": "s14",
+      "beatId": "songshan",
+      "atMs": 54615,
+      "stage": "relief",
+      "kind": "map",
+      "title": "洪承畴来援"
+    },
+    {
+      "id": "relief.hong.3",
+      "sceneId": "s14",
+      "beatId": "songshan",
+      "atMs": 65036,
+      "stage": "relief",
+      "kind": "map",
+      "title": "要救锦州，人到松山"
+    },
+    {
+      "id": "relief.hong.6",
+      "sceneId": "s14",
+      "beatId": "songshan",
+      "atMs": 77653,
+      "stage": "relief",
+      "kind": "map",
+      "title": "祖大寿还在城里"
+    },
+    {
+      "id": "relief.hong.7",
+      "sceneId": "s14",
+      "beatId": "songshan",
+      "atMs": 81174,
+      "stage": "relief",
+      "kind": "map",
+      "title": "从宁远到松山"
+    },
+    {
+      "id": "relief.wait",
+      "sceneId": "s14",
+      "beatId": "songshan",
+      "atMs": 102442,
+      "stage": "relief",
+      "kind": "map",
+      "title": "援兵也被围"
+    },
+    {
+      "id": "relief.wait.4",
+      "sceneId": "s14",
+      "beatId": "songshan",
+      "atMs": 115777,
+      "stage": "relief",
+      "kind": "map",
+      "title": "两座城都在等"
+    },
+    {
+      "id": "songshan.change",
+      "sceneId": "s14",
+      "beatId": "songshan",
+      "atMs": 135639,
+      "stage": "relief",
+      "kind": "map",
+      "title": "崇祯十五年二月"
+    },
+    {
+      "id": "songshan.change.2",
+      "sceneId": "s14",
+      "beatId": "songshan",
+      "atMs": 139009,
+      "stage": "songshan",
+      "kind": "map",
+      "title": "松山城破"
+    },
+    {
+      "id": "songshan.change.3",
+      "sceneId": "s14",
+      "beatId": "songshan",
+      "atMs": 141207,
+      "stage": "songshan",
+      "kind": "map",
+      "title": "洪承畴被俘"
+    },
+    {
+      "id": "holdout.still",
+      "sceneId": "s14",
+      "beatId": "songshan",
+      "atMs": 166189,
+      "stage": "holdout",
+      "kind": "map",
+      "title": "锦州仍守"
+    },
+    {
+      "id": "holdout.still.4",
+      "sceneId": "s14",
+      "beatId": "songshan",
+      "atMs": 175639,
+      "stage": "holdout",
+      "kind": "map",
+      "title": "两次失守之间"
+    },
+    {
+      "id": "empty-grain",
+      "kind": "closeup",
+      "sceneId": "s14",
+      "stage": "holdout",
+      "atMs": 195164,
+      "title": "粮袋见底",
+      "image": "assets/film/s14-empty-grain.webp"
+    },
+    {
+      "id": "holdout.food.3",
+      "sceneId": "s14",
+      "beatId": "songshan",
+      "atMs": 204844,
+      "stage": "holdout",
+      "kind": "map",
+      "title": "还能等多久？"
+    },
+    {
+      "id": "holdout.food.5",
+      "sceneId": "s14",
+      "beatId": "songshan",
+      "atMs": 216185,
+      "stage": "holdout",
+      "kind": "map",
+      "title": "援军来不了了"
+    },
+    {
+      "id": "jinzhou.change",
+      "sceneId": "s14",
+      "beatId": "songshan",
+      "atMs": 224612,
+      "stage": "holdout",
+      "kind": "map",
+      "title": "崇祯十五年三月"
+    },
+    {
+      "id": "jinzhou.change.2",
+      "sceneId": "s14",
+      "beatId": "jinzhou",
+      "atMs": 228083,
+      "stage": "jinzhou",
+      "kind": "map",
+      "title": "锦州出降"
+    },
+    {
+      "id": "jinzhou.change.5",
+      "sceneId": "s14",
+      "beatId": "jinzhou",
+      "atMs": 241759,
+      "stage": "jinzhou",
+      "kind": "map",
+      "title": "两个不同结局"
+    },
+    {
+      "id": "recap.later",
+      "sceneId": "s14",
+      "beatId": "jinzhou",
+      "atMs": 256988,
+      "stage": "recap",
+      "kind": "map",
+      "title": "洪承畴后来降清"
+    },
+    {
+      "id": "recap.later.4",
+      "sceneId": "s14",
+      "beatId": "jinzhou",
+      "atMs": 268662,
+      "stage": "recap",
+      "kind": "map",
+      "title": "从被俘到降清"
+    },
+    {
+      "id": "recap.question",
+      "sceneId": "s14",
+      "beatId": "jinzhou",
+      "atMs": 284464,
+      "stage": "recap",
+      "kind": "map",
+      "title": "宁远与山海关"
+    },
+    {
+      "id": "recap.question.4",
+      "sceneId": "s14",
+      "beatId": "jinzhou",
+      "atMs": 300011,
+      "stage": "recap",
+      "kind": "map",
+      "title": "先后不能倒过来"
+    },
+    {
+      "id": "recap.question.6",
+      "sceneId": "s14",
+      "beatId": "jinzhou",
+      "atMs": 310491,
+      "stage": "recap",
+      "kind": "map",
+      "title": "先松山，后锦州"
+    }
+  ],
+  "cues": [
+    {
+      "id": "overview.open:1",
+      "text": "如果有人说，明朝在松锦之战里丢了两座城，你很容易以为，两座城是一起丢的。",
+      "atMs": 1050,
+      "endMs": 8043
+    },
+    {
+      "id": "overview.open:2",
+      "text": "可咱们把两座城放在眼前，一座叫松山，一座叫锦州。",
+      "atMs": 8573,
+      "endMs": 13539
+    },
+    {
+      "id": "overview.open:3",
+      "text": "它们隔得不远，城里的两个人，等的却不是同一条消息。",
+      "atMs": 14069,
+      "endMs": 19061
+    },
+    {
+      "id": "overview.open:4",
+      "text": "今天就讲这两个人。",
+      "atMs": 19591,
+      "endMs": 21779
+    },
+    {
+      "id": "overview.open:5",
+      "text": "一个是洪承畴，一个是祖大寿。",
+      "atMs": 22309,
+      "endMs": 25501
+    },
+    {
+      "id": "overview.zu:1",
+      "text": "崇祯十四年，先被围的是锦州。",
+      "atMs": 26581,
+      "endMs": 29944
+    },
+    {
+      "id": "overview.zu:2",
+      "text": "祖大寿就在城里。",
+      "atMs": 30474,
+      "endMs": 32500
+    },
+    {
+      "id": "overview.zu:3",
+      "text": "守城的人等援军，不只是想知道朝廷有没有派兵。",
+      "atMs": 33030,
+      "endMs": 37764
+    },
+    {
+      "id": "overview.zu:4",
+      "text": "他想知道的是，派来的兵，到底能不能到锦州。",
+      "atMs": 38294,
+      "endMs": 42583
+    },
+    {
+      "id": "overview.zu:5",
+      "text": "只要有人能从外面来，守一天就还有一天的盼头。",
+      "atMs": 43113,
+      "endMs": 47624
+    },
+    {
+      "id": "overview.zu:6",
+      "text": "可从北京传了命令，到城里真接到援军，中间还隔着很远。",
+      "atMs": 48154,
+      "endMs": 53535
+    },
+    {
+      "id": "relief.hong:1",
+      "text": "朝廷派去救锦州的人，叫洪承畴。",
+      "atMs": 54615,
+      "endMs": 58127
+    },
+    {
+      "id": "relief.hong:2",
+      "text": "他这样的统帅，平日里说的是哪支兵去哪儿，这一回，他自己也到了辽西。",
+      "atMs": 58657,
+      "endMs": 64506
+    },
+    {
+      "id": "relief.hong:3",
+      "text": "你先记住两个地名。",
+      "atMs": 65036,
+      "endMs": 67160
+    },
+    {
+      "id": "relief.hong:4",
+      "text": "洪承畴要救的是锦州，人却在松山。",
+      "atMs": 67690,
+      "endMs": 71375
+    },
+    {
+      "id": "relief.hong:5",
+      "text": "你不能因为他是去救锦州的，就把他直接放进锦州城里。",
+      "atMs": 71905,
+      "endMs": 77123
+    },
+    {
+      "id": "relief.hong:6",
+      "text": "锦州城里的，仍然是祖大寿。",
+      "atMs": 77653,
+      "endMs": 80644
+    },
+    {
+      "id": "relief.hong:7",
+      "text": "其实早在这一年的三月，洪承畴就在宁远把几路援兵会到一起了。",
+      "atMs": 81174,
+      "endMs": 87188
+    },
+    {
+      "id": "relief.hong:8",
+      "text": "到七月，史书才记下他驻在松山。",
+      "atMs": 87718,
+      "endMs": 91128
+    },
+    {
+      "id": "relief.hong:9",
+      "text": "这不是朝廷发了一个命令，祖大寿转眼就能看见援军。",
+      "atMs": 91658,
+      "endMs": 96617
+    },
+    {
+      "id": "relief.hong:10",
+      "text": "到了附近，和真能把城救下来，也是两件事。",
+      "atMs": 97147,
+      "endMs": 101362
+    },
+    {
+      "id": "relief.wait:1",
+      "text": "这件事后来变成了什么样呢？",
+      "atMs": 102442,
+      "endMs": 105387
+    },
+    {
+      "id": "relief.wait:2",
+      "text": "派出去救人的洪承畴，自己也被围在松山。",
+      "atMs": 106257,
+      "endMs": 110413
+    },
+    {
+      "id": "relief.wait:3",
+      "text": "原来是一座城等救援，现在两座城都在等。",
+      "atMs": 110943,
+      "endMs": 115247
+    },
+    {
+      "id": "relief.wait:4",
+      "text": "朝廷想要的，是让洪承畴去替祖大寿解围。",
+      "atMs": 115777,
+      "endMs": 120163
+    },
+    {
+      "id": "relief.wait:5",
+      "text": "到了这一步，洪承畴连自己都出不来，还怎么去救祖大寿？",
+      "atMs": 120693,
+      "endMs": 126053
+    },
+    {
+      "id": "relief.wait:6",
+      "text": "所以后来我们说锦州援绝，不是说朝廷没有派人。",
+      "atMs": 126923,
+      "endMs": 131556
+    },
+    {
+      "id": "relief.wait:7",
+      "text": "人派了，锦州却没等到。",
+      "atMs": 132086,
+      "endMs": 134559
+    },
+    {
+      "id": "songshan.change:1",
+      "text": "时间到了第二年农历二月。",
+      "atMs": 135639,
+      "endMs": 138479
+    },
+    {
+      "id": "songshan.change:2",
+      "text": "松山城破了。",
+      "atMs": 139009,
+      "endMs": 140677
+    },
+    {
+      "id": "songshan.change:3",
+      "text": "洪承畴被俘。",
+      "atMs": 141207,
+      "endMs": 142968
+    },
+    {
+      "id": "songshan.change:4",
+      "text": "咱们把这两句话连起来听。",
+      "atMs": 143498,
+      "endMs": 146385
+    },
+    {
+      "id": "songshan.change:5",
+      "text": "松山城破，讲的是城。",
+      "atMs": 146915,
+      "endMs": 149369
+    },
+    {
+      "id": "songshan.change:6",
+      "text": "洪承畴被俘，讲的是人。",
+      "atMs": 149899,
+      "endMs": 152627
+    },
+    {
+      "id": "songshan.change:7",
+      "text": "城守不住了，人落到对方手里，但这时候你还不能说，他已经同意去替清廷做事了。",
+      "atMs": 153157,
+      "endMs": 160469
+    },
+    {
+      "id": "songshan.change:8",
+      "text": "打了败仗被抓住，跟后来降清，是两回事。",
+      "atMs": 160999,
+      "endMs": 165109
+    },
+    {
+      "id": "holdout.still:1",
+      "text": "再看锦州。",
+      "atMs": 166189,
+      "endMs": 167637
+    },
+    {
+      "id": "holdout.still:2",
+      "text": "这时候，锦州还在祖大寿手里。",
+      "atMs": 168167,
+      "endMs": 171361
+    },
+    {
+      "id": "holdout.still:3",
+      "text": "松山丢了，对他当然是坏消息。",
+      "atMs": 171891,
+      "endMs": 175109
+    },
+    {
+      "id": "holdout.still:4",
+      "text": "可坏消息不是投降，松山失守，也不是锦州失守。",
+      "atMs": 175639,
+      "endMs": 180235
+    },
+    {
+      "id": "holdout.still:5",
+      "text": "从松山城破到锦州出降，中间隔着一段时间。",
+      "atMs": 180765,
+      "endMs": 185250
+    },
+    {
+      "id": "holdout.still:6",
+      "text": "这段时间里，已经被俘的洪承畴没法再来，可祖大寿还得管着城里的人，还得想，明天怎么办。",
+      "atMs": 185780,
+      "endMs": 194084
+    },
+    {
+      "id": "holdout.food:1",
+      "text": "有件事比谁输谁赢更急，就是粮。",
+      "atMs": 195164,
+      "endMs": 198798
+    },
+    {
+      "id": "holdout.food:2",
+      "text": "打仗可以说今天不打，城里的人不能说今天都不吃饭。",
+      "atMs": 199328,
+      "endMs": 204314
+    },
+    {
+      "id": "holdout.food:3",
+      "text": "援兵没来，粮食又撑不住，祖大寿能等的时间就越来越少。",
+      "atMs": 204844,
+      "endMs": 210235
+    },
+    {
+      "id": "holdout.food:4",
+      "text": "咱们回头想想，这跟去年刚被围的时候还一样吗？",
+      "atMs": 210765,
+      "endMs": 215315
+    },
+    {
+      "id": "holdout.food:5",
+      "text": "去年他还能盼着洪承畴到。",
+      "atMs": 216185,
+      "endMs": 219060
+    },
+    {
+      "id": "holdout.food:6",
+      "text": "现在，他盼的那支援军已经救不了他了。",
+      "atMs": 219590,
+      "endMs": 223532
+    },
+    {
+      "id": "jinzhou.change:1",
+      "text": "到了农历三月，事情又变了。",
+      "atMs": 224612,
+      "endMs": 227553
+    },
+    {
+      "id": "jinzhou.change:2",
+      "text": "祖大寿带着锦州出降。",
+      "atMs": 228083,
+      "endMs": 230631
+    },
+    {
+      "id": "jinzhou.change:3",
+      "text": "现在第二座城才变。",
+      "atMs": 231161,
+      "endMs": 233510
+    },
+    {
+      "id": "jinzhou.change:4",
+      "text": "你看，祖大寿不是在松山被抓走的，他是在锦州守不下去以后，带着这座城投降。",
+      "atMs": 234040,
+      "endMs": 241229
+    },
+    {
+      "id": "jinzhou.change:5",
+      "text": "松山那一头，是城破，人被俘。",
+      "atMs": 241759,
+      "endMs": 244951
+    },
+    {
+      "id": "jinzhou.change:6",
+      "text": "锦州这一头，是援绝粮尽以后，守将出降。",
+      "atMs": 245481,
+      "endMs": 249695
+    },
+    {
+      "id": "jinzhou.change:7",
+      "text": "把它们写在一行字里容易，把两个人的处境也看成一样，就错了。",
+      "atMs": 250225,
+      "endMs": 255908
+    },
+    {
+      "id": "recap.later:1",
+      "text": "那洪承畴后来呢？",
+      "atMs": 256988,
+      "endMs": 259010
+    },
+    {
+      "id": "recap.later:2",
+      "text": "他最终也降了清。",
+      "atMs": 259880,
+      "endMs": 261833
+    },
+    {
+      "id": "recap.later:3",
+      "text": "这个后来要单独讲，不能倒回去当作松山城破那一刻的决定。",
+      "atMs": 262363,
+      "endMs": 268132
+    },
+    {
+      "id": "recap.later:4",
+      "text": "两个人最后都降了清，可他们走到那一步的路不同。",
+      "atMs": 268662,
+      "endMs": 273444
+    },
+    {
+      "id": "recap.later:5",
+      "text": "洪承畴先离开了战场，成了俘虏。",
+      "atMs": 273974,
+      "endMs": 277489
+    },
+    {
+      "id": "recap.later:6",
+      "text": "祖大寿出降前，人还在城里，还握着守不守下去这件事。",
+      "atMs": 278019,
+      "endMs": 283384
+    },
+    {
+      "id": "recap.question:1",
+      "text": "最后别忘了，宁远和山海关也在这一片地方。",
+      "atMs": 284464,
+      "endMs": 288942
+    },
+    {
+      "id": "recap.question:2",
+      "text": "这两处不跟着松山和锦州一起易手。",
+      "atMs": 289472,
+      "endMs": 293261
+    },
+    {
+      "id": "recap.question:3",
+      "text": "松山、锦州确实接连出了事，但不是地图上所有城同时变了。",
+      "atMs": 293791,
+      "endMs": 299481
+    },
+    {
+      "id": "recap.question:4",
+      "text": "现在，如果有人只跟你讲，松锦两座城都没了，你不妨多问一句，哪座先？",
+      "atMs": 300011,
+      "endMs": 306348
+    },
+    {
+      "id": "recap.question:5",
+      "text": "先是松山，洪承畴被俘。",
+      "atMs": 307218,
+      "endMs": 309961
+    },
+    {
+      "id": "recap.question:6",
+      "text": "后是锦州，祖大寿出降。",
+      "atMs": 310491,
+      "endMs": 313310
+    },
+    {
+      "id": "recap.question:7",
+      "text": "那一句先后，就是两个人不同的故事。",
+      "atMs": 313840,
+      "endMs": 317538
+    }
+  ]
+}

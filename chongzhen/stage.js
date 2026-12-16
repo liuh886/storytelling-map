@@ -637,8 +637,8 @@
     const [x,z]=xz(lon,lat);
     node.hidden=true;
     $('markers').append(node);
-    const regional=type==='place'&&((film&&params.get('film')==='s07')||
-      (document.body.classList.contains('guiding')&&['s07','s10'].includes(scenes[index].id)));
+    const regional=['place','hub'].includes(type)&&((film&&params.get('film')==='s07')||
+      (document.body.classList.contains('guiding')&&['s07','s10','s14','s19'].includes(scenes[index].id)));
     const anchor=regional?svg('circle',{class:'film-region-anchor',r:'4.5'}):null;
     const guide=type==='person'||regional?svg('line',{class:'marker-guide',stroke:node.style.getPropertyValue('--side')||'#c3b08c'}):null;
     if(guide)$('markerGuides').append(guide);
@@ -659,7 +659,7 @@
     for (const realm of realms) {
       if(realm.kind==='city'){
         if(director){
-          const mark=el('span','marker place evidence-pin hub'+(realm.changed?' moment-pin':''),realm.name);
+          const mark=el('span','marker place evidence-pin hub'+(realm.changed?' moment-pin':'')+(realm.focused?' guided-focus':''),realm.name);
           mark.style.setProperty('--side',color(realm.side));
           mark.style.pointerEvents='none';
           addMarker(mark,'hub',realm.lon,realm.lat);

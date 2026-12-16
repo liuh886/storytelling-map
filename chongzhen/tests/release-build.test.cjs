@@ -75,7 +75,14 @@ try{
  assert.equal(build('--guided').status,0);
  const guided=JSON.parse(fs.readFileSync(m,'utf8'));
  assert.ok(guided.sha256['chongzhen/atlas-guided.js']);
- assert.ok(guided.sha256['chongzhen/assets/film/s10.mp3']);
+ assert.equal(guided.version,'2.1.0-guided.2');
+ const paths=['s07','s10','s14','s19'].flatMap(id=>['json','mp3'].map(ext=>'chongzhen/assets/guided/'+id+'.'+ext));
+ for(const a of [...paths,'chongzhen/assets/film/s14-empty-grain.webp','chongzhen/assets/film/s19-gray-eaves.webp']){
+   assert.ok(guided.sha256[a],a);
+   assert.equal(createHash('sha256').update(fs.readFileSync(path.join(tmp,'dist',a))).digest('hex'),guided.sha256[a]);
+   assert.ok(!unified.sha256[a]);
+ }
+ assert.ok(!Object.keys(guided.sha256).some(p=>/assets[/]film[/].*[.]mp3$/.test(p)));
  assert.ok(!guided.sha256['chongzhen/atlas-film-browser.js']);
  assert.doesNotMatch(fs.readFileSync(path.join(tmp,'dist/index.html'),'utf8'),/film=/);
  assert.equal(build('--film-preview').status,0);
