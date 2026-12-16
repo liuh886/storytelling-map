@@ -88,7 +88,13 @@
       // Source opt-in or the explicit campaign build marker, never imported drafts.
       const adapter=await import('./atlas-director-browser.js');
       await import('./atlas-director-people.js');
-      director=adapter.create(data,window.STORYMAP_EVIDENCE,reduced,displayBeat);
+      const guided=document.documentElement.dataset.storymapGuided==='1'?
+        (await import('./atlas-guided.js')).mount:null;
+      director=adapter.create(data,window.STORYMAP_EVIDENCE,reduced,displayBeat,guided,{xz,aim(zoom,returning){
+        const from={...state};filmCamera(zoom);
+        if(returning&&!reduced){state=from;cameraTween={from,age:0,durationMs:460,easing:'smoothstep'};}
+        invalidate();
+      }});
       data=director.story;
       guide=window.AtlasDirectorPeople.mount({
         pause:()=>{if(!pointers.size)director.pauseExplore();},
@@ -981,6 +987,7 @@
       document.querySelector('.north').style.setProperty('--compass-angle',String(mapMode==='three'?state.bearing*180/Math.PI:0)+'deg');
       positionMarkers();
       if(film)director.project(filmProject);
+      else director?.project?.(filmProject);
     }
     return transitioning||routeAnimation||momentRunning;
   }

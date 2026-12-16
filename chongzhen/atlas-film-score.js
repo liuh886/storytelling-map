@@ -1357,7 +1357,8 @@ globalThis.AtlasFilmScores = {
         "kind": "map",
         "title": "两片海，三处地名",
         "id": "cut-10",
-        "atMs": 114000
+        "atMs": 114000,
+        "focusPlace": "xiamen"
       },
       {
         "sceneId": "s07",
@@ -1365,7 +1366,8 @@ globalThis.AtlasFilmScores = {
         "kind": "map",
         "title": "两片海，三处地名",
         "id": "cut-11",
-        "atMs": 129000
+        "atMs": 129000,
+        "focusPlace": "liaoluo"
       },
       {
         "sceneId": "s07",
@@ -1373,7 +1375,8 @@ globalThis.AtlasFilmScores = {
         "kind": "map",
         "title": "两片海，三处地名",
         "id": "cut-12",
-        "atMs": 144000
+        "atMs": 144000,
+        "focusPlace": "liaoluo"
       },
       {
         "sceneId": "s07",
@@ -1406,7 +1409,9 @@ globalThis.AtlasFilmScores = {
         "kind": "map",
         "title": "两片海，三处地名",
         "id": "cut-16",
-        "atMs": 201000
+        "atMs": 201000,
+        "focusPlace": "dayuan",
+        "note": "大员 · 热兰遮城所在"
       },
       {
         "sceneId": "s07",
@@ -1414,7 +1419,8 @@ globalThis.AtlasFilmScores = {
         "kind": "map",
         "title": "两片海，三处地名",
         "id": "cut-17",
-        "atMs": 216000
+        "atMs": 216000,
+        "focusPlace": "liaoluo"
       },
       {
         "sceneId": "s07",
@@ -1431,7 +1437,8 @@ globalThis.AtlasFilmScores = {
         "kind": "map",
         "title": "两片海，三处地名",
         "id": "cut-19",
-        "atMs": 247000
+        "atMs": 247000,
+        "focusPlace": "dayuan"
       },
       {
         "sceneId": "s07",
@@ -1439,7 +1446,8 @@ globalThis.AtlasFilmScores = {
         "kind": "chapter",
         "title": "三处地名",
         "id": "cut-20",
-        "atMs": 262000
+        "atMs": 262000,
+        "recall": "pair"
       },
       {
         "sceneId": "s07",
@@ -1447,7 +1455,8 @@ globalThis.AtlasFilmScores = {
         "kind": "chapter",
         "title": "三处地名",
         "id": "cut-21",
-        "atMs": 277000
+        "atMs": 277000,
+        "recall": "names"
       },
       {
         "sceneId": "s07",
@@ -1455,7 +1464,8 @@ globalThis.AtlasFilmScores = {
         "kind": "chapter",
         "title": "三处地名",
         "id": "cut-22",
-        "atMs": 292000
+        "atMs": 292000,
+        "recall": "roles"
       },
       {
         "sceneId": "s07",
@@ -1463,7 +1473,8 @@ globalThis.AtlasFilmScores = {
         "kind": "chapter",
         "title": "三处地名",
         "id": "cut-23",
-        "atMs": 307000
+        "atMs": 307000,
+        "recall": "source"
       },
       {
         "sceneId": "s07",
@@ -1471,7 +1482,8 @@ globalThis.AtlasFilmScores = {
         "kind": "chapter",
         "title": "三处地名",
         "id": "cut-24",
-        "atMs": 321000
+        "atMs": 321000,
+        "recall": "south"
       },
       {
         "sceneId": "s07",
@@ -1479,7 +1491,8 @@ globalThis.AtlasFilmScores = {
         "kind": "chapter",
         "title": "三处地名",
         "id": "cut-25",
-        "atMs": 328000
+        "atMs": 328000,
+        "recall": "south"
       }
     ],
     "cues": [

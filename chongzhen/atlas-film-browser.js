@@ -60,7 +60,7 @@ export async function create(raw,evidence,reducedMotion,display,stage) {
   }
   session.destroy();
   const s14=id==='s14'?window.AtlasFilmS14.create(evidence.s14,views):null;
-  const s07=id==='s07'?window.AtlasFilmS07.create(evidence.s07,views):null;
+  const s07=id==='s07'?window.AtlasFilmS07.create(evidence.s07,views,film):null;
   const motion=new Map();
   for(const s of film.shots){
     if(s07){s07.validate(s,timeline.sample(s.atMs).shot.endMs);continue;}
@@ -141,12 +141,7 @@ export async function create(raw,evidence,reducedMotion,display,stage) {
       const review=$('filmReview');
       review.hidden=!p07?.reviewPanels;
       // One absolute cue per cut; no animation timers to drift on reverse seek.
-      const recall=p07?.reviewPanels
-        ? s.atMs<277000?['pair','两片海']
-        : s.atMs<292000?['names','两组人']
-        : s.atMs<307000?['roles','三个地名']
-        : s.atMs<321000?['source','事与书']
-        : ['south','海峡两边'] : null;
+      const recall=p07?.recall;
       review.dataset.reading=recall?.[0]||'';
       review.replaceChildren();
       for(const panel of p07?.reviewPanels||[]){
@@ -177,8 +172,8 @@ export async function create(raw,evidence,reducedMotion,display,stage) {
       if(s.kind==='closeup')img.src=s.image||'assets/palace-dusk.webp';
       else img.removeAttribute('src');
       $('filmSlug').textContent=map?(s14?view.frame.date:s.title||scene.date):'';
-      $('filmNote').textContent=map?(s14?view.people:p07&&s.atMs===201000?'大员 · 热兰遮城所在':s.note||''):'';
-      const focus=({beijing:'北京',xian:'西安',nanjing:'南京'})[s.focus]||s.focus||(p07?({114000:'厦门',129000:'料罗湾',144000:'料罗湾',201000:'大员',216000:'料罗湾',247000:'大员'})[s.atMs]:null);
+      $('filmNote').textContent=map?(s14?view.people:s.note||''):'';
+      const focus=p07?p07.focus:({beijing:'北京',xian:'西安',nanjing:'南京'})[s.focus]||s.focus;
       for(const mark of viewport.querySelectorAll(p07?'.marker.place':'.marker.hub')){
         mark.classList.toggle('film-focus',!!focus&&mark.textContent.includes(focus));
       }

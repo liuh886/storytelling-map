@@ -14,7 +14,7 @@ const questions={
   s07:'两片海，相隔多远？',s10:'会面之后，世子在哪里？',
   s14:'松山和锦州，谁在先？',s19:'三座城，哪一座变了？'
 };
-export function create(story,evidence,reduced,onFrame) {
+export function create(story,evidence,reduced,onFrame,mountGuided,stage) {
   const compiled=window.AtlasNarrativeCompiler.compile(story,{evidence,score});
   // Only chronology and a readback question, not legacy titles that may spoil later beats.
   const scenes=compiled.scenes.map(({id,date})=>({
@@ -99,8 +99,22 @@ export function create(story,evidence,reduced,onFrame) {
     publish(session.view());
   }
   const campaign=mountCampaign(compiled,session,restore);
+  const guided=mountGuided?.({rail,session,compiled,story,evidence,windows,stage,reduced,
+    show(f,cards){
+      const i=positions.get(f.sceneId);
+      const frame=scenes[i]={...scenes[i],center:f.camera.center,zoom:f.camera.zoom,
+        cameraMode:'overview',places:f.places,realms:[],routes:[]};
+      container.dataset.beatId=f.beatId;
+      container.dataset.beatIndex=String(f.index);
+      $('sceneTitle').textContent='父亲回去了';
+      $('sceneIndex').textContent='第 '+(i+1)+' 幕 / '+scenes.length;
+      onFrame(i,frame,cards,f);
+    },
+    restore(){previous=null;publish(session.view());}
+  });
   function publish({render:f,visibleCards,controls:c,interruptedBy}) {
     if(restoring)return;
+    if(guided?.sync(f,interruptedBy))return;
     const i=positions.get(f.sceneId), scene=scenes[i];
     const moved=!previous||previous.sceneId!==f.sceneId||previous.beatId!==f.beatId;
     const blocked=interruptedBy.length>0;
@@ -152,11 +166,14 @@ export function create(story,evidence,reduced,onFrame) {
     story:{title:live?'崇祯篇':'崇祯篇 · 分镜预演',scenes},
     select(i){
       if(inspector.open)return;
+      if(session.view()?.interruptedBy.length)return;
+      guided?.exit();
       session.select(scenes[i].id);
       if(document.hidden)session.setInterrupted('hidden',true);
     },
+    project:guided?.project,
     pauseExplore(){pauseFor('explore');},
     interrupt:(reason,active)=>session.setInterrupted(reason,active),
-    reduce:value=>session.setReducedMotion(value)
+    reduce:value=>{guided?.reduce(value);session.setReducedMotion(value);}
   };
 }

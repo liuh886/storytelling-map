@@ -4,7 +4,8 @@ const {dirname,join}=require('node:path');
 const {createHash}=require('node:crypto');
 const root=join(__dirname,'..'),dist=join(root,'dist');
 const args=process.argv.slice(2);
-if(args.length>1 || (args.length===1&&!['--campaign','--film-preview'].includes(args[0])))throw new Error('Usage: node scripts/build-release.cjs [--campaign|--film-preview]');
+if(args.length>1 || (args.length===1&&!['--campaign','--film-preview','--guided'].includes(args[0])))throw new Error('Usage: node scripts/build-release.cjs [--campaign|--film-preview|--guided]');
+const guided=args[0]==='--guided';
 const film=args[0]==='--film-preview';
 const campaign=args.length===1;
 const legacyAssets=[
@@ -26,9 +27,9 @@ const filmAssets=[
  'assets/film/papers-window.webp','assets/film/papers-crease.webp','assets/film/papers-negative.webp','assets/film/warm-quilt.webp'
 ].map(p=>'chongzhen/'+p);
 const assets=campaign
- ? [...legacyAssets.filter(p=>!/^chongzhen\/(?:roleplay|palace|assets\/palace)/.test(p)),...campaignAssets,...(film?filmAssets:[])]
+ ? [...legacyAssets.filter(p=>!/^chongzhen\/(?:roleplay|palace|assets\/palace)/.test(p)),...campaignAssets,...(film?filmAssets:guided?['atlas-march-motion.js','atlas-guided.js','atlas-film-timeline.js','atlas-film-score.js','atlas-film-clock.js','assets/film/s10.mp3','assets/film/warm-quilt.webp','assets/film/papers-window.webp','assets/film/papers-crease.webp'].map(p=>'chongzhen/'+p):[])]
  : legacyAssets;
-const version=film?'2.1.0-film-preview.1':campaign?'2.0.0-beta.1':'1.3.0-rc.1';
+const version=guided?'2.1.0-guided.1':film?'2.1.0-film-preview.1':campaign?'2.0.0-beta.1':'1.3.0-rc.1';
 function campaignPage(raw){
  let html=raw.toString('utf8');
  const remove=[
@@ -42,7 +43,7 @@ function campaignPage(raw){
   html=html.replace(part,'');
  }
  if(!html.includes('<html lang="zh-CN">'))throw new Error('Missing campaign initialization element');
- html=html.replace('<html lang="zh-CN">','<html lang="zh-CN" data-storymap-release="campaign"'+(film?' data-storymap-film="preview"':'')+'>');
+ html=html.replace('<html lang="zh-CN">','<html lang="zh-CN" data-storymap-release="campaign"'+(guided?' data-storymap-guided="1"':film?' data-storymap-film="preview"':'')+'>');
  return Buffer.from(html);
 }
 const files=assets.map(name=>{

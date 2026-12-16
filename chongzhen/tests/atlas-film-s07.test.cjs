@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict');
-const {create,phaseAt}=require('../atlas-film-s07.js');
+const {create}=require('../atlas-film-s07.js');
 const score=require('../../docs/film/s07-paper-cut.json');
 const places=Object.fromEntries(['dengzhou','xiamen','liaoluo','dayuan'].map((id,i)=>[id,{name:id,lon:i,lat:i}]));
 const view=(points,claims)=>({f:{places:points.map(k=>places[k])},visibleCards:claims.map(claimId=>({claimId}))});
@@ -8,7 +8,10 @@ const views=new Map([
  ['liaoluo',view(['liaoluo','xiamen'],['liaoluo-encounter','xiamen-dispute'])],
  ['dayuan',view(['liaoluo','dayuan'],['dayuan-base','liaoluo-encounter'])]
 ]);
-const a=create({places},views);
+require('../atlas-film-score.js');
+const real=globalThis.AtlasFilmScores.s07;
+const a=create({places},views,real);
+const {phaseAt}=a;
 test('all paper-cut shots form cleanly separated evidence windows',()=>{
  for(const s of score.shots){
   const beatId=phaseAt(s.startMs);
@@ -49,4 +52,32 @@ test('actual S07 film, not just its paper edit, respects the five windows',()=>{
    if(shot.kind==='map')mapMs+=end-shot.atMs;
  });
  assert.ok(mapMs>cut.durationMs/2);
+});
+
+test('re-timing named cues moves grants, focus and recall; backward seeks do not carry prior state',()=>{
+ const edit=structuredClone(real);
+ for(const s of edit.shots)if(s.atMs>=104000)s.atMs-=4000;
+ const v=create({places},views,edit);
+ assert.equal(v.phaseAt(99999),'dengzhou');
+ assert.equal(v.phaseAt(100000),'separator');
+ assert.deepEqual(v.project(100000,'map').visibleCards,[]);
+ assert.equal(v.project(110000,'map').focus,'xiamen');
+ assert.equal(v.project(197000,'map').focus,'dayuan');
+ assert.deepEqual(v.project(212000,'map').visibleCards.map(x=>x.claimId),['dayuan-base']);
+ assert.equal(v.project(212000,'map').focus,'liaoluo');
+ assert.equal(v.project(273000,'chapter').recall[0],'names');
+ assert.deepEqual(v.project(258000,'chapter').visibleCards,[]);
+ assert.deepEqual(v.project(169000,'map').visibleCards,[]);
+ assert.deepEqual(v.project(100000,'map').visibleCards,[]);
+ for(const ms of [-1,NaN,Infinity,334001])assert.deepEqual(v.project(ms,'map').visibleCards,[]);
+});
+test('missing, repeated, out-of-order, cross-window and foreign cues fail closed',()=>{
+ for(const mutate of [
+   a=>a.splice(8,1),a=>a[14].beatId='dengzhou',a=>a[10].atMs=a[9].atMs,
+   a=>a[9].focusPlace='dayuan',a=>a[21].recall='pair',a=>a[4].routes=[],
+   a=>a[16].sceneId='s10',a=>a[8].atMs=NaN,a=>a[8].kind='map'
+ ]){
+   const edit=structuredClone(real);mutate(edit.shots);
+   assert.throws(()=>create({places},views,edit));
+ }
 });

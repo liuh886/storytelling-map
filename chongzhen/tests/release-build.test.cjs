@@ -55,6 +55,12 @@ try{
   for(const [,url] of content.toString('utf8').matchAll(links)){
    if(/^(?:[a-z][a-z0-9+.-]*:|\/\/|#)/i.test(url))continue;
    const asset=path.posix.normalize(path.posix.join(path.posix.dirname(href),url.split(/[?#]/)[0]));
+   if(href==='chongzhen/stage.js'&&url==='./atlas-guided.js'){
+    assert.match(stage,/dataset[.]storymapGuided==='1'/);
+    assert.doesNotMatch(main,/data-storymap-guided=/);
+    assert.ok(!unified.sha256[asset]);
+    continue;
+   }
    if(href==='chongzhen/stage.js'&&url==='./atlas-film-browser.js'){
     assert.match(stage,/dataset\.storymapFilm==='preview'/);
     assert.doesNotMatch(main,/data-storymap-film=/);
@@ -66,6 +72,12 @@ try{
  }
  assert.equal(build('--campaign').status,0);
  assert.equal(fs.readFileSync(m,'utf8'),unifiedBytes);
+ assert.equal(build('--guided').status,0);
+ const guided=JSON.parse(fs.readFileSync(m,'utf8'));
+ assert.ok(guided.sha256['chongzhen/atlas-guided.js']);
+ assert.ok(guided.sha256['chongzhen/assets/film/s10.mp3']);
+ assert.ok(!guided.sha256['chongzhen/atlas-film-browser.js']);
+ assert.doesNotMatch(fs.readFileSync(path.join(tmp,'dist/index.html'),'utf8'),/film=/);
  assert.equal(build('--film-preview').status,0);
  const cinematic=JSON.parse(fs.readFileSync(m,'utf8'));
  assert.equal(cinematic.version,'2.1.0-film-preview.1');
