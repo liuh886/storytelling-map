@@ -27,7 +27,7 @@ const filmAssets=[
  'assets/film/papers-window.webp','assets/film/papers-crease.webp','assets/film/papers-negative.webp','assets/film/warm-quilt.webp'
 ].map(p=>'chongzhen/'+p);
 const assets=campaign
- ? [...legacyAssets.filter(p=>!/^chongzhen\/(?:roleplay|palace|assets\/palace)/.test(p)),...campaignAssets,...(film?filmAssets:guided?['atlas-march-motion.js','atlas-guided.js','atlas-film-timeline.js','atlas-film-score.js','atlas-film-clock.js','assets/film/s10.mp3','assets/film/warm-quilt.webp','assets/film/papers-window.webp','assets/film/papers-crease.webp'].map(p=>'chongzhen/'+p):[])]
+ ? [...legacyAssets.filter(p=>!/^chongzhen\/(?:roleplay|palace|assets\/palace)/.test(p)),...campaignAssets,...(film?filmAssets:guided?['atlas-march-motion.js','atlas-guided.js','atlas-film-timeline.js','atlas-film-clock.js','assets/guided/s07.json','assets/guided/s07.mp3','assets/guided/s10.json','assets/guided/s10.mp3','assets/film/papers-negative.webp','assets/film/warm-quilt.webp','assets/film/papers-window.webp','assets/film/papers-crease.webp'].map(p=>'chongzhen/'+p):[])]
  : legacyAssets;
 const version=guided?'2.1.0-guided.1':film?'2.1.0-film-preview.1':campaign?'2.0.0-beta.1':'1.3.0-rc.1';
 function campaignPage(raw){

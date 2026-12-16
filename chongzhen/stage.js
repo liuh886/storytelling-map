@@ -637,9 +637,10 @@
     const [x,z]=xz(lon,lat);
     node.hidden=true;
     $('markers').append(node);
-    const s07Place=film&&params.get('film')==='s07'&&type==='place';
-    const anchor=s07Place?svg('circle',{class:'film-region-anchor',r:'4.5'}):null;
-    const guide=type==='person'||s07Place?svg('line',{class:'marker-guide',stroke:node.style.getPropertyValue('--side')||'#c3b08c'}):null;
+    const regional=type==='place'&&((film&&params.get('film')==='s07')||
+      (document.body.classList.contains('guiding')&&['s07','s10'].includes(scenes[index].id)));
+    const anchor=regional?svg('circle',{class:'film-region-anchor',r:'4.5'}):null;
+    const guide=type==='person'||regional?svg('line',{class:'marker-guide',stroke:node.style.getPropertyValue('--side')||'#c3b08c'}):null;
     if(guide)$('markerGuides').append(guide);
     if(anchor)$('markerGuides').append(anchor);
     markerEntries.push({node,type,lon,lat,x,z,personId,guide,anchor,width:0,height:0});
@@ -845,6 +846,10 @@
     const boxes=[];
     if(director){
       const rect=viewport.getBoundingClientRect();
+      if(document.body.classList.contains('guiding')){
+        const reserve=scenes[index].id==='s07'?118:105;
+        boxes.push({l:0,r:temp.w,t:temp.h-reserve,b:temp.h});
+      }
       for(const node of document.querySelectorAll('.map-legend,.map-tools,.north,.map-footer')){
         const b=node.getBoundingClientRect();
         boxes.push({l:b.left-rect.left,r:b.right-rect.left,t:b.top-rect.top,b:b.bottom-rect.top});
@@ -879,7 +884,7 @@
     for(const {m} of visible)if(!m.width){m.width=m.node.offsetWidth;m.height=m.node.offsetHeight;}
     for(const {m,px,py} of visible){
       const hw=Math.max(12,m.width/2),hh=Math.max(m.type==='region'?5:7,m.height/2);
-      const offsets=m.type==='region'?regionOffsets:m.type==='person'?personOffsets:m.anchor?[[0,-26],[0,26],[0,-46],[0,46],...placeOffsets]:placeOffsets;
+      const offsets=m.type==='region'?regionOffsets:m.type==='person'?personOffsets:m.anchor?[[0,-26],[0,26],[0,-46],[0,46],[0,-62],[0,-82],...placeOffsets]:placeOffsets;
       const gap=m.type==='region'?0.5:2;
       const contested=box=>boxes.some(b=>box.l<b.r+3&&box.r>b.l-3&&box.t<b.b+gap&&box.b>b.t-gap);
       const padded=(x,y)=>({l:x-hw,r:x+hw,t:y-hh,b:y+hh});
@@ -1095,6 +1100,7 @@
     if(film||roleplay?.isOpen())return;
     if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.defaultPrevented||
       (e.target instanceof HTMLElement&&e.target.closest('input,textarea,select,[contenteditable]')))return;
+    if(document.body.classList.contains('guiding')&&['ArrowLeft','ArrowRight','PageUp','PageDown'].includes(e.key))return;
     if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();setScene(index+1);}
     else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();setScene(index-1);}
     else if(e.key.toLowerCase()==='f'&&!e.repeat){e.preventDefault();immersive();}

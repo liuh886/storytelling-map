@@ -1,0 +1,764 @@
+{
+  "label": "父亲回去了",
+  "durationMs": 315284,
+  "audioSrc": "assets/guided/s10.mp3",
+  "shots": [
+    {
+      "id": "together",
+      "kind": "map",
+      "sceneId": "s10",
+      "title": "父亲回去了",
+      "atMs": 0,
+      "beatId": "meeting",
+      "camera": {
+        "from": 1,
+        "to": 1.055
+      }
+    },
+    {
+      "id": "heir",
+      "kind": "map",
+      "sceneId": "s10",
+      "title": "谁来继位？",
+      "atMs": 15552,
+      "beatId": "meeting",
+      "camera": {
+        "from": 1.055,
+        "to": 1.075
+      }
+    },
+    {
+      "id": "riddle",
+      "kind": "map",
+      "sceneId": "s10",
+      "title": "为什么留下继承人？",
+      "atMs": 32728,
+      "beatId": "meeting",
+      "camera": {
+        "from": 1.075,
+        "to": 1.02
+      }
+    },
+    {
+      "id": "refuge",
+      "kind": "map",
+      "sceneId": "s10",
+      "title": "汉城东南",
+      "atMs": 40925,
+      "beatId": "meeting",
+      "camera": {
+        "from": 1.02,
+        "to": 1
+      }
+    },
+    {
+      "id": "blue-coat",
+      "kind": "map",
+      "sceneId": "s10",
+      "title": "正月三十",
+      "atMs": 61588,
+      "beatId": "meeting",
+      "camera": {
+        "from": 1,
+        "to": 1.05
+      }
+    },
+    {
+      "id": "horse",
+      "kind": "map",
+      "sceneId": "s10",
+      "title": "蓝衣白马",
+      "atMs": 72893,
+      "beatId": "meeting",
+      "camera": {
+        "from": 1.05,
+        "to": 1.09
+      }
+    },
+    {
+      "id": "submission",
+      "kind": "map",
+      "sceneId": "s10",
+      "title": "三田渡",
+      "atMs": 87487,
+      "beatId": "meeting",
+      "camera": {
+        "from": 1.09,
+        "to": 1.035
+      }
+    },
+    {
+      "id": "promise",
+      "kind": "map",
+      "sceneId": "s10",
+      "title": "清军走后呢？",
+      "atMs": 98849,
+      "beatId": "meeting",
+      "camera": {
+        "from": 1.035,
+        "to": 1
+      }
+    },
+    {
+      "id": "pledge",
+      "kind": "map",
+      "sceneId": "s10",
+      "title": "留下两个儿子",
+      "atMs": 115152,
+      "beatId": "meeting",
+      "camera": {
+        "from": 1,
+        "to": 1.07
+      }
+    },
+    {
+      "id": "guarantee",
+      "kind": "map",
+      "sceneId": "s10",
+      "title": "人质",
+      "atMs": 128737,
+      "beatId": "meeting",
+      "camera": {
+        "from": 1.07,
+        "to": 1.015
+      }
+    },
+    {
+      "id": "departure",
+      "kind": "map",
+      "sceneId": "s10",
+      "title": "二月初八",
+      "atMs": 140220,
+      "beatId": "hostage",
+      "camera": {
+        "from": 1.015,
+        "to": 1.055
+      },
+      "stage": "departure",
+      "march": {
+        "from": "三田渡一带",
+        "to": "盛京（沈阳）",
+        "label": "北行",
+        "startMs": 142120,
+        "endMs": 151348
+      }
+    },
+    {
+      "id": "father",
+      "kind": "map",
+      "sceneId": "s10",
+      "title": "路边停马",
+      "atMs": 151748,
+      "beatId": "hostage",
+      "camera": {
+        "from": 1.055,
+        "to": 1.075
+      },
+      "stage": "departure"
+    },
+    {
+      "id": "heated-room",
+      "kind": "closeup",
+      "sceneId": "s10",
+      "title": "父亲的请求",
+      "atMs": 162708,
+      "image": "assets/film/warm-quilt.webp"
+    },
+    {
+      "id": "two-requests",
+      "kind": "map",
+      "sceneId": "s10",
+      "title": "临别",
+      "atMs": 180805,
+      "beatId": "hostage",
+      "camera": {
+        "from": 1,
+        "to": 1.035
+      },
+      "stage": "departure"
+    },
+    {
+      "id": "respect",
+      "kind": "map",
+      "sceneId": "s10",
+      "title": "两句叮嘱",
+      "atMs": 190768,
+      "beatId": "hostage",
+      "camera": {
+        "from": 1.035,
+        "to": 1.075
+      },
+      "stage": "departure"
+    },
+    {
+      "id": "goodbye",
+      "kind": "map",
+      "sceneId": "s10",
+      "title": "珍重",
+      "atMs": 199511,
+      "beatId": "hostage",
+      "camera": {
+        "from": 1.075,
+        "to": 1.04
+      },
+      "stage": "departure"
+    },
+    {
+      "id": "leave",
+      "kind": "map",
+      "sceneId": "s10",
+      "title": "上马",
+      "atMs": 215813,
+      "beatId": "hostage",
+      "camera": {
+        "from": 1.04,
+        "to": 1
+      },
+      "stage": "departure"
+    },
+    {
+      "id": "residence",
+      "kind": "map",
+      "sceneId": "s10",
+      "title": "盛京",
+      "atMs": 226432,
+      "beatId": "hostage",
+      "camera": {
+        "from": 1,
+        "to": 1.075
+      }
+    },
+    {
+      "id": "waiting",
+      "kind": "map",
+      "sceneId": "s10",
+      "title": "等父亲来接？",
+      "atMs": 234105,
+      "beatId": "hostage",
+      "camera": {
+        "from": 1.075,
+        "to": 1.015
+      }
+    },
+    {
+      "id": "envoy",
+      "kind": "map",
+      "sceneId": "s10",
+      "title": "谁来传话？",
+      "atMs": 249658,
+      "beatId": "hostage",
+      "camera": {
+        "from": 1.015,
+        "to": 1.07
+      }
+    },
+    {
+      "id": "papers",
+      "kind": "closeup",
+      "sceneId": "s10",
+      "title": "等回音",
+      "atMs": 261321,
+      "image": "assets/film/papers-window.webp"
+    },
+    {
+      "id": "heir-again",
+      "kind": "map",
+      "sceneId": "s10",
+      "title": "被留下的继承人",
+      "atMs": 276174,
+      "beatId": "hostage",
+      "camera": {
+        "from": 1,
+        "to": 1.045
+      }
+    },
+    {
+      "id": "return-words",
+      "kind": "map",
+      "sceneId": "s10",
+      "title": "父亲的两句话",
+      "atMs": 295478,
+      "beatId": "hostage",
+      "camera": {
+        "from": 1.045,
+        "to": 1.075
+      }
+    },
+    {
+      "id": "measure",
+      "kind": "map",
+      "sceneId": "s10",
+      "title": "分寸",
+      "atMs": 304918,
+      "beatId": "hostage",
+      "camera": {
+        "from": 1.075,
+        "to": 1.025
+      }
+    }
+  ],
+  "cues": [
+    {
+      "id": "voice-01",
+      "atMs": 350,
+      "endMs": 4618,
+      "text": "一六三七年，朝鲜国王仁祖出城的时候，"
+    },
+    {
+      "id": "voice-02",
+      "atMs": 4618,
+      "endMs": 6715,
+      "text": "身后跟着一个年轻人，"
+    },
+    {
+      "id": "voice-03",
+      "atMs": 6715,
+      "endMs": 9546,
+      "text": "是他的大儿子，昭显世子。"
+    },
+    {
+      "id": "voice-04",
+      "atMs": 9711,
+      "endMs": 14932,
+      "text": "等到国王回京，儿子却没能跟他一道回去。"
+    },
+    {
+      "id": "voice-05",
+      "atMs": 15552,
+      "endMs": 18255,
+      "text": "世子是什么身份呢？"
+    },
+    {
+      "id": "voice-06",
+      "atMs": 18785,
+      "endMs": 22705,
+      "text": "在朝鲜，国王选定了将来接替他的人，"
+    },
+    {
+      "id": "voice-07",
+      "atMs": 22705,
+      "endMs": 25465,
+      "text": "就把这个人立为王世子。"
+    },
+    {
+      "id": "voice-08",
+      "atMs": 25630,
+      "endMs": 29960,
+      "text": "换句话说，父子俩一个是今天的国王，"
+    },
+    {
+      "id": "voice-09",
+      "atMs": 29960,
+      "endMs": 32563,
+      "text": "一个是将来要接班的人。"
+    },
+    {
+      "id": "voice-10",
+      "atMs": 32728,
+      "endMs": 37507,
+      "text": "清朝皇帝皇太极，为什么肯让国王回去，"
+    },
+    {
+      "id": "voice-11",
+      "atMs": 37507,
+      "endMs": 40085,
+      "text": "却要把他的继承人留下？"
+    },
+    {
+      "id": "voice-12",
+      "atMs": 40925,
+      "endMs": 44655,
+      "text": "事情得从朝鲜的王京说起。"
+    },
+    {
+      "id": "voice-13",
+      "atMs": 44820,
+      "endMs": 49113,
+      "text": "王京叫汉城，就是今天的首尔。"
+    },
+    {
+      "id": "voice-14",
+      "atMs": 49278,
+      "endMs": 52575,
+      "text": "清军来攻，仁祖离开了王京，"
+    },
+    {
+      "id": "voice-15",
+      "atMs": 52575,
+      "endMs": 55422,
+      "text": "退到东南面的南汉山城。"
+    },
+    {
+      "id": "voice-16",
+      "atMs": 55587,
+      "endMs": 60968,
+      "text": "到了这一年正月，国王和世子都困在山城里。"
+    },
+    {
+      "id": "voice-17",
+      "atMs": 61588,
+      "endMs": 65322,
+      "text": "正月三十，仁祖决定出城。"
+    },
+    {
+      "id": "voice-18",
+      "atMs": 65487,
+      "endMs": 69793,
+      "text": "平常国王出行，前后要有仪仗。"
+    },
+    {
+      "id": "voice-19",
+      "atMs": 69958,
+      "endMs": 72728,
+      "text": "这一回，仪仗全撤了。"
+    },
+    {
+      "id": "voice-20",
+      "atMs": 72893,
+      "endMs": 78474,
+      "text": "仁祖穿着一身蓝衣，骑一匹白马，从西门出去。"
+    },
+    {
+      "id": "voice-21",
+      "atMs": 78639,
+      "endMs": 81067,
+      "text": "世子跟在后面。"
+    },
+    {
+      "id": "voice-22",
+      "atMs": 81232,
+      "endMs": 86867,
+      "text": "他们下了山，到汉江边的三田渡，去见皇太极。"
+    },
+    {
+      "id": "voice-23",
+      "atMs": 87487,
+      "endMs": 91284,
+      "text": "这一天，仁祖向皇太极投降。"
+    },
+    {
+      "id": "voice-24",
+      "atMs": 91449,
+      "endMs": 95883,
+      "text": "往后，朝鲜国王还在汉城做他的国王，"
+    },
+    {
+      "id": "voice-25",
+      "atMs": 95883,
+      "endMs": 98229,
+      "text": "却得向清朝称臣。"
+    },
+    {
+      "id": "voice-26",
+      "atMs": 98849,
+      "endMs": 102587,
+      "text": "站在皇太极这边想一想。"
+    },
+    {
+      "id": "voice-27",
+      "atMs": 102752,
+      "endMs": 108225,
+      "text": "等清军一走，朝鲜朝廷还会不会照约定办？"
+    },
+    {
+      "id": "voice-28",
+      "atMs": 108755,
+      "endMs": 114312,
+      "text": "要是双方又起了冲突，仁祖最难割舍的是什么？"
+    },
+    {
+      "id": "voice-29",
+      "atMs": 115152,
+      "endMs": 117581,
+      "text": "清朝提出的条件里，"
+    },
+    {
+      "id": "voice-30",
+      "atMs": 117581,
+      "endMs": 121611,
+      "text": "有一条就落在了仁祖的两个儿子身上。"
+    },
+    {
+      "id": "voice-31",
+      "atMs": 121776,
+      "endMs": 126436,
+      "text": "长子昭显世子，还有他的弟弟凤林大君，"
+    },
+    {
+      "id": "voice-32",
+      "atMs": 126436,
+      "endMs": 128572,
+      "text": "都得留下做人质。"
+    },
+    {
+      "id": "voice-33",
+      "atMs": 128737,
+      "endMs": 130064,
+      "text": "这样一来，"
+    },
+    {
+      "id": "voice-34",
+      "atMs": 130064,
+      "endMs": 134981,
+      "text": "将来朝鲜朝廷每做一个可能惹恼清朝的决定，"
+    },
+    {
+      "id": "voice-35",
+      "atMs": 134981,
+      "endMs": 139600,
+      "text": "就得掂量掂量，两个王子还在人家手里。"
+    },
+    {
+      "id": "voice-36",
+      "atMs": 140220,
+      "endMs": 142895,
+      "text": "过了几天，到了二月初八，"
+    },
+    {
+      "id": "voice-37",
+      "atMs": 142895,
+      "endMs": 146898,
+      "text": "清军启程，世子和弟弟要跟着走了。"
+    },
+    {
+      "id": "voice-38",
+      "atMs": 147063,
+      "endMs": 151583,
+      "text": "兄弟俩的妻子也在同行的人当中。"
+    },
+    {
+      "id": "voice-39",
+      "atMs": 151748,
+      "endMs": 156269,
+      "text": "仁祖赶来送行，在路边停下了马。"
+    },
+    {
+      "id": "voice-40",
+      "atMs": 156889,
+      "endMs": 162088,
+      "text": "这时候，他向带队的清朝亲王提了个请求。"
+    },
+    {
+      "id": "voice-41",
+      "atMs": 162708,
+      "endMs": 166255,
+      "text": "他说，孩子们从小在深宫里长大，"
+    },
+    {
+      "id": "voice-42",
+      "atMs": 166255,
+      "endMs": 170699,
+      "text": "听说这几天一直在露天过夜，已经病了。"
+    },
+    {
+      "id": "voice-43",
+      "atMs": 170864,
+      "endMs": 172984,
+      "text": "路上歇脚的时候，"
+    },
+    {
+      "id": "voice-44",
+      "atMs": 172984,
+      "endMs": 176908,
+      "text": "能不能让他们睡在有暖炕的屋子里？"
+    },
+    {
+      "id": "voice-45",
+      "atMs": 177748,
+      "endMs": 179895,
+      "text": "亲王答应了。"
+    },
+    {
+      "id": "voice-46",
+      "atMs": 180805,
+      "endMs": 185887,
+      "text": "临别时，仁祖一边掉眼泪，一边叮嘱儿子。"
+    },
+    {
+      "id": "voice-47",
+      "atMs": 186052,
+      "endMs": 190603,
+      "text": "两句话，合在一起听才知道有多难。"
+    },
+    {
+      "id": "voice-48",
+      "atMs": 190768,
+      "endMs": 193864,
+      "text": "头一句，别惹人家生气。"
+    },
+    {
+      "id": "voice-49",
+      "atMs": 194774,
+      "endMs": 198601,
+      "text": "后一句，也别叫人家瞧不起你。"
+    },
+    {
+      "id": "voice-50",
+      "atMs": 199511,
+      "endMs": 204136,
+      "text": "世子伏在地上，听父亲把话说完。"
+    },
+    {
+      "id": "voice-51",
+      "atMs": 204301,
+      "endMs": 209346,
+      "text": "身边的大臣拉着他的衣襟，哭得停不下来。"
+    },
+    {
+      "id": "voice-52",
+      "atMs": 209511,
+      "endMs": 212052,
+      "text": "倒是世子先劝他们，"
+    },
+    {
+      "id": "voice-53",
+      "atMs": 212052,
+      "endMs": 215283,
+      "text": "国王还在这儿呢，怎么能这样？"
+    },
+    {
+      "id": "voice-54",
+      "atMs": 215813,
+      "endMs": 221017,
+      "text": "接着，他跟大家道了声珍重，翻身上马，走了。"
+    },
+    {
+      "id": "voice-55",
+      "atMs": 221927,
+      "endMs": 226377,
+      "text": "后来，昭显世子住进了清朝的都城，"
+    },
+    {
+      "id": "voice-56",
+      "atMs": 226432,
+      "endMs": 230024,
+      "text": "盛京，也就是今天的沈阳。"
+    },
+    {
+      "id": "voice-57",
+      "atMs": 230189,
+      "endMs": 233485,
+      "text": "他住的地方叫沈阳馆。"
+    },
+    {
+      "id": "voice-58",
+      "atMs": 234105,
+      "endMs": 238512,
+      "text": "说到人质，你也许会以为，他往后的日子，"
+    },
+    {
+      "id": "voice-59",
+      "atMs": 238512,
+      "endMs": 241716,
+      "text": "就是在馆里等父亲把他接回去。"
+    },
+    {
+      "id": "voice-60",
+      "atMs": 241881,
+      "endMs": 243838,
+      "text": "可要是有一件事，"
+    },
+    {
+      "id": "voice-61",
+      "atMs": 243838,
+      "endMs": 248818,
+      "text": "清朝想通知朝鲜国王，找谁传话最方便？"
+    },
+    {
+      "id": "voice-62",
+      "atMs": 249658,
+      "endMs": 255301,
+      "text": "就在盛京，朝鲜的王世子和跟他来的官员都在。"
+    },
+    {
+      "id": "voice-63",
+      "atMs": 255466,
+      "endMs": 261156,
+      "text": "清朝有事要跟朝鲜交涉，往往就找沈阳馆。"
+    },
+    {
+      "id": "voice-64",
+      "atMs": 261321,
+      "endMs": 264961,
+      "text": "馆里的官员再把事情写成公文，"
+    },
+    {
+      "id": "voice-65",
+      "atMs": 264961,
+      "endMs": 267889,
+      "text": "送回汉城，等朝廷答复。"
+    },
+    {
+      "id": "voice-66",
+      "atMs": 268054,
+      "endMs": 270422,
+      "text": "有时候，事情等不及，"
+    },
+    {
+      "id": "voice-67",
+      "atMs": 270422,
+      "endMs": 275554,
+      "text": "世子还会直接给朝鲜边境的地方官下临时指令。"
+    },
+    {
+      "id": "voice-68",
+      "atMs": 276174,
+      "endMs": 278309,
+      "text": "这就有意思了。"
+    },
+    {
+      "id": "voice-69",
+      "atMs": 278474,
+      "endMs": 284003,
+      "text": "清朝留下两个王子，原本是要朝鲜履行约定。"
+    },
+    {
+      "id": "voice-70",
+      "atMs": 284168,
+      "endMs": 289023,
+      "text": "可一旦两边真的要办事，身在清朝都城、"
+    },
+    {
+      "id": "voice-71",
+      "atMs": 289023,
+      "endMs": 291756,
+      "text": "又能替朝鲜传话办事的人，"
+    },
+    {
+      "id": "voice-72",
+      "atMs": 291756,
+      "endMs": 294858,
+      "text": "恰恰是这位被留下的继承人。"
+    },
+    {
+      "id": "voice-73",
+      "atMs": 295478,
+      "endMs": 299678,
+      "text": "再想想父亲送行时那两句话。"
+    },
+    {
+      "id": "voice-74",
+      "atMs": 299843,
+      "endMs": 304753,
+      "text": "别惹人家生气，也别叫人家瞧不起你。"
+    },
+    {
+      "id": "voice-75",
+      "atMs": 304918,
+      "endMs": 306159,
+      "text": "到了盛京，"
+    },
+    {
+      "id": "voice-76",
+      "atMs": 306159,
+      "endMs": 310578,
+      "text": "世子每回代表自己的朝廷同清朝打交道，"
+    },
+    {
+      "id": "voice-77",
+      "atMs": 310578,
+      "endMs": 314154,
+      "text": "都得在这两句话之间拿捏分寸。"
+    }
+  ]
+}

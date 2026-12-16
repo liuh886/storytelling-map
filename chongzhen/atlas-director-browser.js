@@ -102,11 +102,11 @@ export function create(story,evidence,reduced,onFrame,mountGuided,stage) {
   const guided=mountGuided?.({rail,session,compiled,story,evidence,windows,stage,reduced,
     show(f,cards){
       const i=positions.get(f.sceneId);
-      const frame=scenes[i]={...scenes[i],center:f.camera.center,zoom:f.camera.zoom,
+      const frame=scenes[i]={...scenes[i],center:f.camera.center,zoom:f.camera.zoom,filmDistance:f.distance,
         cameraMode:'overview',places:f.places,realms:[],routes:[]};
       container.dataset.beatId=f.beatId;
       container.dataset.beatIndex=String(f.index);
-      $('sceneTitle').textContent='父亲回去了';
+      $('sceneTitle').textContent=f.sceneId==='s07'?'登州与料罗湾':'父亲回去了';
       $('sceneIndex').textContent='第 '+(i+1)+' 幕 / '+scenes.length;
       onFrame(i,frame,cards,f);
     },
@@ -140,7 +140,7 @@ export function create(story,evidence,reduced,onFrame,mountGuided,stage) {
     previous=f;
     // The only adapter between a semantic frame and BOTH existing backends.
     // Every camera fit, label and path consumes this clipped geometry.
-    const frame={...scene,center:f.camera.center,zoom:f.camera.zoom,cameraMode:f.camera.mode,
+    const frame={...scene,filmDistance:undefined,center:f.camera.center,zoom:f.camera.zoom,cameraMode:f.camera.mode,
       places:f.places,realms:f.cities.map(c=>({...c,name:c.label,changed:f.changes.includes(c)})),
       routes:f.routes.map(r=>({...r,motion:{effect:'static',delayMs:0,durationMs:0}}))};
     scenes[i]=frame;

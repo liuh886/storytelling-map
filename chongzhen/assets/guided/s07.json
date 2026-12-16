@@ -1,0 +1,832 @@
+{
+  "id": "s07",
+  "title": "谁替崇祯管这片海？",
+  "audio": "assets/guided/s07.mp3",
+  "durationMs": 310623,
+  "shots": [
+    {
+      "id": "dengzhou.address",
+      "sceneId": "s07",
+      "beatId": "dengzhou",
+      "atMs": 0,
+      "stage": "north",
+      "kind": "closeup",
+      "title": "一封问安信",
+      "image": "assets/film/papers-window.webp",
+      "camera": {
+        "from": 1,
+        "to": 1.07
+      }
+    },
+    {
+      "id": "dengzhou.address.3",
+      "sceneId": "s07",
+      "beatId": "dengzhou",
+      "atMs": 11626,
+      "stage": "north",
+      "kind": "map",
+      "title": "孔有德与耿仲明",
+      "focusPlace": "dengzhou",
+      "camera": {
+        "from": 1.07,
+        "to": 1
+      }
+    },
+    {
+      "id": "dengzhou.answer",
+      "sceneId": "s07",
+      "beatId": "dengzhou",
+      "atMs": 20362,
+      "stage": "north",
+      "kind": "closeup",
+      "title": "收信人是谁？",
+      "image": "assets/film/papers-window.webp",
+      "camera": {
+        "from": 1,
+        "to": 1.07
+      }
+    },
+    {
+      "id": "dengzhou.answer.3",
+      "sceneId": "s07",
+      "beatId": "dengzhou",
+      "atMs": 25243,
+      "stage": "north",
+      "kind": "map",
+      "title": "两年前",
+      "focusPlace": "dengzhou",
+      "camera": {
+        "from": 1.07,
+        "to": 1
+      }
+    },
+    {
+      "id": "dengzhou.origin",
+      "sceneId": "s07",
+      "beatId": "dengzhou",
+      "atMs": 36299,
+      "stage": "north",
+      "kind": "map",
+      "title": "辽东旧部",
+      "focusPlace": "dengzhou",
+      "camera": {
+        "from": 1,
+        "to": 1.07
+      }
+    },
+    {
+      "id": "dengzhou.origin.3",
+      "sceneId": "s07",
+      "beatId": "dengzhou",
+      "atMs": 44656,
+      "stage": "north",
+      "kind": "map",
+      "title": "隔海相望",
+      "focusPlace": "dengzhou",
+      "camera": {
+        "from": 1.07,
+        "to": 1
+      }
+    },
+    {
+      "id": "dengzhou.mutiny",
+      "sceneId": "s07",
+      "beatId": "dengzhou",
+      "atMs": 56332,
+      "stage": "north",
+      "kind": "map",
+      "title": "崇祯四年",
+      "focusPlace": "dengzhou",
+      "camera": {
+        "from": 1,
+        "to": 1.07
+      }
+    },
+    {
+      "id": "dengzhou.mutiny.4",
+      "sceneId": "s07",
+      "beatId": "dengzhou",
+      "atMs": 68827,
+      "stage": "north",
+      "kind": "map",
+      "title": "城里与城外",
+      "focusPlace": "dengzhou",
+      "camera": {
+        "from": 1.07,
+        "to": 1
+      }
+    },
+    {
+      "id": "dengzhou.hunger",
+      "sceneId": "s07",
+      "beatId": "dengzhou",
+      "atMs": 81808,
+      "stage": "north",
+      "kind": "map",
+      "title": "谁围了谁？",
+      "focusPlace": "dengzhou",
+      "camera": {
+        "from": 1,
+        "to": 1.07
+      }
+    },
+    {
+      "id": "dengzhou.hunger.3",
+      "sceneId": "s07",
+      "beatId": "dengzhou",
+      "atMs": 90856,
+      "stage": "north",
+      "kind": "map",
+      "title": "半年以后",
+      "focusPlace": "dengzhou",
+      "camera": {
+        "from": 1.07,
+        "to": 1
+      }
+    },
+    {
+      "id": "dengzhou.departure",
+      "sceneId": "s07",
+      "beatId": "dengzhou",
+      "atMs": 97614,
+      "stage": "departure",
+      "kind": "map",
+      "title": "离开登州",
+      "focusPlace": "dengzhou",
+      "camera": {
+        "from": 1,
+        "to": 1.07
+      }
+    },
+    {
+      "id": "dengzhou.departure.3",
+      "sceneId": "s07",
+      "beatId": "dengzhou",
+      "atMs": 109116,
+      "stage": "departure",
+      "kind": "map",
+      "title": "投书归降",
+      "focusPlace": "dengzhou",
+      "camera": {
+        "from": 1.07,
+        "to": 1
+      }
+    },
+    {
+      "id": "dengzhou.grain",
+      "sceneId": "s07",
+      "beatId": "dengzhou",
+      "atMs": 114884,
+      "stage": "departure",
+      "kind": "map",
+      "title": "后金接纳",
+      "focusPlace": "dengzhou",
+      "camera": {
+        "from": 1,
+        "to": 1.07
+      }
+    },
+    {
+      "id": "dengzhou.grain.2",
+      "sceneId": "s07",
+      "beatId": "dengzhou",
+      "atMs": 117889,
+      "stage": "departure",
+      "kind": "closeup",
+      "title": "问安谢恩",
+      "image": "assets/film/papers-crease.webp",
+      "camera": {
+        "from": 1.07,
+        "to": 1
+      }
+    },
+    {
+      "id": "dengzhou.wait",
+      "sceneId": "s07",
+      "beatId": "dengzhou",
+      "atMs": 128647,
+      "stage": "departure",
+      "kind": "closeup",
+      "title": "为何不亲自来？",
+      "image": "assets/film/papers-crease.webp",
+      "camera": {
+        "from": 1,
+        "to": 1.07
+      }
+    },
+    {
+      "id": "dengzhou.wait.4",
+      "sceneId": "s07",
+      "beatId": "dengzhou",
+      "atMs": 143065,
+      "stage": "departure",
+      "kind": "map",
+      "title": "谁在发粮？",
+      "focusPlace": "dengzhou",
+      "camera": {
+        "from": 1.07,
+        "to": 1
+      }
+    },
+    {
+      "id": "separator.coast",
+      "sceneId": "s07",
+      "beatId": "separator",
+      "atMs": 152111,
+      "stage": "break",
+      "kind": "chapter",
+      "title": "同一年，福建沿海"
+    },
+    {
+      "id": "liaoluo.zheng",
+      "sceneId": "s07",
+      "beatId": "liaoluo",
+      "atMs": 159918,
+      "stage": "trade",
+      "kind": "map",
+      "title": "郑芝龙",
+      "camera": {
+        "from": 1.07,
+        "to": 1
+      }
+    },
+    {
+      "id": "liaoluo.zheng.4",
+      "sceneId": "s07",
+      "beatId": "liaoluo",
+      "atMs": 172855,
+      "stage": "trade",
+      "kind": "map",
+      "title": "生意上的老相识",
+      "camera": {
+        "from": 1,
+        "to": 1.07
+      }
+    },
+    {
+      "id": "liaoluo.trade",
+      "sceneId": "s07",
+      "beatId": "liaoluo",
+      "atMs": 183671,
+      "stage": "trade",
+      "kind": "closeup",
+      "title": "转手生意",
+      "image": "assets/film/papers-negative.webp",
+      "camera": {
+        "from": 1.07,
+        "to": 1
+      }
+    },
+    {
+      "id": "liaoluo.trade.4",
+      "sceneId": "s07",
+      "beatId": "liaoluo",
+      "atMs": 199028,
+      "stage": "trade",
+      "kind": "map",
+      "title": "到哪儿进货？",
+      "camera": {
+        "from": 1,
+        "to": 1.07
+      }
+    },
+    {
+      "id": "liaoluo.dispute",
+      "sceneId": "s07",
+      "beatId": "liaoluo",
+      "atMs": 212264,
+      "stage": "trade",
+      "kind": "map",
+      "title": "通商之争",
+      "camera": {
+        "from": 1.07,
+        "to": 1
+      }
+    },
+    {
+      "id": "liaoluo.dispute.3",
+      "sceneId": "s07",
+      "beatId": "liaoluo",
+      "atMs": 225587,
+      "stage": "xiamen",
+      "kind": "map",
+      "title": "厦门的冲突",
+      "focusPlace": "xiamen",
+      "camera": {
+        "from": 1,
+        "to": 1.07
+      }
+    },
+    {
+      "id": "liaoluo.bay",
+      "sceneId": "s07",
+      "beatId": "liaoluo",
+      "atMs": 229715,
+      "stage": "bay",
+      "kind": "map",
+      "title": "料罗湾",
+      "focusPlace": "liaoluo",
+      "camera": {
+        "from": 1.07,
+        "to": 1
+      }
+    },
+    {
+      "id": "dayuan.market",
+      "sceneId": "s07",
+      "beatId": "liaoluo",
+      "atMs": 237597,
+      "stage": "trade",
+      "kind": "map",
+      "title": "仗打完了",
+      "camera": {
+        "from": 1,
+        "to": 1.07
+      }
+    },
+    {
+      "id": "dayuan.market.2",
+      "sceneId": "s07",
+      "beatId": "dayuan",
+      "atMs": 241760,
+      "stage": "base",
+      "kind": "map",
+      "title": "海峡另一边",
+      "focusPlace": "dayuan",
+      "camera": {
+        "from": 1.07,
+        "to": 1
+      }
+    },
+    {
+      "id": "dayuan.market.4",
+      "sceneId": "s07",
+      "beatId": "dayuan",
+      "atMs": 252585,
+      "stage": "base",
+      "kind": "map",
+      "title": "据点与货源",
+      "focusPlace": "dayuan",
+      "camera": {
+        "from": 1,
+        "to": 1.07
+      }
+    },
+    {
+      "id": "dayuan.terms",
+      "sceneId": "s07",
+      "beatId": "dayuan",
+      "atMs": 260717,
+      "stage": "base",
+      "kind": "map",
+      "title": "三名商人",
+      "focusPlace": "dayuan",
+      "camera": {
+        "from": 1.07,
+        "to": 1
+      }
+    },
+    {
+      "id": "dayuan.terms.4",
+      "sceneId": "s07",
+      "beatId": "dayuan",
+      "atMs": 274784,
+      "stage": "base",
+      "kind": "map",
+      "title": "胜负之外",
+      "focusPlace": "dayuan",
+      "camera": {
+        "from": 1,
+        "to": 1.07
+      }
+    },
+    {
+      "id": "review.emperor",
+      "sceneId": "s07",
+      "beatId": "review",
+      "atMs": 282986,
+      "stage": "recap",
+      "kind": "chapter",
+      "title": "南北两处消息"
+    },
+    {
+      "id": "review.emperor.2",
+      "sceneId": "s07",
+      "beatId": "review",
+      "atMs": 290785,
+      "stage": "recap",
+      "kind": "chapter",
+      "title": "登州旧将"
+    },
+    {
+      "id": "review.emperor.3",
+      "sceneId": "s07",
+      "beatId": "review",
+      "atMs": 298140,
+      "stage": "recap",
+      "kind": "chapter",
+      "title": "福建海商"
+    },
+    {
+      "id": "review.emperor.4",
+      "sceneId": "s07",
+      "beatId": "review",
+      "atMs": 304544,
+      "stage": "recap",
+      "kind": "chapter",
+      "title": "朝廷靠谁？"
+    }
+  ],
+  "cues": [
+    {
+      "id": "dengzhou.address:1",
+      "text": "崇祯六年，两个从前替大明带兵的将领，派人送去了一封问安的信。",
+      "atMs": 1100,
+      "endMs": 6972
+    },
+    {
+      "id": "dengzhou.address:2",
+      "text": "信里有这么一句话，皇上万福万安。",
+      "atMs": 7492,
+      "endMs": 11106
+    },
+    {
+      "id": "dengzhou.address:3",
+      "text": "两个人里，一个叫孔有德，一个叫耿仲明。",
+      "atMs": 11626,
+      "endMs": 15592
+    },
+    {
+      "id": "dengzhou.address:4",
+      "text": "你猜，他们问的是哪一位皇上的安？",
+      "atMs": 16112,
+      "endMs": 19432
+    },
+    {
+      "id": "dengzhou.answer:1",
+      "text": "不是北京的崇祯。",
+      "atMs": 20782,
+      "endMs": 22691
+    },
+    {
+      "id": "dengzhou.answer:2",
+      "text": "是皇太极。",
+      "atMs": 23211,
+      "endMs": 24723
+    },
+    {
+      "id": "dengzhou.answer:3",
+      "text": "可就在两年以前，明朝还指望孔有德带人去救一座被后金围住的城。",
+      "atMs": 25243,
+      "endMs": 31307
+    },
+    {
+      "id": "dengzhou.answer:4",
+      "text": "他怎么反倒向皇太极问起安来了？",
+      "atMs": 31827,
+      "endMs": 35369
+    },
+    {
+      "id": "dengzhou.origin:1",
+      "text": "孔有德和耿仲明都是辽东人。",
+      "atMs": 36719,
+      "endMs": 39784
+    },
+    {
+      "id": "dengzhou.origin:2",
+      "text": "两个人早年都跟过明朝的将领毛文龙。",
+      "atMs": 40304,
+      "endMs": 44136
+    },
+    {
+      "id": "dengzhou.origin:3",
+      "text": "毛文龙死后，他们又到了山东，在登州当了军官。",
+      "atMs": 44656,
+      "endMs": 49174
+    },
+    {
+      "id": "dengzhou.origin:4",
+      "text": "登州就是今天的蓬莱，隔着渤海，跟他们的家乡辽东遥遥相对。",
+      "atMs": 49694,
+      "endMs": 55402
+    },
+    {
+      "id": "dengzhou.mutiny:1",
+      "text": "崇祯四年，后金围住了大凌河城。",
+      "atMs": 56752,
+      "endMs": 60243
+    },
+    {
+      "id": "dengzhou.mutiny:2",
+      "text": "孔有德奉命带兵去救。",
+      "atMs": 60763,
+      "endMs": 63262
+    },
+    {
+      "id": "dengzhou.mutiny:3",
+      "text": "可他带出去的这支队伍，走到吴桥，发生了兵变。",
+      "atMs": 63782,
+      "endMs": 68307
+    },
+    {
+      "id": "dengzhou.mutiny:4",
+      "text": "等孔有德再回到登州，他已经成了叛将。",
+      "atMs": 68827,
+      "endMs": 72871
+    },
+    {
+      "id": "dengzhou.mutiny:5",
+      "text": "这时候，他在城外，耿仲明在城里。",
+      "atMs": 73391,
+      "endMs": 77049
+    },
+    {
+      "id": "dengzhou.mutiny:6",
+      "text": "耿仲明开了城门，响应了孔有德。",
+      "atMs": 77569,
+      "endMs": 80878
+    },
+    {
+      "id": "dengzhou.hunger:1",
+      "text": "后来，孔有德一度把莱州也围了起来。",
+      "atMs": 82228,
+      "endMs": 85757
+    },
+    {
+      "id": "dengzhou.hunger:2",
+      "text": "等明朝调来的援军赶到，他又退回了登州。",
+      "atMs": 86277,
+      "endMs": 90336
+    },
+    {
+      "id": "dengzhou.hunger:3",
+      "text": "这下，轮到他自己被围了。",
+      "atMs": 90856,
+      "endMs": 93613
+    },
+    {
+      "id": "dengzhou.hunger:4",
+      "text": "半年过去，城里断了粮。",
+      "atMs": 94133,
+      "endMs": 96684
+    },
+    {
+      "id": "dengzhou.departure:1",
+      "text": "崇祯六年，孔有德带着部下离开登州，出海了。",
+      "atMs": 98034,
+      "endMs": 102562
+    },
+    {
+      "id": "dengzhou.departure:2",
+      "text": "明朝水师还在追，跟他一道起事的将领，有的死了，有的被俘。",
+      "atMs": 103082,
+      "endMs": 108596
+    },
+    {
+      "id": "dengzhou.departure:3",
+      "text": "孔有德下了决心，派人给皇太极送信，请求归降。",
+      "atMs": 109116,
+      "endMs": 113954
+    },
+    {
+      "id": "dengzhou.grain:1",
+      "text": "皇太极接纳了他们。",
+      "atMs": 115304,
+      "endMs": 117369
+    },
+    {
+      "id": "dengzhou.grain:2",
+      "text": "等手下的人领到粮，有了地方安顿，孔有德和耿仲明才派人送去开头那封问安的信。",
+      "atMs": 117889,
+      "endMs": 125272
+    },
+    {
+      "id": "dengzhou.grain:3",
+      "text": "这一回，是要谢恩。",
+      "atMs": 125792,
+      "endMs": 127717
+    },
+    {
+      "id": "dengzhou.wait:1",
+      "text": "信里还特意解释了一件事。",
+      "atMs": 129067,
+      "endMs": 131793
+    },
+    {
+      "id": "dengzhou.wait:2",
+      "text": "既然要谢恩，为什么两个人不亲自来？",
+      "atMs": 132313,
+      "endMs": 136058
+    },
+    {
+      "id": "dengzhou.wait:3",
+      "text": "因为还有官兵陆陆续续赶到，那些人没有安顿好，他们不敢走。",
+      "atMs": 136928,
+      "endMs": 142545
+    },
+    {
+      "id": "dengzhou.wait:4",
+      "text": "登州城里，最后缺的就是粮。",
+      "atMs": 143065,
+      "endMs": 145997
+    },
+    {
+      "id": "dengzhou.wait:5",
+      "text": "等这批人再领到粮，给他们发粮的，已经是后金了。",
+      "atMs": 146517,
+      "endMs": 151181
+    },
+    {
+      "id": "separator.coast:1",
+      "text": "也就在这一年，福建沿海有一个人，跟孔有德走的恰好是相反的路。",
+      "atMs": 153211,
+      "endMs": 158988
+    },
+    {
+      "id": "liaoluo.zheng:1",
+      "text": "这个人叫郑芝龙。",
+      "atMs": 160338,
+      "endMs": 162271
+    },
+    {
+      "id": "liaoluo.zheng:2",
+      "text": "孔有德从明朝的军官变成了叛将。",
+      "atMs": 162791,
+      "endMs": 166367
+    },
+    {
+      "id": "liaoluo.zheng:3",
+      "text": "郑芝龙呢，早年在海上做过海盗，后来却成了明朝的将领。",
+      "atMs": 166887,
+      "endMs": 172335
+    },
+    {
+      "id": "liaoluo.zheng:4",
+      "text": "这一回，在福建沿海替明朝出面的，就是他。",
+      "atMs": 172855,
+      "endMs": 176998
+    },
+    {
+      "id": "liaoluo.zheng:5",
+      "text": "跟他起冲突的，还是做过生意的老相识，荷兰东印度公司。",
+      "atMs": 177518,
+      "endMs": 182741
+    },
+    {
+      "id": "liaoluo.trade:1",
+      "text": "一家做买卖的公司，怎么会跟明朝的将领打起来？",
+      "atMs": 184091,
+      "endMs": 188557
+    },
+    {
+      "id": "liaoluo.trade:2",
+      "text": "荷兰人想做的一桩大生意，是把中国货转卖到日本去。",
+      "atMs": 189427,
+      "endMs": 194540
+    },
+    {
+      "id": "liaoluo.trade:3",
+      "text": "听起来，有船，有买主，就能开张了。",
+      "atMs": 195060,
+      "endMs": 198508
+    },
+    {
+      "id": "liaoluo.trade:4",
+      "text": "可还有一道难关。",
+      "atMs": 199028,
+      "endMs": 200957
+    },
+    {
+      "id": "liaoluo.trade:5",
+      "text": "到哪儿去进货？",
+      "atMs": 201477,
+      "endMs": 203096
+    },
+    {
+      "id": "liaoluo.trade:6",
+      "text": "谁肯把货装上船，运来卖给你？",
+      "atMs": 203966,
+      "endMs": 207403
+    },
+    {
+      "id": "liaoluo.trade:7",
+      "text": "这几件事，郑芝龙都说得上话。",
+      "atMs": 208273,
+      "endMs": 211334
+    },
+    {
+      "id": "liaoluo.dispute:1",
+      "text": "双方谈得拢的时候，荷兰人的这门转手生意也跟着好做了。",
+      "atMs": 212684,
+      "endMs": 217976
+    },
+    {
+      "id": "liaoluo.dispute:2",
+      "text": "到了崇祯六年，荷兰东印度公司却想用武力，逼郑芝龙和明朝官府答应通商。",
+      "atMs": 218496,
+      "endMs": 225067
+    },
+    {
+      "id": "liaoluo.dispute:3",
+      "text": "双方先在厦门一带起了冲突。",
+      "atMs": 225587,
+      "endMs": 228785
+    },
+    {
+      "id": "liaoluo.bay:1",
+      "text": "后来，双方在金门南边的料罗湾交锋。",
+      "atMs": 230135,
+      "endMs": 233949
+    },
+    {
+      "id": "liaoluo.bay:2",
+      "text": "这一仗，郑芝龙赢了。",
+      "atMs": 234469,
+      "endMs": 236667
+    },
+    {
+      "id": "dayuan.market:1",
+      "text": "可仗打完了，荷兰人还得进货。",
+      "atMs": 238017,
+      "endMs": 241240
+    },
+    {
+      "id": "dayuan.market:2",
+      "text": "隔着台湾海峡，在今天台南安平一带，有个地方，当时叫大员。",
+      "atMs": 241760,
+      "endMs": 247373
+    },
+    {
+      "id": "dayuan.market:3",
+      "text": "荷兰东印度公司在那里建了一座热兰遮城。",
+      "atMs": 247893,
+      "endMs": 252065
+    },
+    {
+      "id": "dayuan.market:4",
+      "text": "公司在海峡这边有了据点。",
+      "atMs": 252585,
+      "endMs": 255552
+    },
+    {
+      "id": "dayuan.market:5",
+      "text": "那海峡对岸的商人，还愿不愿意来呢？",
+      "atMs": 256072,
+      "endMs": 259787
+    },
+    {
+      "id": "dayuan.terms:1",
+      "text": "双方后来还是谈起了买卖。",
+      "atMs": 261137,
+      "endMs": 263994
+    },
+    {
+      "id": "dayuan.terms:2",
+      "text": "郑芝龙答应，让三名中国商人拿到许可，把货送到台湾去。",
+      "atMs": 264514,
+      "endMs": 269999
+    },
+    {
+      "id": "dayuan.terms:3",
+      "text": "条件是，荷兰人不得再逼近大陆沿海。",
+      "atMs": 270519,
+      "endMs": 274264
+    },
+    {
+      "id": "dayuan.terms:4",
+      "text": "在料罗湾，双方分出了胜负。",
+      "atMs": 274784,
+      "endMs": 277623
+    },
+    {
+      "id": "dayuan.terms:5",
+      "text": "可谁来运货，谁能靠岸，还得坐下来谈。",
+      "atMs": 278143,
+      "endMs": 282056
+    },
+    {
+      "id": "review.emperor:1",
+      "text": "对崇祯来说，这一年，从南北两处海边传来的，是两种很不一样的消息。",
+      "atMs": 284086,
+      "endMs": 290265
+    },
+    {
+      "id": "review.emperor:2",
+      "text": "山东这边，叛军离开了登州，可那些曾经替他带兵的人，如今在向皇太极谢恩。",
+      "atMs": 290785,
+      "endMs": 297620
+    },
+    {
+      "id": "review.emperor:3",
+      "text": "福建那边，替他赢了这一仗的，偏偏是从前在海上做过海盗的郑芝龙。",
+      "atMs": 298140,
+      "endMs": 304024
+    },
+    {
+      "id": "review.emperor:4",
+      "text": "朝廷要管住这片海，到底靠谁呢？",
+      "atMs": 304544,
+      "endMs": 308193
+    }
+  ]
+}
