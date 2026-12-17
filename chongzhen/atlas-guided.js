@@ -4,10 +4,14 @@ import './atlas-film-clock.js';
 import './atlas-march-motion.js';
 
 import './atlas-film-timeline.js';
+import {lessonPhases,lessonView,proposalCards} from './atlas-guided-lesson.js';
 const $=id=>document.getElementById(id);
 const stamp=ms=>Math.floor(ms/60000)+':'+String(Math.floor(ms/1000)%60).padStart(2,'0');
 export function mount({rail,session,compiled,story,evidence,windows,stage,reduced,show,restore}){
-  const chapters=new Set(['s07','s10','s14','s19']);
+  const chapters=new Set(['s01','s18','s07','s10','s14','s19']);
+  if(window.storymapOfflineHas)for(const id of chapters){
+    if(!window.storymapOfflineHas('assets/guided/'+id+'.json'))chapters.delete(id);
+  }
   let track,timeline,views,moves,chapter,cueStarts;
   const behindInsert=new Map();
   // Each restriction is narrower than (or equal to) the standard campaign
@@ -27,10 +31,12 @@ export function mount({rail,session,compiled,story,evidence,windows,stage,reduce
     ['dayuan.market','trade'],['dayuan.market.2','base'],['review.emperor','recap']
   ]);
   const phaseOrder={
+    ...lessonPhases,
     s14:['overview','relief','songshan','holdout','jinzhou','recap'],
     s19:['overview','beijing','change','news','recap']
   };
   function readback(id,phase,available,shot){
+    if(lessonPhases[id])return lessonView(id,phase,available,evidence.s14?.places?.jinzhou);
     const keys=id==='s14'?['songshan','jinzhou']:['beijing','xian','nanjing'];
     const ordinal=phaseOrder[id].indexOf(phase);
     const late=id==='s14'?ordinal>=4:ordinal>=2;
@@ -77,7 +83,7 @@ export function mount({rail,session,compiled,story,evidence,windows,stage,reduce
     if(phaseOrder[id]){
       let cursor=-1;
       for(const shot of track.shots){
-        if(shot.sceneId!==id||shot.march)throw Error('Invalid guided chapter');
+        if(shot.sceneId!==id||shot.march||(lessonPhases[id]&&shot.kind!=='map'))throw Error('Invalid guided chapter');
         const i=phaseOrder[id].indexOf(shot.stage);
         if(shot.kind==='closeup'&&(i!==cursor||shot.image!==({s14:'assets/film/s14-empty-grain.webp',s19:'assets/film/s19-gray-eaves.webp'})[id]))
           throw Error('Unbound guided illustration');
@@ -161,7 +167,10 @@ export function mount({rail,session,compiled,story,evidence,windows,stage,reduce
   overlay.innerHTML='<img alt=""><span></span><button id="guidedMapPeek" type="button" hidden>查看此时地图</button>';
   const subtitles=document.createElement('div');
   subtitles.id='guidedCaptions';subtitles.hidden=true;
-  $('mapViewport').after(overlay,subtitles);
+  const proposals=document.createElement('aside');
+  proposals.id='guidedProposals';proposals.hidden=true;
+  proposals.setAttribute('aria-label','南迁提议对照');
+  $('mapViewport').after(overlay,proposals,subtitles);
   const cc=$('guidedCC');
   cc.onclick=()=>{
     subtitles.hidden=!subtitles.hidden;
@@ -190,6 +199,12 @@ export function mount({rail,session,compiled,story,evidence,windows,stage,reduce
   .guiding .viewport .marker-guide{stroke:#ffe4a0;stroke-width:1.4}
   .film-region-anchor{fill:#25352e;stroke:#ffe4a0;stroke-width:1.7}
   #guidedCaptions:not([hidden]):not(:empty){display:block;position:absolute;bottom:38px;left:50%;transform:translateX(-50%);width:max-content;max-width: min(92%,34em);text-align:center;text-wrap:balance;pointer-events:none;z-index:9;background:#091916df;color:#fff9e6;padding:5px 9px;font:500 clamp(15px,1.7vw,23px)/1.48 sans-serif;border-radius:5px}
+  #guidedProposals:not([hidden]){position:absolute;z-index:7;inset:auto 4% 104px;display:flex;gap:6px;justify-content:center;pointer-events:none}
+  #guidedProposals section{max-width:260px;flex:0 1 45%;padding:6px 9px;border:1px solid #967948;border-radius:4px;background:#102925ed;color:#f2e0b6;text-align:center;line-height:1.35}
+  #guidedProposals b,#guidedProposals small{display:block;text-wrap:balance}
+  #guidedProposals b{font-size:clamp(13px,1.8vw,20px)}
+  #guidedProposals small{color:#f5ca7e;font-size:clamp(11px,1.15vw,14px)}
+  @media(max-width:420px){#guidedProposals:not([hidden]){inset-inline:3%;bottom:101px}#guidedProposals section{padding-inline:4px}}
   #guidedPair:not([hidden]){position:absolute;inset:6% 3% 31%;display:flex;justify-content:center;gap:2%}
   #guidedPair div{isolation:isolate;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;width:48%;max-width:460px;border:1px solid #baa176;color:#dac39b;text-align:center;font-size:clamp(13px,1.7vw,22px);padding:3%}
   #guidedPair svg{position:absolute;inset:0;width:100%;height:100%;z-index:-2}
@@ -245,6 +260,15 @@ export function mount({rail,session,compiled,story,evidence,windows,stage,reduce
       previousZoom=null;returning=false;
       const v=explore?behindInsert.get(shot.id):views.get(shot.id);
       show(v.render,v.visibleCards);
+      const notes=proposalCards(chapter,shot.stage);
+      proposals.hidden=!notes.length;
+      proposals.replaceChildren(...notes.map(({name,detail,result})=>{
+        const card=document.createElement('section');
+        for(const [tag,label] of [['small',result],['b',name],['small',detail]]){
+          const node=document.createElement(tag);node.textContent=label;card.append(node);
+        }
+        return card;
+      }));
       $('mapViewport').dataset.guidedStage=key;
       last=key;
     }
@@ -298,7 +322,7 @@ export function mount({rail,session,compiled,story,evidence,windows,stage,reduce
     delete $('mapViewport').dataset.guidedStage;
     $('mapViewport').style.removeProperty('--guided-change-glow');
     subtitles.hidden=true;subtitles.textContent='';
-    source=null;overlay.hidden=true;controls.hidden=true;
+    source=null;overlay.hidden=true;proposals.hidden=true;proposals.replaceChildren();controls.hidden=true;
     document.body.classList.remove('guiding');
     restore();
   }

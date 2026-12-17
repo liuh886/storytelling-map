@@ -15,3 +15,17 @@
 - 复现语音：在工作树根目录用本项目许可的 Kokoro 模型输入，设置 `PYTHONPATH=/path/to/voice/lib`。S07 / S10 参见 `s10-guided.provenance.json` 与 `scripts/build-guided-s07.py`。S14 用 `KOKORO_DIR=/path/to/voice python scripts/build-guided-s14.py`。S19 用 `python scripts/build-guided-s19.py /path/to/voice`。再分别运行 `python scripts/guided-illustration.py s14`、`python scripts/guided-illustration.py s19`。两段配音录本、史料与权限分别见 `s14-cues.md` 和 `s19-sources.md`；近景来源见 `ILLUSTRATIONS.md`。配音均为合成评审音，模型不打包。
 - 构建后跑 `node --test chongzhen/tests/*.test.cjs`、`python scripts/check-guided-sound.py dist/chongzhen/assets/guided`。史实窗口、字幕布局、回拖与文件离线应单独在浏览器里验。
 - 第十八幕的 `s18-spoken.draft.tsv` 是下一轮文字稿，尚未合成或接入网站。它停在两种南迁建议都没执行，不提前显示北京易手。
+
+## 六幕候选（2.1.0-guided.3）
+从同一个正篇打开，第 1 幕可直接按「听本幕讲述」，不必先去中后段。第 19 幕（S18）音轨与第 20 幕（S19）顺接但不会自动跳。S01 和 S18 用同一个时间轴与地图，播放不更改旅程或存档；其余 14 幕保留正篇但不计为新版讲述。
+
+| 正篇序号 | 剧本 ID | 长度 | 字幕 | 地图判断 |
+| --- | --- | ---: | ---: | --- |
+| 1 | S01 | 309.230 秒 | 73 | 锦州门不开；北京换皇帝，锦州、宁远和沈阳归属未换 |
+| 19 | S18 | 309.354 秒 | 71 | 第一案皇帝去，第二案太子去，均未执行；南京无地图落点 |
+
+史实出处和留白见 [S01 / S18 史料边界](S01_S18_SOURCES.md)。S18 两列是网页提议对照，不是原奏疏；不与同幕的创作折页互相触发。S01 只复用锦州城市坐标，不借用后期史证、人事或阵营；镜头写 1627 农历五月、八月即位和次年改元，绝不预画盛京／清。音轨仍是合成评审音。
+
+- 重建实测声画：`PYTHONPATH=<voice deps> python scripts/build-guided-lesson.py s01 <voice model dir>`；S18 同理。文本与音轨校验、发音和实际句点时码随章节记录。
+- 全六幕仍可在同一个 HTML 离线播放。若附件有大小限制：`python scripts/build-guided-offline.py dist review.html --chapters s01 s18 s19`。这只裁掉离线音轨的内嵌文件，所有 20 幕以及原交互都保留，不引入第二个剧情入口。
+- 尚无真机、真人静音理解或正式人声验收，不作为上线批准。

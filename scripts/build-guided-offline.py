@@ -4,12 +4,18 @@ import argparse,base64,json,mimetypes,re
 p=argparse.ArgumentParser()
 p.add_argument('dist',type=Path)
 p.add_argument('output',type=Path)
+p.add_argument('--chapters',nargs='+',help='Package only these chapter tracks; the complete campaign remains available.')
 a=p.parse_args()
 d=a.dist/'chongzhen'
 html=(d/'index.html').read_text()
 assert 'data-storymap-guided="1"' in html
 manifest=json.loads((a.dist/'release.json').read_text())
 needed=[name.removeprefix('chongzhen/') for name in manifest['sha256'] if name.startswith('chongzhen/assets/')]
+if a.chapters:
+    selected=set(a.chapters)
+    known={Path(name).stem for name in needed if re.fullmatch(r'assets/guided/s\d+\.json',name)}
+    if not selected<=known: p.error('unknown guided chapter: '+', '.join(sorted(selected-known)))
+    needed=[name for name in needed if not re.fullmatch(r'assets/guided/s\d+\.(?:json|mp3)',name) or Path(name).stem in selected]
 needed.append('atlas-campaign.css')
 assets={name:[mimetypes.guess_type(name)[0] or 'application/octet-stream',base64.b64encode((d/name).read_bytes()).decode()] for name in needed}
 mods={f.name:f.read_text() for f in d.glob('atlas-*.js')}
@@ -31,6 +37,7 @@ for(const [name,[mime,base64]] of Object.entries(binary)){
  urls[name]=URL.createObjectURL(new Blob([a],{type:mime}));
 }
 window.storymapOfflineAsset=(name)=>urls[name]??name;
+window.storymapOfflineHas=(name)=>Object.hasOwn(urls,name);
 function moduleURL(name){
  if(cache[name])return cache[name];
  if(!Object.hasOwn(modules,name))return './'+name;

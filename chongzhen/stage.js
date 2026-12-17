@@ -638,7 +638,7 @@
     node.hidden=true;
     $('markers').append(node);
     const regional=['place','hub'].includes(type)&&((film&&params.get('film')==='s07')||
-      (document.body.classList.contains('guiding')&&['s07','s10','s14','s19'].includes(scenes[index].id)));
+      (document.body.classList.contains('guiding')&&['s01','s07','s10','s14','s18','s19'].includes(scenes[index].id)));
     const anchor=regional?svg('circle',{class:'film-region-anchor',r:'4.5'}):null;
     const guide=type==='person'||regional?svg('line',{class:'marker-guide',stroke:node.style.getPropertyValue('--side')||'#c3b08c'}):null;
     if(guide)$('markerGuides').append(guide);
