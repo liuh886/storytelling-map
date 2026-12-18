@@ -6,6 +6,11 @@
 <meta name="color-scheme" content="light">
 <link rel="icon" href="data:,">
 <title>中国沿海城市地图</title>
+<link rel="preconnect" href="https://external.xx.fbcdn.net" crossorigin>
+<link rel="preload" href="../shared/hatch-maps.js" as="script">
+<link rel="preload" href="../shared/map_helpers.js" as="script">
+<link rel="preload" href="../shared/hatch-maps.css" as="style">
+<link rel="preload" href="coast.geojson" as="fetch" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;900&family=Noto+Sans+SC:wght@400;700&display=swap" rel="stylesheet">
@@ -15,6 +20,9 @@
 button,input{min-height:36px;font:inherit}
 button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .mapload{padding:24px;color:var(--mut);line-height:1.8}
+.mapload .spin{display:inline-block;width:14px;height:14px;border:2px solid var(--line);border-top-color:var(--accent);border-radius:50%;vertical-align:-2px;margin-right:8px;animation:spin 0.9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.mapload .spin{animation:none}}
 .wrap{max-width:1440px;margin:0 auto;padding:14px 16px 32px}
 .topbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:2px 2px 14px}
 .topbar .scope{color:var(--mut);font-size:13px;margin-right:auto;letter-spacing:.02em}
@@ -33,7 +41,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .sw{width:14px;height:10px;border-radius:3px;border:1px solid rgba(21,36,47,.25);flex:none}
 .flowkey{color:var(--mut);margin-top:7px;line-height:1.55}
 /* 城市标记只保留不可见点击热区，不再用色块遮盖图层着色；选中城市靠描边层标示 */
-.hit{width:22px;height:22px;background:transparent;cursor:pointer;transform:translateY(50%)}
+.hit{width:16px;height:16px;background:transparent;cursor:pointer;transform:translateY(50%)}
 .metricbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 2px 12px}
 .metricbar[hidden]{display:none}
 .metriclab{color:var(--mut);font-size:13px;font-weight:700}
@@ -150,7 +158,7 @@ h4.sec{color:var(--ink);margin:20px 0 9px;font-size:16px}
  <div class="layout">
   <div>
    <div class="mapbox">
-    <div id="map" aria-label="中国沿海城市地图"><p class="mapload">地图加载中…</p></div>
+    <div id="map" aria-label="中国沿海城市地图"><p class="mapload"><span class="spin" aria-hidden="true"></span><span id="loadmsg">地图加载中…</span><br>城市名录与属性面板已可用，可先点选城市。</p></div>
     <div class="legend" id="legend"></div>
    </div>
    <div class="citylist">
@@ -808,7 +816,7 @@ function rankCard(cls,tag,items,ctxTitle,ctx,ctxRep){
  return h;
 }
 function renderPanel(){
- var c=CITIES[state.sel],perCap=(c[6]*1e8/(c[4]*1e4)/1e4).toFixed(1),dens=Math.round(c[6]/c[5]*100)/100;
+ var c=CITIES[state.sel],approx=["秦皇岛","沧州","北海","钦州"].indexOf(c[0])>-1,perCap=(c[6]*1e8/(c[4]*1e4)/1e4).toFixed(1),dens=Math.round(c[6]/c[5]*100)/100;
  var tabs=[["overview","属性"],["pop","人口"],["figures","有名人物"],["miles","里程碑"]];
  var prev=CITIES[state.sel-1],next=CITIES[state.sel+1];
  var h='<div class="phead"><div class="prov">'+esc(c[1])+' · 沿海城市</div><h2>'+esc(c[0])+'</h2><span class="tier">'+tier(c[6])+'</span> <span class="tier">'+esc(c[9])+'</span>'
@@ -820,7 +828,7 @@ function renderPanel(){
   h+='<div class="stats">'
    +'<div class="stat"><div class="k">常住人口</div><div class="v">'+fmt(c[4])+'<small> 万</small></div></div>'
    +'<div class="stat"><div class="k">陆域面积</div><div class="v">'+fmt(c[5])+'<small> km²</small></div></div>'
-   +'<div class="stat"><div class="k">GDP（2025）</div><div class="v">'+fmt(c[6])+'<small> 亿元</small></div></div>'
+   +'<div class="stat"><div class="k">GDP（2025）'+(approx?' · 约数':'')+'</div><div class="v">'+(approx?'约 ':'')+fmt(c[6])+'<small> 亿元</small></div></div>'
    +'<div class="stat"><div class="k">GDP增速</div><div class="v">'+c[7].toFixed(1)+'<small> %</small></div></div>'
    +'<div class="stat"><div class="k">人均GDP</div><div class="v">'+perCap+'<small> 万元</small></div></div>'
    +'<div class="stat"><div class="k">地均GDP</div><div class="v">'+dens+'<small> 亿元/km²</small></div></div></div>';
@@ -928,7 +936,7 @@ function mount(){
  state.map=MapHelpers.mountMap(el,{
   places:places,baseStyle:"grayscale",center:{lat:29.5,lng:117.5},zoom:4.3,
   overlays:state.overlays,
-  marker:function(p){return '<div class="hit" title="'+esc(p.label)+'"></div>'},
+  marker:function(p,i){return '<div class="hit" data-city="'+i+'" title="'+esc(p.label)+'"></div>'},
   tooltip:function(f){
    var idx=f&&f.properties?f.properties.idx:undefined,c=CITIES[idx];
    hoverIdx=c?idx:null;
@@ -1016,6 +1024,20 @@ document.querySelectorAll("[data-layer]").forEach(function(b){
 var mapEl=document.getElementById("map"),downPos=null;
 mapEl.addEventListener("mousemove",function(){hoverIdx=null}); // 悬停在城市区域上时 tooltip 渲染会重新填回
 mapEl.addEventListener("mousedown",function(e){downPos=[e.clientX,e.clientY]});
+// 密集区（如珠三角）多个城市热区重叠时，按点击点距各热区中心的距离选最近的城市，
+// 避免点深圳落到惠州。捕获阶段拦截，优先于地图库按最上层标记选城。
+mapEl.addEventListener("click",function(e){
+ if(!e.target.closest||!e.target.closest(".hit"))return;
+ var best=null,bestD=Infinity;
+ mapEl.querySelectorAll(".hit").forEach(function(h){
+  var r=h.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),d=dx*dx+dy*dy;
+  if(d<bestD){bestD=d;best=h}
+ });
+ if(best&&best.dataset.city!==undefined){
+  e.stopPropagation();e.preventDefault();
+  selectCity(+best.dataset.city,false);
+ }
+},true);
 mapEl.addEventListener("click",function(e){
  if(!downPos)return;
  var dx=e.clientX-downPos[0],dy=e.clientY-downPos[1];downPos=null;
@@ -1053,12 +1075,13 @@ function loadCss(href){
   document.head.appendChild(el);
  });
 }
+function loadMsg(t){var el=document.getElementById("loadmsg");if(el)el.textContent=t}
 var geoP=fetch("coast.geojson").then(function(r){
  if(!r.ok)throw new Error("geojson "+r.status);
  return r.json();
 }).catch(function(){return null});
 var libP=Promise.all([loadScript("../shared/hatch-maps.js"),loadScript("../shared/map_helpers.js"),loadCss("../shared/hatch-maps.css")])
- .then(function(r){return r[0]&&r[1]&&window.MapHelpers});
+ .then(function(r){loadMsg("地图组件已就绪，正在绘制城市边界…");return r[0]&&r[1]&&window.MapHelpers});
 Promise.all([geoP,libP]).then(function(res){
  var g=res[0];
  if(g){
