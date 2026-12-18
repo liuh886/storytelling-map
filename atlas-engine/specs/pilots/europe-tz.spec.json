@@ -1,0 +1,288 @@
+{
+  "specVersion": "0.1",
+  "id": "europe-tz",
+  "title": "欧洲 TZ 机会图 · 浅滩海陆过渡带",
+  "subtitle": "从丹麦北海到欧洲浅海：0–5 m 极浅水带、TZ 项目区块与扩展候选区（示意）",
+  "description": "Map Atlas 图层叠加示范：ETOPO1 水深栅格 + 由水深派生的 0–5 m 极浅水带 + 丹麦 TZ 项目与欧洲扩展候选多边形 + 分类图例与标注，全部声明式组合、可独立开关并导出报告 PNG。",
+  "tags": [
+    "europe",
+    "tz",
+    "bathymetry",
+    "raster",
+    "shallow-water",
+    "public-data"
+  ],
+  "theme": {
+    "preset": "silk",
+    "overrides": {
+      "bg": "#edf3f4",
+      "surface": "#fffdf8",
+      "surfaceAlt": "#eaf1f2",
+      "ink": "#1f303a",
+      "muted": "#586770",
+      "line": "#cdd8db",
+      "accent": "#1f6f8a",
+      "accentText": "#175a72",
+      "sea": "#dcebf1",
+      "land": "#f2ede1",
+      "landuse": "#e7ece2",
+      "street": "#d0c9b8",
+      "boundary": "#8b9ea6",
+      "noData": "#d9d6c8"
+    }
+  },
+  "view": {
+    "center": [
+      10.5,
+      51.5
+    ],
+    "zoom": 4.2,
+    "minZoom": 3.6,
+    "maxZoom": 12,
+    "bounds": [
+      -20,
+      36,
+      42,
+      66
+    ]
+  },
+  "layers": [
+    {
+      "id": "bathymetry",
+      "recipe": "raster",
+      "title": "欧洲周边水深",
+      "description": "NOAA ETOPO1 1′ 网格本地渲染的海洋水深栅格（平方根深度色阶），陆地透明。",
+      "data": {
+        "dataset": "europe-bathymetry"
+      },
+      "params": {
+        "opacity": 0.95
+      },
+      "legend": {
+        "title": "水深 (m)",
+        "items": [
+          {
+            "label": "浅于 10 m",
+            "color": "#c7e8ee",
+            "shape": "square"
+          },
+          {
+            "label": "10 – 50 m",
+            "color": "#8fd0e2",
+            "shape": "square"
+          },
+          {
+            "label": "50 – 200 m",
+            "color": "#55a8cc",
+            "shape": "square"
+          },
+          {
+            "label": "200 – 1000 m",
+            "color": "#2f78ae",
+            "shape": "square"
+          },
+          {
+            "label": "深于 1000 m",
+            "color": "#174377",
+            "shape": "square"
+          }
+        ]
+      },
+      "toggleable": true
+    },
+    {
+      "id": "countries",
+      "recipe": "polygons",
+      "title": "欧洲陆地",
+      "toggleable": false,
+      "data": {
+        "dataset": "europe-countries-50m"
+      },
+      "params": {
+        "fillColor": "#f2ede1",
+        "fillOpacity": 0.97,
+        "strokeColor": "#83959e",
+        "strokeWidth": 0.6,
+        "strokeOpacity": 0.55
+      },
+      "legend": {
+        "visible": false
+      }
+    },
+    {
+      "id": "graticule",
+      "recipe": "lines",
+      "title": "经纬网",
+      "toggleable": false,
+      "data": {
+        "dataset": "europe-graticule-2deg"
+      },
+      "params": {
+        "color": "#4e6c7c",
+        "width": 0.5,
+        "opacity": 0.16,
+        "dash": [
+          2,
+          3
+        ]
+      },
+      "legend": {
+        "visible": false
+      }
+    },
+    {
+      "id": "shallow",
+      "recipe": "polygons",
+      "title": "0–5 m 极浅滩涂带",
+      "toggleable": true,
+      "data": {
+        "dataset": "europe-shallow-0-5m"
+      },
+      "params": {
+        "fillColor": "#3a9d74",
+        "fillOpacity": 0.24,
+        "strokeColor": "#1f7a57",
+        "strokeWidth": 0.65,
+        "strokeOpacity": 0.9
+      },
+      "legend": {
+        "title": "极浅水带",
+        "items": [
+          {
+            "label": "0–5 m 极浅滩涂带（大船禁区）",
+            "color": "#2f8f6a",
+            "shape": "square"
+          }
+        ]
+      },
+      "tooltip": [
+        {
+          "field": "zone",
+          "label": "类型"
+        },
+        {
+          "field": "depthClass",
+          "label": "水深"
+        }
+      ]
+    },
+    {
+      "id": "tz-projects",
+      "recipe": "polygons",
+      "title": "TZ 项目区块",
+      "toggleable": true,
+      "data": {
+        "dataset": "europe-tz-projects"
+      },
+      "params": {
+        "categoryField": "category",
+        "categories": {
+          "completed": {
+            "label": "已完成（丹麦）",
+            "color": "#2f8a5c",
+            "fillOpacity": 0.55,
+            "strokeColor": "#1f6a44",
+            "strokeWidth": 1.5
+          },
+          "planned": {
+            "label": "规划 / 待采集（丹麦）",
+            "color": "#e59a3a",
+            "fillOpacity": 0.46,
+            "strokeColor": "#c46a1c",
+            "strokeWidth": 1.5,
+            "strokeDash": [
+              4,
+              2.5
+            ]
+          },
+          "candidate": {
+            "label": "欧洲扩展候选区（示意）",
+            "color": "#5b9bb5",
+            "fillOpacity": 0.14,
+            "strokeColor": "#367b98",
+            "strokeWidth": 1.2,
+            "strokeDash": [
+              3,
+              3
+            ]
+          }
+        }
+      },
+      "legend": {
+        "title": "TZ 项目与扩展候选区"
+      },
+      "tooltip": [
+        {
+          "field": "name",
+          "label": "项目 / 区块"
+        },
+        {
+          "field": "country",
+          "label": "国家"
+        },
+        {
+          "field": "status_label",
+          "label": "进展"
+        }
+      ]
+    },
+    {
+      "id": "labels",
+      "recipe": "labels",
+      "title": "引线标注",
+      "toggleable": false,
+      "data": {
+        "dataset": "europe-tz-labels"
+      },
+      "params": {
+        "textField": "text",
+        "subField": "sub",
+        "toneField": "tone",
+        "sizeField": "size",
+        "leaderField": "leader",
+        "labelLonField": "label_lon",
+        "labelLatField": "label_lat"
+      },
+      "legend": {
+        "visible": false
+      }
+    }
+  ],
+  "legend": {
+    "position": "bottom-left",
+    "title": "图例"
+  },
+  "annotations": {
+    "source": "NOAA ETOPO1 水深（公共领域）· Natural Earth 1:50m · 丹麦 TZ 项目与欧洲候选区为公开资料整理示意",
+    "asOf": "数据整理 2026-12 · 方法示范",
+    "notes": [
+      "0–5 m 浅水带由 2′ 网格聚合，仅供区域概览；项目多边形为示意范围，非许可边界。"
+    ],
+    "disclaimer": "示意图 · 非官方许可边界"
+  },
+  "outputs": {
+    "web": {
+      "enabled": true
+    },
+    "png": {
+      "enabled": true,
+      "width": 1920,
+      "height": 1080,
+      "filename": "europe-tz.png"
+    }
+  },
+  "qa": {
+    "screenshotViewports": [
+      {
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "width": 390,
+        "height": 844
+      }
+    ],
+    "requireNoExternalRequests": true,
+    "requireDataFields": true
+  }
+}

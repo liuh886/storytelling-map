@@ -56,10 +56,11 @@
 
 - `id`（kebab-case 唯一键）
 - `title` / `description`
-- `format`: `geojson` | `topojson` | `pmtiles` | `csv`
+- `format`: `geojson` | `pmtiles` | `raster`（`topojson` / `csv` 预留）
 - `path`: 相对仓库根目录的本地路径（如 `atlas-data/datasets/...`）
 - `crs`: 坐标系（GeoJSON 为 `EPSG:4326`；PMTiles 为 `EPSG:3857`）
-- `geometryTypes`: 实际几何类型列表
+- `geometryTypes`: 实际几何类型列表（`raster` 为 `[]`）
+- `bounds`: 仅 `raster`，`[west, south, east, north]`（EPSG:4326，west<east、south<north）；可选 `valueRange`、`unit`
 - `fields`: 供校验器检查字段是否存在；至少列出 spec 会用到的列
 - `source`: `title`、`publisher`、`url`、`accessedAt`（可选 `publishedAt`）
 - `license`: `name`、`url`、`attribution`、`redistributable`（可选 `notes`）
@@ -69,7 +70,29 @@
 - `caveats`（可选）：精度、估算值、口径说明
 - `tags`（可选）
 
-`atlas validate` 会检查登记表 schema、引用数据存在性、大小与 sha256、GeoJSON 结构、几何类型与配方兼容性、以及 spec 引用字段在真实属性中的存在性。
+`atlas validate` 会检查登记表 schema、引用数据存在性、大小与 sha256、GeoJSON 结构 / 栅格 bounds、几何类型与配方兼容性（含 `dataFormats`）、以及 spec 引用字段在真实属性中的存在性。
+
+## 欧洲图集图层（2026-12-19）
+
+`atlas-data/scripts/prepare_europe_atlas.py` 从公开来源准备可复用图层，缓存放在 gitignored 的 `atlas-data/.cache/europe-atlas/`，派生产物写入 `atlas-data/datasets/europe/` 并由 `registry` 阶段刷新 `registry.json` 的 sha256 / size：
+
+```bash
+python atlas-data/scripts/prepare_europe_atlas.py all      # basemap + bathymetry + heatflow + vectors + registry
+python atlas-data/scripts/prepare_europe_atlas.py vectors registry
+```
+
+| 数据集 | 格式 / 几何 | 说明 |
+| --- | --- | --- |
+| `europe-countries-50m` | GeoJSON Polygon/MultiPolygon | Natural Earth 1:50m，裁到欧洲范围并简化，含中英文名 |
+| `europe-graticule-2deg` | GeoJSON LineString | 2° 经纬网线（可复用 `lines` 图层） |
+| `europe-bathymetry` | raster WebP（`bounds: -14,33,42,65`） | NOAA ETOPO1 1′ 水深，平方根深度色阶，陆地透明（约 300 KB） |
+| `europe-shallow-0-5m` | GeoJSON Polygon/MultiPolygon | 由 ETOPO1 水深 0–5 m 像元 2′ 聚合提取的极浅水带 |
+| `europe-heatflow` | raster WebP（`bounds: -14,34,42,65`） | IHFC R2024 样点本地 32 邻域 IDW + 高斯平滑，陆地显示、海洋透明（示意，非官方图，约 140 KB） |
+| `europe-geothermal-basins` / `-sites` / `-labels` | GeoJSON 面/点/点 | 地热盆地、项目点位与引线标注（示意几何，公开资料整理） |
+| `europe-tz-projects` / `europe-tz-labels` | GeoJSON 面/点 | 丹麦 TZ 项目示意多边形 + 欧洲扩展候选区与标注 |
+| `cee-basins` / `cee-pipelines` / `cee-points` / `cee-labels` | GeoJSON 面/线/点/点 | 中东欧与乌克兰盆地、管廊、油气田/储气库/3D 区块与标注 |
+
+注意：盆地、项目多边形、管线与点位是用于示范「图层可叠加」方法的**简化示意几何**，不是官方许可边界、资产坐标或投资依据；栅格表面也不是官方 IHFC 热流图。所有 `source` / `license` / `caveats` 随登记表一起保存。之后新增区域时，可复用同一套 `raster` / `polygons` / `lines` / `symbols` / `labels` 配方，只需新增数据准备步骤与 `map.spec.json`。
 
 ## 新增数据流程
 

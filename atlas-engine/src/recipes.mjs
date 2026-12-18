@@ -38,7 +38,11 @@ export function loadRecipes({ recipesRoot = RECIPES_ROOT } = {}) {
     if (typeof recipe.id !== 'string' || !/^[a-z0-9][a-z0-9-]{0,62}$/.test(recipe.id)) problems.push('invalid id');
     if (typeof recipe.version !== 'string') problems.push('missing version');
     if (recipe.status !== 'available') problems.push(`status must be "available" (got ${recipe.status})`);
-    if (!Array.isArray(recipe.geometryTypes) || recipe.geometryTypes.length === 0) problems.push('missing geometryTypes');
+    const dataFormats = Array.isArray(recipe.dataFormats) && recipe.dataFormats.length > 0 ? recipe.dataFormats : ['geojson'];
+    const rasterOnly = dataFormats.length === 1 && dataFormats[0] === 'raster';
+    if ((!Array.isArray(recipe.geometryTypes) || recipe.geometryTypes.length === 0) && !rasterOnly) {
+      problems.push('missing geometryTypes');
+    }
     if (!recipe.paramsSchema || typeof recipe.paramsSchema !== 'object') problems.push('missing paramsSchema');
     if (problems.length) {
       errors.push({

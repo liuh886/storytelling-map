@@ -9,6 +9,10 @@ import { DATA_ROOT, REPO_ROOT } from '../paths.mjs';
 import { resolveTheme, themeCssVariables } from './themes.mjs';
 import { prepareChoropleth } from './recipes/choropleth.mjs';
 import { prepareBubbleCluster } from './recipes/bubble-cluster.mjs';
+import { preparePolygons } from './recipes/polygons.mjs';
+import { prepareLines } from './recipes/lines.mjs';
+import { prepareSymbols } from './recipes/symbols.mjs';
+import { prepareLabels } from './recipes/labels.mjs';
 
 const ENGINE_DIR = path.dirname(fileURLToPath(import.meta.url));
 const BROWSER_ENTRY = path.resolve(ENGINE_DIR, 'browser/main.js');
@@ -139,12 +143,70 @@ export async function buildSpec(specPath, opts = {}) {
     if (entry) sourceEntries.set(entry.id, entry);
   }
 
+  function resolveLegend(planLegend, layer, allowManual = true) {
+    const plan = planLegend || { title: layer.legend?.title || layer.title || layer.id, items: [] };
+    if (layer.legend?.visible === false) {
+      return { title: '', items: [], missing: 0 };
+    }
+    const manualItems = Array.isArray(layer.legend?.items) && layer.legend.items.length > 0 ? layer.legend.items : null;
+    return {
+      ...plan,
+      title: layer.legend?.title || plan.title || layer.title || layer.id,
+      items: allowManual && manualItems ? manualItems : plan.items || [],
+    };
+  }
+
   for (const layer of spec.layers) {
     const entry = registry.get(layer.data.dataset);
     if (!entry) throw new Error(`dataset "${layer.data.dataset}" not found`);
     sourceEntries.set(entry.id, entry);
+    const params = layer.params || {};
+    const common = {
+      id: layer.id,
+      recipe: layer.recipe,
+      title: layer.title || layer.id,
+      description: layer.description || '',
+      visible: layer.visible !== false,
+      toggleable: layer.toggleable === true,
+      tooltip: layer.tooltip || [],
+      legend: layer.legend || {},
+    };
+
+    if (layer.recipe === 'raster') {
+      if (entry.format !== 'raster') {
+        throw new Error(`raster layer "${layer.id}" requires a raster dataset (got ${entry.format})`);
+      }
+      const sourcePath = resolveDatasetPath(entry, root);
+      const ext = path.extname(sourcePath).toLowerCase() || '.png';
+      const imageName = `${layer.id}${ext}`;
+      fs.copyFileSync(sourcePath, path.join(webDir, 'data', imageName));
+      layersPayload.push({
+        ...common,
+        data: null,
+        layerLegend: resolveLegend(
+          { title: layer.legend?.title || layer.title || layer.id, items: [] },
+          layer
+        ),
+        render: {
+          image: `./data/${imageName}`,
+          bounds: entry.bounds,
+          opacity: params.opacity ?? 0.9,
+          minZoom: params.minZoom,
+          maxZoom: params.maxZoom,
+          resampling: params.resampling || 'linear',
+        },
+        stats: {
+          format: 'raster',
+          bounds: entry.bounds,
+          valueRange: entry.valueRange || null,
+          unit: entry.unit || null,
+        },
+      });
+      continue;
+    }
+
     if (entry.format !== 'geojson') {
-      throw new Error(`layer "${layer.id}" currently supports geojson datasets only (got ${entry.format})`);
+      throw new Error(`layer "${layer.id}" (${layer.recipe}) supports geojson datasets only (got ${entry.format})`);
     }
     const dataset = readJsonFile(resolveDatasetPath(entry, root));
     if (layer.data.filter && typeof layer.data.filter === 'object') {
@@ -156,19 +218,14 @@ export async function buildSpec(specPath, opts = {}) {
         })
       );
     }
-    const params = layer.params || {};
+    const layerTitle = layer.legend?.title || layer.title || layer.id;
+
     if (layer.recipe === 'choropleth') {
-      const plan = prepareChoropleth({ dataset, params, theme, layerTitle: layer.legend?.title || layer.title });
+      const plan = prepareChoropleth({ dataset, params, theme, layerTitle });
       layersPayload.push({
-        id: layer.id,
-        recipe: layer.recipe,
-        title: layer.title || layer.id,
-        description: layer.description || '',
-        visible: layer.visible !== false,
-        tooltip: layer.tooltip || [],
-        legend: layer.legend || {},
+        ...common,
         data: plan.features,
-        layerLegend: plan.legend,
+        layerLegend: resolveLegend(plan.legend, layer, false),
         render: {
           opacity: plan.opacity,
           strokeColor: plan.strokeColor,
@@ -177,22 +234,52 @@ export async function buildSpec(specPath, opts = {}) {
         stats: plan.stats,
       });
     } else if (layer.recipe === 'bubble-cluster') {
-      const plan = prepareBubbleCluster({ dataset, params, theme, layerTitle: layer.legend?.title || layer.title });
+      const plan = prepareBubbleCluster({ dataset, params, theme, layerTitle });
       layersPayload.push({
-        id: layer.id,
-        recipe: layer.recipe,
-        title: layer.title || layer.id,
-        description: layer.description || '',
-        visible: layer.visible !== false,
-        tooltip: layer.tooltip || [],
-        legend: layer.legend || {},
+        ...common,
         data: { points: plan.points },
-        layerLegend: plan.legend,
+        layerLegend: resolveLegend(plan.legend, layer, false),
         render: {
           color: plan.color,
           opacity: plan.opacity,
           cluster: plan.cluster,
         },
+        stats: plan.stats,
+      });
+    } else if (layer.recipe === 'polygons') {
+      const plan = preparePolygons({ dataset, params, theme, layerTitle });
+      layersPayload.push({
+        ...common,
+        data: plan.features,
+        layerLegend: resolveLegend(plan.legend, layer),
+        render: plan.render,
+        stats: plan.stats,
+      });
+    } else if (layer.recipe === 'lines') {
+      const plan = prepareLines({ dataset, params, theme, layerTitle });
+      layersPayload.push({
+        ...common,
+        data: plan.features,
+        layerLegend: resolveLegend(plan.legend, layer),
+        render: plan.render,
+        stats: plan.stats,
+      });
+    } else if (layer.recipe === 'symbols') {
+      const plan = prepareSymbols({ dataset, params, theme, layerTitle });
+      layersPayload.push({
+        ...common,
+        data: plan.features,
+        layerLegend: resolveLegend(plan.legend, layer),
+        render: plan.render,
+        stats: plan.stats,
+      });
+    } else if (layer.recipe === 'labels') {
+      const plan = prepareLabels({ dataset, params });
+      layersPayload.push({
+        ...common,
+        data: { labels: plan.labels },
+        layerLegend: resolveLegend(plan.legend, layer),
+        render: plan.render,
         stats: plan.stats,
       });
     } else {

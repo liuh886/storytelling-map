@@ -1,0 +1,64 @@
+{
+  "id": "labels",
+  "version": "0.1",
+  "status": "available",
+  "title": "标签与引线标注 Labels & callouts",
+  "description": "Render point records as text labels or boxed callouts with leader lines. Anchor is the feature geometry; optional labelLonField/labelLatField place the box elsewhere; leaderField toggles the leader line. Plain region/sea labels and boxed callouts share one declarative layer.",
+  "geometryTypes": [
+    "Point",
+    "MultiPoint"
+  ],
+  "dataFormats": [
+    "geojson"
+  ],
+  "paramsSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "textField"
+    ],
+    "properties": {
+      "textField": {
+        "type": "string",
+        "minLength": 1
+      },
+      "subField": {
+        "type": "string",
+        "minLength": 1
+      },
+      "toneField": {
+        "type": "string",
+        "minLength": 1
+      },
+      "sizeField": {
+        "type": "string",
+        "minLength": 1
+      },
+      "leaderField": {
+        "type": "string",
+        "minLength": 1
+      },
+      "labelLonField": {
+        "type": "string",
+        "minLength": 1
+      },
+      "labelLatField": {
+        "type": "string",
+        "minLength": 1
+      },
+      "defaultTone": {
+        "type": "string",
+        "minLength": 1
+      },
+      "defaultSize": {
+        "type": "string",
+        "enum": [
+          "xs",
+          "sm",
+          "md",
+          "lg"
+        ]
+      }
+    }
+  }
+}

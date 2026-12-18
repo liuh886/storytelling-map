@@ -75,3 +75,18 @@ node atlas-engine/bin/atlas.mjs init ./tmp --template does-not-exist
 same `[CODE]` diagnostics with exit 1 (QA failures print `PASS`/`FAIL` lines and
 write `*-qa-report.json`). Export without enabled png/office output fails with a
 clear message. Export/QA require local Chrome (`channel: 'chrome'`).
+
+
+## Composable layer / raster codes (v0.1 extension)
+
+| Code | Cause | Fix |
+| --- | --- | --- |
+| `LAYER_DATASET_FORMAT` | Recipe `dataFormats` does not include the dataset format (e.g. `polygons` given a `raster` dataset, or `raster` given GeoJSON) | Use matching pair: `raster` recipe ↔ `format: "raster"` dataset; vector recipes ↔ `geojson` |
+| `DATASET_RASTER_BOUNDS_INVALID` | Raster registry entry missing valid `bounds: [west, south, east, north]` | Add finite bounds with west<east and south<north |
+| `RECIPE_PARAMS_INVALID` (labels) | `labels` only supplied one of `labelLonField` / `labelLatField` | Provide both or neither |
+| `DATASET_FIELD_MISSING` (layers) | `categoryField` or labels `textField`/`subField`/`toneField`/`sizeField`/`leaderField` not found in the GeoJSON | Fix field name or data properties |
+
+QA tips for stacked maps: keep legend item count = build plan, use
+`"legend": { "visible": false }` for basemap/graticule/labels, keep legend
+content under the `max-height: 46vh` budget, and use `legend.position:
+"bottom-right"` when the map's data occupies the bottom-left corner.

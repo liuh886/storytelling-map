@@ -1,0 +1,39 @@
+{
+  "id": "raster",
+  "version": "0.1",
+  "status": "available",
+  "title": "地理配准栅格 Raster overlay",
+  "description": "Overlay a local georeferenced PNG raster dataset (heat-flow surface, bathymetry, shallow-zone mask) on a lon/lat bounding box. Offline only: no remote tile services. Pairs with polygons, lines, symbols and labels in the same spec.",
+  "geometryTypes": [],
+  "dataFormats": [
+    "raster"
+  ],
+  "paramsSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "opacity": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1
+      },
+      "resampling": {
+        "type": "string",
+        "enum": [
+          "linear",
+          "nearest"
+        ]
+      },
+      "minZoom": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 22
+      },
+      "maxZoom": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 22
+      }
+    }
+  }
+}

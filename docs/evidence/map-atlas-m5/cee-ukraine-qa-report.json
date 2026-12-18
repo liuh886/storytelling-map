@@ -1,0 +1,163 @@
+{
+  "ok": true,
+  "specId": "cee-ukraine-energy",
+  "viewports": [
+    {
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "checks": [
+    {
+      "name": "build completed",
+      "pass": true,
+      "detail": "D:\\Documents\\GitHub\\storytelling-map\\atlas-output\\cee-ukraine-energy\\web"
+    },
+    {
+      "name": "index.html exists",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "data/map.json exists",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "1440x900: HTTP 200",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "1440x900: map ready",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "1440x900: title matches spec",
+      "pass": true,
+      "detail": "中东欧与乌克兰油气勘探机会图 vs 中东欧与乌克兰油气勘探机会图"
+    },
+    {
+      "name": "1440x900: source annotation visible",
+      "pass": true,
+      "detail": "来源：Natural Earth 1:50m（公共领域）· 盆地、油气田、储气库、3D 区块与主干管廊为 Map Atlas 整理示意几何"
+    },
+    {
+      "name": "1440x900: legend rendered",
+      "pass": true,
+      "detail": "10 DOM items / 10 planned"
+    },
+    {
+      "name": "1440x900: no page errors",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "1440x900: no console errors",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "1440x900: no external requests",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "1440x900: no horizontal overflow",
+      "pass": true,
+      "detail": "overflow=0"
+    },
+    {
+      "name": "1440x900: links and anchors valid",
+      "pass": true,
+      "detail": "2 anchor(s)"
+    },
+    {
+      "name": "1440x900: info panels fit without clipping",
+      "pass": true,
+      "detail": "[\"atlas-legend:377/377@488-868\",\"atlas-source-card:157/157@710-868\"]"
+    },
+    {
+      "name": "1440x900: screenshot saved",
+      "pass": true,
+      "detail": "{\"path\":\"D:\\\\Documents\\\\GitHub\\\\storytelling-map\\\\atlas-output\\\\cee-ukraine-energy\\\\qa\\\\cee-ukraine-energy-1440x900.png\",\"size\":{\"width\":1440,\"height\":900}}"
+    },
+    {
+      "name": "1440x900: state",
+      "pass": true,
+      "detail": "{\"specId\":\"cee-ukraine-energy\",\"layers\":[{\"id\":\"countries\",\"recipe\":\"polygons\",\"stats\":{\"features\":83,\"groups\":1,\"missingCategory\":0}},{\"id\":\"graticule\",\"recipe\":\"lines\",\"stats\":{\"features\":74,\"groups\":1}},{\"id\":\"basins\",\"recipe\":\"polygons\",\"stats\":{\"features\":6,\"groups\":6,\"missingCategory\":0}},{\"id\":\"pipelines\",\"recipe\":\"lines\",\"stats\":{\"features\":2,\"groups\":1}},{\"id\":\"points\",\"recipe\":\"symbols\",\"stats\":{\"features\":24,\"groups\":3,\"shapes\":[\"circle\",\"diamond\"]}},{\"id\":\"labels\",\"recipe\":\"labels\",\"stats\":{\"features\":22,\"labels\":22,\"skipped\":0}}],\"externalRequests\":[],\"pageErrors\":[],\"consoleErrors\":[]}"
+    },
+    {
+      "name": "390x844: HTTP 200",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "390x844: map ready",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "390x844: title matches spec",
+      "pass": true,
+      "detail": "中东欧与乌克兰油气勘探机会图 vs 中东欧与乌克兰油气勘探机会图"
+    },
+    {
+      "name": "390x844: source annotation visible",
+      "pass": true,
+      "detail": "来源：Natural Earth 1:50m（公共领域）· 盆地、油气田、储气库、3D 区块与主干管廊为 Map Atlas 整理示意几何"
+    },
+    {
+      "name": "390x844: legend rendered",
+      "pass": true,
+      "detail": "10 DOM items / 10 planned"
+    },
+    {
+      "name": "390x844: no page errors",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "390x844: no console errors",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "390x844: no external requests",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "390x844: no horizontal overflow",
+      "pass": true,
+      "detail": "overflow=0"
+    },
+    {
+      "name": "390x844: links and anchors valid",
+      "pass": true,
+      "detail": "2 anchor(s)"
+    },
+    {
+      "name": "390x844: info panels fit without clipping",
+      "pass": true,
+      "detail": "[\"atlas-legend:281/281@444-728\",\"atlas-source-card:97/97@734-832\"]"
+    },
+    {
+      "name": "390x844: screenshot saved",
+      "pass": true,
+      "detail": "{\"path\":\"D:\\\\Documents\\\\GitHub\\\\storytelling-map\\\\atlas-output\\\\cee-ukraine-energy\\\\qa\\\\cee-ukraine-energy-390x844.png\",\"size\":{\"width\":390,\"height\":844}}"
+    },
+    {
+      "name": "390x844: state",
+      "pass": true,
+      "detail": "{\"specId\":\"cee-ukraine-energy\",\"layers\":[{\"id\":\"countries\",\"recipe\":\"polygons\",\"stats\":{\"features\":83,\"groups\":1,\"missingCategory\":0}},{\"id\":\"graticule\",\"recipe\":\"lines\",\"stats\":{\"features\":74,\"groups\":1}},{\"id\":\"basins\",\"recipe\":\"polygons\",\"stats\":{\"features\":6,\"groups\":6,\"missingCategory\":0}},{\"id\":\"pipelines\",\"recipe\":\"lines\",\"stats\":{\"features\":2,\"groups\":1}},{\"id\":\"points\",\"recipe\":\"symbols\",\"stats\":{\"features\":24,\"groups\":3,\"shapes\":[\"circle\",\"diamond\"]}},{\"id\":\"labels\",\"recipe\":\"labels\",\"stats\":{\"features\":22,\"labels\":22,\"skipped\":0}}],\"externalRequests\":[],\"pageErrors\":[],\"consoleErrors\":[]}"
+    }
+  ],
+  "failed": [],
+  "generatedAt": "2026-12-18T17:29:35.154Z"
+}

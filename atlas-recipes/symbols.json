@@ -1,0 +1,129 @@
+{
+  "id": "symbols",
+  "version": "0.1",
+  "status": "available",
+  "title": "分类符号点 Categorical symbols",
+  "description": "Draw point features as categorical symbols (circle, square, triangle, diamond, ring) with per-category shape, colour, size and stroke, legend items and hover tooltips. Features stay individual (no clustering) for report-map precision.",
+  "geometryTypes": [
+    "Point",
+    "MultiPoint"
+  ],
+  "dataFormats": [
+    "geojson"
+  ],
+  "paramsSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "color": {
+        "type": "string",
+        "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$"
+      },
+      "shape": {
+        "type": "string",
+        "enum": [
+          "circle",
+          "square",
+          "triangle",
+          "diamond",
+          "ring"
+        ]
+      },
+      "sizePx": {
+        "type": "number",
+        "minimum": 2,
+        "maximum": 80
+      },
+      "strokeColor": {
+        "type": "string",
+        "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$"
+      },
+      "strokeWidth": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 10
+      },
+      "opacity": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1
+      },
+      "categoryField": {
+        "type": "string",
+        "minLength": 1
+      },
+      "categories": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "color": {
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$"
+            },
+            "label": {
+              "type": "string"
+            },
+            "fillOpacity": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "strokeColor": {
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$"
+            },
+            "strokeWidth": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 20
+            },
+            "strokeOpacity": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "strokeDash": {
+              "type": "array",
+              "items": {
+                "type": "number",
+                "minimum": 0
+              },
+              "minItems": 2,
+              "maxItems": 4
+            },
+            "shape": {
+              "type": "string",
+              "enum": [
+                "circle",
+                "square",
+                "triangle",
+                "diamond",
+                "ring"
+              ]
+            },
+            "sizePx": {
+              "type": "number",
+              "minimum": 2,
+              "maximum": 80
+            },
+            "size": {
+              "type": "number",
+              "minimum": 2,
+              "maximum": 80
+            },
+            "labelColor": {
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$"
+            }
+          }
+        },
+        "description": "Style groups keyed by categoryField value: color, shape, sizePx, strokeColor, strokeWidth, label"
+      },
+      "legendTitle": {
+        "type": "string"
+      }
+    }
+  }
+}

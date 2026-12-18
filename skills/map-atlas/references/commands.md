@@ -14,7 +14,8 @@ Global options (where supported): `--json`, `--root <repo>`, `--data-root <dir>`
 Creates `<dir>/map.spec.json` and a short README with the commands. Refuses a
 non-empty directory unless `--force`. Templates: `starter`,
 `countries-population-demo`, `oceanhub-opportunity-pilot`,
-`me-market-225-pilot` (aliases also include their spec ids).
+`me-market-225-pilot`, `europe-geothermal`, `europe-tz`,
+`cee-ukraine-energy` (aliases also include their spec ids).
 
 Templates are the same specs used by tests/pilots; the generated project has no
 copied engine code and references datasets by id through `atlas-data/registry.json`.
@@ -26,10 +27,11 @@ and upserts the registry entry, then validates the resulting registry.
 
 Additional options: `--version <v>` (default accessed date), `--accessed-at
 YYYY-MM-DD` (default today), `--crs` (default `EPSG:4326`), `--format
-geojson|pmtiles` (default `geojson`), `--feature-id-field <field>`,
-`--description <text>`, `--redistributable true|false` (default `false`),
-`--force` (replace an existing id). For `pmtiles`, `--geometry-types
-Point,Polygon,...` is required and fields/geometry detection is skipped.
+geojson|pmtiles|raster` (default `geojson`), `--bounds w,s,e,n` (required for
+`raster` PNG/WebP/JPG), `--feature-id-field <field>`, `--description <text>`,
+`--redistributable true|false` (default `false`), `--force` (replace an existing
+id). For `pmtiles`, `--geometry-types Point,Polygon,...` is required and
+fields/geometry detection is skipped.
 
 GeoJSON input must be a non-empty `FeatureCollection` with supported geometry
 types; field names and inferred types are auto-registered. Duplicate ids fail
@@ -55,7 +57,8 @@ Builds `atlas-output/<spec-id>/web/` (or `<out>/<spec-id>/web/`):
 
 - `index.html`, `assets/engine.js`, `assets/engine.css`,
   `assets/maplibre-gl-worker.mjs`, `data/map.json`, optional
-  `data/basemap.pmtiles`.
+  `data/basemap.pmtiles`, and one local image per `raster` layer
+  (`data/<layer-id>.png`).
 - Computes class breaks, bubble radius, legend and stats once in Node for both
   web and PNG.
 

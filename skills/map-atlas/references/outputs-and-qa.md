@@ -66,3 +66,23 @@ python tools/verify_assets.py                      # ALL CHECKS PASSED
 
 Archived M2 evidence: `docs/evidence/map-atlas-m2/` (Pilot A/B exports,
 screenshots, QA reports). M3 reproduction log: `docs/evidence/map-atlas-m3/`.
+
+
+## Composable layer UI & QA (2026-12-19)
+
+- The web engine renders every layer in spec order (MapLibre vector/raster
+  layers; deck.gl bubbles; DOM labels + SVG leader lines) and exposes
+  `window.__atlas.setLayerVisibility(id, bool)` / `getLayerVisibility()`.
+- Legend sections for layers with `toggleable: true` include checkboxes; turning
+  a layer off hides its MapLibre sublayers, raster image, symbols or bubbles and
+  dims its legend list while keeping the checkbox usable.
+- Hover tooltips appear for layers with `tooltip` configured (property names or
+  `{ field, label }` pairs).
+- `legend.position: "bottom-right"` swaps legend/source order via flex
+  `row-reverse` (desktop; mobile stays stacked column).
+- Labels and leaders update on map move/zoom/resize; labels that would be
+  clipped by the viewport edges are hidden automatically (especially mobile).
+- QA still runs the same 27 checks (1440×900 + 390×844): offline, no console
+  errors, legend count = plan, panels fit without scroll clipping, PNG export
+  from the same build. For new stack features, add unit/engine tests covering
+  recipe plans, build payload contents and interactive toggles where practical.

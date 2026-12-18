@@ -71,6 +71,26 @@ function inspectDataset(entry, { root, cache, errors }) {
     }
   }
 
+  if (entry.format === 'raster') {
+    const bounds = entry.bounds;
+    if (
+      !Array.isArray(bounds) ||
+      bounds.length !== 4 ||
+      bounds.some((value) => typeof value !== 'number' || !Number.isFinite(value)) ||
+      bounds[0] >= bounds[2] ||
+      bounds[1] >= bounds[3]
+    ) {
+      errors.push({
+        code: 'DATASET_RASTER_BOUNDS_INVALID',
+        path: `datasets.${entry.id}.bounds`,
+        message: 'raster dataset requires bounds [west, south, east, north] with west<east and south<north',
+      });
+      info.error = true;
+    }
+    info.isRaster = true;
+    return info;
+  }
+
   if (entry.format === 'geojson') {
     let geo;
     try {
@@ -173,8 +193,32 @@ function checkLayerFields(layer, layerIndex, params, datasetInfo, entry, errors)
     }
   }
 
+  if (layer.recipe === 'polygons' || layer.recipe === 'lines' || layer.recipe === 'symbols') {
+    if (typeof params.categoryField === 'string') {
+      requireField(params.categoryField, 'params.categoryField', 'categoryField');
+    }
+  }
+
+  if (layer.recipe === 'labels') {
+    requireField(params.textField, 'params.textField', 'textField');
+    requireField(params.subField, 'params.subField', 'subField');
+    requireField(params.toneField, 'params.toneField', 'toneField');
+    requireField(params.sizeField, 'params.sizeField', 'sizeField');
+    requireField(params.leaderField, 'params.leaderField', 'leaderField');
+    if (Boolean(params.labelLonField) !== Boolean(params.labelLatField)) {
+      errors.push({
+        code: 'RECIPE_PARAMS_INVALID',
+        path: `${base}.params`,
+        message: 'labels needs both labelLonField and labelLatField, or neither',
+      });
+    }
+    requireField(params.labelLonField, 'params.labelLonField', 'labelLonField');
+    requireField(params.labelLatField, 'params.labelLatField', 'labelLatField');
+  }
+
   if (Array.isArray(layer.tooltip)) {
-    layer.tooltip.forEach((field, tooltipIndex) => {
+    layer.tooltip.forEach((item, tooltipIndex) => {
+      const field = typeof item === 'string' ? item : item && item.field;
       requireField(field, `tooltip[${tooltipIndex}]`, 'tooltip field');
     });
   }
@@ -420,16 +464,26 @@ export function validateSpecFile(specPath, opts = {}) {
     const params = layer.params || {};
 
     if (recipe) {
-      const actualGeometry = info && info.geometryTypes.size ? [...info.geometryTypes] : entry.geometryTypes;
-      const compatible = actualGeometry.some((type) => recipe.geometryTypes.includes(type));
-      const latLonFallback =
-        layer.recipe === 'bubble-cluster' && Boolean(params.latField) && Boolean(params.lonField);
-      if (!compatible && !latLonFallback) {
+      const allowedFormats = Array.isArray(recipe.dataFormats) && recipe.dataFormats.length ? recipe.dataFormats : ['geojson'];
+      if (!allowedFormats.includes(entry.format)) {
         errors.push({
-          code: 'LAYER_GEOMETRY_INCOMPATIBLE',
+          code: 'LAYER_DATASET_FORMAT',
           path: `${base}.data.dataset`,
-          message: `recipe "${recipe.id}" expects ${recipe.geometryTypes.join('/')}, but dataset "${entry.id}" has ${actualGeometry.join('/')}`,
+          message: `recipe "${recipe.id}" expects ${allowedFormats.join('/')} dataset, got "${entry.format}"`,
         });
+      } else if (entry.format !== 'raster') {
+        const actualGeometry = info && info.geometryTypes.size ? [...info.geometryTypes] : entry.geometryTypes;
+        const compatible =
+          recipe.geometryTypes.length === 0 || actualGeometry.some((type) => recipe.geometryTypes.includes(type));
+        const latLonFallback =
+          layer.recipe === 'bubble-cluster' && Boolean(params.latField) && Boolean(params.lonField);
+        if (!compatible && !latLonFallback) {
+          errors.push({
+            code: 'LAYER_GEOMETRY_INCOMPATIBLE',
+            path: `${base}.data.dataset`,
+            message: `recipe "${recipe.id}" expects ${recipe.geometryTypes.join('/')}, but dataset "${entry.id}" has ${actualGeometry.join('/')}`,
+          });
+        }
       }
     }
 

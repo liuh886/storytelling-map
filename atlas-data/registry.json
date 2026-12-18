@@ -8,17 +8,42 @@
       "format": "geojson",
       "path": "atlas-data/datasets/natural-earth-110m/countries.geojson",
       "crs": "EPSG:4326",
-      "geometryTypes": ["Polygon", "MultiPolygon"],
+      "geometryTypes": [
+        "Polygon",
+        "MultiPolygon"
+      ],
       "featureIdField": "ISO_A3",
       "fields": {
-        "ADMIN": { "type": "string", "description": "Country name (English, administrative)" },
-        "NAME": { "type": "string", "description": "Short country name" },
-        "NAME_ZH": { "type": "string", "description": "Chinese country name when supplied by Natural Earth" },
-        "ISO_A2": { "type": "string" },
-        "ISO_A3": { "type": "string" },
-        "CONTINENT": { "type": "string" },
-        "POP_EST": { "type": "number", "description": "Natural Earth population estimate" },
-        "GDP_MD": { "type": "number", "unit": "million USD", "description": "Natural Earth GDP estimate" }
+        "ADMIN": {
+          "type": "string",
+          "description": "Country name (English, administrative)"
+        },
+        "NAME": {
+          "type": "string",
+          "description": "Short country name"
+        },
+        "NAME_ZH": {
+          "type": "string",
+          "description": "Chinese country name when supplied by Natural Earth"
+        },
+        "ISO_A2": {
+          "type": "string"
+        },
+        "ISO_A3": {
+          "type": "string"
+        },
+        "CONTINENT": {
+          "type": "string"
+        },
+        "POP_EST": {
+          "type": "number",
+          "description": "Natural Earth population estimate"
+        },
+        "GDP_MD": {
+          "type": "number",
+          "unit": "million USD",
+          "description": "Natural Earth GDP estimate"
+        }
       },
       "source": {
         "title": "Natural Earth 1:110m Cultural Vectors — Admin 0 Countries",
@@ -42,7 +67,12 @@
         "1:110m generalization; small islands and boundary disputes are simplified.",
         "POP_EST and GDP_MD are Natural Earth estimates, not official statistics."
       ],
-      "tags": ["reference", "countries", "global", "natural-earth"]
+      "tags": [
+        "reference",
+        "countries",
+        "global",
+        "natural-earth"
+      ]
     },
     {
       "id": "oceanhub-pilot-countries",
@@ -51,32 +81,108 @@
       "format": "geojson",
       "path": "atlas-data/datasets/oceanhub-pilot/oceanhub-pilot-countries.geojson",
       "crs": "EPSG:4326",
-      "geometryTypes": ["Polygon", "MultiPolygon"],
+      "geometryTypes": [
+        "Polygon",
+        "MultiPolygon"
+      ],
       "featureIdField": "countryCode",
       "fields": {
-        "countryCode": { "type": "string", "description": "ISO 3166-1 alpha-2 code from OceanHub public sample seed; unique feature id" },
-        "iso3": { "type": "string", "description": "ISO 3166-1 alpha-3 code taken from Natural Earth ISO_A3_EH / ADM0_A3" },
-        "isoNumeric": { "type": "string", "description": "ISO 3166-1 numeric code from OceanHub seed (zero-padded string)" },
-        "nameZh": { "type": "string", "description": "Chinese country name from OceanHub seed" },
-        "nameEn": { "type": "string", "description": "English country name from OceanHub seed" },
-        "neAdmin": { "type": "string", "description": "Natural Earth ADMIN name for the matched geometry" },
-        "continent": { "type": "string", "description": "Natural Earth CONTINENT field" },
-        "region": { "type": "string", "description": "OceanHub seed region label (Chinese)" },
-        "subregion": { "type": "string", "description": "OceanHub seed subregion label (Chinese)" },
-        "marketStage": { "type": "string", "description": "OceanHub seed market stage: core / active / emerging / watch / none" },
-        "marketStageRank": { "type": "integer", "description": "Ordinal encoding of seed marketStage (none=0, watch=1, emerging=2, active=3, core=4); illustrative ordering only" },
-        "summaryZh": { "type": "string", "description": "OceanHub seed Chinese market summary text (sample content)" },
-        "centroidLat": { "type": "number", "unit": "degrees", "description": "Seed centroid latitude (sample coordinate; not used for polygon geometry)" },
-        "centroidLon": { "type": "number", "unit": "degrees", "description": "Seed centroid longitude (sample coordinate; not used for polygon geometry)" },
-        "opportunityCount": { "type": "integer", "description": "Count of OceanHub sample opportunities assigned to this country" },
-        "openOpportunityCount": { "type": "integer", "description": "Count with lifecycle in watch/identified/tender/bidding/submitted (OceanHub active pipeline; excludes awarded/closed/cancelled)" },
-        "closingSoonCount": { "type": "integer", "description": "Count with OceanHub 14-day closing_soon rule (tender/bidding only) evaluated at fixed snapshot clock 2026-12-04T00:00:00Z" },
-        "valueKnownCount": { "type": "integer", "description": "Count of sample opportunities with a non-null valueUsdEst" },
-        "knownValueUsd": { "type": "number", "unit": "USD", "description": "Sum of non-null valueUsdEst sample estimates for this country" },
-        "valueUsdEstMillions": { "type": "number", "unit": "million USD", "description": "knownValueUsd divided by 1,000,000; suitable for choropleth fill" },
-        "statsAsOf": { "type": "string", "description": "Fixed reference clock used for deadline-derived closingSoonCount" },
-        "isSample": { "type": "boolean", "description": "Always true: all records come from the OceanHub public sample seed" },
-        "visibility": { "type": "string", "description": "Always public" }
+        "countryCode": {
+          "type": "string",
+          "description": "ISO 3166-1 alpha-2 code from OceanHub public sample seed; unique feature id"
+        },
+        "iso3": {
+          "type": "string",
+          "description": "ISO 3166-1 alpha-3 code taken from Natural Earth ISO_A3_EH / ADM0_A3"
+        },
+        "isoNumeric": {
+          "type": "string",
+          "description": "ISO 3166-1 numeric code from OceanHub seed (zero-padded string)"
+        },
+        "nameZh": {
+          "type": "string",
+          "description": "Chinese country name from OceanHub seed"
+        },
+        "nameEn": {
+          "type": "string",
+          "description": "English country name from OceanHub seed"
+        },
+        "neAdmin": {
+          "type": "string",
+          "description": "Natural Earth ADMIN name for the matched geometry"
+        },
+        "continent": {
+          "type": "string",
+          "description": "Natural Earth CONTINENT field"
+        },
+        "region": {
+          "type": "string",
+          "description": "OceanHub seed region label (Chinese)"
+        },
+        "subregion": {
+          "type": "string",
+          "description": "OceanHub seed subregion label (Chinese)"
+        },
+        "marketStage": {
+          "type": "string",
+          "description": "OceanHub seed market stage: core / active / emerging / watch / none"
+        },
+        "marketStageRank": {
+          "type": "integer",
+          "description": "Ordinal encoding of seed marketStage (none=0, watch=1, emerging=2, active=3, core=4); illustrative ordering only"
+        },
+        "summaryZh": {
+          "type": "string",
+          "description": "OceanHub seed Chinese market summary text (sample content)"
+        },
+        "centroidLat": {
+          "type": "number",
+          "unit": "degrees",
+          "description": "Seed centroid latitude (sample coordinate; not used for polygon geometry)"
+        },
+        "centroidLon": {
+          "type": "number",
+          "unit": "degrees",
+          "description": "Seed centroid longitude (sample coordinate; not used for polygon geometry)"
+        },
+        "opportunityCount": {
+          "type": "integer",
+          "description": "Count of OceanHub sample opportunities assigned to this country"
+        },
+        "openOpportunityCount": {
+          "type": "integer",
+          "description": "Count with lifecycle in watch/identified/tender/bidding/submitted (OceanHub active pipeline; excludes awarded/closed/cancelled)"
+        },
+        "closingSoonCount": {
+          "type": "integer",
+          "description": "Count with OceanHub 14-day closing_soon rule (tender/bidding only) evaluated at fixed snapshot clock 2026-12-04T00:00:00Z"
+        },
+        "valueKnownCount": {
+          "type": "integer",
+          "description": "Count of sample opportunities with a non-null valueUsdEst"
+        },
+        "knownValueUsd": {
+          "type": "number",
+          "unit": "USD",
+          "description": "Sum of non-null valueUsdEst sample estimates for this country"
+        },
+        "valueUsdEstMillions": {
+          "type": "number",
+          "unit": "million USD",
+          "description": "knownValueUsd divided by 1,000,000; suitable for choropleth fill"
+        },
+        "statsAsOf": {
+          "type": "string",
+          "description": "Fixed reference clock used for deadline-derived closingSoonCount"
+        },
+        "isSample": {
+          "type": "boolean",
+          "description": "Always true: all records come from the OceanHub public sample seed"
+        },
+        "visibility": {
+          "type": "string",
+          "description": "Always public"
+        }
       },
       "source": {
         "title": "OceanHub Opportunity Map public sample seed (isSample=true) + Natural Earth 1:110m Admin 0 Countries",
@@ -106,7 +212,14 @@
         "marketStageRank is an ordinal label encoding of the sample seed marketStage, not an observed metric.",
         "1:110m generalization simplifies small islands and borders; small states may be omitted from Natural Earth 1:110m."
       ],
-      "tags": ["oceanhub", "sample", "pilot-a", "countries", "choropleth", "natural-earth"]
+      "tags": [
+        "oceanhub",
+        "sample",
+        "pilot-a",
+        "countries",
+        "choropleth",
+        "natural-earth"
+      ]
     },
     {
       "id": "oceanhub-pilot-opportunities",
@@ -115,35 +228,118 @@
       "format": "geojson",
       "path": "atlas-data/datasets/oceanhub-pilot/oceanhub-pilot-opportunities.geojson",
       "crs": "EPSG:4326",
-      "geometryTypes": ["Point"],
+      "geometryTypes": [
+        "Point"
+      ],
       "featureIdField": "publicRef",
       "fields": {
-        "publicRef": { "type": "string", "description": "Public reference from OceanHub seed, e.g. OH-OPP-2026-0001; unique feature id" },
-        "opportunityId": { "type": "string", "description": "OceanHub seed opportunity id" },
-        "recordType": { "type": "string", "description": "Seed record type: tender / pre_tender / lead / framework / award" },
-        "title": { "type": "string", "description": "Sample opportunity title (Chinese)" },
-        "summary": { "type": "string", "description": "Sample opportunity summary (Chinese)" },
-        "countryCode": { "type": "string", "description": "ISO 3166-1 alpha-2 country code from seed" },
-        "offshoreArea": { "type": "string", "description": "Seed offshore area label" },
-        "lat": { "type": "number", "unit": "degrees", "description": "Seed latitude used for Point geometry" },
-        "lon": { "type": "number", "unit": "degrees", "description": "Seed longitude used for Point geometry" },
-        "locationConfidence": { "type": "string", "description": "Seed location confidence: exact or approx (country-confidence records excluded)" },
-        "locationNote": { "type": "string", "description": "Seed note on how the sample coordinate was approximated, when present" },
-        "businessCategory": { "type": "string", "description": "Seed business category, e.g. seismic / wind / ccus / offshore_eng / pipeline_cable" },
-        "sizeTier": { "type": "string", "description": "Seed size tier: S / M / L / XL" },
-        "sizeSource": { "type": "string", "description": "Seed size source: published / estimated / unknown" },
-        "valueUsdEst": { "type": "number", "unit": "USD", "description": "Seed USD value estimate; null when not disclosed" },
-        "valueCurrency": { "type": "string", "description": "Original seed currency for valueAmount, when present" },
-        "lifecycle": { "type": "string", "description": "Seed lifecycle: watch / identified / tender / bidding / submitted / awarded / closed / cancelled" },
-        "displayStatus": { "type": "string", "description": "Status re-derived at snapshot clock with OceanHub 14-day closing_soon rule (may be closing_soon)" },
-        "deadlineAt": { "type": "string", "description": "Seed ISO deadline timestamp, or null" },
-        "clientName": { "type": "string", "description": "Client/owner name from sample seed" },
-        "parseConfidence": { "type": "number", "description": "Seed parse confidence score (sample metadata)" },
-        "reviewStatus": { "type": "string", "description": "Seed review status: reviewed or auto" },
-        "updatedAt": { "type": "string", "description": "Seed ISO update timestamp" },
-        "statusAsOf": { "type": "string", "description": "Fixed reference clock for displayStatus derivation" },
-        "isSample": { "type": "boolean", "description": "Always true: public sample data" },
-        "visibility": { "type": "string", "description": "Always public" }
+        "publicRef": {
+          "type": "string",
+          "description": "Public reference from OceanHub seed, e.g. OH-OPP-2026-0001; unique feature id"
+        },
+        "opportunityId": {
+          "type": "string",
+          "description": "OceanHub seed opportunity id"
+        },
+        "recordType": {
+          "type": "string",
+          "description": "Seed record type: tender / pre_tender / lead / framework / award"
+        },
+        "title": {
+          "type": "string",
+          "description": "Sample opportunity title (Chinese)"
+        },
+        "summary": {
+          "type": "string",
+          "description": "Sample opportunity summary (Chinese)"
+        },
+        "countryCode": {
+          "type": "string",
+          "description": "ISO 3166-1 alpha-2 country code from seed"
+        },
+        "offshoreArea": {
+          "type": "string",
+          "description": "Seed offshore area label"
+        },
+        "lat": {
+          "type": "number",
+          "unit": "degrees",
+          "description": "Seed latitude used for Point geometry"
+        },
+        "lon": {
+          "type": "number",
+          "unit": "degrees",
+          "description": "Seed longitude used for Point geometry"
+        },
+        "locationConfidence": {
+          "type": "string",
+          "description": "Seed location confidence: exact or approx (country-confidence records excluded)"
+        },
+        "locationNote": {
+          "type": "string",
+          "description": "Seed note on how the sample coordinate was approximated, when present"
+        },
+        "businessCategory": {
+          "type": "string",
+          "description": "Seed business category, e.g. seismic / wind / ccus / offshore_eng / pipeline_cable"
+        },
+        "sizeTier": {
+          "type": "string",
+          "description": "Seed size tier: S / M / L / XL"
+        },
+        "sizeSource": {
+          "type": "string",
+          "description": "Seed size source: published / estimated / unknown"
+        },
+        "valueUsdEst": {
+          "type": "number",
+          "unit": "USD",
+          "description": "Seed USD value estimate; null when not disclosed"
+        },
+        "valueCurrency": {
+          "type": "string",
+          "description": "Original seed currency for valueAmount, when present"
+        },
+        "lifecycle": {
+          "type": "string",
+          "description": "Seed lifecycle: watch / identified / tender / bidding / submitted / awarded / closed / cancelled"
+        },
+        "displayStatus": {
+          "type": "string",
+          "description": "Status re-derived at snapshot clock with OceanHub 14-day closing_soon rule (may be closing_soon)"
+        },
+        "deadlineAt": {
+          "type": "string",
+          "description": "Seed ISO deadline timestamp, or null"
+        },
+        "clientName": {
+          "type": "string",
+          "description": "Client/owner name from sample seed"
+        },
+        "parseConfidence": {
+          "type": "number",
+          "description": "Seed parse confidence score (sample metadata)"
+        },
+        "reviewStatus": {
+          "type": "string",
+          "description": "Seed review status: reviewed or auto"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Seed ISO update timestamp"
+        },
+        "statusAsOf": {
+          "type": "string",
+          "description": "Fixed reference clock for displayStatus derivation"
+        },
+        "isSample": {
+          "type": "boolean",
+          "description": "Always true: public sample data"
+        },
+        "visibility": {
+          "type": "string",
+          "description": "Always public"
+        }
       },
       "source": {
         "title": "OceanHub Opportunity Map public sample seed (isSample=true)",
@@ -171,7 +367,14 @@
         "displayStatus is re-derived at snapshot clock 2026-12-04T00:00:00Z with OceanHub's 14-day rule (3 tender/bidding records become closing_soon).",
         "valueUsdEst is null where the sample seed does not disclose a value; valueCurrency keeps the seed's original currency while valueUsdEst is its USD estimate."
       ],
-      "tags": ["oceanhub", "sample", "pilot-a", "opportunities", "points", "bubble-cluster"]
+      "tags": [
+        "oceanhub",
+        "sample",
+        "pilot-a",
+        "opportunities",
+        "points",
+        "bubble-cluster"
+      ]
     },
     {
       "id": "me-market-225",
@@ -180,25 +383,80 @@
       "format": "geojson",
       "path": "atlas-data/datasets/me-market-225/me-market-225.geojson",
       "crs": "EPSG:4326",
-      "geometryTypes": ["Polygon", "MultiPolygon"],
+      "geometryTypes": [
+        "Polygon",
+        "MultiPolygon"
+      ],
       "featureIdField": "iso3",
       "fields": {
-        "iso3": { "type": "string", "description": "ISO 3166-1 alpha-3 country code from World Bank WDI; unique feature id" },
-        "iso2": { "type": "string", "description": "ISO 3166-1 alpha-2 country code" },
-        "isoNumeric": { "type": "string", "description": "ISO 3166-1 numeric code from Natural Earth" },
-        "name_en": { "type": "string", "description": "Country name (English) from Natural Earth ADMIN" },
-        "name_zh": { "type": "string", "description": "Country name (Chinese) from Natural Earth NAME_ZH" },
-        "gdp_per_capita_usd_2023": { "type": "number", "unit": "current USD", "description": "World Bank WDI NY.GDP.PCAP.CD, GDP per capita (current US$), year 2023; null where not reported" },
-        "gdp_usd_2023": { "type": "number", "unit": "current USD", "description": "World Bank WDI NY.GDP.MKTP.CD, GDP (current US$), year 2023; null where not reported" },
-        "population_2023": { "type": "integer", "unit": "persons", "description": "World Bank WDI SP.POP.TOTL, total population, year 2023" },
-        "oil_rents_pct_gdp_2020": { "type": "number", "unit": "% of GDP", "description": "World Bank WDI NY.GDP.PETR.RT.ZS, oil rents (% of GDP), year 2020; null where not reported" },
-        "illustrative_resource_market_score": { "type": "number", "description": "ILLUSTRATIVE ONLY (0-100): equal-weight percentile blend of gdp_per_capita_usd_2023 and oil_rents_pct_gdp_2020; null where an input is missing" },
-        "illustrative_score_note": { "type": "string", "description": "Plain-language disclaimer that the score is illustrative and not an official index" },
-        "wb_income_group": { "type": "string", "description": "World Bank income group from WDI country metadata" },
-        "wb_region": { "type": "string", "description": "World Bank region from WDI country metadata" },
-        "source": { "type": "string", "description": "Indicator and geometry provenance string recorded per feature" },
-        "asof": { "type": "string", "description": "World Bank WDI snapshot Last Updated Date (2026-12-16)" },
-        "indicator_years": { "type": "string", "description": "Reference years used for each indicator family" }
+        "iso3": {
+          "type": "string",
+          "description": "ISO 3166-1 alpha-3 country code from World Bank WDI; unique feature id"
+        },
+        "iso2": {
+          "type": "string",
+          "description": "ISO 3166-1 alpha-2 country code"
+        },
+        "isoNumeric": {
+          "type": "string",
+          "description": "ISO 3166-1 numeric code from Natural Earth"
+        },
+        "name_en": {
+          "type": "string",
+          "description": "Country name (English) from Natural Earth ADMIN"
+        },
+        "name_zh": {
+          "type": "string",
+          "description": "Country name (Chinese) from Natural Earth NAME_ZH"
+        },
+        "gdp_per_capita_usd_2023": {
+          "type": "number",
+          "unit": "current USD",
+          "description": "World Bank WDI NY.GDP.PCAP.CD, GDP per capita (current US$), year 2023; null where not reported"
+        },
+        "gdp_usd_2023": {
+          "type": "number",
+          "unit": "current USD",
+          "description": "World Bank WDI NY.GDP.MKTP.CD, GDP (current US$), year 2023; null where not reported"
+        },
+        "population_2023": {
+          "type": "integer",
+          "unit": "persons",
+          "description": "World Bank WDI SP.POP.TOTL, total population, year 2023"
+        },
+        "oil_rents_pct_gdp_2020": {
+          "type": "number",
+          "unit": "% of GDP",
+          "description": "World Bank WDI NY.GDP.PETR.RT.ZS, oil rents (% of GDP), year 2020; null where not reported"
+        },
+        "illustrative_resource_market_score": {
+          "type": "number",
+          "description": "ILLUSTRATIVE ONLY (0-100): equal-weight percentile blend of gdp_per_capita_usd_2023 and oil_rents_pct_gdp_2020; null where an input is missing"
+        },
+        "illustrative_score_note": {
+          "type": "string",
+          "description": "Plain-language disclaimer that the score is illustrative and not an official index"
+        },
+        "wb_income_group": {
+          "type": "string",
+          "description": "World Bank income group from WDI country metadata"
+        },
+        "wb_region": {
+          "type": "string",
+          "description": "World Bank region from WDI country metadata"
+        },
+        "source": {
+          "type": "string",
+          "description": "Indicator and geometry provenance string recorded per feature"
+        },
+        "asof": {
+          "type": "string",
+          "description": "World Bank WDI snapshot Last Updated Date (2026-12-16)"
+        },
+        "indicator_years": {
+          "type": "string",
+          "description": "Reference years used for each indicator family"
+        }
       },
       "source": {
         "title": "World Bank World Development Indicators (GDP per capita, GDP, population, oil rents) + Natural Earth 1:50m Admin 0 Countries",
@@ -228,7 +486,16 @@
         "Geometry from Natural Earth 1:50m Admin 0 Countries (Public Domain), downloaded 2026-12-18; includes Bahrain, which is absent from NE 1:110m.",
         "Country boundaries and names follow Natural Earth; disputed borders are simplified and not authoritative."
       ],
-      "tags": ["225", "middle-east", "qatar", "market", "choropleth", "world-bank", "natural-earth", "illustrative"]
+      "tags": [
+        "225",
+        "middle-east",
+        "qatar",
+        "market",
+        "choropleth",
+        "world-bank",
+        "natural-earth",
+        "illustrative"
+      ]
     },
     {
       "id": "me-market-225-points",
@@ -237,28 +504,93 @@
       "format": "geojson",
       "path": "atlas-data/datasets/me-market-225/me-market-225-points.geojson",
       "crs": "EPSG:4326",
-      "geometryTypes": ["Point"],
+      "geometryTypes": [
+        "Point"
+      ],
       "featureIdField": "iso3",
       "fields": {
-        "iso3": { "type": "string", "description": "ISO 3166-1 alpha-3 country code; unique feature id" },
-        "iso2": { "type": "string", "description": "ISO 3166-1 alpha-2 country code" },
-        "name_en": { "type": "string", "description": "Country name (English) from Natural Earth ADMIN" },
-        "name_zh": { "type": "string", "description": "Country name (Chinese) from Natural Earth NAME_ZH" },
-        "anchor_type": { "type": "string", "description": "Always natural-earth-label-point: cartographic label anchor, not a project site" },
-        "lat": { "type": "number", "unit": "degrees", "description": "Natural Earth LABEL_Y latitude used for Point geometry" },
-        "lon": { "type": "number", "unit": "degrees", "description": "Natural Earth LABEL_X longitude used for Point geometry" },
-        "is_qatar_anchor": { "type": "boolean", "description": "True only for Qatar (QAT) for optional highlighting" },
-        "gdp_per_capita_usd_2023": { "type": "number", "unit": "current USD", "description": "World Bank WDI NY.GDP.PCAP.CD, GDP per capita (current US$), year 2023; null where not reported" },
-        "gdp_usd_2023": { "type": "number", "unit": "current USD", "description": "World Bank WDI NY.GDP.MKTP.CD, GDP (current US$), year 2023; null where not reported" },
-        "population_2023": { "type": "integer", "unit": "persons", "description": "World Bank WDI SP.POP.TOTL, total population, year 2023" },
-        "oil_rents_pct_gdp_2020": { "type": "number", "unit": "% of GDP", "description": "World Bank WDI NY.GDP.PETR.RT.ZS, oil rents (% of GDP), year 2020; null where not reported" },
-        "illustrative_resource_market_score": { "type": "number", "description": "ILLUSTRATIVE ONLY (0-100): equal-weight percentile blend of gdp_per_capita_usd_2023 and oil_rents_pct_gdp_2020; null where an input is missing" },
-        "illustrative_score_note": { "type": "string", "description": "Plain-language disclaimer that the score is illustrative and not an official index" },
-        "wb_income_group": { "type": "string", "description": "World Bank income group from WDI country metadata" },
-        "wb_region": { "type": "string", "description": "World Bank region from WDI country metadata" },
-        "source": { "type": "string", "description": "Indicator and geometry provenance string recorded per feature" },
-        "asof": { "type": "string", "description": "World Bank WDI snapshot Last Updated Date (2026-12-16)" },
-        "indicator_years": { "type": "string", "description": "Reference years used for each indicator family" }
+        "iso3": {
+          "type": "string",
+          "description": "ISO 3166-1 alpha-3 country code; unique feature id"
+        },
+        "iso2": {
+          "type": "string",
+          "description": "ISO 3166-1 alpha-2 country code"
+        },
+        "name_en": {
+          "type": "string",
+          "description": "Country name (English) from Natural Earth ADMIN"
+        },
+        "name_zh": {
+          "type": "string",
+          "description": "Country name (Chinese) from Natural Earth NAME_ZH"
+        },
+        "anchor_type": {
+          "type": "string",
+          "description": "Always natural-earth-label-point: cartographic label anchor, not a project site"
+        },
+        "lat": {
+          "type": "number",
+          "unit": "degrees",
+          "description": "Natural Earth LABEL_Y latitude used for Point geometry"
+        },
+        "lon": {
+          "type": "number",
+          "unit": "degrees",
+          "description": "Natural Earth LABEL_X longitude used for Point geometry"
+        },
+        "is_qatar_anchor": {
+          "type": "boolean",
+          "description": "True only for Qatar (QAT) for optional highlighting"
+        },
+        "gdp_per_capita_usd_2023": {
+          "type": "number",
+          "unit": "current USD",
+          "description": "World Bank WDI NY.GDP.PCAP.CD, GDP per capita (current US$), year 2023; null where not reported"
+        },
+        "gdp_usd_2023": {
+          "type": "number",
+          "unit": "current USD",
+          "description": "World Bank WDI NY.GDP.MKTP.CD, GDP (current US$), year 2023; null where not reported"
+        },
+        "population_2023": {
+          "type": "integer",
+          "unit": "persons",
+          "description": "World Bank WDI SP.POP.TOTL, total population, year 2023"
+        },
+        "oil_rents_pct_gdp_2020": {
+          "type": "number",
+          "unit": "% of GDP",
+          "description": "World Bank WDI NY.GDP.PETR.RT.ZS, oil rents (% of GDP), year 2020; null where not reported"
+        },
+        "illustrative_resource_market_score": {
+          "type": "number",
+          "description": "ILLUSTRATIVE ONLY (0-100): equal-weight percentile blend of gdp_per_capita_usd_2023 and oil_rents_pct_gdp_2020; null where an input is missing"
+        },
+        "illustrative_score_note": {
+          "type": "string",
+          "description": "Plain-language disclaimer that the score is illustrative and not an official index"
+        },
+        "wb_income_group": {
+          "type": "string",
+          "description": "World Bank income group from WDI country metadata"
+        },
+        "wb_region": {
+          "type": "string",
+          "description": "World Bank region from WDI country metadata"
+        },
+        "source": {
+          "type": "string",
+          "description": "Indicator and geometry provenance string recorded per feature"
+        },
+        "asof": {
+          "type": "string",
+          "description": "World Bank WDI snapshot Last Updated Date (2026-12-16)"
+        },
+        "indicator_years": {
+          "type": "string",
+          "description": "Reference years used for each indicator family"
+        }
       },
       "source": {
         "title": "World Bank WDI (same indicators as me-market-225) + Natural Earth 1:50m label anchor points",
@@ -287,7 +619,16 @@
         "illustrative_resource_market_score is ILLUSTRATIVE ONLY (same formula as me-market-225): equal-weight percentile blend of GDP per capita 2023 and oil rents 2020; not official.",
         "Public illustration dataset for the 225 regional market pilot; not an official 225 market assessment."
       ],
-      "tags": ["225", "middle-east", "qatar", "points", "bubble-cluster", "world-bank", "natural-earth", "illustrative"]
+      "tags": [
+        "225",
+        "middle-east",
+        "qatar",
+        "points",
+        "bubble-cluster",
+        "world-bank",
+        "natural-earth",
+        "illustrative"
+      ]
     },
     {
       "id": "me-region-protomaps",
@@ -296,7 +637,14 @@
       "format": "pmtiles",
       "path": "atlas-data/datasets/pmtiles/me-region-protomaps-20261217-z8.pmtiles",
       "crs": "EPSG:3857",
-      "geometryTypes": ["Point", "MultiPoint", "LineString", "MultiLineString", "Polygon", "MultiPolygon"],
+      "geometryTypes": [
+        "Point",
+        "MultiPoint",
+        "LineString",
+        "MultiLineString",
+        "Polygon",
+        "MultiPolygon"
+      ],
       "source": {
         "title": "Protomaps Basemap v4 daily build 20261217 — Middle East extract (bbox 24,11,65,40; z0–8)",
         "publisher": "Protomaps (protomaps.com) / OpenStreetMap contributors",
@@ -324,7 +672,783 @@
         "Vector tile CRS is Web Mercator (EPSG:3857); tiles are MapLibre/PMTiles-compatible MVT, z0–8. No external tile requests needed at runtime.",
         "Data derived from OpenStreetMap (ODbL) and Natural Earth (Public Domain); check ODbL attribution/share-alike obligations before redistribution."
       ],
-      "tags": ["basemap", "pmtiles", "protomaps", "openstreetmap", "offline", "middle-east"]
+      "tags": [
+        "basemap",
+        "pmtiles",
+        "protomaps",
+        "openstreetmap",
+        "offline",
+        "middle-east"
+      ]
+    },
+    {
+      "id": "europe-countries-50m",
+      "title": "Natural Earth 1:50m countries — Europe clip",
+      "description": "Country polygons clipped to [32°W–62°E, 24°N–74°N] and simplified for offline report basemaps; carries Chinese and English names.",
+      "format": "geojson",
+      "path": "atlas-data/datasets/europe/countries-50m-europe.geojson",
+      "crs": "EPSG:4326",
+      "geometryTypes": [
+        "Polygon",
+        "MultiPolygon"
+      ],
+      "fields": {
+        "name": {
+          "type": "string",
+          "description": "English administrative name"
+        },
+        "name_zh": {
+          "type": "string",
+          "description": "Chinese name"
+        },
+        "iso_a3": {
+          "type": "string"
+        }
+      },
+      "source": {
+        "title": "Natural Earth 1:50m Admin 0 countries (Europe clip)",
+        "publisher": "Natural Earth",
+        "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_admin_0_countries.geojson",
+        "accessedAt": "2026-12-18"
+      },
+      "license": {
+        "name": "Public Domain",
+        "url": "https://www.naturalearthdata.com/about/terms-of-use/",
+        "attribution": "Natural Earth",
+        "redistributable": true
+      },
+      "version": "2026-12-18",
+      "tags": [
+        "basemap",
+        "europe",
+        "natural-earth"
+      ],
+      "caveats": [
+        "Generalised 1:50m geometry; simplified tolerance 0.015° for web/report performance."
+      ],
+      "sizeBytes": 286061,
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "81e0d8bb001fb74239c82c11e3592314be2202c18ce50f392b850312517500a1"
+      }
+    },
+    {
+      "id": "europe-graticule-2deg",
+      "title": "Europe 2° graticule lines",
+      "description": "Meridian and parallel line grid every 2 degrees over the Europe basemap extent; reusable as a subtle cartographic line layer.",
+      "format": "geojson",
+      "path": "atlas-data/datasets/europe/graticule-2deg-europe.geojson",
+      "crs": "EPSG:4326",
+      "geometryTypes": [
+        "LineString"
+      ],
+      "fields": {
+        "axis": {
+          "type": "string"
+        },
+        "value": {
+          "type": "number"
+        }
+      },
+      "source": {
+        "title": "Map Atlas generated graticule",
+        "publisher": "Storytelling Map / Map Atlas",
+        "url": "https://github.com/liuh886/storytelling-map/tree/main/atlas-data/scripts/prepare_europe_atlas.py",
+        "accessedAt": "2026-12-18"
+      },
+      "license": {
+        "name": "CC0 1.0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "Map Atlas Europe pilot (curated illustrative geometry)",
+        "redistributable": true,
+        "notes": "Simplified demonstrative geometry for a composable map layer; not an official licence boundary or investment map."
+      },
+      "version": "2026-12-18",
+      "tags": [
+        "graticule",
+        "europe",
+        "reusable"
+      ],
+      "sizeBytes": 11565,
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "2f91449d8896dc48964ea15dbb0620cba0303945f48bfdbbbaf1dc5d362c5336"
+      }
+    },
+    {
+      "id": "europe-bathymetry",
+      "title": "Europe bathymetry raster (ETOPO1, sqrt-depth ramp)",
+      "description": "Local georeferenced ocean-depth raster rendered from NOAA ETOPO1 1' cells; ocean only (land transparent), with a square-root depth ramp so shelf seas and Danish straits stay legible.",
+      "format": "raster",
+      "path": "atlas-data/datasets/europe/bathymetry-europe.webp",
+      "crs": "EPSG:4326",
+      "geometryTypes": [],
+      "bounds": [
+        -14.0,
+        33.0,
+        42.0,
+        65.0
+      ],
+      "valueRange": [
+        -5556,
+        0
+      ],
+      "unit": "m",
+      "source": {
+        "title": "NOAA ETOPO1 1 arc-minute relief — Europe subset (33–65°N, 14°W–42°E)",
+        "publisher": "NOAA National Centers for Environmental Information",
+        "url": "https://coastwatch.pfeg.noaa.gov/erddap/griddap/etopo180",
+        "accessedAt": "2026-12-18"
+      },
+      "license": {
+        "name": "Public Domain (U.S. Government work)",
+        "url": "https://www.ngdc.noaa.gov/mgg/global/global.html",
+        "attribution": "NOAA National Centers for Environmental Information (ETOPO1)",
+        "redistributable": true
+      },
+      "version": "2026-12-18",
+      "tags": [
+        "raster",
+        "bathymetry",
+        "europe",
+        "tz"
+      ],
+      "caveats": [
+        "1 arc-minute (~1.8 km) grid; display ramp is illustrative, not for navigation or engineering depth design."
+      ],
+      "sizeBytes": 303766,
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "f57918fd986901b607b1c986df3d72c4adf55727cbf752e02753a8801f73dfb1"
+      }
+    },
+    {
+      "id": "europe-shallow-0-5m",
+      "title": "Europe 0–5 m shallow-water zones (derived from ETOPO1)",
+      "description": "Simplified polygons for cells with bathymetry in 0–5 m, derived from ETOPO1 1' cells (2' aggregation); used as the TZ shallow-water belt overlay.",
+      "format": "geojson",
+      "path": "atlas-data/datasets/europe/shallow-0-5m-europe.geojson",
+      "crs": "EPSG:4326",
+      "geometryTypes": [
+        "Polygon",
+        "MultiPolygon"
+      ],
+      "fields": {
+        "zone": {
+          "type": "string"
+        },
+        "depthClass": {
+          "type": "string"
+        }
+      },
+      "source": {
+        "title": "NOAA ETOPO1 1 arc-minute relief — Europe subset (33–65°N, 14°W–42°E)",
+        "publisher": "NOAA National Centers for Environmental Information",
+        "url": "https://coastwatch.pfeg.noaa.gov/erddap/griddap/etopo180",
+        "accessedAt": "2026-12-18"
+      },
+      "license": {
+        "name": "Public Domain (U.S. Government work)",
+        "url": "https://www.ngdc.noaa.gov/mgg/global/global.html",
+        "attribution": "NOAA National Centers for Environmental Information (ETOPO1)",
+        "redistributable": true
+      },
+      "version": "2026-12-18",
+      "tags": [
+        "bathymetry",
+        "shallow",
+        "europe",
+        "tz"
+      ],
+      "caveats": [
+        "Derived from 2' cell union; approximate coastal outline suitable for thematic overview only."
+      ],
+      "sizeBytes": 437340,
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "922ff60851f1bb298a348fc8f534334a8894e6f651fd0dcb781c09ff3fffc26e"
+      }
+    },
+    {
+      "id": "europe-heatflow",
+      "title": "Europe heat-flow surface (IHFC data, local IDW interpolation)",
+      "description": "Demonstrative land heat-flow surface interpolated locally from IHFC R2024 samples (q 20–160 mW/m²) with 32-neighbour inverse-distance weighting and Gaussian smoothing; transparent over sea.",
+      "format": "raster",
+      "path": "atlas-data/datasets/europe/heatflow-europe.webp",
+      "crs": "EPSG:4326",
+      "geometryTypes": [],
+      "bounds": [
+        -14.0,
+        34.0,
+        42.0,
+        65.0
+      ],
+      "valueRange": [
+        20,
+        160
+      ],
+      "unit": "mW/m²",
+      "source": {
+        "title": "IHFC Global Heat Flow Database R2024",
+        "publisher": "International Heat Flow Commission (IHFC)",
+        "url": "https://www.heatflow.world/fileadmin/downloads/_DATA_ACCESS_Download_R2024_shapefile.rar",
+        "accessedAt": "2026-12-18"
+      },
+      "license": {
+        "name": "CC BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "IHFC Global Heat Flow Database R2024",
+        "redistributable": true,
+        "notes": "Local inverse-distance interpolation is illustrative and differs from the official IHFC heat-flow map."
+      },
+      "version": "2026-12-18",
+      "tags": [
+        "raster",
+        "geothermal",
+        "europe",
+        "heatflow"
+      ],
+      "caveats": [
+        "Interpolation is illustrative and not the official IHFC heat-flow map; local values depend on sample density."
+      ],
+      "sizeBytes": 141768,
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "021606a3149b4a63bec34f832ef269ad64b061b21d348d25a5f63842970f5e53"
+      }
+    },
+    {
+      "id": "europe-geothermal-basins",
+      "title": "European geothermal basins (illustrative outlines)",
+      "description": "Simplified basin outlines for the geothermal pilot: Paris, Upper Rhine, North German–Polish, Netherlands, Molasse, Pannonian, Vienna and Po basins.",
+      "format": "geojson",
+      "path": "atlas-data/datasets/europe/geothermal-basins.geojson",
+      "crs": "EPSG:4326",
+      "geometryTypes": [
+        "Polygon",
+        "MultiPolygon"
+      ],
+      "fields": {
+        "id": {
+          "type": "string"
+        },
+        "name_zh": {
+          "type": "string"
+        },
+        "name_en": {
+          "type": "string"
+        },
+        "category": {
+          "type": "string"
+        }
+      },
+      "source": {
+        "title": "Map Atlas Europe pilot — curated illustrative layer",
+        "publisher": "Storytelling Map / Map Atlas",
+        "url": "https://github.com/liuh886/storytelling-map/tree/main/atlas-data/scripts/prepare_europe_atlas.py",
+        "accessedAt": "2026-12-18"
+      },
+      "license": {
+        "name": "CC0 1.0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "Map Atlas Europe pilot (curated illustrative geometry)",
+        "redistributable": true,
+        "notes": "Simplified demonstrative geometry for a composable map layer; not an official licence boundary or investment map."
+      },
+      "version": "2026-12-18",
+      "tags": [
+        "geothermal",
+        "basins",
+        "europe",
+        "illustrative"
+      ],
+      "caveats": [
+        "Basin boundaries are simplified illustrative ellipses/polygons, not geological survey boundaries."
+      ],
+      "sizeBytes": 10472,
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "874b66d3af974fbbbcbb8911d50f63fe574319a25e535d47520b8e33e99a85c0"
+      }
+    },
+    {
+      "id": "europe-geothermal-sites",
+      "title": "European geothermal project sites (indicative points)",
+      "description": "Publicly documented geothermal exploration, district-heating and field examples shown as categorical point symbols (public 3D, private/target 3D, deep field).",
+      "format": "geojson",
+      "path": "atlas-data/datasets/europe/geothermal-sites.geojson",
+      "crs": "EPSG:4326",
+      "geometryTypes": [
+        "Point"
+      ],
+      "fields": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "name_en": {
+          "type": "string"
+        },
+        "category": {
+          "type": "string"
+        },
+        "lon": {
+          "type": "number"
+        },
+        "lat": {
+          "type": "number"
+        },
+        "summary": {
+          "type": "string"
+        }
+      },
+      "source": {
+        "title": "Map Atlas Europe pilot — curated illustrative layer",
+        "publisher": "Storytelling Map / Map Atlas",
+        "url": "https://github.com/liuh886/storytelling-map/tree/main/atlas-data/scripts/prepare_europe_atlas.py",
+        "accessedAt": "2026-12-18"
+      },
+      "license": {
+        "name": "CC0 1.0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "Map Atlas Europe pilot (curated illustrative geometry)",
+        "redistributable": true,
+        "notes": "Simplified demonstrative geometry for a composable map layer; not an official licence boundary or investment map."
+      },
+      "version": "2026-12-18",
+      "tags": [
+        "geothermal",
+        "sites",
+        "europe",
+        "illustrative"
+      ],
+      "caveats": [
+        "Points are approximate city/project reference locations compiled for method demonstration."
+      ],
+      "sizeBytes": 3258,
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "78bc12a74ca8b3cf35c5f3dee02bc4358e62600a8c71e049953cbc27dd5e3beb"
+      }
+    },
+    {
+      "id": "europe-geothermal-labels",
+      "title": "European geothermal callout and region labels",
+      "description": "Point label records for geothermal callout boxes with leader lines plus plain country labels.",
+      "format": "geojson",
+      "path": "atlas-data/datasets/europe/geothermal-labels.geojson",
+      "crs": "EPSG:4326",
+      "geometryTypes": [
+        "Point"
+      ],
+      "fields": {
+        "id": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        },
+        "sub": {
+          "type": "string"
+        },
+        "tone": {
+          "type": "string"
+        },
+        "size": {
+          "type": "string"
+        },
+        "leader": {
+          "type": "boolean"
+        },
+        "label_lon": {
+          "type": "number"
+        },
+        "label_lat": {
+          "type": "number"
+        }
+      },
+      "source": {
+        "title": "Map Atlas Europe pilot — curated illustrative layer",
+        "publisher": "Storytelling Map / Map Atlas",
+        "url": "https://github.com/liuh886/storytelling-map/tree/main/atlas-data/scripts/prepare_europe_atlas.py",
+        "accessedAt": "2026-12-18"
+      },
+      "license": {
+        "name": "CC0 1.0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "Map Atlas Europe pilot (curated illustrative geometry)",
+        "redistributable": true,
+        "notes": "Simplified demonstrative geometry for a composable map layer; not an official licence boundary or investment map."
+      },
+      "version": "2026-12-18",
+      "tags": [
+        "labels",
+        "geothermal",
+        "europe",
+        "illustrative"
+      ],
+      "sizeBytes": 4953,
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "5b01b31b4c2757ccbbbef3cb2e5fef2c188e3bbfda76886dabd9199653966318"
+      }
+    },
+    {
+      "id": "europe-tz-projects",
+      "title": "Europe TZ project polygons (Denmark sites + illustrative extension candidates)",
+      "description": "Polygon areas for the Europe TZ pilot: Denmark TZ/CCS project sites (completed/planned, approximate shapes) and illustrative extension candidate zones across European shallow seas.",
+      "format": "geojson",
+      "path": "atlas-data/datasets/europe/tz-projects-europe.geojson",
+      "crs": "EPSG:4326",
+      "geometryTypes": [
+        "Polygon",
+        "MultiPolygon"
+      ],
+      "fields": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "name_en": {
+          "type": "string"
+        },
+        "country": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "status_label": {
+          "type": "string"
+        },
+        "category": {
+          "type": "string"
+        }
+      },
+      "source": {
+        "title": "Map Atlas Europe pilot — curated illustrative layer",
+        "publisher": "Storytelling Map / Map Atlas",
+        "url": "https://github.com/liuh886/storytelling-map/tree/main/atlas-data/scripts/prepare_europe_atlas.py",
+        "accessedAt": "2026-12-18"
+      },
+      "license": {
+        "name": "CC0 1.0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "Map Atlas Europe pilot (curated illustrative geometry)",
+        "redistributable": true,
+        "notes": "Simplified demonstrative geometry for a composable map layer; not an official licence boundary or investment map."
+      },
+      "version": "2026-12-18",
+      "tags": [
+        "tz",
+        "ccs",
+        "europe",
+        "shallow-water",
+        "illustrative"
+      ],
+      "caveats": [
+        "Denmark polygons are approximate illustrative shapes; Europe extension zones are candidates only, not granted licences."
+      ],
+      "sizeBytes": 22983,
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "e49c262543620aed8aaaa43de89c7b2683c49de096ad57ce5c8a5c7283202ebd"
+      }
+    },
+    {
+      "id": "europe-tz-labels",
+      "title": "Europe TZ callout and region labels",
+      "description": "Labels for the Europe TZ map: Denmark cluster callout, candidate-zone callouts and plain country/sea labels.",
+      "format": "geojson",
+      "path": "atlas-data/datasets/europe/tz-labels-europe.geojson",
+      "crs": "EPSG:4326",
+      "geometryTypes": [
+        "Point"
+      ],
+      "fields": {
+        "id": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        },
+        "sub": {
+          "type": "string"
+        },
+        "tone": {
+          "type": "string"
+        },
+        "size": {
+          "type": "string"
+        },
+        "leader": {
+          "type": "boolean"
+        },
+        "label_lon": {
+          "type": "number"
+        },
+        "label_lat": {
+          "type": "number"
+        }
+      },
+      "source": {
+        "title": "Map Atlas Europe pilot — curated illustrative layer",
+        "publisher": "Storytelling Map / Map Atlas",
+        "url": "https://github.com/liuh886/storytelling-map/tree/main/atlas-data/scripts/prepare_europe_atlas.py",
+        "accessedAt": "2026-12-18"
+      },
+      "license": {
+        "name": "CC0 1.0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "Map Atlas Europe pilot (curated illustrative geometry)",
+        "redistributable": true,
+        "notes": "Simplified demonstrative geometry for a composable map layer; not an official licence boundary or investment map."
+      },
+      "version": "2026-12-18",
+      "tags": [
+        "labels",
+        "tz",
+        "europe",
+        "illustrative"
+      ],
+      "sizeBytes": 4898,
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "d32435d000a31c1a14290bbc462910408ed48da56ef3502aeb04721f59abc5f5"
+      }
+    },
+    {
+      "id": "cee-basins",
+      "title": "CEE/Ukraine oil & gas basins (illustrative outlines)",
+      "description": "Simplified basin and foredeep polygons for the Central–Eastern Europe / Ukraine opportunity pilot.",
+      "format": "geojson",
+      "path": "atlas-data/datasets/europe/cee-basins.geojson",
+      "crs": "EPSG:4326",
+      "geometryTypes": [
+        "Polygon",
+        "MultiPolygon"
+      ],
+      "fields": {
+        "id": {
+          "type": "string"
+        },
+        "name_zh": {
+          "type": "string"
+        },
+        "name_en": {
+          "type": "string"
+        },
+        "category": {
+          "type": "string"
+        }
+      },
+      "source": {
+        "title": "Map Atlas Europe pilot — curated illustrative layer",
+        "publisher": "Storytelling Map / Map Atlas",
+        "url": "https://github.com/liuh886/storytelling-map/tree/main/atlas-data/scripts/prepare_europe_atlas.py",
+        "accessedAt": "2026-12-18"
+      },
+      "license": {
+        "name": "CC0 1.0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "Map Atlas Europe pilot (curated illustrative geometry)",
+        "redistributable": true,
+        "notes": "Simplified demonstrative geometry for a composable map layer; not an official licence boundary or investment map."
+      },
+      "version": "2026-12-18",
+      "tags": [
+        "cee",
+        "ukraine",
+        "basins",
+        "oil-gas",
+        "illustrative"
+      ],
+      "caveats": [
+        "Basin boundaries are simplified illustrative shapes, not official geological or licence boundaries."
+      ],
+      "sizeBytes": 10096,
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "77f220fe32fa21efb10b06489a2bb45bec26900e6828c0a64000784a759e7a93"
+      }
+    },
+    {
+      "id": "cee-pipelines",
+      "title": "CEE–Ukraine trunk pipeline corridor (illustrative route)",
+      "description": "Simplified main Ukraine–Slovakia–Austria gas corridor and Hungary–Croatia branch drawn for the opportunity pilot.",
+      "format": "geojson",
+      "path": "atlas-data/datasets/europe/cee-pipelines.geojson",
+      "crs": "EPSG:4326",
+      "geometryTypes": [
+        "LineString",
+        "MultiLineString"
+      ],
+      "fields": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "category": {
+          "type": "string"
+        }
+      },
+      "source": {
+        "title": "Map Atlas Europe pilot — curated illustrative layer",
+        "publisher": "Storytelling Map / Map Atlas",
+        "url": "https://github.com/liuh886/storytelling-map/tree/main/atlas-data/scripts/prepare_europe_atlas.py",
+        "accessedAt": "2026-12-18"
+      },
+      "license": {
+        "name": "CC0 1.0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "Map Atlas Europe pilot (curated illustrative geometry)",
+        "redistributable": true,
+        "notes": "Simplified demonstrative geometry for a composable map layer; not an official licence boundary or investment map."
+      },
+      "version": "2026-12-18",
+      "tags": [
+        "cee",
+        "ukraine",
+        "pipelines",
+        "illustrative"
+      ],
+      "caveats": [
+        "Schematic corridor, not an engineering route or cadastral geometry."
+      ],
+      "sizeBytes": 767,
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "7bed7251c0dee4a9bc12ba03da1077439e5a41fbc09019f15bf93e805fb06f3a"
+      }
+    },
+    {
+      "id": "cee-points",
+      "title": "CEE/Ukraine oil & gas fields, UGS and 3D exploration blocks (indicative points)",
+      "description": "Categorical point examples for main fields, underground gas storage and 3D exploration blocks in Central–Eastern Europe and Ukraine.",
+      "format": "geojson",
+      "path": "atlas-data/datasets/europe/cee-points.geojson",
+      "crs": "EPSG:4326",
+      "geometryTypes": [
+        "Point"
+      ],
+      "fields": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "category": {
+          "type": "string"
+        },
+        "lon": {
+          "type": "number"
+        },
+        "lat": {
+          "type": "number"
+        },
+        "summary": {
+          "type": "string"
+        }
+      },
+      "source": {
+        "title": "Map Atlas Europe pilot — curated illustrative layer",
+        "publisher": "Storytelling Map / Map Atlas",
+        "url": "https://github.com/liuh886/storytelling-map/tree/main/atlas-data/scripts/prepare_europe_atlas.py",
+        "accessedAt": "2026-12-18"
+      },
+      "license": {
+        "name": "CC0 1.0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "Map Atlas Europe pilot (curated illustrative geometry)",
+        "redistributable": true,
+        "notes": "Simplified demonstrative geometry for a composable map layer; not an official licence boundary or investment map."
+      },
+      "version": "2026-12-18",
+      "tags": [
+        "cee",
+        "ukraine",
+        "fields",
+        "ugs",
+        "3d",
+        "illustrative"
+      ],
+      "caveats": [
+        "Positions are indicative reference points for method demonstration, not asset-level locations."
+      ],
+      "sizeBytes": 6624,
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "f3280fc4152ac4dd07bb2385229b3c90873c3f971856b9b11c1738bfd53aa343"
+      }
+    },
+    {
+      "id": "cee-labels",
+      "title": "CEE/Ukraine callout and region labels",
+      "description": "Callout boxes with leader lines and plain country/sea labels for the CEE/Ukraine opportunity pilot.",
+      "format": "geojson",
+      "path": "atlas-data/datasets/europe/cee-labels.geojson",
+      "crs": "EPSG:4326",
+      "geometryTypes": [
+        "Point"
+      ],
+      "fields": {
+        "id": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        },
+        "sub": {
+          "type": "string"
+        },
+        "tone": {
+          "type": "string"
+        },
+        "size": {
+          "type": "string"
+        },
+        "leader": {
+          "type": "boolean"
+        },
+        "label_lon": {
+          "type": "number"
+        },
+        "label_lat": {
+          "type": "number"
+        }
+      },
+      "source": {
+        "title": "Map Atlas Europe pilot — curated illustrative layer",
+        "publisher": "Storytelling Map / Map Atlas",
+        "url": "https://github.com/liuh886/storytelling-map/tree/main/atlas-data/scripts/prepare_europe_atlas.py",
+        "accessedAt": "2026-12-18"
+      },
+      "license": {
+        "name": "CC0 1.0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "Map Atlas Europe pilot (curated illustrative geometry)",
+        "redistributable": true,
+        "notes": "Simplified demonstrative geometry for a composable map layer; not an official licence boundary or investment map."
+      },
+      "version": "2026-12-18",
+      "tags": [
+        "labels",
+        "cee",
+        "ukraine",
+        "illustrative"
+      ],
+      "sizeBytes": 5402,
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "c3068d6a7174ad60230158becab83bb58c9e6088c509376fd0b003f0ca253793"
+      }
     }
   ]
 }

@@ -14,7 +14,7 @@ Usage:
   atlas qa <spec.json> [--out <dir>] [--json]
   atlas init <dir> [--template <name>] [--force]
   atlas add-data <file> --id <id> --title <title> --publisher <name> --source-url <url> \\
-          --license <name> --license-url <url> --attribution <text> [--version <v>] [--redistributable true|false]
+          --license <name> --license-url <url> --attribution <text> [--format geojson|pmtiles|raster]\n          [--bounds w,s,e,n] [--geometry-types Polygon,...] [--version <v>] [--redistributable true|false]
   atlas list-templates [--json]
   atlas list-datasets [--json] [--data-root <dir>]
   atlas list-recipes [--json] [--recipes-root <dir>]
@@ -23,7 +23,7 @@ Commands:
   validate       Validate map.spec.json against the v0.1 schema, dataset registry,
                   recipe params and referenced data fields.
   init           Create a blank map project folder with a starter or pilot map.spec.json.
-  add-data       Copy a local GeoJSON/PMTiles file into atlas-data, compute checksum and register it.
+  add-data       Copy a local GeoJSON/PMTiles/raster PNG file into atlas-data, compute checksum and register it (raster needs --bounds w,s,e,n).
   build          Compile map.spec + local datasets into a static web bundle.
   export         Render the built map to PNG with the same engine (headless Chrome).
   qa             Build, load in Chrome at configured viewports, screenshot + assert offline/fields/legend.
@@ -60,6 +60,7 @@ function parseOptions(args) {
     format: null,
     geometryTypes: null,
     featureIdField: null,
+    bounds: null,
     redistributable: false,
     positionals: [],
   };
@@ -85,6 +86,7 @@ function parseOptions(args) {
     '--format': 'format',
     '--geometry-types': 'geometryTypes',
     '--feature-id-field': 'featureIdField',
+    '--bounds': 'bounds',
     '--redistributable': 'redistributable',
   };
   for (let i = 0; i < args.length; i += 1) {
@@ -101,7 +103,7 @@ function parseOptions(args) {
     else if (arg.startsWith('-')) throw new Error(`unknown option: ${arg}`);
     else opts.positionals.push(arg);
   }
-  for (const key of ['root', 'dataRoot', 'recipesRoot', 'out', 'filename', 'template', 'id', 'title', 'publisher', 'sourceUrl', 'license', 'licenseUrl', 'attribution', 'version', 'accessedAt', 'crs', 'format', 'geometryTypes', 'featureIdField']) {
+  for (const key of ['root', 'dataRoot', 'recipesRoot', 'out', 'filename', 'template', 'id', 'title', 'publisher', 'sourceUrl', 'license', 'licenseUrl', 'attribution', 'version', 'accessedAt', 'crs', 'format', 'geometryTypes', 'featureIdField', 'bounds']) {
     if (key in opts && opts[key] !== null && !opts[key]) {
       throw new Error(`missing value for --${key.replace(/[A-Z]/g, (m) => '-' + m.toLowerCase())}`);
     }

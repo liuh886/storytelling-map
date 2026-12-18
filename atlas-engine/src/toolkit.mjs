@@ -168,8 +168,8 @@ export function runAddData(opts, io) {
     return 2;
   }
   const format = opts.format || 'geojson';
-  if (!['geojson', 'pmtiles'].includes(format)) {
-    io.stderr.write(`error: add-data currently supports --format geojson|pmtiles (got ${format})\n`);
+  if (!['geojson', 'pmtiles', 'raster'].includes(format)) {
+    io.stderr.write(`error: add-data currently supports --format geojson|pmtiles|raster (got ${format})\n`);
     return 2;
   }
   const root = path.resolve(opts.root || REPO_ROOT);
@@ -180,6 +180,18 @@ export function runAddData(opts, io) {
   try {
     if (format === 'geojson') {
       metadata = inspectGeoJson(inputPath, opts.featureIdField);
+    } else if (format === 'raster') {
+      const bounds = String(opts.bounds || '')
+        .split(',')
+        .map((value) => Number(value.trim()));
+      if (bounds.length !== 4 || bounds.some((value) => !Number.isFinite(value)) || bounds[0] >= bounds[2] || bounds[1] >= bounds[3]) {
+        throw new Error('--format raster requires --bounds w,s,e,n with finite numbers, west<east and south<north');
+      }
+      const ext = path.extname(inputPath).toLowerCase();
+      if (!['.png', '.webp', '.jpg', '.jpeg'].includes(ext)) {
+        throw new Error('--format raster expects a .png/.webp/.jpg image file');
+      }
+      metadata = { geometryTypes: [], fields: {}, bounds };
     } else {
       const geometryTypes = (opts.geometryTypes || '')
         .split(',')
@@ -232,6 +244,7 @@ export function runAddData(opts, io) {
     path: relativePath,
     crs: opts.crs || (format === 'pmtiles' ? 'EPSG:3857' : 'EPSG:4326'),
     geometryTypes: metadata.geometryTypes,
+    ...(metadata.bounds ? { bounds: metadata.bounds } : {}),
     ...(metadata.featureIdField ? { featureIdField: metadata.featureIdField } : {}),
     ...(Object.keys(metadata.fields).length ? { fields: metadata.fields } : {}),
     source: {

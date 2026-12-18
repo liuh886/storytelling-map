@@ -9,14 +9,16 @@ datasets only by `id`; engines never fetch a remote URL at runtime.
 | --- | --- |
 | `id` | kebab-case unique id |
 | `title` / `description` | human/agent readable title and caveats |
-| `format` | `geojson` / `topojson` / `pmtiles` / `csv` (engine currently renders geojson layers and pmtiles basemap) |
+| `format` | `geojson` / `pmtiles` / `raster` (engine renders geojson layers, raster overlays, pmtiles basemap; `topojson`/`csv` are reserved) |
 | `path` | repository-relative path to cached local file |
 | `crs` | `EPSG:4326` for GeoJSON; `EPSG:3857` for PMTiles |
-| `geometryTypes` | declared actual geometry types |
+| `geometryTypes` | declared actual geometry types (`[]` allowed for `raster`) |
 | `fields` | used for discoverability; validator checks spec fields against real feature properties |
 | `source` | `title`, `publisher`, `url`, `accessedAt` (optional `publishedAt`) |
 | `license` | `name`, `url`, `attribution`, `redistributable`, optional `notes` |
 | `version` | snapshot/version/date |
+| `bounds` | raster only: `[west, south, east, north]` lon/lat bounds (west<east, south<north) |
+| `valueRange` / `unit` | raster only optional metadata, e.g. `[-5556, 0]` / `"m"` |
 | `checksum` | sha256 + `sizeBytes` (validator compares) |
 | `caveats` / `tags` | optional caveats and discovery tags |
 
@@ -41,7 +43,7 @@ node skills/map-atlas/scripts/atlas.mjs add-data ./file.geojson \
   date. Protomaps/OSM PMTiles: keep `© OpenStreetMap contributors · Protomaps
   Basemap (protomaps.com)` attribution.
 
-## Current public sources (2026-12-18)
+## Current public sources (2026-12-19)
 
 - **Natural Earth** 1:110m / 1:50m Admin 0 countries, populated/label points
   (Public Domain). Cached under `atlas-data/datasets/`.
@@ -52,12 +54,29 @@ node skills/map-atlas/scripts/atlas.mjs add-data ./file.geojson \
 - **OceanHub public sample seed** (`isSample=true`, public): 29 countries, 28
   opportunities; 25 with coordinates, 3 country-confidence without coords kept
   only in aggregates.
+- **Europe atlas public data** (see `atlas-data/scripts/prepare_europe_atlas.py`,
+  outputs under `atlas-data/datasets/europe/`):
+  - **Natural Earth 1:50m countries** (Public Domain) — Europe clip + 2° graticule.
+  - **NOAA ETOPO1** 1′ relief via NOAA CoastWatch ERDDAP (Public Domain) —
+    `europe-bathymetry` RGBA raster (sqrt depth ramp) and `europe-shallow-0-5m`
+    polygons derived from 2′ cell aggregation.
+  - **IHFC Global Heat Flow Database R2024** (CC BY 4.0) — `europe-heatflow`
+    raster via local 32-neighbour IDW + Gaussian smoothing (illustrative, not
+    the official IHFC map).
+  - Curated illustrative overlays (CC0, clearly disclaimed): geothermal basins /
+    sites / labels, Europe TZ project polygons & labels, CEE basins, pipelines,
+    fields/UGS/3D blocks & labels. Never describe these as official licence or
+    asset boundaries.
+  - Source cache lives in gitignored `atlas-data/.cache/europe-atlas/`; stage
+    results with `python atlas-data/scripts/prepare_europe_atlas.py all` and
+    refresh checksums with the `registry` stage.
 
 ## Offline basemap
 
 `basemap: { "mode": "pmtiles", "dataset": "me-region-protomaps", "theme": "light" }`.
 The build copies the PMTiles next to the page; the browser registers the
 `pmtiles://` protocol locally. Network logs in QA must show only localhost
-requests. For maps outside the extract bbox use `basemap.mode: "none"` or
-register another local PMTiles extract (`pmtiles extract --bbox=... --maxzoom=N`
-from a public Protomaps daily build).
+requests. For maps outside the extract bbox use `basemap.mode: "none"` (with vector
+`polygons` base layers and/or `raster` overlays) or register another local
+PMTiles extract (`pmtiles extract --bbox=... --maxzoom=N` from a public
+Protomaps daily build).

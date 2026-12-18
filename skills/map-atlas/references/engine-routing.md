@@ -13,7 +13,7 @@
 
 ## Routing rule
 
-1. **Use a recipe** (`choropleth`, `bubble-cluster`) when the map is a 2D
+1. **Use composable recipes** (`choropleth`, `bubble-cluster`, `polygons`, `lines`, `symbols`, `raster`, `labels`) when the map is a 2D
    thematic map/static report figure. New maps should be a `map.spec.json`.
 2. **Add/extend a recipe** only when a proven need cannot be expressed with
    existing params; update `atlas-recipes/*.json` paramsSchema, engine recipe
