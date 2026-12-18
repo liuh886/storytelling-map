@@ -106,7 +106,7 @@ export function create(story,evidence,reduced,onFrame,mountGuided,stage) {
         cameraMode:'overview',places:f.places,realms:f.guidedCities?.map(c=>({...c,name:c.label}))||[],routes:[]};
       container.dataset.beatId=f.beatId;
       container.dataset.beatIndex=String(f.index);
-      $('sceneTitle').textContent=({s01:'北京换了皇帝',s18:'南京该去谁？',s07:'登州与料罗湾',s10:'父亲回去了',s14:'辽西两城',s19:'京师与两处远方'})[f.sceneId];
+      $('sceneTitle').textContent=({s01:'北京换了皇帝',s02:'宁远的饷，陕北的粮',s03:'海上的另一条前线',s18:'南京该去谁？',s07:'登州与料罗湾',s10:'父亲回去了',s14:'辽西两城',s19:'京师与两处远方'})[f.sceneId];
       $('sceneIndex').textContent='第 '+(i+1)+' 幕 / '+scenes.length;
       onFrame(i,frame,cards,f);
       if(f.guidedDate){$('sceneDate').textContent=f.guidedDate;$('mapDate').textContent=f.guidedDate;}

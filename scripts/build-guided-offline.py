@@ -31,13 +31,15 @@ D=json.dumps([assets,mods,scripts],ensure_ascii=False,separators=(',',':')).repl
 boot=r"""
 const [binary,modules,classic] = DATA;
 const urls = Object.create(null), cache = Object.create(null), visiting=new Set();
-for(const [name,[mime,base64]] of Object.entries(binary)){
- const b=atob(base64), a=new Uint8Array(b.length);
+// Decode an embedded media track when the reader opens its chapter, not at boot.
+window.storymapOfflineHas=(name)=>Object.hasOwn(binary,name);
+window.storymapOfflineAsset=(name)=>{
+ if(urls[name])return urls[name];
+ if(!window.storymapOfflineHas(name))return name;
+ const [mime,base64]=binary[name], b=atob(base64), a=new Uint8Array(b.length);
  for(let i=0;i<b.length;i++) a[i]=b.charCodeAt(i);
- urls[name]=URL.createObjectURL(new Blob([a],{type:mime}));
-}
-window.storymapOfflineAsset=(name)=>urls[name]??name;
-window.storymapOfflineHas=(name)=>Object.hasOwn(urls,name);
+ return urls[name]=URL.createObjectURL(new Blob([a],{type:mime}));
+};
 function moduleURL(name){
  if(cache[name])return cache[name];
  if(!Object.hasOwn(modules,name))return './'+name;
@@ -54,7 +56,7 @@ function moduleURL(name){
  return cache[name]=URL.createObjectURL(new Blob([src],{type:'text/javascript'}));
 }
 function rewrite(src){return src.replace(/(['"])\.\/([\w-]+\.js)\1/g,(_,q,n)=>q+moduleURL(n)+q);}
-for(const item of document.querySelectorAll('[data-offline-image]'))item.src=urls[item.dataset.offlineImage];
+for(const item of document.querySelectorAll('[data-offline-image]'))item.src=window.storymapOfflineAsset(item.dataset.offlineImage);
 for(let i=0;i<classic.length;i++){
  let code=classic[i];
  if(i===classic.length-1)code=rewrite(code).replace('img.src=src;', 'img.src=window.storymapOfflineAsset(src);');

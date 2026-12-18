@@ -8,7 +8,7 @@ import {lessonPhases,lessonView,proposalCards} from './atlas-guided-lesson.js';
 const $=id=>document.getElementById(id);
 const stamp=ms=>Math.floor(ms/60000)+':'+String(Math.floor(ms/1000)%60).padStart(2,'0');
 export function mount({rail,session,compiled,story,evidence,windows,stage,reduced,show,restore}){
-  const chapters=new Set(['s01','s18','s07','s10','s14','s19']);
+  const chapters=new Set(['s01','s02','s03','s18','s07','s10','s14','s19']);
   if(window.storymapOfflineHas)for(const id of chapters){
     if(!window.storymapOfflineHas('assets/guided/'+id+'.json'))chapters.delete(id);
   }
@@ -198,6 +198,7 @@ export function mount({rail,session,compiled,story,evidence,windows,stage,reduce
   .guiding .viewport .marker.place::before{display:none}
   .guiding .viewport .marker-guide{stroke:#ffe4a0;stroke-width:1.4}
   .film-region-anchor{fill:#25352e;stroke:#ffe4a0;stroke-width:1.7}
+  .film-region-anchor.film-region-approx{stroke-dasharray:3 2;fill:#10292555;stroke-width:1.65}
   #guidedCaptions:not([hidden]):not(:empty){display:block;position:absolute;bottom:38px;left:50%;transform:translateX(-50%);width:max-content;max-width: min(92%,34em);text-align:center;text-wrap:balance;pointer-events:none;z-index:9;background:#091916df;color:#fff9e6;padding:5px 9px;font:500 clamp(15px,1.7vw,23px)/1.48 sans-serif;border-radius:5px}
   #guidedProposals:not([hidden]){position:absolute;z-index:7;inset:auto 4% 104px;display:flex;gap:6px;justify-content:center;pointer-events:none}
   #guidedProposals section{max-width:260px;flex:0 1 45%;padding:6px 9px;border:1px solid #967948;border-radius:4px;background:#102925ed;color:#f2e0b6;text-align:center;line-height:1.35}

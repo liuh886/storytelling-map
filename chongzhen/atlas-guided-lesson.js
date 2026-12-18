@@ -20,7 +20,21 @@ const open={
 const bj=['beijing',78,[capital]];
 const close={question:bj,taiyuan:['beijing',88,[capital,['太原','太原 · 已失守','neutral']]],
   emperor:bj,prince:bj,retained:bj,compare:bj,february:bj,march:bj,repeat:bj,recap:bj};
-const rules={s01:open,s18:close};
+const yan=['延安','陕北 · 延安一带','neutral'];
+const pidao=['皮岛（椵岛一带）','皮岛一带 · 东江镇据点','ming'];
+const shuang=['双岛一带','双岛一带 · 处置地点','neutral'];
+const meetingIsland=['双岛一带','双岛一带 · 会面地','neutral'];
+const east=['liaoxi',110,[capital,ningyuan]];
+const north=['hunger',110,[capital,yan]];
+const wide=['liaoxi',145,[capital,['宁远（今兴城）','宁远 · 欠饷','ming'],['延安','延安一带 · 饥荒','neutral']]];
+const sea=['island',126,[ningyuan,pidao]];
+const shores=['mainland',69,[ningyuan,jinzhou]];
+const bothIslands=['two-islands',92,[pidao,shuang]];
+const s02={garrison:['liaoxi',99,[capital,jinzhou]],court:['liaoxi',64,[capital]],promise:east,
+  supplies:['liaoxi',64,[ningyuan]],hunger:north,burden:north,compare:wide,recap:wide};
+const s03={mainland:shores,island:sea,supply:sea,command:sea,
+  twoIslands:['two-islands',92,[pidao,meetingIsland]],outcome:bothIslands,recap:['mainland',139,[ningyuan,jinzhou,pidao,shuang]]};
+const rules={s01:open,s02,s03,s18:close};
 const proposals={
   emperor:['a'],prince:['b'],retained:['a','b'],compare:['a','b'],
   february:['a','b'],march:['a'],repeat:['b'],recap:['a','b']
@@ -31,13 +45,17 @@ export function lessonView(id,phase,available,jinzhouAnchor){
   if(!rule)throw Error('Unknown classroom phase');
   const [beat,distance,cities]=rule;
   const base=available.get(beat)?.render;
-  const taiyuan=available.get('taiyuan')?.render;
+  const lookup=id==='s18'?{'太原':'taiyuan'}:
+    id==='s02'?{'延安':'hunger'}:id==='s03'?{'皮岛（椵岛一带）':'island','双岛一带':'two-islands'}:{};
+
   if(!base)throw Error('Unbound classroom view');
   const guidedCities=cities.map(([name,label,side])=>{
-    const src=id==='s01'&&name==='锦州'?(jinzhouAnchor?.name===name?jinzhouAnchor:null):
-      (name==='太原'?taiyuan:base)?.places.find(p=>p.name===name);
+    const src=(id==='s01'||id==='s02'&&phase==='garrison')&&name==='锦州'?(jinzhouAnchor?.name===name?jinzhouAnchor:null):
+      (lookup[name]?available.get(lookup[name])?.render:base)?.places.find(p=>p.name===name);
     if(!src||!Number.isFinite(src.lon)||!Number.isFinite(src.lat))throw Error('Unbound classroom place '+name);
-    return {name,lon:src.lon,lat:src.lat,kind:'city',label,side,changed:false};
+    return {name,lon:src.lon,lat:src.lat,kind:'city',label,side,changed:false,approximate:name.includes('一带')||name==='延安',
+      focused:(id==='s02'&&(phase==='supplies'&&name.startsWith('宁远')||phase==='hunger'&&name==='延安'))||
+        (id==='s03'&&(phase==='island'&&name.startsWith('皮岛')||phase==='outcome'&&name.startsWith('双岛')))};
   });
   const center=guidedCities.reduce(([x,y],c)=>[x+c.lon/guidedCities.length,y+c.lat/guidedCities.length],[0,0]);
   const guidedDate=id==='s01'?({
@@ -45,7 +63,8 @@ export function lessonView(id,phase,available,jinzhouAnchor){
      corridor:'1627 年｜初夏',northeast:'1627 年｜农历六月',turn:'1627 年｜回看五月',
      accession:'1627 年｜农历八月',court:'1627 年｜农历十一月',
      era:'1627 年 → 1628 年',recap:'1627 年｜回看北京与关外',hook:'1628 年｜崇祯元年'
-  })[phase]:phase==='question'?'1644 年｜崇祯十七年':
+  })[phase]:id==='s02'?'1628 年｜崇祯元年':
+    id==='s03'?'1629 年｜崇祯二年夏':phase==='question'?'1644 年｜崇祯十七年':
     ['march','repeat','recap'].includes(phase)?'1644 年｜农历三月':'1644 年｜农历二月';
   return {render:{...base,beatId:phase,guidedDate,caption:'',places:[],guidedCities,routes:[],
     camera:{...base.camera,center},distance,claimIds:[]},visibleCards:[]};

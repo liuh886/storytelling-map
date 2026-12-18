@@ -638,8 +638,9 @@
     node.hidden=true;
     $('markers').append(node);
     const regional=['place','hub'].includes(type)&&((film&&params.get('film')==='s07')||
-      (document.body.classList.contains('guiding')&&['s01','s07','s10','s14','s18','s19'].includes(scenes[index].id)));
-    const anchor=regional?svg('circle',{class:'film-region-anchor',r:'4.5'}):null;
+      (document.body.classList.contains('guiding')&&['s01','s02','s03','s07','s10','s14','s18','s19'].includes(scenes[index].id)));
+    const approximate=node.dataset.regionalAnchor==='true';
+    const anchor=regional?svg('circle',{class:'film-region-anchor'+(approximate?' film-region-approx':''),r:approximate?'10':'4.5'}):null;
     const guide=type==='person'||regional?svg('line',{class:'marker-guide',stroke:node.style.getPropertyValue('--side')||'#c3b08c'}):null;
     if(guide)$('markerGuides').append(guide);
     if(anchor)$('markerGuides').append(anchor);
@@ -661,6 +662,7 @@
         if(director){
           const mark=el('span','marker place evidence-pin hub'+(realm.changed?' moment-pin':'')+(realm.focused?' guided-focus':''),realm.name);
           mark.style.setProperty('--side',color(realm.side));
+          if(realm.approximate)mark.dataset.regionalAnchor='true';
           mark.style.pointerEvents='none';
           addMarker(mark,'hub',realm.lon,realm.lat);
           continue;
@@ -723,7 +725,7 @@
     }
     const areas=realms.filter(r=>r.kind!=='city');
     if(areas.length)legend.append(el('span','','大致势力范围'));
-    if(realms.length!==areas.length)legend.append(el('span','','仅标城市，不代表疆界'));
+    if(realms.length!==areas.length)legend.append(el('span','',realms.some(r=>r.approximate)?'虚线圈为区域示意':'仅标城市，不代表疆界'));
     if(mapMode==='three') drawThreeOverlay(areas,routes);
     if(mapMode==='flat') drawFlatOverlay(areas,routes);
     routesDirty=true;

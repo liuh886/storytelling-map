@@ -1,0 +1,9 @@
+{
+ "mainland":["mainland","宁远、锦州都在辽西陆地上",1.05],
+ "island":["island","皮岛一带 · 东江镇据点",1.015],
+ "supply":["supply","隔海的两处明军据点",1.035],
+ "command":["command","隔海的军镇怎么管？",1.025],
+ "twoIslands":["twoIslands","皮岛是据点，双岛是会面地",1.03],
+ "outcome":["outcome","处置发生在双岛，不在皮岛",1.045],
+ "recap":["recap","陆上的城、海上的镇、会面的岛",1]
+}

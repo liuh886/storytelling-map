@@ -27,9 +27,9 @@ const filmAssets=[
  'assets/film/papers-window.webp','assets/film/papers-crease.webp','assets/film/papers-negative.webp','assets/film/warm-quilt.webp'
 ].map(p=>'chongzhen/'+p);
 const assets=campaign
- ? [...legacyAssets.filter(p=>!/^chongzhen\/(?:roleplay|palace|assets\/palace)/.test(p)),...campaignAssets,...(film?filmAssets:guided?['atlas-march-motion.js','atlas-guided.js','atlas-guided-lesson.js','atlas-film-timeline.js','atlas-film-clock.js','assets/guided/s01.json','assets/guided/s01.mp3','assets/guided/s07.json','assets/guided/s07.mp3','assets/guided/s10.json','assets/guided/s10.mp3','assets/guided/s14.json','assets/guided/s14.mp3','assets/guided/s18.json','assets/guided/s18.mp3','assets/guided/s19.json','assets/guided/s19.mp3','assets/film/s14-empty-grain.webp','assets/film/s19-gray-eaves.webp','assets/film/papers-negative.webp','assets/film/warm-quilt.webp','assets/film/papers-window.webp','assets/film/papers-crease.webp'].map(p=>'chongzhen/'+p):[])]
+ ? [...legacyAssets.filter(p=>!/^chongzhen\/(?:roleplay|palace|assets\/palace)/.test(p)),...campaignAssets,...(film?filmAssets:guided?['atlas-march-motion.js','atlas-guided.js','atlas-guided-lesson.js','atlas-film-timeline.js','atlas-film-clock.js','assets/guided/s01.json','assets/guided/s01.mp3','assets/guided/s02.json','assets/guided/s02.mp3','assets/guided/s03.json','assets/guided/s03.mp3','assets/guided/s07.json','assets/guided/s07.mp3','assets/guided/s10.json','assets/guided/s10.mp3','assets/guided/s14.json','assets/guided/s14.mp3','assets/guided/s18.json','assets/guided/s18.mp3','assets/guided/s19.json','assets/guided/s19.mp3','assets/film/s14-empty-grain.webp','assets/film/s19-gray-eaves.webp','assets/film/papers-negative.webp','assets/film/warm-quilt.webp','assets/film/papers-window.webp','assets/film/papers-crease.webp'].map(p=>'chongzhen/'+p):[])]
  : legacyAssets;
-const version=guided?'2.1.0-guided.3':film?'2.1.0-film-preview.1':campaign?'2.0.0-beta.1':'1.3.0-rc.1';
+const version=guided?'2.1.0-guided.4':film?'2.1.0-film-preview.1':campaign?'2.0.0-beta.1':'1.3.0-rc.1';
 function campaignPage(raw){
  let html=raw.toString('utf8');
  const remove=[
