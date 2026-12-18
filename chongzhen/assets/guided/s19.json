@@ -1,0 +1,694 @@
+{
+  "label": "北京换了主人",
+  "durationMs": 317356,
+  "audioSrc": "assets/guided/s19.mp3",
+  "shots": [
+    {
+      "id": "three-cities",
+      "title": "北京、西安、南京",
+      "stage": "overview",
+      "sceneId": "s19",
+      "kind": "map",
+      "atMs": 0,
+      "beatId": "before",
+      "camera": {
+        "from": 1,
+        "to": 1.015
+      }
+    },
+    {
+      "id": "retained-capital",
+      "title": "南京 · 明朝留都",
+      "stage": "overview",
+      "sceneId": "s19",
+      "kind": "map",
+      "atMs": 20370,
+      "beatId": "before",
+      "camera": {
+        "from": 1.015,
+        "to": 1.04
+      }
+    },
+    {
+      "id": "new-regime",
+      "title": "西安 · 大顺建号地",
+      "stage": "overview",
+      "sceneId": "s19",
+      "kind": "map",
+      "atMs": 45422,
+      "beatId": "before",
+      "camera": {
+        "from": 1.04,
+        "to": 1
+      }
+    },
+    {
+      "id": "fourth-city",
+      "title": "盛京 · 清",
+      "stage": "overview",
+      "sceneId": "s19",
+      "kind": "map",
+      "atMs": 73675,
+      "beatId": "before",
+      "camera": {
+        "from": 1,
+        "to": 1.015
+      },
+      "focusPlace": "shengjing"
+    },
+    {
+      "id": "the-proposals",
+      "title": "议南迁",
+      "stage": "beijing",
+      "sceneId": "s19",
+      "kind": "map",
+      "atMs": 98242,
+      "beatId": "before",
+      "camera": {
+        "from": 1.015,
+        "to": 1.07
+      }
+    },
+    {
+      "id": "not-carried-out",
+      "title": "崇祯仍在北京",
+      "stage": "beijing",
+      "sceneId": "s19",
+      "kind": "map",
+      "atMs": 124017,
+      "beatId": "before",
+      "camera": {
+        "from": 1.07,
+        "to": 1.04
+      }
+    },
+    {
+      "id": "nineteenth",
+      "title": "三月十九日",
+      "stage": "beijing",
+      "sceneId": "s19",
+      "kind": "map",
+      "atMs": 151940,
+      "beatId": "before",
+      "camera": {
+        "from": 1.04,
+        "to": 1
+      }
+    },
+    {
+      "id": "change",
+      "title": "北京 · 明 → 大顺",
+      "stage": "change",
+      "sceneId": "s19",
+      "kind": "map",
+      "atMs": 157936,
+      "beatId": "after",
+      "camera": {
+        "from": 1,
+        "to": 1.055
+      }
+    },
+    {
+      "id": "chongzhen",
+      "title": "崇祯的最后一天",
+      "stage": "change",
+      "sceneId": "s19",
+      "kind": "map",
+      "atMs": 160234,
+      "beatId": "after",
+      "camera": {
+        "from": 1.055,
+        "to": 1.07
+      }
+    },
+    {
+      "id": "three-cities-after",
+      "title": "三座城重新同框",
+      "stage": "change",
+      "sceneId": "s19",
+      "kind": "map",
+      "atMs": 174733,
+      "beatId": "after",
+      "camera": {
+        "from": 1.07,
+        "to": 1
+      }
+    },
+    {
+      "id": "gray-eaves",
+      "kind": "closeup",
+      "sceneId": "s19",
+      "stage": "change",
+      "atMs": 193574,
+      "title": "这一天的北京",
+      "image": "assets/film/s19-gray-eaves.webp"
+    },
+    {
+      "id": "li-zicheng",
+      "title": "先到北京的是李自成",
+      "stage": "change",
+      "sceneId": "s19",
+      "kind": "map",
+      "atMs": 204332,
+      "beatId": "after",
+      "camera": {
+        "from": 1.015,
+        "to": 1.04
+      }
+    },
+    {
+      "id": "news",
+      "title": "南京 · 明朝留都",
+      "stage": "news",
+      "sceneId": "s19",
+      "kind": "map",
+      "atMs": 219689,
+      "beatId": "after",
+      "camera": {
+        "from": 1.04,
+        "to": 1.045
+      }
+    },
+    {
+      "id": "separate-questions",
+      "title": "易手与得知消息",
+      "stage": "news",
+      "sceneId": "s19",
+      "kind": "map",
+      "atMs": 243054,
+      "beatId": "after",
+      "camera": {
+        "from": 1.045,
+        "to": 1
+      }
+    },
+    {
+      "id": "recap",
+      "title": "只有北京变了",
+      "stage": "recap",
+      "sceneId": "s19",
+      "kind": "map",
+      "atMs": 268536,
+      "beatId": "after",
+      "camera": {
+        "from": 1,
+        "to": 1
+      }
+    },
+    {
+      "id": "close",
+      "title": "把这一天单独看清楚",
+      "stage": "recap",
+      "sceneId": "s19",
+      "kind": "map",
+      "atMs": 292074,
+      "beatId": "after",
+      "camera": {
+        "from": 1,
+        "to": 1.015
+      }
+    }
+  ],
+  "cues": [
+    {
+      "id": "voice-01",
+      "atMs": 350,
+      "endMs": 4115,
+      "text": "一六四四年，先认三座城。"
+    },
+    {
+      "id": "voice-02",
+      "atMs": 4325,
+      "endMs": 9573,
+      "text": "西安，李自成已经在这里定了国号，叫大顺。"
+    },
+    {
+      "id": "voice-03",
+      "atMs": 9783,
+      "endMs": 14320,
+      "text": "往东南看，南京，还是明朝的留都。"
+    },
+    {
+      "id": "voice-04",
+      "atMs": 14530,
+      "endMs": 19645,
+      "text": "再往北看，北京，崇祯还在这里做皇帝。"
+    },
+    {
+      "id": "voice-05",
+      "atMs": 20370,
+      "endMs": 22725,
+      "text": "留都是什么意思？"
+    },
+    {
+      "id": "voice-06",
+      "atMs": 23255,
+      "endMs": 27319,
+      "text": "不是皇帝有时来住两天的地方。"
+    },
+    {
+      "id": "voice-07",
+      "atMs": 27529,
+      "endMs": 32983,
+      "text": "南京有明朝自己的官署，仍是朝廷的一部分。"
+    },
+    {
+      "id": "voice-08",
+      "atMs": 33193,
+      "endMs": 38520,
+      "text": "不过，皇帝和他日常议事的大臣，主要在北京。"
+    },
+    {
+      "id": "voice-09",
+      "atMs": 38730,
+      "endMs": 42009,
+      "text": "所以，叫它留都，并不等于说，"
+    },
+    {
+      "id": "voice-10",
+      "atMs": 42009,
+      "endMs": 44697,
+      "text": "当时有两个明朝皇帝。"
+    },
+    {
+      "id": "voice-11",
+      "atMs": 45422,
+      "endMs": 47513,
+      "text": "你再看西安。"
+    },
+    {
+      "id": "voice-12",
+      "atMs": 47723,
+      "endMs": 53243,
+      "text": "李自成已经不只是带着一支队伍到处打仗了。"
+    },
+    {
+      "id": "voice-13",
+      "atMs": 53453,
+      "endMs": 58602,
+      "text": "他在西安立起大顺，有自己的年号，叫永昌。"
+    },
+    {
+      "id": "voice-14",
+      "atMs": 58812,
+      "endMs": 62330,
+      "text": "北京用的还是崇祯年号。"
+    },
+    {
+      "id": "voice-15",
+      "atMs": 62540,
+      "endMs": 66479,
+      "text": "同一年里，两个年号摆在一起。"
+    },
+    {
+      "id": "voice-16",
+      "atMs": 66689,
+      "endMs": 70511,
+      "text": "谁能发命令，命令又有多少人听，"
+    },
+    {
+      "id": "voice-17",
+      "atMs": 70511,
+      "endMs": 72950,
+      "text": "这才是彼此争的东西。"
+    },
+    {
+      "id": "voice-18",
+      "atMs": 73675,
+      "endMs": 76897,
+      "text": "还有一座城，先别忘了。"
+    },
+    {
+      "id": "voice-19",
+      "atMs": 77107,
+      "endMs": 80647,
+      "text": "东北的盛京，也就是今天的沈阳，"
+    },
+    {
+      "id": "voice-20",
+      "atMs": 80647,
+      "endMs": 83174,
+      "text": "当时是清朝的都城。"
+    },
+    {
+      "id": "voice-21",
+      "atMs": 83384,
+      "endMs": 85547,
+      "text": "把它摆在旁边看，"
+    },
+    {
+      "id": "voice-22",
+      "atMs": 85547,
+      "endMs": 89452,
+      "text": "就知道一六四四年不是单纯的明和清，"
+    },
+    {
+      "id": "voice-23",
+      "atMs": 89452,
+      "endMs": 91787,
+      "text": "你退一步，我进一步。"
+    },
+    {
+      "id": "voice-24",
+      "atMs": 91997,
+      "endMs": 97517,
+      "text": "大顺已经在西安立国，不能把它从故事里略掉。"
+    },
+    {
+      "id": "voice-25",
+      "atMs": 98242,
+      "endMs": 100963,
+      "text": "把目光收回北京。"
+    },
+    {
+      "id": "voice-26",
+      "atMs": 101173,
+      "endMs": 104895,
+      "text": "此前在朝廷里，有人提过南迁，"
+    },
+    {
+      "id": "voice-27",
+      "atMs": 104895,
+      "endMs": 108016,
+      "text": "还有人主张先让太子去南京。"
+    },
+    {
+      "id": "voice-28",
+      "atMs": 108226,
+      "endMs": 113599,
+      "text": "前一个办法，是把皇帝和朝廷的中枢移过去。"
+    },
+    {
+      "id": "voice-29",
+      "atMs": 113809,
+      "endMs": 117218,
+      "text": "后一个办法，不一定要皇帝走，"
+    },
+    {
+      "id": "voice-30",
+      "atMs": 117218,
+      "endMs": 120212,
+      "text": "是想让太子在南方办事。"
+    },
+    {
+      "id": "voice-31",
+      "atMs": 120422,
+      "endMs": 123292,
+      "text": "这两件事，都没办成。"
+    },
+    {
+      "id": "voice-32",
+      "atMs": 124017,
+      "endMs": 127831,
+      "text": "这样一来，南京虽然还有明朝的官署，"
+    },
+    {
+      "id": "voice-33",
+      "atMs": 127831,
+      "endMs": 131612,
+      "text": "却并没有接到一个已经迁过去的朝廷。"
+    },
+    {
+      "id": "voice-34",
+      "atMs": 131822,
+      "endMs": 134268,
+      "text": "崇祯仍在北京。"
+    },
+    {
+      "id": "voice-35",
+      "atMs": 134478,
+      "endMs": 137788,
+      "text": "要知道北京这几天有多紧，"
+    },
+    {
+      "id": "voice-36",
+      "atMs": 137788,
+      "endMs": 140479,
+      "text": "不妨看看他还在做什么。"
+    },
+    {
+      "id": "voice-37",
+      "atMs": 140689,
+      "endMs": 145565,
+      "text": "《明史》记下了朝廷征调各镇军队入援。"
+    },
+    {
+      "id": "voice-38",
+      "atMs": 145775,
+      "endMs": 151215,
+      "text": "下令是一回事，人能不能赶到，又是另一回事。"
+    },
+    {
+      "id": "voice-39",
+      "atMs": 151940,
+      "endMs": 155462,
+      "text": "到了农历三月十九日清晨，"
+    },
+    {
+      "id": "voice-40",
+      "atMs": 155517,
+      "endMs": 159374,
+      "text": "北京落到李自成的大顺手里。"
+    },
+    {
+      "id": "voice-41",
+      "atMs": 160234,
+      "endMs": 163798,
+      "text": "崇祯也在这一天死在万岁山，"
+    },
+    {
+      "id": "voice-42",
+      "atMs": 163798,
+      "endMs": 166028,
+      "text": "也就是今天的景山。"
+    },
+    {
+      "id": "voice-43",
+      "atMs": 166888,
+      "endMs": 171223,
+      "text": "对这位在北京做了十几年皇帝的人来说，"
+    },
+    {
+      "id": "voice-44",
+      "atMs": 171223,
+      "endMs": 174008,
+      "text": "他的故事就在这里结束了。"
+    },
+    {
+      "id": "voice-45",
+      "atMs": 174733,
+      "endMs": 179124,
+      "text": "现在，把刚才那三座城放在一起。"
+    },
+    {
+      "id": "voice-46",
+      "atMs": 179334,
+      "endMs": 183573,
+      "text": "西安不用改，它早就已经是大顺。"
+    },
+    {
+      "id": "voice-47",
+      "atMs": 183783,
+      "endMs": 188779,
+      "text": "南京也不用改，这一刻它还是明朝的留都。"
+    },
+    {
+      "id": "voice-48",
+      "atMs": 188989,
+      "endMs": 192714,
+      "text": "只有北京，要把明换成大顺。"
+    },
+    {
+      "id": "voice-49",
+      "atMs": 193574,
+      "endMs": 196618,
+      "text": "这里很容易顺口说错。"
+    },
+    {
+      "id": "voice-50",
+      "atMs": 196828,
+      "endMs": 201356,
+      "text": "我们今天从明朝讲到下一个大一统王朝，"
+    },
+    {
+      "id": "voice-51",
+      "atMs": 201356,
+      "endMs": 204122,
+      "text": "接着讲清朝，当然没错。"
+    },
+    {
+      "id": "voice-52",
+      "atMs": 204332,
+      "endMs": 207716,
+      "text": "可如果把书上的前后两个朝代，"
+    },
+    {
+      "id": "voice-53",
+      "atMs": 207716,
+      "endMs": 211060,
+      "text": "直接当成北京城里先后进来的人，"
+    },
+    {
+      "id": "voice-54",
+      "atMs": 211060,
+      "endMs": 213543,
+      "text": "中间就漏掉了李自成。"
+    },
+    {
+      "id": "voice-55",
+      "atMs": 213753,
+      "endMs": 218964,
+      "text": "到了这一天，清的都城仍在盛京，不在北京。"
+    },
+    {
+      "id": "voice-56",
+      "atMs": 219689,
+      "endMs": 222509,
+      "text": "再把目光移到南京。"
+    },
+    {
+      "id": "voice-57",
+      "atMs": 222719,
+      "endMs": 227094,
+      "text": "假如你在南京做官，在京城发出的命令，"
+    },
+    {
+      "id": "voice-58",
+      "atMs": 227094,
+      "endMs": 230388,
+      "text": "送到你的案头，才轮到你照着办。"
+    },
+    {
+      "id": "voice-59",
+      "atMs": 230598,
+      "endMs": 235192,
+      "text": "这原本是朝廷里再平常不过的事。"
+    },
+    {
+      "id": "voice-60",
+      "atMs": 235402,
+      "endMs": 238543,
+      "text": "可现在，北京换了主人。"
+    },
+    {
+      "id": "voice-61",
+      "atMs": 238753,
+      "endMs": 242214,
+      "text": "接下来，你还该听谁的号令？"
+    },
+    {
+      "id": "voice-62",
+      "atMs": 243054,
+      "endMs": 245795,
+      "text": "这两个问题要分开。"
+    },
+    {
+      "id": "voice-63",
+      "atMs": 246005,
+      "endMs": 249702,
+      "text": "北京发生了什么，是一个问题。"
+    },
+    {
+      "id": "voice-64",
+      "atMs": 249912,
+      "endMs": 252352,
+      "text": "南京的人哪天知道，"
+    },
+    {
+      "id": "voice-65",
+      "atMs": 252352,
+      "endMs": 255704,
+      "text": "知道了又怎么办，是另一个问题。"
+    },
+    {
+      "id": "voice-66",
+      "atMs": 255914,
+      "endMs": 261216,
+      "text": "我们不能替南京每个人定一个听到消息的时刻。"
+    },
+    {
+      "id": "voice-67",
+      "atMs": 261426,
+      "endMs": 264099,
+      "text": "但可以肯定，北京易手，"
+    },
+    {
+      "id": "voice-68",
+      "atMs": 264099,
+      "endMs": 267811,
+      "text": "并没有让南京也在同一刻换了主人。"
+    },
+    {
+      "id": "voice-69",
+      "atMs": 268536,
+      "endMs": 271921,
+      "text": "如果你只记得这一幕的一张图，"
+    },
+    {
+      "id": "voice-70",
+      "atMs": 271921,
+      "endMs": 273948,
+      "text": "我希望是这一张。"
+    },
+    {
+      "id": "voice-71",
+      "atMs": 274158,
+      "endMs": 279096,
+      "text": "西安已经是大顺，南京还在明朝手里。"
+    },
+    {
+      "id": "voice-72",
+      "atMs": 279306,
+      "endMs": 284205,
+      "text": "刚刚变色的是北京，接过去的是大顺。"
+    },
+    {
+      "id": "voice-73",
+      "atMs": 284415,
+      "endMs": 288412,
+      "text": "至于盛京，它提醒我们，清朝在场，"
+    },
+    {
+      "id": "voice-74",
+      "atMs": 288412,
+      "endMs": 291349,
+      "text": "却还不是这一刻北京的主人。"
+    },
+    {
+      "id": "voice-75",
+      "atMs": 292074,
+      "endMs": 296190,
+      "text": "南迁的主意没有变成一次南迁。"
+    },
+    {
+      "id": "voice-76",
+      "atMs": 296400,
+      "endMs": 301721,
+      "text": "北京城易手，也没有变成三座城同时易手。"
+    },
+    {
+      "id": "voice-77",
+      "atMs": 301931,
+      "endMs": 304955,
+      "text": "这就是从崇祯的最后一天，"
+    },
+    {
+      "id": "voice-78",
+      "atMs": 304955,
+      "endMs": 309573,
+      "text": "和从一整部明清史回头看，所看到的不同。"
+    },
+    {
+      "id": "voice-79",
+      "atMs": 309783,
+      "endMs": 312557,
+      "text": "把这一天单独看清楚，"
+    },
+    {
+      "id": "voice-80",
+      "atMs": 312557,
+      "endMs": 316226,
+      "text": "再往下讲，故事才不会跳过去。"
+    }
+  ]
+}

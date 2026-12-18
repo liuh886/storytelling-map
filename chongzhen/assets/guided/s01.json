@@ -1,0 +1,590 @@
+{
+  "label": "锦州：城门开了没有？",
+  "durationMs": 309230,
+  "audioSrc": "assets/guided/s01.mp3",
+  "shots": [
+    {
+      "id": "gate",
+      "title": "锦州：城门开了没有？",
+      "sceneId": "s01",
+      "stage": "gate",
+      "beatId": "gate",
+      "kind": "map",
+      "atMs": 0,
+      "camera": {
+        "from": 1,
+        "to": 1.05
+      }
+    },
+    {
+      "id": "wall",
+      "title": "锦州：城上与城下",
+      "sceneId": "s01",
+      "stage": "wall",
+      "beatId": "wall",
+      "kind": "map",
+      "atMs": 29614,
+      "camera": {
+        "from": 1.05,
+        "to": 1.06
+      }
+    },
+    {
+      "id": "terms",
+      "title": "锦州要向北京请示",
+      "sceneId": "s01",
+      "stage": "terms",
+      "beatId": "terms",
+      "kind": "map",
+      "atMs": 66755,
+      "camera": {
+        "from": 1.06,
+        "to": 1.01
+      }
+    },
+    {
+      "id": "west",
+      "title": "锦州、宁远都在山海关外",
+      "sceneId": "s01",
+      "stage": "corridor",
+      "beatId": "corridor",
+      "kind": "map",
+      "atMs": 90950,
+      "camera": {
+        "from": 1.01,
+        "to": 1
+      }
+    },
+    {
+      "id": "east",
+      "title": "沈阳：后金",
+      "sceneId": "s01",
+      "stage": "northeast",
+      "beatId": "northeast",
+      "kind": "map",
+      "atMs": 123928,
+      "camera": {
+        "from": 1,
+        "to": 1.01
+      }
+    },
+    {
+      "id": "turn",
+      "title": "北京：天启帝",
+      "sceneId": "s01",
+      "stage": "turn",
+      "beatId": "turn",
+      "kind": "map",
+      "atMs": 154098,
+      "camera": {
+        "from": 1.01,
+        "to": 1.02
+      }
+    },
+    {
+      "id": "accession",
+      "title": "朱由检在北京即位",
+      "sceneId": "s01",
+      "stage": "accession",
+      "beatId": "accession",
+      "kind": "map",
+      "atMs": 178216,
+      "camera": {
+        "from": 1.02,
+        "to": 1.04
+      }
+    },
+    {
+      "id": "court",
+      "title": "朱由检掌政 · 仍是天启七年",
+      "sceneId": "s01",
+      "stage": "court",
+      "beatId": "court",
+      "kind": "map",
+      "atMs": 197797,
+      "camera": {
+        "from": 1.04,
+        "to": 1.02
+      }
+    },
+    {
+      "id": "calendar",
+      "title": "次年才是崇祯元年",
+      "sceneId": "s01",
+      "stage": "era",
+      "beatId": "era",
+      "kind": "map",
+      "atMs": 219408,
+      "camera": {
+        "from": 1.02,
+        "to": 1.03
+      }
+    },
+    {
+      "id": "return",
+      "title": "北京换皇帝，关外归属不变",
+      "sceneId": "s01",
+      "stage": "recap",
+      "beatId": "recap",
+      "kind": "map",
+      "atMs": 249132,
+      "camera": {
+        "from": 1.03,
+        "to": 1.01
+      }
+    },
+    {
+      "id": "hook",
+      "title": "守城所需的钱粮从哪来？",
+      "sceneId": "s01",
+      "stage": "hook",
+      "beatId": "hook",
+      "kind": "map",
+      "atMs": 273183,
+      "camera": {
+        "from": 1.01,
+        "to": 1
+      }
+    }
+  ],
+  "cues": [
+    {
+      "id": "voice-01",
+      "atMs": 350,
+      "endMs": 4038,
+      "text": "有两个人到锦州去谈和。"
+    },
+    {
+      "id": "voice-02",
+      "atMs": 4308,
+      "endMs": 7805,
+      "text": "请他们来的是城里的人。"
+    },
+    {
+      "id": "voice-03",
+      "atMs": 8075,
+      "endMs": 10645,
+      "text": "可等他们走到城下，"
+    },
+    {
+      "id": "voice-04",
+      "atMs": 10645,
+      "endMs": 14824,
+      "text": "城门关得严严实实，谁也不让进。"
+    },
+    {
+      "id": "voice-05",
+      "atMs": 15094,
+      "endMs": 18056,
+      "text": "第二天，城里派人解释，"
+    },
+    {
+      "id": "voice-06",
+      "atMs": 18056,
+      "endMs": 22489,
+      "text": "说昨天是天黑了，今天白天再来吧。"
+    },
+    {
+      "id": "voice-07",
+      "atMs": 22759,
+      "endMs": 26217,
+      "text": "你猜，这一回，门开了没有？"
+    },
+    {
+      "id": "voice-08",
+      "atMs": 26877,
+      "endMs": 28709,
+      "text": "还是没开。"
+    },
+    {
+      "id": "voice-09",
+      "atMs": 29614,
+      "endMs": 33113,
+      "text": "一六二七年，农历五月。"
+    },
+    {
+      "id": "voice-10",
+      "atMs": 33383,
+      "endMs": 36555,
+      "text": "城外是皇太极的军队。"
+    },
+    {
+      "id": "voice-11",
+      "atMs": 36825,
+      "endMs": 42811,
+      "text": "城里，替明朝守锦州的是一位总兵，叫赵率教。"
+    },
+    {
+      "id": "voice-12",
+      "atMs": 43081,
+      "endMs": 48964,
+      "text": "使者第二回到了城下，赵总兵倒是出来说话了。"
+    },
+    {
+      "id": "voice-13",
+      "atMs": 49234,
+      "endMs": 51130,
+      "text": "人在哪儿呢？"
+    },
+    {
+      "id": "voice-14",
+      "atMs": 51790,
+      "endMs": 53859,
+      "text": "在城墙上。"
+    },
+    {
+      "id": "voice-15",
+      "atMs": 54129,
+      "endMs": 59375,
+      "text": "隔着这道墙，两边能递话，能商量条件。"
+    },
+    {
+      "id": "voice-16",
+      "atMs": 59645,
+      "endMs": 63659,
+      "text": "可真把门打开，让对方的人进来，"
+    },
+    {
+      "id": "voice-17",
+      "atMs": 63659,
+      "endMs": 65850,
+      "text": "又是另一回事了。"
+    },
+    {
+      "id": "voice-18",
+      "atMs": 66755,
+      "endMs": 71430,
+      "text": "城里还递出来一句话，意思是，真要讲和，"
+    },
+    {
+      "id": "voice-19",
+      "atMs": 71430,
+      "endMs": 76325,
+      "text": "你们得先退兵，我们再奏报朝廷，另行商议。"
+    },
+    {
+      "id": "voice-20",
+      "atMs": 76595,
+      "endMs": 82673,
+      "text": "你想，赵总兵就在城头，皇太极的人就在城下。"
+    },
+    {
+      "id": "voice-21",
+      "atMs": 82943,
+      "endMs": 86394,
+      "text": "要商量两边以后还打不打，"
+    },
+    {
+      "id": "voice-22",
+      "atMs": 86394,
+      "endMs": 89970,
+      "text": "怎么又牵出一个远在北京的人来？"
+    },
+    {
+      "id": "voice-23",
+      "atMs": 90950,
+      "endMs": 94304,
+      "text": "从锦州往西南，沿着海边，"
+    },
+    {
+      "id": "voice-24",
+      "atMs": 94304,
+      "endMs": 97860,
+      "text": "先到宁远，再往前，是山海关。"
+    },
+    {
+      "id": "voice-25",
+      "atMs": 98130,
+      "endMs": 102368,
+      "text": "过了山海关，往西才到北京。"
+    },
+    {
+      "id": "voice-26",
+      "atMs": 102638,
+      "endMs": 108292,
+      "text": "咱们平常一说关外，容易把它想成一整块。"
+    },
+    {
+      "id": "voice-27",
+      "atMs": 108562,
+      "endMs": 111688,
+      "text": "可这两座城，锦州和宁远，"
+    },
+    {
+      "id": "voice-28",
+      "atMs": 111688,
+      "endMs": 116450,
+      "text": "都在山海关外，当时也都有明军在守。"
+    },
+    {
+      "id": "voice-29",
+      "atMs": 116720,
+      "endMs": 120148,
+      "text": "你从北京出了关，走那么远，"
+    },
+    {
+      "id": "voice-30",
+      "atMs": 120148,
+      "endMs": 123023,
+      "text": "遇见的还是大明的官兵。"
+    },
+    {
+      "id": "voice-31",
+      "atMs": 123928,
+      "endMs": 128139,
+      "text": "再从锦州往东北看，是沈阳。"
+    },
+    {
+      "id": "voice-32",
+      "atMs": 128409,
+      "endMs": 131338,
+      "text": "皇太极在这儿当家。"
+    },
+    {
+      "id": "voice-33",
+      "atMs": 131608,
+      "endMs": 135032,
+      "text": "他当时是后金的大汗。"
+    },
+    {
+      "id": "voice-34",
+      "atMs": 135302,
+      "endMs": 140802,
+      "text": "到了六月，皇太极从锦州撤兵，回到沈阳。"
+    },
+    {
+      "id": "voice-35",
+      "atMs": 141072,
+      "endMs": 144307,
+      "text": "锦州还在明军手里。"
+    },
+    {
+      "id": "voice-36",
+      "atMs": 144577,
+      "endMs": 148924,
+      "text": "你再想想刚才城头和城下那两边，"
+    },
+    {
+      "id": "voice-37",
+      "atMs": 148924,
+      "endMs": 153193,
+      "text": "一边听命于北京，另一边听命于沈阳。"
+    },
+    {
+      "id": "voice-38",
+      "atMs": 154098,
+      "endMs": 159583,
+      "text": "那么，五月里，锦州要往北京递奏疏，奏给谁？"
+    },
+    {
+      "id": "voice-39",
+      "atMs": 160243,
+      "endMs": 164536,
+      "text": "要是说崇祯皇帝，那还早了。"
+    },
+    {
+      "id": "voice-40",
+      "atMs": 164806,
+      "endMs": 168312,
+      "text": "五月里坐在北京皇位上的，"
+    },
+    {
+      "id": "voice-41",
+      "atMs": 168312,
+      "endMs": 171171,
+      "text": "是他的哥哥，天启皇帝。"
+    },
+    {
+      "id": "voice-42",
+      "atMs": 171441,
+      "endMs": 175167,
+      "text": "朱由检这会儿还不是皇帝。"
+    },
+    {
+      "id": "voice-43",
+      "atMs": 175437,
+      "endMs": 177311,
+      "text": "他是信王。"
+    },
+    {
+      "id": "voice-44",
+      "atMs": 178216,
+      "endMs": 182122,
+      "text": "到了农历八月，天启皇帝病重，"
+    },
+    {
+      "id": "voice-45",
+      "atMs": 182122,
+      "endMs": 184167,
+      "text": "把弟弟召进了宫。"
+    },
+    {
+      "id": "voice-46",
+      "atMs": 184437,
+      "endMs": 189377,
+      "text": "天启去世后，朱由检接了哥哥的皇位。"
+    },
+    {
+      "id": "voice-47",
+      "atMs": 189647,
+      "endMs": 195118,
+      "text": "从这时候起，锦州再有大事要请皇帝拿主意，"
+    },
+    {
+      "id": "voice-48",
+      "atMs": 195118,
+      "endMs": 196892,
+      "text": "轮到朱由检了。"
+    },
+    {
+      "id": "voice-49",
+      "atMs": 197797,
+      "endMs": 201784,
+      "text": "天启七年十一月，朱由检下令，"
+    },
+    {
+      "id": "voice-50",
+      "atMs": 201784,
+      "endMs": 204742,
+      "text": "把魏忠贤安置到凤阳去。"
+    },
+    {
+      "id": "voice-51",
+      "atMs": 205012,
+      "endMs": 208420,
+      "text": "过了几天，魏忠贤自尽了。"
+    },
+    {
+      "id": "voice-52",
+      "atMs": 208690,
+      "endMs": 212693,
+      "text": "北京发号施令的人已经换了。"
+    },
+    {
+      "id": "voice-53",
+      "atMs": 212963,
+      "endMs": 218428,
+      "text": "那朝廷公文里，写的是不是也该换个年号？"
+    },
+    {
+      "id": "voice-54",
+      "atMs": 219408,
+      "endMs": 223782,
+      "text": "假如你这时在北京，要写一封家书，"
+    },
+    {
+      "id": "voice-55",
+      "atMs": 223782,
+      "endMs": 227019,
+      "text": "落款写崇祯元年，行不行？"
+    },
+    {
+      "id": "voice-56",
+      "atMs": 227679,
+      "endMs": 229620,
+      "text": "还真不行。"
+    },
+    {
+      "id": "voice-57",
+      "atMs": 229890,
+      "endMs": 232710,
+      "text": "朱由检登基时定下来，"
+    },
+    {
+      "id": "voice-58",
+      "atMs": 232710,
+      "endMs": 236388,
+      "text": "从明年起才用崇祯这个年号。"
+    },
+    {
+      "id": "voice-59",
+      "atMs": 236658,
+      "endMs": 242439,
+      "text": "所以这一年剩下的几个月，写的还是天启七年。"
+    },
+    {
+      "id": "voice-60",
+      "atMs": 242709,
+      "endMs": 248227,
+      "text": "过了年，才是崇祯元年，也就是一六二八年。"
+    },
+    {
+      "id": "voice-61",
+      "atMs": 249132,
+      "endMs": 253423,
+      "text": "再想想锦州那道没打开的门。"
+    },
+    {
+      "id": "voice-62",
+      "atMs": 253693,
+      "endMs": 257083,
+      "text": "门那边是哪一家的官兵？"
+    },
+    {
+      "id": "voice-63",
+      "atMs": 257743,
+      "endMs": 261472,
+      "text": "是替明朝守城的赵总兵。"
+    },
+    {
+      "id": "voice-64",
+      "atMs": 261742,
+      "endMs": 266181,
+      "text": "北京换了皇帝，锦州没换主人。"
+    },
+    {
+      "id": "voice-65",
+      "atMs": 266451,
+      "endMs": 272278,
+      "text": "再往东北，沈阳那边拿主意的，也还是皇太极。"
+    },
+    {
+      "id": "voice-66",
+      "atMs": 273183,
+      "endMs": 277284,
+      "text": "等过了这个年，新皇帝任命了一个人，"
+    },
+    {
+      "id": "voice-67",
+      "atMs": 277284,
+      "endMs": 280581,
+      "text": "来管蓟州和辽东一带的军务。"
+    },
+    {
+      "id": "voice-68",
+      "atMs": 280851,
+      "endMs": 283590,
+      "text": "这个人叫袁崇焕。"
+    },
+    {
+      "id": "voice-69",
+      "atMs": 283860,
+      "endMs": 289643,
+      "text": "他要替崇祯守的，可不止山海关这道关口。"
+    },
+    {
+      "id": "voice-70",
+      "atMs": 289913,
+      "endMs": 293282,
+      "text": "宁远要守，锦州也要守。"
+    },
+    {
+      "id": "voice-71",
+      "atMs": 293552,
+      "endMs": 298279,
+      "text": "可城守得这么远，守城的人吃什么？"
+    },
+    {
+      "id": "voice-72",
+      "atMs": 298939,
+      "endMs": 301263,
+      "text": "军饷从哪儿来？"
+    },
+    {
+      "id": "voice-73",
+      "atMs": 301923,
+      "endMs": 307400,
+      "text": "这些事，现在轮到北京的新皇帝拿主意了。"
+    }
+  ]
+}

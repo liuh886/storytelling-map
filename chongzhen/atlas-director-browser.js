@@ -14,7 +14,7 @@ const questions={
   s07:'两片海，相隔多远？',s10:'会面之后，世子在哪里？',
   s14:'松山和锦州，谁在先？',s19:'三座城，哪一座变了？'
 };
-export function create(story,evidence,reduced,onFrame) {
+export function create(story,evidence,reduced,onFrame,mountGuided,stage) {
   const compiled=window.AtlasNarrativeCompiler.compile(story,{evidence,score});
   // Only chronology and a readback question, not legacy titles that may spoil later beats.
   const scenes=compiled.scenes.map(({id,date})=>({
@@ -39,6 +39,7 @@ export function create(story,evidence,reduced,onFrame) {
     #directorControls button{min-height:44px;min-width:56px;flex:none;padding-inline:7px;color:inherit}
     #directorControls button:focus-visible{outline-color:var(--gold)}
     #directorControls button:not(:disabled):hover{background:#304f4a}
+    #directorFilm:not([hidden]){display:grid;place-items:center;min-height:44px;padding-inline:8px;color:var(--gold);text-decoration:underline;text-underline-offset:3px}
     #directorPlay:not(:disabled){color:var(--gold)}
     .layout{grid-template-columns:minmax(0,1fr)}
     .marker.evidence-pin.hub{pointer-events:none}
@@ -64,6 +65,16 @@ export function create(story,evidence,reduced,onFrame) {
   const play=action('Play','播放',()=>session.view().render.playing?session.pause():session.play());
   const next=action('Next','下一拍',()=>session.step());
   const replay=action('Replay','重看',()=>session.replay());
+  let filmLink;
+  if(document.documentElement.dataset.storymapFilm==='preview'){
+    filmLink=document.createElement('a');
+    filmLink.id='directorFilm';filmLink.hidden=true;
+    filmLink.textContent='本幕短片';
+    filmLink.setAttribute('aria-label','观看本幕短片（包含本幕完整情节）');
+    filmLink.target='_blank';filmLink.rel='noopener';
+    filmLink.addEventListener('click',()=>session.pause());
+    rail.append(filmLink);
+  }
   document.querySelector('.camera-strip').after(rail);
   document.querySelector('.side').hidden=true;
   const live=document.documentElement.dataset.storymapRelease==='campaign';
@@ -88,8 +99,23 @@ export function create(story,evidence,reduced,onFrame) {
     publish(session.view());
   }
   const campaign=mountCampaign(compiled,session,restore);
+  const guided=mountGuided?.({rail,session,compiled,story,evidence,windows,stage,reduced,
+    show(f,cards){
+      const i=positions.get(f.sceneId);
+      const frame=scenes[i]={...scenes[i],center:f.camera.center,zoom:f.camera.zoom,filmDistance:f.distance,
+        cameraMode:'overview',places:f.places,realms:f.guidedCities?.map(c=>({...c,name:c.label}))||[],routes:[]};
+      container.dataset.beatId=f.beatId;
+      container.dataset.beatIndex=String(f.index);
+      $('sceneTitle').textContent=({s01:'北京换了皇帝',s02:'宁远的饷，陕北的粮',s03:'海上的另一条前线',s18:'南京该去谁？',s07:'登州与料罗湾',s10:'父亲回去了',s14:'辽西两城',s19:'京师与两处远方'})[f.sceneId];
+      $('sceneIndex').textContent='第 '+(i+1)+' 幕 / '+scenes.length;
+      onFrame(i,frame,cards,f);
+      if(f.guidedDate){$('sceneDate').textContent=f.guidedDate;$('mapDate').textContent=f.guidedDate;}
+    },
+    restore(){previous=null;publish(session.view());}
+  });
   function publish({render:f,visibleCards,controls:c,interruptedBy}) {
     if(restoring)return;
+    if(guided?.sync(f,interruptedBy))return;
     const i=positions.get(f.sceneId), scene=scenes[i];
     const moved=!previous||previous.sceneId!==f.sceneId||previous.beatId!==f.beatId;
     const blocked=interruptedBy.length>0;
@@ -102,6 +128,11 @@ export function create(story,evidence,reduced,onFrame) {
     play.textContent=f.playing?'暂停':f.reducedMotion?'手动':f.ended?'已停':'播放';
     replay.disabled=!c.canReplay;
     rail.hidden=f.count<2;
+    if(filmLink){
+      filmLink.hidden=blocked||!['s07','s10','s14','s19'].includes(f.sceneId);
+      if(filmLink.hidden)filmLink.removeAttribute('href');
+      else filmLink.href='./?film='+f.sceneId;
+    }
     $('prevScene').disabled=blocked||i===0;
     $('nextScene').disabled=blocked||i===scenes.length-1;
     $('timeline').inert=blocked;
@@ -110,7 +141,7 @@ export function create(story,evidence,reduced,onFrame) {
     previous=f;
     // The only adapter between a semantic frame and BOTH existing backends.
     // Every camera fit, label and path consumes this clipped geometry.
-    const frame={...scene,center:f.camera.center,zoom:f.camera.zoom,cameraMode:f.camera.mode,
+    const frame={...scene,filmDistance:undefined,center:f.camera.center,zoom:f.camera.zoom,cameraMode:f.camera.mode,
       places:f.places,realms:f.cities.map(c=>({...c,name:c.label,changed:f.changes.includes(c)})),
       routes:f.routes.map(r=>({...r,motion:{effect:'static',delayMs:0,durationMs:0}}))};
     scenes[i]=frame;
@@ -136,11 +167,14 @@ export function create(story,evidence,reduced,onFrame) {
     story:{title:live?'崇祯篇':'崇祯篇 · 分镜预演',scenes},
     select(i){
       if(inspector.open)return;
+      if(session.view()?.interruptedBy.length)return;
+      guided?.exit();
       session.select(scenes[i].id);
       if(document.hidden)session.setInterrupted('hidden',true);
     },
+    project:guided?.project,
     pauseExplore(){pauseFor('explore');},
     interrupt:(reason,active)=>session.setInterrupted(reason,active),
-    reduce:value=>session.setReducedMotion(value)
+    reduce:value=>{guided?.reduce(value);session.setReducedMotion(value);}
   };
 }

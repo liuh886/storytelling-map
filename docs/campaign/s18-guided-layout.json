@@ -1,0 +1,12 @@
+{
+  "open.same-city":["question","谁去南京？",1.02],
+  "north.taiyuan":["taiyuan","太原失守，北京议守",1.015],
+  "beijing.limingrui":["emperor","李明睿：皇帝去南京",1.04],
+  "beijing.li":["prince","李邦华：皇帝留京，太子监国",1.035],
+  "beijing.why-nanjing":["retained","为什么是南京？",1.01],
+  "beijing.compare":["compare","两种办法，两个不同的去留",1.02],
+  "beijing.feb-refusal":["february","二月，两案未落实",1.03],
+  "beijing.march-meeting":["march","三月，南迁再议",1.04],
+  "beijing.march-second":["repeat","太子南下也未实行",1.025],
+  "beijing.return":["recap","两份提议，谁都没去",1]
+}

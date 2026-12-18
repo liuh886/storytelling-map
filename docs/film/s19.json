@@ -1,0 +1,416 @@
+{
+  "id": "s19",
+  "label": "南京还不知道",
+  "durationMs": 330000,
+  "lastHoldMs": 4998,
+  "lines": [
+    {
+      "text": "先别急着看北京。把目光往西挪，找到西安。",
+      "atMs": 0,
+      "breathMs": 0,
+      "shot": {
+        "kind": "map",
+        "sceneId": "s19",
+        "beatId": "before",
+        "title": "南京还不知道",
+        "focus": "西安"
+      }
+    },
+    {
+      "text": "再沿着地图往东看。长江边，还有一座南京。",
+      "atMs": 5000,
+      "breathMs": 0,
+      "shot": {
+        "kind": "map",
+        "sceneId": "s19",
+        "beatId": "before",
+        "title": "南京还不知道",
+        "focus": "南京"
+      }
+    },
+    {
+      "text": "记住它们的位置。先别让它们离开视线。",
+      "atMs": 10000,
+      "breathMs": 0,
+      "shot": {
+        "kind": "map",
+        "sceneId": "s19",
+        "beatId": "before",
+        "title": "南京还不知道"
+      }
+    },
+    {
+      "text": "现在，三座城都在眼前。只看城名旁边的那个字。",
+      "atMs": 15000,
+      "breathMs": 0,
+      "shot": {
+        "kind": "map",
+        "sceneId": "s19",
+        "beatId": "before",
+        "title": "南京还不知道"
+      }
+    },
+    {
+      "text": "北京易手。进入北京的是大顺。",
+      "atMs": 20000,
+      "breathMs": 0,
+      "shot": {
+        "kind": "map",
+        "sceneId": "s19",
+        "beatId": "after",
+        "title": "南京还不知道"
+      }
+    },
+    {
+      "text": "西安没有换。南京也没有换。",
+      "atMs": 24000,
+      "breathMs": 0,
+      "shot": {
+        "kind": "map",
+        "sceneId": "s19",
+        "beatId": "after",
+        "title": "南京还不知道"
+      }
+    },
+    {
+      "text": "纸上只改了一处。",
+      "atMs": 30000,
+      "breathMs": 0,
+      "shot": {
+        "kind": "closeup",
+        "title": "一处改写",
+        "image": "assets/film/papers-crease.webp"
+      }
+    },
+    {
+      "text": "可明朝的两京，还剩几京？",
+      "atMs": 34000,
+      "breathMs": 0,
+      "shot": {
+        "kind": "map",
+        "sceneId": "s19",
+        "beatId": "after",
+        "title": "南京还不知道"
+      }
+    },
+    {
+      "text": "在北京，答案似乎已经很清楚了。换个地方，去南京问呢？有件事，南京还不知道。",
+      "atMs": 38000,
+      "breathMs": 0,
+      "shot": {
+        "kind": "map",
+        "sceneId": "s19",
+        "beatId": "after",
+        "title": "南京还不知道",
+        "focus": "南京",
+        "camera": {
+          "from": 1,
+          "to": 1.07
+        }
+      }
+    },
+    {
+      "text": "我们一眼能看见两座城。南京的官员没有我们这张图。京师陷落的确切消息，还在路上。",
+      "atMs": 52000,
+      "breathMs": 0,
+      "shot": {
+        "kind": "map",
+        "sceneId": "s19",
+        "beatId": "after",
+        "title": "南京还不知道",
+        "focus": "南京",
+        "camera": {
+          "from": 1,
+          "to": 1.04
+        }
+      }
+    },
+    {
+      "text": "把两张纸铺在一起。一张，记事情发生的日子。另一张，记你知道这件事的日子。第二张，先留着。",
+      "atMs": 67000,
+      "breathMs": 0,
+      "shot": {
+        "kind": "closeup",
+        "title": "发生的日子／知道的日子",
+        "image": "assets/film/papers-window.webp"
+      }
+    },
+    {
+      "text": "西安倒有一张写得更早的日历。崇祯十七年，正月。李自成已经在这里建号大顺。",
+      "atMs": 82000,
+      "breathMs": 0,
+      "shot": {
+        "kind": "map",
+        "sceneId": "s19",
+        "beatId": "after",
+        "title": "南京还不知道",
+        "focus": "西安",
+        "note": "西安 · 建号",
+        "camera": {
+          "from": 1,
+          "to": 1.04
+        }
+      }
+    },
+    {
+      "text": "这就有点奇怪了。同一张图上，两个地方都写着大顺。可西安旁边这个名字，比北京的早得多。",
+      "atMs": 96000,
+      "breathMs": 0,
+      "shot": {
+        "kind": "map",
+        "sceneId": "s19",
+        "beatId": "after",
+        "title": "南京还不知道",
+        "focus": "西安",
+        "note": "西安 · 建号 / 北京 · 易手",
+        "camera": {
+          "from": 1,
+          "to": 1.07
+        }
+      }
+    },
+    {
+      "text": "在西安，问的是这个政权已经叫什么名字。到了北京，问的却是，谁接管了明朝的京师。",
+      "atMs": 110000,
+      "breathMs": 0,
+      "shot": {
+        "kind": "map",
+        "sceneId": "s19",
+        "beatId": "after",
+        "title": "南京还不知道",
+        "focus": "北京",
+        "camera": {
+          "from": 1,
+          "to": 1.04
+        }
+      }
+    },
+    {
+      "text": "",
+      "atMs": 121000,
+      "shot": {
+        "kind": "chapter",
+        "title": "回望 · 天启七年"
+      }
+    },
+    {
+      "text": "还记得第一次见到这座城吗？那一年，坐上皇位的年轻人，原先叫信王。翻开那一页，页首写的还不是崇祯。",
+      "atMs": 124000,
+      "breathMs": 0,
+      "shot": {
+        "kind": "map",
+        "sceneId": "s19",
+        "beatId": "after",
+        "title": "南京还不知道",
+        "focus": "北京",
+        "note": "回望 · 天启七年｜地图仍为京师易手后",
+        "camera": {
+          "from": 1,
+          "to": 1.07
+        }
+      }
+    },
+    {
+      "text": "天启七年，朱由检即位。到了下一年，才是崇祯元年。一个新年号，要等翻过年去，才写上第一页。",
+      "atMs": 140000,
+      "breathMs": 0,
+      "shot": {
+        "kind": "closeup",
+        "title": "年号翻页",
+        "image": "assets/palace-dusk.webp"
+      }
+    },
+    {
+      "text": "后来，每过一年，这个年号后面的数字就添上一笔。添到十七，北京城里的人又一次谈起南京。",
+      "atMs": 156000,
+      "breathMs": 0,
+      "shot": {
+        "kind": "map",
+        "sceneId": "s19",
+        "beatId": "after",
+        "title": "南京还不知道",
+        "focus": "北京",
+        "note": "回到崇祯十七年",
+        "camera": {
+          "from": 1,
+          "to": 1.07
+        }
+      }
+    },
+    {
+      "text": "说到南迁，很容易以为，朝廷只在商量一件事：皇帝去，还是不去？可翻到下一行，换了一个人。",
+      "atMs": 170000,
+      "breathMs": 0,
+      "shot": {
+        "kind": "map",
+        "sceneId": "s19",
+        "beatId": "after",
+        "title": "南京还不知道",
+        "focus": "南京",
+        "note": "南迁之议 · 未成行",
+        "camera": {
+          "from": 1,
+          "to": 1.04
+        }
+      }
+    },
+    {
+      "text": "有人请皇帝南迁。另一个主意，是让太子去南京。父亲留在京师，儿子到南方。议的是两种不同的安排。",
+      "atMs": 185000,
+      "breathMs": 0,
+      "shot": {
+        "kind": "map",
+        "sceneId": "s19",
+        "beatId": "after",
+        "title": "南京还不知道",
+        "focus": "南京",
+        "note": "此前的两项建议 · 都未成行",
+        "camera": {
+          "from": 1,
+          "to": 1.07
+        }
+      }
+    },
+    {
+      "text": "一个是皇帝，一个是太子。只换两个字，留下来的人、要走的人，就全不一样了。",
+      "atMs": 201000,
+      "breathMs": 0,
+      "shot": {
+        "kind": "closeup",
+        "title": "两张空签",
+        "image": "assets/film/papers-negative.webp"
+      }
+    },
+    {
+      "text": "可这两种安排，都没有变成行程。南京一直在那里。京师失陷的时候，这对父子都没有按提议来到南京。",
+      "atMs": 214000,
+      "breathMs": 0,
+      "shot": {
+        "kind": "map",
+        "sceneId": "s19",
+        "beatId": "after",
+        "title": "南京还不知道",
+        "note": "只议，未成行",
+        "camera": {
+          "from": 1,
+          "to": 1.07
+        }
+      }
+    },
+    {
+      "text": "《明史》记下了崇祯生命的最后一个地名。万岁山。当年在北京即位的那个人，死在了北京。",
+      "atMs": 230000,
+      "breathMs": 0,
+      "shot": {
+        "kind": "map",
+        "sceneId": "s19",
+        "beatId": "after",
+        "title": "南京还不知道",
+        "focus": "北京",
+        "camera": {
+          "from": 1,
+          "to": 1.04
+        }
+      }
+    },
+    {
+      "text": "写到这一段的末尾，史官落下两个字。明亡。",
+      "atMs": 246000,
+      "breathMs": 0,
+      "shot": {
+        "kind": "map",
+        "sceneId": "s19",
+        "beatId": "after",
+        "title": "南京还不知道",
+        "focus": "北京",
+        "note": "《明史》卷二十四 · 回望",
+        "camera": {
+          "from": 1,
+          "to": 1.07
+        }
+      }
+    },
+    {
+      "text": "可是，看向南京。这个明字，怎么还在？",
+      "atMs": 257000,
+      "breathMs": 0,
+      "shot": {
+        "kind": "map",
+        "sceneId": "s19",
+        "beatId": "after",
+        "title": "南京还不知道",
+        "focus": "南京",
+        "note": "南京 · 明朝留都",
+        "camera": {
+          "from": 1,
+          "to": 1.04
+        }
+      }
+    },
+    {
+      "text": "写史书的人已经知道了后来。南京的官员，却还在过他们的三月。刚才留出的那张纸，还是空的。",
+      "atMs": 265000,
+      "breathMs": 0,
+      "shot": {
+        "kind": "map",
+        "sceneId": "s19",
+        "beatId": "after",
+        "title": "南京还不知道",
+        "focus": "南京",
+        "note": "事情已发生 / 确讯未至",
+        "camera": {
+          "from": 1,
+          "to": 1.07
+        }
+      }
+    },
+    {
+      "text": "四月，京师失陷的确讯才传到南京。故宫的记载与《明季南略》，对确讯抵达的日期记得不一样。",
+      "atMs": 282000,
+      "breathMs": 0,
+      "shot": {
+        "kind": "closeup",
+        "title": "后记 · 消息抵达南京",
+        "image": "assets/film/papers-window.webp"
+      }
+    },
+    {
+      "text": "现在再看这三座城。西安，早已建号。北京，刚刚易手。南京，还不知道。",
+      "atMs": 296000,
+      "breathMs": 0,
+      "shot": {
+        "kind": "map",
+        "sceneId": "s19",
+        "beatId": "after",
+        "title": "南京还不知道",
+        "note": "西安 · 已建号　北京 · 易手　南京 · 留都"
+      }
+    },
+    {
+      "text": "我们常说，明清之际。把这四个字说完，只用一口气。可在北京，明字撤下来，换上去的，是大顺。",
+      "atMs": 309000,
+      "breathMs": 0,
+      "shot": {
+        "kind": "map",
+        "sceneId": "s19",
+        "beatId": "after",
+        "title": "南京还不知道"
+      }
+    },
+    {
+      "text": "",
+      "atMs": 325000,
+      "breathMs": 0,
+      "shot": {
+        "kind": "map",
+        "sceneId": "s19",
+        "beatId": "after",
+        "title": "南京还不知道",
+        "camera": {
+          "from": 1,
+          "to": 1
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+body.film{margin:0;background:#071414;color:#f6e4be;overflow:hidden}
+.film .app,.film .layout,.film .primary{display:block;width:100%;max-width:none;margin:0;padding:0;border:none;box-shadow:none;background:none}
+.film .app>:not(main),.film .layout>:not(.primary),.film .primary>:not(.stage,#filmControls),.film .stage>:is(.north,.map-tools,.map-legend,.map-vignette),.film .marker.region{display:none!important}
+.film .stage{width:100%;height:calc(100svh - 72px);border:0}
+.film .map-footer{bottom:6px;left:2%;right:2%;opacity:.7;font-size:10px}
+.film .map-state{display:none}
+.film .viewport::after,#filmCut::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(#071310aa,transparent 24%,transparent 69%,#030e10d9),radial-gradient(ellipse,transparent 48%,#08151177)}
+.film .markers{z-index:2}
+#filmMarch{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;fill:none;filter:drop-shadow(1px 2px 2px #19130788)}
+#filmCut{position:absolute;z-index:6;inset:0;background:#0e2220;display:grid;place-content:center;text-align:center;overflow:hidden}
+#filmCut[hidden],#filmCut:not([data-kind=closeup]) img{display:none}
+#filmCut img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#filmCut span,#filmSlug{color:#ffdea5;letter-spacing:.13em;font:500 clamp(13px,1.25vw,21px) serif;text-shadow:0 1px 4px #000;z-index:7}
+#filmSlug,#filmCut[data-kind=closeup] span{position:absolute;top:5%;left:5%;right:5%;text-align:left}
+#filmCut h2{font:500 clamp(30px,5vw,86px)/1.4 serif;letter-spacing:.14em;margin:18px 2vw;z-index:7;color:#fff0cf;text-shadow:0 2px 12px #151412}
+#filmCut[data-kind=closeup] h2{font-size:clamp(24px,3vw,54px)}
+#filmCaption{position:absolute;z-index:8;bottom:7%;left:6%;right:6%;font:500 clamp(18px,2.15vw,38px)/1.45 serif;color:#fff7de;text-align:center;text-shadow:0 1px 3px #000,0 2px 8px #000;pointer-events:none;text-wrap:balance}
+#filmControls{display:flex;align-items:center;gap:clamp(5px,1.5vw,24px);height:72px;padding:0 4% 9px;position:relative;background:#071414;font:14px sans-serif;color:#ead7af}
+#filmControls button,#filmControls a{display:grid;place-items:center;color:inherit;min-height:44px;min-width:44px;background:none;border:0;text-decoration:none;padding:0}
+#filmControls button:disabled{opacity:.4}
+#filmSeek{flex:1;min-width:0;width:0;accent-color:#cf8854;height:40px;cursor:pointer}
+#filmTime{font-size:12px;font-variant-numeric:tabular-nums}
+#filmStatus{position:absolute;bottom:3px;left:0;right:0;text-align:center;color:#ddb887}
+@media(max-width:500px){#filmControls{font-size:13px;padding-inline:2%}.film .attribution{font-size:9px}}
+#filmNote{position:absolute;z-index:5;top:10%;left:5%;max-width:80%;line-height:1.55;letter-spacing:.08em;color:#fff0c8;font-size:clamp(15px,1.5vw,27px);pointer-events:none;text-shadow:0 1px 6px #000}
+#filmNote:not(:empty){padding:.18em .75em;border-left:2px solid #daa66c;background:linear-gradient(90deg,#0a1919cc,transparent)}
+.film .viewport[data-beat-id] .marker:is(.hub,.place).film-focus{outline:1px solid #ffe7a3;outline-offset:4px;box-shadow:0 0 34px 8px #fbc66080,0 2px 7px #17100a}
+#filmSlug{pointer-events:none}
+.film .stage:has(#filmCut:not([hidden])) .map-footer{visibility:hidden}
+#filmReview:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(8px,3vw,38px);position:relative;z-index:8;margin:0 3vw;text-align:left}
+#filmReview section{border:1px solid #d5ae6a80;min-width:0;padding:clamp(8px,2vw,26px);background:#0a1a1c}
+#filmReview strong{display:block;border-bottom:1px solid #d5ae6a80;padding-bottom:.45em;color:#ffdaa1}
+#filmReview b,#filmReview small{display:block}
+#filmReview p{margin:.65em 0;text-wrap:balance}
+#filmReview b{font:500 clamp(14px,1.7vw,24px)/1.3 serif}
+#filmReview small{color:#d7bf91;margin-top:.3em}
+@media(max-height:450px){#filmCut:has(#filmReview:not([hidden])) h2{display:none}}
+
+#filmReview[data-reading="roles"] small,
+#filmReview[data-reading="source"] section:last-child small{color:#ffe5a9;font-weight:700;border-left:2px solid #d5ae6a;padding-left:.55em}
+#filmReview:is([data-reading="south"],[data-reading="source"]) section:first-child{opacity:.58}
+#filmReview:is([data-reading="south"],[data-reading="source"]) section:last-child{border-color:#f7c776;background:#163337}
+.film .viewport[data-scene-id="s07"] .marker.place::before{display:none}
+.film .viewport[data-scene-id="s07"] .marker.place.film-focus{outline-offset:-2px}
+.film-region-anchor{fill:#25352e;stroke:#ffe4a0;stroke-width:1.7}

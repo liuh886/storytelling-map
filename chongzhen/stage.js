@@ -69,12 +69,32 @@
   }
   let director,guide;
   const campaignRelease=document.documentElement.dataset.storymapRelease==='campaign';
-  if((campaignRelease||params.get('director')==='1')&&!requestedPreview&&!isProgram){
+  const film=document.documentElement.dataset.storymapFilm==='preview'&&['1','s19','s10','s14','s07'].includes(params.get('film'))&&!requestedPreview&&!isProgram;
+  if(film){
+    try {
+      const adapter=await import('./atlas-film-browser.js');
+      director=await adapter.create(data,window.STORYMAP_EVIDENCE,reduced,displayBeat,{
+        xz,camera:filmCamera,draw:()=>renderFrame(0)
+      });
+      data=director.story;
+    } catch(error) {
+      console.warn('Film preview unavailable:', error.message);
+      $('sceneTitle').textContent='短片预演未就绪';
+      $('sceneSummary').textContent='请移除 film 参数，返回原版沙盘。';
+      return;
+    }
+  } else if((campaignRelease||params.get('director')==='1')&&!requestedPreview&&!isProgram){
     try {
       // Source opt-in or the explicit campaign build marker, never imported drafts.
       const adapter=await import('./atlas-director-browser.js');
       await import('./atlas-director-people.js');
-      director=adapter.create(data,window.STORYMAP_EVIDENCE,reduced,displayBeat);
+      const guided=document.documentElement.dataset.storymapGuided==='1'?
+        (await import('./atlas-guided.js')).mount:null;
+      director=adapter.create(data,window.STORYMAP_EVIDENCE,reduced,displayBeat,guided,{xz,aim(zoom,returning){
+        const from={...state};filmCamera(zoom);
+        if(returning&&!reduced){state=from;cameraTween={from,age:0,durationMs:460,easing:'smoothstep'};}
+        invalidate();
+      }});
       data=director.story;
       guide=window.AtlasDirectorPeople.mount({
         pause:()=>{if(!pointers.size)director.pauseExplore();},
@@ -242,6 +262,7 @@
     const points=[[authoredX,authoredZ]];
     for(const place of s.places||[])if(isLL(place.lon,place.lat))points.push(xz(place.lon,place.lat));
     for(const r of s.routes||[])for(const p of routePoints(r))points.push(xz(...p));
+    if(film)for(const [lon,lat] of s.filmFraming||[])if(isLL(lon,lat))points.push(xz(lon,lat));
     if(director)for(const city of s.realms||[])points.push(xz(city.lon,city.lat));
     if(overview&&!director) {
       for(const realm of s.realms||[])if (isLL(realm.lon,realm.lat))points.push(xz(realm.lon,realm.lat));
@@ -298,6 +319,24 @@
     invalidate();
   }
 
+  let filmZoom=1;
+  function filmCamera(zoom){
+    filmZoom=zoom;
+    const frame=sceneFrame(true);
+    // The legacy distance cap clips eastern anchors on portrait screens.
+    const span=Math.max(0,...[...scenes[index].places,...scenes[index].realms].map(p=>Math.abs(xz(p.lon,p.lat)[0]-frame.x)),...(scenes[index].filmFraming||[]).map(p=>Math.abs(xz(...p)[0]-frame.x)));
+    const portraitFit=span*temp.h/(Math.max(55,temp.w/2-62)*.70);
+    target={...frame,d:Math.max((scenes[index].filmDistance??frame.d)/zoom,portraitFit),bearing:-.12,tilt:.89};
+    state={...target};cameraTween=null;dirty=true;exploring=false;
+  }
+  function filmProject([x,z]){
+    if(mapMode==='three'){
+      const v=new T.Vector3(x,elevation(x,z)+1,z).project(camera);
+      return [(v.x*.5+.5)*temp.w,(-v.y*.5+.5)*temp.h];
+    }
+    if(mapMode==='flat')return [temp.tx+(x/WIDTH+.5)*RASTER*temp.fx,temp.ty+(z/DEPTH+.5)*RASTER*temp.fz];
+    return null;
+  }
   function routePoints(route) {
     return (Array.isArray(route?.points)?route.points:[]).filter(p=>Array.isArray(p)&&isLL(p[0],p[1]));
   }
@@ -391,7 +430,7 @@
   // never re-enters this block and never resets the observer's camera.
   function displayBeat(i,frame,cards,projection) {
     index=i;
-    guide.replace(projection,cards,window.STORYMAP_EVIDENCE[frame.id]);
+    guide?.replace(projection,cards,window.STORYMAP_EVIDENCE[frame.id]);
     renderEvidenceCards(cards);
     renderTimeline();
     fitBeat(frame);
@@ -399,7 +438,7 @@
     drawMarkers();
   }
   function fitBeat(frame) {
-    const focus=guide.current();
+    const focus=guide?.current();
     setCamera({snap:true,overview:!focus&&frame.cameraMode==='overview',wide:!focus&&frame.cameraMode==='theater'});
   }
   function setScene(i) {
@@ -598,9 +637,14 @@
     const [x,z]=xz(lon,lat);
     node.hidden=true;
     $('markers').append(node);
-    const guide=type==='person'?svg('line',{class:'marker-guide',stroke:node.style.getPropertyValue('--side')||'#c3b08c'}):null;
+    const regional=['place','hub'].includes(type)&&((film&&params.get('film')==='s07')||
+      (document.body.classList.contains('guiding')&&['s01','s02','s03','s07','s10','s14','s18','s19'].includes(scenes[index].id)));
+    const approximate=node.dataset.regionalAnchor==='true';
+    const anchor=regional?svg('circle',{class:'film-region-anchor'+(approximate?' film-region-approx':''),r:approximate?'10':'4.5'}):null;
+    const guide=type==='person'||regional?svg('line',{class:'marker-guide',stroke:node.style.getPropertyValue('--side')||'#c3b08c'}):null;
     if(guide)$('markerGuides').append(guide);
-    markerEntries.push({node,type,lon,lat,x,z,personId,guide,width:0,height:0});
+    if(anchor)$('markerGuides').append(anchor);
+    markerEntries.push({node,type,lon,lat,x,z,personId,guide,anchor,width:0,height:0});
   }
   function drawMarkers() {
     const s=scenes[index];
@@ -616,8 +660,9 @@
     for (const realm of realms) {
       if(realm.kind==='city'){
         if(director){
-          const mark=el('span','marker place evidence-pin hub'+(realm.changed?' moment-pin':''),realm.name);
+          const mark=el('span','marker place evidence-pin hub'+(realm.changed?' moment-pin':'')+(realm.focused?' guided-focus':''),realm.name);
           mark.style.setProperty('--side',color(realm.side));
+          if(realm.approximate)mark.dataset.regionalAnchor='true';
           mark.style.pointerEvents='none';
           addMarker(mark,'hub',realm.lon,realm.lat);
           continue;
@@ -680,7 +725,7 @@
     }
     const areas=realms.filter(r=>r.kind!=='city');
     if(areas.length)legend.append(el('span','','大致势力范围'));
-    if(realms.length!==areas.length)legend.append(el('span','','仅标城市，不代表疆界'));
+    if(realms.length!==areas.length)legend.append(el('span','',realms.some(r=>r.approximate)?'虚线圈为区域示意':'仅标城市，不代表疆界'));
     if(mapMode==='three') drawThreeOverlay(areas,routes);
     if(mapMode==='flat') drawFlatOverlay(areas,routes);
     routesDirty=true;
@@ -798,11 +843,15 @@
     [0,-25],[0,25],[25,0],[-25,0],[0,-32],[0,32],[-24,32],[24,32],[-24,-32],[24,-32]];
   function positionMarkers() {
     const active=temp.w&&temp.h&&['three','flat'].includes(mapMode);
-    const hide=m=>{m.node.hidden=true;if(m.guide)m.guide.style.display='none';};
+    const hide=m=>{m.node.hidden=true;if(m.guide)m.guide.style.display='none';if(m.anchor)m.anchor.style.display='none';};
     if(!active){for(const m of markerEntries)hide(m);return;}
     const boxes=[];
     if(director){
       const rect=viewport.getBoundingClientRect();
+      if(document.body.classList.contains('guiding')){
+        const reserve=scenes[index].id==='s07'?118:105;
+        boxes.push({l:0,r:temp.w,t:temp.h-reserve,b:temp.h});
+      }
       for(const node of document.querySelectorAll('.map-legend,.map-tools,.north,.map-footer')){
         const b=node.getBoundingClientRect();
         boxes.push({l:b.left-rect.left,r:b.right-rect.left,t:b.top-rect.top,b:b.bottom-rect.top});
@@ -837,7 +886,7 @@
     for(const {m} of visible)if(!m.width){m.width=m.node.offsetWidth;m.height=m.node.offsetHeight;}
     for(const {m,px,py} of visible){
       const hw=Math.max(12,m.width/2),hh=Math.max(m.type==='region'?5:7,m.height/2);
-      const offsets=m.type==='region'?regionOffsets:m.type==='person'?personOffsets:placeOffsets;
+      const offsets=m.type==='region'?regionOffsets:m.type==='person'?personOffsets:m.anchor?[[0,-26],[0,26],[0,-46],[0,46],[0,-62],[0,-82],...placeOffsets]:placeOffsets;
       const gap=m.type==='region'?0.5:2;
       const contested=box=>boxes.some(b=>box.l<b.r+3&&box.r>b.l-3&&box.t<b.b+gap&&box.b>b.t-gap);
       const padded=(x,y)=>({l:x-hw,r:x+hw,t:y-hh,b:y+hh});
@@ -854,6 +903,11 @@
       boxes.push(placement.box);
       m.node.style.left=placement.x.toFixed(1)+'px';
       m.node.style.top=placement.y.toFixed(1)+'px';
+      if(m.anchor){
+        m.anchor.style.display='';
+        m.anchor.setAttribute('cx',px.toFixed(1));
+        m.anchor.setAttribute('cy',py.toFixed(1));
+      }
       if(m.guide){
         const distance=Math.hypot(placement.x-px,placement.y-py);
         m.guide.style.display=distance>11?'':'none';
@@ -866,7 +920,9 @@
   }
   function renderFrame(dt) {
     if(roleplay?.isOpen())return false;
+    const resized=film&&(temp.w!==viewport.clientWidth||temp.h!==viewport.clientHeight);
     resizeMap();
+    if(resized&&!exploring)filmCamera(filmZoom);
     hasRendered=true;
     let transitioning=false;
     if(cameraTween){
@@ -937,6 +993,8 @@
     if(needsPlacement){
       document.querySelector('.north').style.setProperty('--compass-angle',String(mapMode==='three'?state.bearing*180/Math.PI:0)+'deg');
       positionMarkers();
+      if(film)director.project(filmProject);
+      else director?.project?.(filmProject);
     }
     return transitioning||routeAnimation||momentRunning;
   }
@@ -1041,9 +1099,10 @@
   $('presentMode').addEventListener('click',immersive);
   window.addEventListener('keydown',e=>{
     // Keys from the outer dialog controls must not advance or unfollow the atlas.
-    if(roleplay?.isOpen())return;
+    if(film||roleplay?.isOpen())return;
     if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.defaultPrevented||
       (e.target instanceof HTMLElement&&e.target.closest('input,textarea,select,[contenteditable]')))return;
+    if(document.body.classList.contains('guiding')&&['ArrowLeft','ArrowRight','PageUp','PageDown'].includes(e.key))return;
     if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();setScene(index+1);}
     else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();setScene(index-1);}
     else if(e.key.toLowerCase()==='f'&&!e.repeat){e.preventDefault();immersive();}

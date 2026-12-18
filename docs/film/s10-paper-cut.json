@@ -1,0 +1,367 @@
+{
+  "sceneId": "s10",
+  "title": "父亲回去了",
+  "stage": "editorial-draft",
+  "durationMs": 332000,
+  "changeAtMs": 132000,
+  "shots": [
+    {
+      "id": "s10-01",
+      "startMs": 0,
+      "endMs": 7000,
+      "phase": "meeting",
+      "shot": "wide",
+      "visual": "南汉山城、三田渡同框，北端不亮",
+      "narration": "先看两个人。父亲叫仁祖，儿子是昭显世子。今天，他们一起出城。",
+      "sourceKeys": [
+        "M"
+      ],
+      "label": null
+    },
+    {
+      "id": "s10-02",
+      "startMs": 7000,
+      "endMs": 15000,
+      "phase": "meeting",
+      "shot": "map",
+      "visual": "南汉山城区域柔亮，人物仅作画外排字",
+      "narration": "这里是南汉山城。父亲此前退守在这里。儿子随他出城。",
+      "sourceKeys": [
+        "M"
+      ],
+      "label": null
+    },
+    {
+      "id": "s10-03",
+      "startMs": 15000,
+      "endMs": 25000,
+      "phase": "meeting",
+      "shot": "map",
+      "visual": "切三田渡区域，不连线；会面事件牌",
+      "narration": "他们要见的是皇太极。地方叫三田渡。地图给的是一带，不是那天脚下的那块地。",
+      "sourceKeys": [
+        "M"
+      ],
+      "label": null
+    },
+    {
+      "id": "s10-04",
+      "startMs": 25000,
+      "endMs": 34000,
+      "phase": "meeting",
+      "shot": "map",
+      "visual": "同一地点三人签，留白等待观众看清",
+      "narration": "记住这一眼。三田渡的同一张图上，有父亲，也有儿子。",
+      "sourceKeys": [
+        "M"
+      ],
+      "label": null
+    },
+    {
+      "id": "s10-05",
+      "startMs": 34000,
+      "endMs": 45000,
+      "phase": "meeting",
+      "shot": "insert",
+      "visual": "翻开两本无字书，书脊对齐；画外著录书名",
+      "narration": "这件事，两边都写进了实录。翻的是两本书，翻到的，是同一次相见。",
+      "sourceKeys": [
+        "M"
+      ],
+      "label": "情景演绎"
+    },
+    {
+      "id": "s10-06",
+      "startMs": 45000,
+      "endMs": 54000,
+      "phase": "meeting",
+      "shot": "map",
+      "visual": "三田渡稳住；正月三十角标",
+      "narration": "朝鲜这边，记在仁祖十五年，正月三十。清那边，这是崇德二年。称呼有别，两边却都记到了这一家父子。",
+      "sourceKeys": [
+        "M"
+      ],
+      "label": null
+    },
+    {
+      "id": "s10-07",
+      "startMs": 54000,
+      "endMs": 60000,
+      "phase": "meeting",
+      "shot": "map",
+      "visual": "暂隐三人姓名，地域标签仍在。留出一次看图呼吸",
+      "narration": "",
+      "sourceKeys": [
+        "M"
+      ],
+      "label": null
+    },
+    {
+      "id": "s10-08",
+      "startMs": 60000,
+      "endMs": 73000,
+      "phase": "meeting",
+      "shot": "map",
+      "visual": "会面三人签一律不移动，题签退到上缘",
+      "narration": "如果电影到这里停了，三个人都在一个地方。你还看不出，散场后，谁能回去，谁却不能。",
+      "sourceKeys": [
+        "M"
+      ],
+      "label": null
+    },
+    {
+      "id": "s10-09",
+      "startMs": 73000,
+      "endMs": 89000,
+      "phase": "meeting",
+      "shot": "map",
+      "visual": "会面仍为背景；小幅画外边注“会面前的敕书”",
+      "narration": "把清方的记载往前翻一条。皇太极要求，朝鲜国王把长子和另一个儿子交来为质。",
+      "sourceKeys": [
+        "Q"
+      ],
+      "label": null
+    },
+    {
+      "id": "s10-10",
+      "startMs": 89000,
+      "endMs": 104000,
+      "phase": "meeting",
+      "shot": "map",
+      "visual": "大字“为质”稳定出现两秒；只用排字，不添人物",
+      "narration": "为质，不是派他来做客。留在另一方手中的，是国王的儿子，也是朝鲜未来的继承人。",
+      "sourceKeys": [
+        "Q"
+      ],
+      "label": null
+    },
+    {
+      "id": "s10-11",
+      "startMs": 104000,
+      "endMs": 117000,
+      "phase": "meeting",
+      "shot": "insert",
+      "visual": "两道并列书页中缝，一边仍合住；创作镜头",
+      "narration": "这项条件，写进的是两国之间的约束。要把它履行下去，离开自己家里的，却是具体的人。",
+      "sourceKeys": [
+        "Q"
+      ],
+      "label": "情景演绎"
+    },
+    {
+      "id": "s10-12",
+      "startMs": 117000,
+      "endMs": 132000,
+      "phase": "meeting",
+      "shot": "map",
+      "visual": "三田渡会面相位画面收束，正月标签仍在",
+      "narration": "父亲回到朝鲜的王京。这不是说他什么都能照旧，而是说，退场的父亲与儿子，要去的地方不一样了。",
+      "sourceKeys": [
+        "M",
+        "Q"
+      ],
+      "label": null
+    },
+    {
+      "id": "s10-13",
+      "startMs": 132000,
+      "endMs": 145000,
+      "phase": "hostage",
+      "shot": "map",
+      "visual": "历史换拍；农历二月初八；北部方向宽缓推镜，不画线",
+      "narration": "再翻一页。农历二月初八。《仁祖实录》在这天记了送别。世子随清军离开。",
+      "sourceKeys": [
+        "H"
+      ],
+      "label": null
+    },
+    {
+      "id": "s10-14",
+      "startMs": 145000,
+      "endMs": 158000,
+      "phase": "hostage",
+      "shot": "map",
+      "visual": "三田渡人标已撤；广域方向呼吸，不落端点或单位",
+      "narration": "方向是北去清境。这张图到这里就够了。父亲心里究竟在想什么，我们不知道。实录记下的，是他说了什么。",
+      "sourceKeys": [
+        "H"
+      ],
+      "label": null
+    },
+    {
+      "id": "s10-15",
+      "startMs": 158000,
+      "endMs": 175000,
+      "phase": "hostage",
+      "shot": "insert",
+      "visual": "**核心转场**：停掉运动。空气与布料、一条铺褥；标“情景演绎·未指定地点”",
+      "narration": "他提起孩子们在路上露宿，听说有人生了病。对方要把儿子带走，他问，路上能不能让他们睡在暖炕房里。",
+      "sourceKeys": [
+        "H"
+      ],
+      "label": "情景演绎"
+    },
+    {
+      "id": "s10-16",
+      "startMs": 175000,
+      "endMs": 189000,
+      "phase": "hostage",
+      "shot": "insert",
+      "visual": "不画人物，不画实际入住；风声停止，切回地图前停两秒",
+      "narration": "史书留下了这个请求。至于后来哪一晚，儿子睡的到底是什么地方，这句话没有告诉我们。",
+      "sourceKeys": [
+        "H"
+      ],
+      "label": "情景演绎"
+    },
+    {
+      "id": "s10-17",
+      "startMs": 189000,
+      "endMs": 202000,
+      "phase": "hostage",
+      "shot": "map",
+      "visual": "地图只显示朝鲜北去盛京的方向关系；角标仍是启程阶段",
+      "narration": "回到图上。二月初八是送别的记载，不是世子到盛京的日子。这里不能一转镜，就把两天剪成同一天。",
+      "sourceKeys": [
+        "H"
+      ],
+      "label": null
+    },
+    {
+      "id": "s10-18",
+      "startMs": 202000,
+      "endMs": 206000,
+      "phase": "hostage",
+      "shot": "map",
+      "visual": "推镜停稳，上一拍日期隐去，尚无人物落点",
+      "narration": "",
+      "sourceKeys": [
+        "H"
+      ],
+      "label": null
+    },
+    {
+      "id": "s10-19",
+      "startMs": 206000,
+      "endMs": 222000,
+      "phase": "hostage",
+      "shot": "map",
+      "visual": "过渡题签“其后”；盛京才显，世子单独授权，地图不飞路线",
+      "narration": "其后，世子到了盛京，也就是今天的沈阳。《沈阳日记》记录了他们在这里的馆居。",
+      "sourceKeys": [
+        "R"
+      ],
+      "label": null
+    },
+    {
+      "id": "s10-20",
+      "startMs": 222000,
+      "endMs": 237000,
+      "phase": "hostage",
+      "shot": "map",
+      "visual": "盛京锚点保持区域精度，不下钻、不点馆址",
+      "narration": "把镜头拉近，也还是这一座城。城里那扇门、那间屋，不能因为画面放大，就画得更确定。",
+      "sourceKeys": [
+        "R"
+      ],
+      "label": null
+    },
+    {
+      "id": "s10-21",
+      "startMs": 237000,
+      "endMs": 252000,
+      "phase": "hostage",
+      "shot": "map",
+      "visual": "双区同框。三田渡仅回望参照，不复用旧人物",
+      "narration": "再看看我们开头那一眼。同地相见的三个人，不等于后来还在同一处。后来出现在盛京的，是昭显世子。",
+      "sourceKeys": [
+        "M",
+        "R"
+      ],
+      "label": null
+    },
+    {
+      "id": "s10-22",
+      "startMs": 252000,
+      "endMs": 270000,
+      "phase": "hostage",
+      "shot": "map",
+      "visual": "画外首行“回王京”二行“在盛京为质”，不新增王京人标",
+      "narration": "为什么能回去的是父亲？清方要求的是儿子为质，不是把两个人一直扣在三田渡。为什么儿子要留下？因为他成了履行约定的一部分。",
+      "sourceKeys": [
+        "Q",
+        "R"
+      ],
+      "label": null
+    },
+    {
+      "id": "s10-23",
+      "startMs": 270000,
+      "endMs": 284000,
+      "phase": "hostage",
+      "shot": "insert",
+      "visual": "旧书页回到画外；手整平布边，仍是同一寓意道具",
+      "narration": "一本实录记了两国的条件。另一本里，还有一位父亲，开口问孩子晚上能不能睡暖一点。",
+      "sourceKeys": [
+        "Q",
+        "H"
+      ],
+      "label": "情景演绎"
+    },
+    {
+      "id": "s10-24",
+      "startMs": 284000,
+      "endMs": 299000,
+      "phase": "hostage",
+      "shot": "map",
+      "visual": "从布边淡回区域轮廓，两城距离留在图上",
+      "narration": "不是两件不相干的事。地图上，父子分开了。那句话里，留下的是这段路对他们意味着什么。",
+      "sourceKeys": [
+        "Q",
+        "H"
+      ],
+      "label": null
+    },
+    {
+      "id": "s10-25",
+      "startMs": 299000,
+      "endMs": 316000,
+      "phase": "hostage",
+      "shot": "map",
+      "visual": "首尾对照，先见“曾同在三田渡”后见“其后在盛京”",
+      "narration": "第一眼，你认得三田渡的父亲和儿子。最后一眼，如果只能带走一个人名，记住昭显世子，和他后来留居的盛京。",
+      "sourceKeys": [
+        "M",
+        "R"
+      ],
+      "label": null
+    },
+    {
+      "id": "s10-26",
+      "startMs": 316000,
+      "endMs": 326000,
+      "phase": "hostage",
+      "shot": "wide",
+      "visual": "维持末帧；关闭人物动效。地图再留六秒",
+      "narration": "那天会面有一个地方。父子分开以后，地图上才有了我们现在看见的距离。",
+      "sourceKeys": [
+        "M",
+        "R"
+      ],
+      "label": null
+    },
+    {
+      "id": "s10-27",
+      "startMs": 326000,
+      "endMs": 332000,
+      "phase": "hostage",
+      "shot": "wide",
+      "visual": "无旁白；画内不切北京",
+      "narration": "",
+      "sourceKeys": [
+        "R"
+      ],
+      "label": null
+    }
+  ]
+}

@@ -1,0 +1,349 @@
+{
+  "id": "s10",
+  "label": "父亲回去了",
+  "durationMs": 332000,
+  "lastHoldMs": 5998,
+  "lines": [
+    {
+      "text": "先看两个人。父亲叫仁祖，儿子是昭显世子。今天，他们一起出城。",
+      "atMs": 0,
+      "shot": {
+        "kind": "map",
+        "sceneId": "s10",
+        "beatId": "meeting",
+        "title": "父亲回去了",
+        "note": "同出南汉山城"
+      },
+      "breathMs": 0
+    },
+    {
+      "text": "这里是南汉山城。父亲此前退守在这里。儿子随他出城。",
+      "atMs": 7000,
+      "shot": {
+        "kind": "map",
+        "sceneId": "s10",
+        "beatId": "meeting",
+        "title": "父亲回去了",
+        "note": "南汉山城一带"
+      },
+      "breathMs": 0
+    },
+    {
+      "text": "他们要见的是皇太极。地方叫三田渡。地图给的是一带，不是那天脚下的那块地。",
+      "atMs": 15000,
+      "shot": {
+        "kind": "map",
+        "sceneId": "s10",
+        "beatId": "meeting",
+        "title": "父亲回去了",
+        "note": "三田渡一带",
+        "camera": {
+          "from": 1,
+          "to": 1.07
+        }
+      },
+      "breathMs": 0
+    },
+    {
+      "text": "记住这一眼。三田渡的同一张图上，有父亲，也有儿子。",
+      "atMs": 25000,
+      "shot": {
+        "kind": "map",
+        "sceneId": "s10",
+        "beatId": "meeting",
+        "title": "父亲回去了",
+        "note": "同在三田渡"
+      },
+      "breathMs": 0
+    },
+    {
+      "text": "这件事，两边都写进了实录。翻的是两本书，翻到的，是同一次相见。",
+      "atMs": 34000,
+      "shot": {
+        "kind": "closeup",
+        "title": "两本实录",
+        "image": "assets/film/papers-window.webp"
+      },
+      "breathMs": 0
+    },
+    {
+      "text": "朝鲜记在仁祖十五年，正月三十。清方写的是崇德二年。两边都记到了这对父子。",
+      "atMs": 45000,
+      "shot": {
+        "kind": "map",
+        "sceneId": "s10",
+        "beatId": "meeting",
+        "title": "父亲回去了",
+        "note": "会见 · 农历正月"
+      },
+      "breathMs": 0
+    },
+    {
+      "text": "",
+      "atMs": 54000,
+      "shot": {
+        "kind": "chapter",
+        "title": "相见之后"
+      },
+      "breathMs": 0
+    },
+    {
+      "text": "如果电影到这里停了，三个人都在一个地方。你还看不出，散场后，谁能回去，谁却不能。",
+      "atMs": 60000,
+      "shot": {
+        "kind": "map",
+        "sceneId": "s10",
+        "beatId": "meeting",
+        "title": "父亲回去了",
+        "camera": {
+          "from": 1,
+          "to": 1.07
+        }
+      },
+      "breathMs": 0
+    },
+    {
+      "text": "把清方的记载往前翻一条。皇太极要求，朝鲜国王把长子和另一个儿子交来为质。",
+      "atMs": 73000,
+      "shot": {
+        "kind": "map",
+        "sceneId": "s10",
+        "beatId": "meeting",
+        "title": "父亲回去了",
+        "note": "回读会见前的敕书"
+      },
+      "breathMs": 0
+    },
+    {
+      "text": "为质，不是派他来做客。留在另一方手中的，是国王的儿子，也是朝鲜未来的继承人。",
+      "atMs": 89000,
+      "shot": {
+        "kind": "map",
+        "sceneId": "s10",
+        "beatId": "meeting",
+        "title": "父亲回去了",
+        "note": "为质，不是做客"
+      },
+      "breathMs": 0
+    },
+    {
+      "text": "为质写进的是两国之间的约束。要离开家的，却是具体的人。",
+      "atMs": 104000,
+      "shot": {
+        "kind": "closeup",
+        "title": "不能照旧",
+        "image": "assets/film/papers-crease.webp"
+      },
+      "breathMs": 0
+    },
+    {
+      "text": "父亲回到朝鲜的王京。这不是说他什么都能照旧，而是说，退场的父亲与儿子，要去的地方不一样了。",
+      "atMs": 117000,
+      "shot": {
+        "kind": "map",
+        "sceneId": "s10",
+        "beatId": "meeting",
+        "title": "父亲回去了",
+        "note": "相见以后 · 父亲归京"
+      },
+      "breathMs": 0
+    },
+    {
+      "text": "后来，实录记下另一场送别。昭显世子随清军启程。",
+      "atMs": 132000,
+      "shot": {
+        "kind": "map",
+        "sceneId": "s10",
+        "beatId": "hostage",
+        "title": "父亲回去了",
+        "note": "启程 · 北向概示",
+        "stage": "departure",
+        "march": {
+          "from": "三田渡一带",
+          "to": "盛京（沈阳）",
+          "label": "北行 · 方向概示，非行军路线",
+          "durationMs": 9300
+        },
+        "camera": {
+          "from": 1,
+          "to": 1.07
+        }
+      },
+      "breathMs": 0
+    },
+    {
+      "text": "在这张图上，总方向朝北。父亲怎么想，我们不猜。实录记下的，是他说了什么。",
+      "atMs": 145000,
+      "shot": {
+        "kind": "map",
+        "sceneId": "s10",
+        "beatId": "hostage",
+        "title": "父亲回去了",
+        "note": "启程 · 无确切行程线",
+        "stage": "departure"
+      },
+      "breathMs": 0
+    },
+    {
+      "text": "他提起孩子们在路上露宿，听说有人生了病。对方要把儿子带走，他问，路上能不能让他们睡在暖炕房里。",
+      "atMs": 158000,
+      "shot": {
+        "kind": "closeup",
+        "title": "一条铺褥",
+        "image": "assets/film/warm-quilt.webp"
+      },
+      "breathMs": 0
+    },
+    {
+      "text": "史书留下了这个请求。至于后来哪一晚，儿子睡的到底是什么地方，这句话没有告诉我们。",
+      "atMs": 175000,
+      "shot": {
+        "kind": "closeup",
+        "title": "只记下一个请求",
+        "image": "assets/film/warm-quilt.webp"
+      },
+      "breathMs": 0
+    },
+    {
+      "text": "回到图上。史书记的是送别，不是抵达盛京。别把启程和到达剪成同一个日子。",
+      "atMs": 189000,
+      "shot": {
+        "kind": "map",
+        "sceneId": "s10",
+        "beatId": "hostage",
+        "title": "父亲回去了",
+        "note": "送别不等于抵达",
+        "stage": "departure"
+      },
+      "breathMs": 0
+    },
+    {
+      "text": "",
+      "atMs": 202000,
+      "shot": {
+        "kind": "map",
+        "sceneId": "s10",
+        "beatId": "hostage",
+        "title": "父亲回去了",
+        "stage": "departure"
+      },
+      "breathMs": 0
+    },
+    {
+      "text": "后来，世子到了盛京，也就是今天的沈阳。《沈阳日记》记录了他们在这里的馆居。",
+      "atMs": 206000,
+      "shot": {
+        "kind": "map",
+        "sceneId": "s10",
+        "beatId": "hostage",
+        "title": "父亲回去了",
+        "note": "其后 · 盛京馆居",
+        "camera": {
+          "from": 1,
+          "to": 1.07
+        }
+      },
+      "breathMs": 0
+    },
+    {
+      "text": "把镜头拉近，也还是这一座城。城里那扇门、那间屋，不能因为画面放大，就画得更确定。",
+      "atMs": 222000,
+      "shot": {
+        "kind": "map",
+        "sceneId": "s10",
+        "beatId": "hostage",
+        "title": "父亲回去了",
+        "note": "盛京 · 地点精度为城市范围",
+        "camera": {
+          "from": 1,
+          "to": 1.07
+        }
+      },
+      "breathMs": 0
+    },
+    {
+      "text": "再看看我们开头那一眼。同地相见的三个人，不等于后来还在同一处。后来出现在盛京的，是昭显世子。",
+      "atMs": 237000,
+      "shot": {
+        "kind": "map",
+        "sceneId": "s10",
+        "beatId": "hostage",
+        "title": "父亲回去了",
+        "note": "曾在三田渡 · 其后在盛京"
+      },
+      "breathMs": 0
+    },
+    {
+      "text": "为什么能回去的是父亲？清方要求的是儿子为质，不是把两个人一直扣在三田渡。为什么儿子要留下？因为他成了履行约定的一部分。",
+      "atMs": 252000,
+      "shot": {
+        "kind": "map",
+        "sceneId": "s10",
+        "beatId": "hostage",
+        "title": "父亲回去了",
+        "note": "父亲归京 / 世子为质"
+      },
+      "breathMs": 0
+    },
+    {
+      "text": "一本实录记了两国的条件。另一本里，还有一位父亲，开口问孩子晚上能不能睡暖一点。",
+      "atMs": 270000,
+      "shot": {
+        "kind": "closeup",
+        "title": "晚一点冷",
+        "image": "assets/film/warm-quilt.webp"
+      },
+      "breathMs": 0
+    },
+    {
+      "text": "不是两件不相干的事。地图上，父子分开了。那句话里，留下的是这段路对他们意味着什么。",
+      "atMs": 284000,
+      "shot": {
+        "kind": "map",
+        "sceneId": "s10",
+        "beatId": "hostage",
+        "title": "父亲回去了",
+        "note": "父子去向不同"
+      },
+      "breathMs": 0
+    },
+    {
+      "text": "第一眼，你认得三田渡的父亲和儿子。最后一眼，如果只能带走一个人名，记住昭显世子，和他后来留居的盛京。",
+      "atMs": 299000,
+      "shot": {
+        "kind": "map",
+        "sceneId": "s10",
+        "beatId": "hostage",
+        "title": "父亲回去了",
+        "note": "昭显世子 · 其后留居盛京",
+        "camera": {
+          "from": 1,
+          "to": 1.07
+        }
+      },
+      "breathMs": 0
+    },
+    {
+      "text": "那天会面有一个地方。父子分开以后，地图上才有了我们现在看见的距离。",
+      "atMs": 316000,
+      "shot": {
+        "kind": "map",
+        "sceneId": "s10",
+        "beatId": "hostage",
+        "title": "父亲回去了"
+      },
+      "breathMs": 0
+    },
+    {
+      "text": "",
+      "atMs": 326000,
+      "shot": {
+        "kind": "map",
+        "sceneId": "s10",
+        "beatId": "hostage",
+        "title": "父亲回去了"
+      },
+      "breathMs": 0
+    }
+  ]
+}
