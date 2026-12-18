@@ -58,6 +58,8 @@ export interface AtlasMapComponent {
   isStyleReady(): boolean;
   getSource<T extends GeoJSONSource = GeoJSONSource>(id: string): T | undefined;
   getLayer(id: string): unknown | undefined;
+  getLayoutProperty(id: string, name: string): unknown;
+  getPaintProperty(id: string, name: string): unknown;
   setLayoutProperty(id: string, name: string, value: unknown): void;
   setPaintProperty(id: string, name: string, value: unknown): void;
   setFilter(id: string, filter: unknown): void;
