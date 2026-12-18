@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#f3efe6" />
+    <title>v5 活舆图</title>
+    <script type="module" src="/src/main.js"></script>
+  </head>
+  <body>
+    <canvas id="stage" aria-label="萨尔浒叙事地图舞台"></canvas>
+    <canvas id="ink" aria-hidden="true"></canvas>
+
+    <div id="overture" class="overture" aria-hidden="true">
+      <p class="overture-kicker">会讲故事的地图</p>
+      <h1 class="overture-title">赫图阿拉到萨尔浒</h1>
+      <span class="overture-rule" aria-hidden="true"></span>
+      <p class="overture-sub">第一幕 · 1583 — 1627</p>
+    </div>
+
+    <div id="hud" class="hud">
+      <button id="seal" class="seal" type="button" aria-label="章节印">
+        <svg class="seal-print" viewBox="0 0 56 56" aria-hidden="true" focusable="false">
+          <defs>
+            <filter id="seal-rough" x="-20%" y="-20%" width="140%" height="140%">
+              <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11" result="noise" />
+              <feDisplacementMap in="SourceGraphic" in2="noise" scale="2.4" xChannelSelector="R" yChannelSelector="G" />
+            </filter>
+            <mask id="seal-erode" maskUnits="userSpaceOnUse" x="0" y="0" width="56" height="56">
+              <rect width="56" height="56" fill="#fbf8f1" filter="url(#seal-rough)" />
+              <circle cx="5.5" cy="10" r="1.2" fill="#100c07" />
+              <circle cx="50" cy="6.5" r="1.5" fill="#100c07" />
+              <circle cx="30" cy="2.5" r="1.1" fill="#100c07" />
+              <circle cx="54" cy="31" r="1.0" fill="#100c07" />
+              <circle cx="41" cy="54" r="1.4" fill="#100c07" />
+              <circle cx="12" cy="52" r="1.1" fill="#100c07" />
+              <circle cx="2.5" cy="37" r="1.3" fill="#100c07" />
+              <path d="M8,0 L10,0 L9,3 Z" fill="#100c07" />
+              <path d="M46,56 L48,53 L50,56 Z" fill="#100c07" />
+            </mask>
+          </defs>
+          <rect class="seal-rect" x="1" y="1" width="54" height="54" rx="1" mask="url(#seal-erode)" />
+          <rect class="seal-rim" x="1" y="1" width="54" height="54" rx="1" mask="url(#seal-erode)" />
+        </svg>
+        <span class="seal-grid" aria-hidden="true">
+          <span>十</span><span>三</span><span>副</span><span>甲</span>
+        </span>
+      </button>
+
+      <div id="tiqian" class="tiqian" aria-hidden="true">
+        <span id="tiqian-kicker" class="tiqian-kicker"></span>
+        <span id="tiqian-title" class="tiqian-title"></span>
+      </div>
+      <p id="chapter-mobile" class="chapter-mobile" aria-hidden="true"></p>
+      <p id="close-chapter" class="close-chapter" aria-hidden="true"></p>
+
+      <nav id="shots" class="shots hud-chrome" aria-label="景别">
+        <span class="shot-underline" aria-hidden="true"></span>
+      </nav>
+
+      <div id="speed" class="speed hud-chrome" aria-label="时流">
+        <span class="speed-title">时流</span>
+        <span class="speed-segs" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span id="speed-value" class="speed-value">中</span>
+      </div>
+
+      <a id="portal-shortcut" class="portal-shortcut hud-chrome" href="../index.html">总览</a>
+
+      <button id="mute" class="mute hud-chrome" type="button" aria-label="静音" aria-pressed="false">
+        <svg viewBox="0 0 18 14" aria-hidden="true" focusable="false">
+          <path class="mute-body" d="M1 5h3l4-3.4v10.8L4 9H1z" />
+          <path class="mute-wave" d="M11.2 4.2a3.6 3.6 0 0 1 0 5.6" />
+          <path class="mute-wave" d="M13.4 2.2a6.6 6.6 0 0 1 0 9.6" />
+          <path class="mute-slash" d="M10.4 4.4l6 5.2M16.4 4.4l-6 5.2" />
+        </svg>
+      </button>
+
+      <aside id="legend" class="legend hud-chrome" aria-label="图例">
+        <p class="legend-title">图例</p>
+        <ul>
+          <li><span class="sw sw-jin" aria-hidden="true"></span>后金版图</li>
+          <li><span class="sw sw-ming" aria-hidden="true"></span>明朝辖地</li>
+          <li><span class="sw sw-route" aria-hidden="true"></span>进军路线</li>
+          <li><span class="sw sw-counter" aria-hidden="true"></span>反击</li>
+          <li><span class="sw sw-city" aria-hidden="true"></span>城池</li>
+        </ul>
+        <nav class="legend-links" aria-label="章节导航">
+          <a class="legend-link" href="../index.html">返回总览</a>
+          <a class="legend-link" href="../chongzhen/index.html">续读 · 崇祯篇（1627—1644）</a>
+          <a class="legend-link" href="../act-1/index.html">旧版第一幕（兼容回退）</a>
+        </nav>
+      </aside>
+
+      <button id="legend-toggle" class="legend-toggle hud-chrome" type="button" aria-expanded="false" aria-controls="legend-sheet">图例</button>
+
+      <div id="legend-sheet" class="legend-sheet" hidden>
+        <button id="legend-backdrop" class="legend-backdrop" type="button" aria-label="关闭图例"></button>
+        <div class="legend-panel" role="dialog" aria-modal="true" aria-label="图例">
+          <button id="legend-close" class="legend-close" type="button">收</button>
+          <p class="legend-title">图例</p>
+          <ul>
+            <li><span class="sw sw-jin" aria-hidden="true"></span>后金版图</li>
+            <li><span class="sw sw-ming" aria-hidden="true"></span>明朝辖地</li>
+            <li><span class="sw sw-route" aria-hidden="true"></span>进军路线</li>
+            <li><span class="sw sw-counter" aria-hidden="true"></span>反击</li>
+            <li><span class="sw sw-city" aria-hidden="true"></span>城池</li>
+          </ul>
+          <nav class="legend-links" aria-label="章节导航">
+            <a class="legend-link" href="../index.html">返回总览</a>
+            <a class="legend-link" href="../chongzhen/index.html">续读 · 崇祯篇（1627—1644）</a>
+            <a class="legend-link" href="../act-1/index.html">旧版第一幕（兼容回退）</a>
+          </nav>
+        </div>
+      </div>
+
+      <div id="subtitle" class="subtitle" aria-live="polite">
+        <span id="subtitle-text"></span>
+      </div>
+
+      <nav id="timeline" class="timeline hud-chrome" aria-label="章场时间轴">
+        <button id="play" class="play" type="button" aria-label="播放" aria-pressed="false">
+          <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+            <path class="play-tri" d="M4.2 2.4 13.2 8 4.2 13.6z" />
+            <g class="play-pause"><rect x="4" y="2.4" width="3" height="11.2" /><rect x="9.2" y="2.4" width="3" height="11.2" /></g>
+          </svg>
+        </button>
+        <div id="timeline-track" class="timeline-track">
+          <span id="timeline-playhead" class="timeline-playhead" aria-hidden="true"></span>
+        </div>
+        <span id="timeline-year" class="timeline-year" aria-hidden="true"></span>
+      </nav>
+
+      <p id="source" class="source">
+        <span class="source-full">地形 SRTM DEM · 底图 © OpenStreetMap contributors</span>
+        <span class="source-mobile">SRTM DEM · © OpenStreetMap</span>
+      </p>
+    </div>
+
+    <aside id="person-card" class="person-card" role="dialog" aria-modal="false" aria-labelledby="person-name" hidden>
+      <button id="person-close" class="person-close" type="button" aria-label="收起人物档案，回到原镜头">收</button>
+      <div class="person-head">
+        <span id="person-seal" class="person-seal" aria-hidden="true"></span>
+        <div class="person-heading">
+          <p id="person-kicker" class="person-kicker">人物档案</p>
+          <h2 id="person-name" class="person-name"></h2>
+          <p id="person-role" class="person-role"></p>
+        </div>
+      </div>
+      <dl class="person-facts">
+        <div class="person-fact">
+          <dt>此时所在</dt>
+          <dd id="person-place"></dd>
+        </div>
+        <div class="person-fact">
+          <dt>此刻</dt>
+          <dd id="person-status"></dd>
+        </div>
+      </dl>
+      <p id="person-chapter" class="person-chapter"></p>
+      <button id="person-back" class="person-back" type="button">回到原镜头</button>
+    </aside>
+
+    <script>
+      /*
+       * The same single-file build is published at living-atlas/index.html and
+       * written to living-atlas/dist/index.html. When opened from dist/, every
+       * repo-level link needs one extra ../ to reach the repository root.
+       */
+      (function () {
+        if (!/\/dist\/(?:index\.html)?$/.test(window.location.pathname)) return;
+        var links = document.querySelectorAll('a[href^="../"]');
+        for (var i = 0; i < links.length; i += 1) {
+          links[i].setAttribute('href', '../' + links[i].getAttribute('href'));
+        }
+      })();
+    </script>
+  </body>
+</html>

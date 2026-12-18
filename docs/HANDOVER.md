@@ -186,3 +186,15 @@
 - 沿海地图源码与资产：`~/workspace/ts-spaces/zhong-guo-yan-hai-cheng-shi-di-tu/`（`index.html`、`assets/`、`audits/`）；仓库内副本见上节，space 原文件未改动
 - 本交接文档：项目名「会讲故事的地图」以本文档为准，后续所有幕次、文档与代码仓库统一使用此名。
 - 数据来源（产物内已标注）：SRTM DEM（Terrain Tiles / OpenDEM 同源）、© OpenStreetMap contributors。
+
+## 2026-12-18 并入 v5 活舆图（第一幕满屏舞台）
+
+本地未提交的 v5「活舆图」重做版由 `integration/v5-living-atlas` 分支并入主线，详见 [`docs/V5_INTEGRATION.md`](V5_INTEGRATION.md)。
+
+- 新增 `living-atlas/` 子工程：Vite + Three.js 源码、`qa/` 截图与交互联测、V5 自己的 `docs/`、`ENGINEERING.md`；源码不碰远端 `chongzhen/`、`coastal-cities/`、`shared/`、`scripts/`。
+- 根 `index.html` 重做为绢本青绿统一门户：第一幕默认进入活舆图 v5，并沿 1627 年衔接崇祯篇；旧 `act-1/index.html` 保留为冻结对照与兼容回退。
+- 路由与构建边界：根 `dist/` 仍归崇祯篇发布脚本；活舆图构建输出 `living-atlas/dist/` 并同步入库发布副本 `living-atlas/index.html`。根 `package.json` 不再存放 V5 配置，避免影响 `chongzhen/` 的 CommonJS 测试。
+- 资产管线 `tools/` 留在仓库根，继续服务 `act-1/assets/`；活舆图使用 `living-atlas/src/assets/` 副本。根 `.gitattributes` 固定 LF 文本检出，本地 `core.autocrlf=false` 以通过证据逐字节校验。
+- 活舆图补齐人物卡（点人物 → 镜头俯冲 → 当前幕档案 → 飞回）、域外人物可点条目、总览 / 续读崇祯篇 / 旧版回退入口与 WebGL 失败降级面板。
+- 验证（2026-12-18）：活舆图 QA 74/74、交互联测 38/38；崇祯篇 `node --test chongzhen/tests/*.test.cjs` 53/53、`node chongzhen/evidence/compile.cjs --check` 通过。
+- `review/atlas-v2-historical-film` 仍为未合并的影片 / 课堂声画候选分支，本轮未纳入。

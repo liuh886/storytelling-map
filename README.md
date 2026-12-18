@@ -8,13 +8,15 @@
 
 建州女真 / 努尔哈赤崛起，到清军入关，整条线对照明朝的衰落来讲。
 
-- 第一幕《赫图阿拉到萨尔浒》已完成：六场，萨尔浒六步，15 位支线人物，收在 1627 年崇祯登基。
-- 《崇祯篇》已可逐幕讲述：1627 年登基到 1644 年北京易手，20 幕、45 位支线人物。
-- 第 19 幕可进入《两京一纸书》角色推演：听取不同人物，再作抉择。推演在当前沙盘上打开，关闭后保留幕次和镜头，不替换史实。
+- **第一幕《赫图阿拉到萨尔浒》**：六场，萨尔浒六步，15 位支线人物，收在 1627 年崇祯登基。现有两代页面并存：
+  - **活舆图 v5（默认入口，`living-atlas/`）**：Vite + Three.js 单文件满屏舞台，真实 SRTM 高程 1536×1104 + 绢本青绿着色、六章光照、五档景别、演员行军与原创五声配乐；支持点击人物 → 镜头俯冲 → 人物卡 → 飞回，移动端触控与 2D 兼容回退入口。
+  - **旧版 v4（`act-1/index.html`）**：冻结对照与兼容回退，单文件、本地直接打开。
+- **《崇祯篇》**（`chongzhen/`）：1627 年登基到 1644 年北京易手，20 幕、54 拍导演稿、45 位支线人物；带史料证据层、2D / 3D 同一导演时钟与全篇战役存档；第 19 幕可进入《两京一纸书》角色推演，推演不写回史实。
+- 第一幕收在 1627 年崇祯即位，崇祯篇从同一年接续；统一门户 `index.html` 按这条时间线组织两个入口。
 
 ## 第二张地图
 
-中国沿海城市地图：从丹东到三亚的 54 个沿海地级以上城市，经济 / 人口 / 语言三层，属性面板含人口、GDP、产业结构、最快与最慢子行业及代表企业、优势与风险，另有 125 个大事记与 111 位有名人物。2026-12-10 由独立页面并入本仓库，与第一幕平行，不属于幕次叙事。
+中国沿海城市地图（`coastal-cities/`）：从丹东到三亚的 54 个沿海地级以上城市，经济 / 人口 / 语言三层，属性面板含人口、GDP、产业结构、最快与最慢子行业及代表企业、优势与风险，另有 125 个大事记与 111 位有名人物。2026-12-10 由独立页面并入本仓库，与第一幕、崇祯篇平行，不属于幕次叙事。
 
 ## 产品原则
 
@@ -24,36 +26,86 @@
 - 每场先介绍主人公，再进入战场。
 - 主线走镜头，支线人物只在地图上放标记，不抢主镜头。
 - 真实地形是硬要求：SRTM DEM + OpenStreetMap，不用程序生成的假山。
+- 文案与叙事数据冻结；换渲染层可以，改故事要先经用户确认。
 
 ## 仓库结构
 
-- `index.html` — 仓库根目录入口，包含崇祯篇、第一幕与沿海地图。
-- `chongzhen/index.html` — 崇祯篇沙盘与语境内角色推演；[玩法及架构](docs/PALACE_ROLEPLAY.md)。
-- `act-1/index.html` — 第一幕的完整可运行版（Three.js 真 3D，真实 DEM + OSM 地形，单文件，本地直接打开即可）。
-- `coastal-cities/index.html` — 沿海地图页面（本地直接打开即可）；`coastal-cities/coast.geojson` 是这张地图专属的 54 城几何数据。
-- `shared/` — 各地图共用的底层（见下）。
-- `docs/HANDOVER.md` — 交接文档，本地 Agent 的唯一交接依据，包含第一幕状态、技术路线、第二幕计划和未验证项。
+```text
+index.html                 统一门户（绢本青绿风格，按 1583—1644 时间线组织）
+living-atlas/              第一幕 · 活舆图 v5 子工程
+  index.html               发布副本（单文件，可由静态服务器直接打开；由 build 生成）
+  app.html                 源码入口（Vite）
+  src/                     舞台、着色器、叙事数据、配乐、导演层
+  qa/                      截图矩阵 QA（74 项）与交互联测（38 项）
+  docs/                    活舆图状态、路线图、导演谱、美术规范与设计文档
+  ENGINEERING.md           工程基线与源码说明
+act-1/                     第一幕旧版 v4（冻结对照 / 兼容回退）
+chongzhen/                 崇祯篇：20 幕历史沙盘、证据编译、角色推演、Atlas V2 导演层与测试
+coastal-cities/            沿海城市地图页面与 coast.geojson
+shared/                    沿海地图与 map_helpers 共用底层（MapLibre 栈）
+tools/                     活舆图真实地形 / OSM / 画像资产的可复现抓取与校验管线
+scripts/                   崇祯篇发布打包与 Atlas V2 校验脚本
+docs/                      项目交接、Atlas V2 规范、合并说明等文档
+```
 
-## 共享底层
+### 共享与隔离
 
-- `shared/` 是以后各地图共用底层的位置，目前放的是沿海地图的框架代码：`hatch-maps.js`（MapLibre GL JS 5.24.1）、`hatch-maps.css`、`map_helpers.js`（mountMap / mountChoropleth 等通用挂载函数），三者均不含具体城市数据，`coastal-cities/index.html` 引用共享版本。
-- 第一幕的 Three.js 栈与之不同，这次先不动，不并入 `shared/`；后续新地图若用 MapLibre / map_helpers，直接引用 `shared/` 即可。
-- 沿海地图专属的部分不共享：页面本身（含 54 城数据与交互逻辑）与 `coast.geojson` 留在 `coastal-cities/` 内。
+- `living-atlas/` 是独立 Vite + Three.js 子工程，拥有自己的 `package.json`、依赖与构建输出；根目录不再有 `package.json`，避免 `"type": "module"` 影响 `chongzhen/` 的 CommonJS 测试。
+- 崇祯篇发布构建仍输出到根目录 `dist/`（gitignored）；活舆图的构建输出是 `living-atlas/dist/`（gitignored）并同步一份发布副本到 `living-atlas/index.html`（入库），两者互不覆盖。
+- 活舆图源码资源位于 `living-atlas/src/assets/`，由根目录 `tools/` 管线生成与校验；冻结旧版 `act-1/assets/` 保持提交原样，不被脚本改写。
+- 时间线组织与版本关系见 [`docs/V5_INTEGRATION.md`](docs/V5_INTEGRATION.md)。
+
+## 本地运行
+
+### 统一门户与崇祯篇
+
+```bash
+python -m http.server 8000
+# 打开 http://localhost:8000/ 浏览门户、活舆图、崇祯篇、旧版第一幕、沿海地图
+```
+
+崇祯篇发布包（根目录 `dist/`）：
+
+```bash
+node scripts/build-release.cjs
+node scripts/build-release.cjs --campaign
+```
+
+### 活舆图 v5
+
+```bash
+cd living-atlas
+npm install          # 依赖隔离在 living-atlas/node_modules
+npm run qa:install   # 安装 qa/ 独立测试依赖（playwright-core / pngjs）
+npm run dev          # http://localhost:5173/app.html
+npm run build        # 生成 living-atlas/dist/index.html 并同步 living-atlas/index.html
+npm run qa           # 26 张截图矩阵 + 74 项检查（需本机 Chrome）
+npm run qa:interactions  # 门户 / 人物卡 / 触控 / WebGL 降级 38 项联测
+```
+
+活舆图页面中的「总览」「续读 · 崇祯篇」「旧版第一幕（兼容回退）」使用相对路径，按仓库目录整体静态托管或本地直接打开即可。
+
+### 验证
+
+```bash
+node --test chongzhen/tests/*.test.cjs        # 53 项通过
+node chongzhen/evidence/compile.cjs --check   # 生成物与证据源一致
+node scripts/check-atlas-v2.cjs
+node scripts/check-atlas-player-gate.cjs
+```
+
+仓库根目录的 `.gitattributes` 固定文本文件为 LF，确保证据编译的逐字节校验与脚本测试在各平台一致。
 
 ## 数据来源
 
-- 地形：SRTM DEM（Terrain Tiles / OpenDEM 同源数据）
-- 底图：© OpenStreetMap contributors
+- 第一幕地形：SRTM DEM（Terrain Tiles / OpenDEM 同源数据，1536×1104 高分辨率舞台网格），底图数据 © OpenStreetMap contributors（只作数据参考，不作为可见贴图）。
+- 崇祯篇地形：Mapzen / Tilezen Terrain Tiles（上游混用 SRTM、GMTED2010、ETOPO1 等，归属见 `chongzhen/SOURCES.md` 与 PRD）；Natural Earth 1:50m 物理地理数据。
 - 沿海地图：城市数据取自最新年鉴与 2025 年统计公报；城市几何见 `coastal-cities/coast.geojson`；港澳台未纳入本版。
 
-## 状态
+## 状态（2026-12-18）
 
-第一幕当前为真实地形版（v5）。WebGL 实际画面、拖拽、滚轮、点人物四项尚未实测，待用户上手验证后再决定下一步。
-
-沿海地图 2026-12-10 并入仓库。本地验证通过：仓库根入口与沿海页、共享文件、第一幕全部经本地 HTTP 服务返回 200，沿海页内联脚本与共享 JS 均通过语法检查，`coast.geojson` 解析出 54 个要素，与原版逐行比对仅差 4 处引用路径。真实浏览器里的指标切换与点城市出面板，仍待用户上手验证。
-
-## 本地运行与崇祯篇发布包
-
-`python3 -m http.server 8000` 后打开仓库根目录，可浏览三个项目。只有崇祯篇的专用发布包使用 `node scripts/build-release.cjs`，输出到 `dist/`；其首页直接进入崇祯篇，不把第一幕或沿海地图打入独立站点。
-
-校验：`node --test chongzhen/tests/*.test.cjs`，`node chongzhen/evidence/compile.cjs --check`。
+- 本地 v5 活舆图已通过集成分支并入本地 `main`（尚未推送远端），统一门户 `index.html` 完成，旧 `act-1/` 冻结保留为兼容回退。
+- 活舆图补齐「点击人物 → 镜头俯冲 → 人物卡 → 飞回」；新增总览 / 续读崇祯篇 / 旧版回退入口、WebGL 失败降级面板、触控点击修复。
+- 活舆图 QA：74/74 通过（1600×1000、1440×900、390×844、844×390 截图矩阵）；交互联测 38/38 通过。
+- 崇祯篇：53 项单元测试通过，`compile.cjs --check` 通过。
+- 尚未验收（仍需真人确认）：活舆图与崇祯篇的真实浏览器质感 / 讲述者试讲、真人静音理解、中端真机性能、活舆图剩余路线图项（时间拖拽连续变形、近景城池体量、墨笔树、第二幕另见崇祯篇）。

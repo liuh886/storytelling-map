@@ -3,34 +3,747 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>会讲故事的地图</title>
+<meta name="theme-color" content="#f3efe6">
+<meta name="description" content="会讲故事的地图：把故事中的地理要素转成可交互的真实地形沙盘，让地图按幕、按场讲故事。">
+<title>会讲故事的地图 · Storytelling Atlas</title>
 <style>
-body{margin:0;background:#edf1f4;color:#15242f;font-family:"Noto Sans SC",system-ui,sans-serif}
-.wrap{max-width:720px;margin:0 auto;padding:48px 20px}
-h1{font-size:22px;margin:0 0 8px}
-p.sub{color:#5d7182;font-size:14px;line-height:1.8;margin:0 0 28px}
-a.card{display:block;background:#fff;border:1px solid #d9e2e9;border-radius:12px;padding:18px 20px;margin-bottom:14px;text-decoration:none;color:inherit}
-a.card:hover{border-color:#087f8c}
-a.card b{font-size:17px}
-a.card span{display:block;color:#5d7182;font-size:13px;line-height:1.7;margin-top:6px}
+  :root {
+    --silk: #f3efe6;
+    --silk-deep: #eae2cf;
+    --silk-high: #fbf8f1;
+    --ink: #2b2417;
+    --ink-2: #5c5340;
+    --ink-3: #655843;
+    --line: #d8cdb2;
+    --line-strong: #c4b48d;
+    --gold: #a5761a;
+    --gold-text: #7a5510;
+    --gold-wash: #e8cf94;
+    --vermilion: #a33327;
+    --seal: #b23a2b;
+    --seal-rim: #7d2419;
+    --shiqing: #2f5f7a;
+    --shilv: #4f7d5c;
+    --shilv-text: #3f6a4c;
+    --zheshi: #9a5a2f;
+
+    --font-serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", "SimSun", serif;
+    --font-sans: "Noto Sans SC", "Source Han Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    --ease-silk: cubic-bezier(0.22, 0.61, 0.21, 1);
+    --wrap: 1120px;
+    --gutter: clamp(20px, 4.5vw, 56px);
+  }
+
+  * { box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    margin: 0;
+    background: var(--silk);
+    color: var(--ink);
+    font-family: var(--font-serif);
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  /* 绢底：极轻的纤维与晕染，不抢正文。 */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(ellipse 80% 55% at 78% 4%, rgba(79, 125, 92, 0.11), transparent 62%),
+      radial-gradient(ellipse 70% 50% at 10% 92%, rgba(47, 95, 122, 0.09), transparent 60%),
+      repeating-linear-gradient(0deg, rgba(43, 36, 23, 0.015) 0 1px, transparent 1px 4px),
+      var(--silk);
+  }
+
+  a { color: inherit; }
+
+  .skip {
+    position: absolute;
+    left: -999px;
+    top: 0;
+    z-index: 10;
+    padding: 10px 16px;
+    background: var(--ink);
+    color: var(--silk-high);
+    font-family: var(--font-sans);
+  }
+  .skip:focus { left: 12px; top: 12px; }
+
+  .wrap {
+    width: min(var(--wrap), calc(100% - var(--gutter) * 2));
+    margin: 0 auto;
+  }
+
+  /* ------------------------------------------------------------ top bar */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 26px 0 18px;
+    border-bottom: 1px solid rgba(196, 180, 141, 0.5);
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    text-decoration: none;
+    color: var(--ink);
+  }
+
+  .seal-mark {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    flex: 0 0 42px;
+    background: var(--seal);
+    color: var(--silk-high);
+    font-family: var(--font-serif);
+    font-size: 14px;
+    font-weight: 900;
+    line-height: 1;
+    clip-path: polygon(2% 3%, 97% 0%, 100% 94%, 95% 100%, 3% 97%, 0% 90%);
+  }
+
+  .brand-text strong {
+    display: block;
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    line-height: 1.3;
+  }
+  .brand-text span {
+    display: block;
+    color: var(--ink-3);
+    font-family: var(--font-sans);
+    font-size: 10px;
+    letter-spacing: 0.24em;
+    line-height: 1.5;
+  }
+
+  .topnav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 24px;
+    font-family: var(--font-sans);
+    font-size: 12px;
+    letter-spacing: 0.14em;
+  }
+  .topnav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 6px 0;
+    color: var(--ink-2);
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+    transition: color 180ms var(--ease-silk), border-color 180ms var(--ease-silk);
+  }
+  .topnav a:hover,
+  .topnav a:focus-visible {
+    color: var(--gold-text);
+    border-bottom-color: var(--gold);
+  }
+
+  :where(a, button):focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 3px;
+  }
+
+  /* --------------------------------------------------------------- hero */
+  .hero {
+    position: relative;
+    padding: clamp(52px, 8vw, 104px) 0 clamp(40px, 6vw, 72px);
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: clamp(28px, 5vw, 64px);
+    align-items: center;
+  }
+
+  .kicker {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0 0 22px;
+    color: var(--gold-text);
+    font-family: var(--font-sans);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.26em;
+  }
+  .kicker::before {
+    content: "";
+    width: 34px;
+    height: 1px;
+    background: var(--gold);
+    flex: 0 0 34px;
+  }
+
+  h1 {
+    margin: 0 0 24px;
+    font-size: clamp(2.3rem, 1.35rem + 3.8vw, 4.4rem);
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: 0.04em;
+  }
+  h1 .accent {
+    color: var(--shilv-text);
+  }
+
+  .lead {
+    margin: 0 0 30px;
+    max-width: 34em;
+    color: var(--ink-2);
+    font-size: clamp(15px, 0.9rem + 0.35vw, 17px);
+    line-height: 1.9;
+    letter-spacing: 0.02em;
+  }
+
+  .principles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .principles li {
+    padding: 6px 12px;
+    border: 1px solid var(--line-strong);
+    background: rgba(251, 248, 241, 0.62);
+    color: var(--ink-2);
+    font-family: var(--font-sans);
+    font-size: 11.5px;
+    line-height: 1.5;
+    letter-spacing: 0.08em;
+  }
+
+  .scroll-art {
+    margin: 0;
+    width: 100%;
+  }
+  .scroll-art svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  /* -------------------------------------------------------------- story */
+  .section-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px 24px;
+    margin-bottom: 26px;
+    padding-top: 26px;
+    border-top: 1px solid rgba(196, 180, 141, 0.55);
+  }
+  .section-head h2 {
+    margin: 0;
+    font-size: clamp(1.35rem, 1rem + 1vw, 1.85rem);
+    letter-spacing: 0.1em;
+  }
+  .section-head p {
+    margin: 0;
+    color: var(--ink-3);
+    font-family: var(--font-sans);
+    font-size: 11px;
+    letter-spacing: 0.16em;
+  }
+
+  .journey {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 0;
+  }
+
+  .chapter {
+    display: grid;
+    grid-template-columns: 74px minmax(0, 1fr);
+    gap: 0 clamp(16px, 2.5vw, 30px);
+  }
+
+  .rail {
+    position: relative;
+    display: flex;
+    justify-content: center;
+  }
+  .rail::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 1px;
+    background: linear-gradient(to bottom, transparent, var(--line-strong) 14%, var(--line-strong) 86%, transparent);
+  }
+  .chapter-num {
+    position: relative;
+    z-index: 1;
+    margin-top: 30px;
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    background: var(--seal);
+    color: var(--silk-high);
+    font-size: 19px;
+    font-weight: 900;
+    line-height: 1;
+    clip-path: polygon(2% 3%, 97% 0%, 100% 94%, 95% 100%, 3% 97%, 0% 90%);
+  }
+  .chapter-num.is-qing {
+    background: var(--shilv-text);
+  }
+
+  .story-card {
+    position: relative;
+    margin: 0 0 18px;
+    padding: clamp(22px, 3vw, 34px);
+    background: rgba(251, 248, 241, 0.86);
+    border: 1px solid var(--line);
+    border-left: 2px solid var(--gold);
+    transition: border-color 180ms var(--ease-silk), background-color 180ms var(--ease-silk);
+  }
+  .story-card:hover {
+    border-color: var(--line-strong);
+    border-left-color: var(--vermilion);
+    background: var(--silk-high);
+  }
+
+  .story-card.is-primary {
+    border-left-color: var(--vermilion);
+    background: var(--silk-high);
+  }
+
+  .eyebrow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 14px;
+    margin: 0 0 10px;
+    color: var(--gold-text);
+    font-family: var(--font-sans);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+  }
+  .eyebrow span {
+    color: var(--ink-3);
+    font-weight: 400;
+  }
+
+  .story-card h3 {
+    margin: 0 0 4px;
+    font-size: clamp(1.45rem, 1.05rem + 1.2vw, 2rem);
+    font-weight: 700;
+    line-height: 1.3;
+    letter-spacing: 0.06em;
+  }
+  .story-card .subtitle {
+    margin: 0 0 14px;
+    color: var(--zheshi);
+    font-family: var(--font-sans);
+    font-size: 12px;
+    letter-spacing: 0.12em;
+  }
+  .story-card p.desc {
+    margin: 0 0 18px;
+    max-width: 46em;
+    color: var(--ink-2);
+    font-size: 14.5px;
+    line-height: 1.85;
+  }
+
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 8px;
+    margin: 0 0 22px;
+    padding: 0;
+    list-style: none;
+  }
+  .tags li {
+    color: var(--ink-3);
+    font-family: var(--font-sans);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+  }
+  .tags li + li::before {
+    content: "·";
+    margin-right: 8px;
+    color: var(--line-strong);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 18px;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 10px 20px;
+    border: 1px solid var(--gold);
+    background: var(--gold-text);
+    color: var(--silk-high);
+    font-family: var(--font-sans);
+    font-size: 12.5px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-decoration: none;
+    transition: background-color 180ms var(--ease-silk), color 180ms var(--ease-silk), border-color 180ms var(--ease-silk);
+  }
+  .btn:hover {
+    background: var(--ink);
+    border-color: var(--ink);
+  }
+  .btn-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--gold-text);
+    font-family: var(--font-sans);
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+  }
+  .btn-link:hover { border-bottom-color: var(--gold); color: var(--ink); }
+
+  .bridge {
+    display: grid;
+    grid-template-columns: 74px minmax(0, 1fr);
+    gap: 0 clamp(16px, 2.5vw, 30px);
+  }
+  .bridge p {
+    margin: 0 0 18px;
+    padding: 12px 16px;
+    border-left: 1px solid var(--line-strong);
+    background: rgba(232, 207, 148, 0.16);
+    color: var(--ink-2);
+    font-size: 13px;
+    line-height: 1.8;
+    letter-spacing: 0.03em;
+  }
+  .bridge strong { color: var(--gold-text); font-weight: 600; }
+
+  /* ----------------------------------------------------------- parallel */
+  .parallel {
+    margin-top: clamp(40px, 6vw, 72px);
+    padding-bottom: clamp(40px, 6vw, 72px);
+  }
+  .map-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+    gap: clamp(18px, 4vw, 52px);
+    align-items: center;
+    padding: clamp(22px, 3vw, 34px);
+    background: rgba(251, 248, 241, 0.72);
+    border: 1px solid var(--line);
+    border-top: 2px solid var(--shiqing);
+  }
+  .map-card h3 {
+    margin: 0 0 6px;
+    font-size: clamp(1.25rem, 0.95rem + 1vw, 1.65rem);
+    letter-spacing: 0.06em;
+  }
+  .map-card p {
+    margin: 0 0 16px;
+    color: var(--ink-2);
+    font-size: 14px;
+    line-height: 1.85;
+  }
+  .map-stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 18px;
+    margin: 0 0 4px;
+  }
+  .map-stats div {
+    padding-top: 8px;
+    border-top: 1px solid var(--line);
+  }
+  .map-stats strong {
+    display: block;
+    color: var(--shiqing);
+    font-size: 1.35rem;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+  .map-stats span {
+    color: var(--ink-3);
+    font-family: var(--font-sans);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+  }
+
+  /* ------------------------------------------------------------- footer */
+  footer {
+    padding: 26px 0 40px;
+    border-top: 1px solid rgba(196, 180, 141, 0.55);
+    color: var(--ink-3);
+    font-family: var(--font-sans);
+    font-size: 11px;
+    line-height: 1.8;
+    letter-spacing: 0.04em;
+  }
+  footer p { margin: 0 0 4px; }
+  footer a {
+    display: inline-block;
+    padding: 10px 2px;
+    margin: -10px 0;
+    color: var(--gold-text);
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+  }
+  footer a:hover { border-bottom-color: var(--gold); }
+
+  /* --------------------------------------------------------- responsive */
+  @media (max-width: 860px) {
+    .hero {
+      grid-template-columns: 1fr;
+      gap: 28px;
+      padding-top: 44px;
+    }
+    .scroll-art { max-width: 560px; }
+    .map-card { grid-template-columns: 1fr; }
+  }
+
+  @media (max-width: 620px) {
+    .topbar {
+      flex-wrap: wrap;
+      padding-top: 18px;
+      gap: 12px;
+    }
+    .topnav {
+      width: 100%;
+      gap: 4px 18px;
+      font-size: 11.5px;
+    }
+    .chapter,
+    .bridge {
+      grid-template-columns: 40px minmax(0, 1fr);
+    }
+    .chapter-num {
+      width: 34px;
+      height: 34px;
+      margin-top: 22px;
+      font-size: 15px;
+    }
+    .story-card {
+      padding: 20px 18px;
+    }
+    .actions {
+      align-items: flex-start;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .btn { width: 100%; }
+    .map-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+  }
 </style>
 </head>
 <body>
+<a class="skip" href="#main">跳到主要内容</a>
+
 <div class="wrap">
-<h1>会讲故事的地图</h1>
-<p class="sub">把文本 / 故事中的地理要素抽取出来，转成一张可交互的地图，并让地图本身讲故事。</p>
-<a class="card" href="chongzhen/index.html">
-<b>崇祯篇 · 历史沙盘</b>
-<span>20 幕，从登基到北京易手。讲到第 19 幕，可进入《两京一纸书》扮演崇祯；退出后继续原来的历史讲述。</span>
-</a>
-<a class="card" href="act-1/index.html">
-<b>第一幕 · 赫图阿拉到萨尔浒</b>
-<span>建州女真 / 努尔哈赤崛起，到清军入关，整条线对照明朝的衰落来讲。六场，萨尔浒六步，15 位支线人物，收在 1627 年崇祯登基。Three.js 真 3D，真实 SRTM 地形 + OpenStreetMap 底图。</span>
-</a>
-<a class="card" href="coastal-cities/index.html">
-<b>中国沿海城市地图</b>
-<span>从丹东到三亚的 54 个沿海地级以上城市：人口、GDP、产业结构、最快 / 最慢子行业、优势与风险，可切换经济与人口着色指标，另有语言、125 个大事记与 111 位有名人物。数据取自最新年鉴与 2025 年统计公报。</span>
-</a>
+  <header class="topbar">
+    <a class="brand" href="index.html" aria-label="会讲故事的地图 首页">
+      <span class="seal-mark" aria-hidden="true"><span>舆</span><span>图</span><span>讲</span><span>史</span></span>
+      <span class="brand-text">
+        <strong>会讲故事的地图</strong>
+        <span>STORYTELLING ATLAS</span>
+      </span>
+    </a>
+    <nav class="topnav" aria-label="主要内容">
+      <a href="#act-1">第一幕</a>
+      <a href="#chongzhen">崇祯篇</a>
+      <a href="#coastal">沿海地图</a>
+      <a href="act-1/index.html">旧版对照</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <div>
+        <p class="kicker">以真实山河为舞台的历史讲述</p>
+        <h1 id="hero-title">地图不是插图，<br><span class="accent">地图就是舞台。</span></h1>
+        <p class="lead">
+          把故事中的地理要素转成一张可交互的近 3D 地图，让地形、城池、路线与人物位置本身承担叙事。
+          按幕推进，按场展开，由讲述者掌握时间。
+        </p>
+        <ul class="principles" aria-label="产品原则">
+          <li>真实 SRTM 高程 + OpenStreetMap</li>
+          <li>按幕 / 按场组织</li>
+          <li>五档景别皆有语义</li>
+          <li>2D / 3D 共用同一份史实</li>
+        </ul>
+      </div>
+      <figure class="scroll-art" aria-hidden="true">
+        <svg viewBox="0 0 560 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="">
+          <defs>
+            <linearGradient id="ridge-a" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#4f7d5c" stop-opacity=".28"/>
+              <stop offset="1" stop-color="#2f5f7a" stop-opacity=".08"/>
+            </linearGradient>
+            <linearGradient id="ridge-b" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#a5761a" stop-opacity=".22"/>
+              <stop offset="1" stop-color="#4f7d5c" stop-opacity=".06"/>
+            </linearGradient>
+            <filter id="paper-blur" x="-10%" y="-10%" width="120%" height="120%">
+              <feGaussianBlur stdDeviation="1.2"/>
+            </filter>
+          </defs>
+          <circle cx="410" cy="106" r="58" fill="#a5761a" opacity=".1"/>
+          <circle cx="410" cy="106" r="34" fill="none" stroke="#a5761a" stroke-opacity=".4" stroke-width="1"/>
+          <path d="M0 320 C 70 250, 128 268, 186 206 C 236 152, 276 176, 316 134 C 356 92, 404 108, 444 150 C 478 186, 516 160, 560 168 L560 420 L0 420 Z" fill="url(#ridge-a)" filter="url(#paper-blur)"/>
+          <path d="M0 356 C 84 318, 142 332, 210 274 C 262 230, 302 252, 356 216 C 408 182, 452 210, 500 236 C 526 250, 544 246, 560 240 L560 420 L0 420 Z" fill="url(#ridge-b)" filter="url(#paper-blur)"/>
+          <g fill="none" stroke="#2b2417" stroke-opacity=".28" stroke-width="1.1" stroke-linecap="round">
+            <path d="M16 330 C 88 274, 138 290, 192 232 C 240 180, 282 202, 318 164 C 356 124, 402 136, 438 172"/>
+            <path d="M40 352 C 104 310, 156 318, 216 268 C 266 226, 304 244, 354 210 C 402 178, 444 200, 486 224"/>
+            <path d="M98 384 C 156 348, 206 354, 256 310 C 300 272, 344 286, 392 252 C 434 222, 472 242, 520 262"/>
+            <path d="M188 402 C 236 374, 282 378, 326 342 C 366 310, 410 322, 452 296"/>
+          </g>
+          <path d="M18 262 C 96 238, 148 252, 214 210 C 268 176, 316 184, 366 148 C 414 114, 468 128, 542 104" fill="none" stroke="#a5761a" stroke-opacity=".62" stroke-width="1.4" stroke-dasharray="1 7" stroke-linecap="round"/>
+          <g transform="translate(28 44)">
+            <rect x="0" y="0" width="38" height="38" fill="#b23a2b"/>
+            <rect x="2" y="2" width="34" height="34" fill="none" stroke="#7d2419" stroke-width=".6" opacity=".65"/>
+            <g fill="#fbf8f1" font-family="'Noto Serif SC','STSong','SimSun',serif" font-size="14" font-weight="900" text-anchor="middle">
+              <text x="11.5" y="16">活</text><text x="26.5" y="16">舆</text>
+              <text x="11.5" y="32">图</text><text x="26.5" y="32">卷</text>
+            </g>
+          </g>
+          <g fill="none" stroke="#7a5510" stroke-opacity=".45" stroke-width=".9">
+            <circle cx="316" cy="134" r="4"/>
+            <circle cx="444" cy="150" r="4"/>
+            <circle cx="186" cy="206" r="4"/>
+          </g>
+          <g fill="#7a5510" opacity=".72">
+            <circle cx="316" cy="134" r="1.6"/>
+            <circle cx="444" cy="150" r="1.6"/>
+            <circle cx="186" cy="206" r="1.6"/>
+          </g>
+        </svg>
+      </figure>
+    </section>
+
+    <section id="journey" aria-labelledby="journey-title">
+      <div class="section-head">
+        <h2 id="journey-title">一条主线，两段讲述</h2>
+        <p>1583 — 1644 · 明清易代</p>
+      </div>
+
+      <ol class="journey">
+        <li class="chapter" id="act-1">
+          <div class="rail" aria-hidden="true"><span class="chapter-num">壹</span></div>
+          <article class="story-card is-primary">
+            <p class="eyebrow">第一幕 · 1583 — 1627 <span>活舆图 · v5 满屏舞台</span></p>
+            <h3>赫图阿拉到萨尔浒</h3>
+            <p class="subtitle">建州女真崛起 · 努尔哈赤</p>
+            <p class="desc">
+              六场，萨尔浒六步，15 位支线人物。真实 SRTM 高程配合绢本青绿着色、电影光与原创五声配乐；
+              镜头、版图、行军与字幕按拍推进，五档景别随叙事切换。收在 1627 年崇祯登基。
+            </p>
+            <ul class="tags" aria-label="内容要点">
+              <li>六场</li>
+              <li>萨尔浒六步</li>
+              <li>15 位支线人物</li>
+              <li>绢本青绿 · 满屏剧场</li>
+              <li>原创配乐</li>
+            </ul>
+            <div class="actions">
+              <a class="btn" href="living-atlas/index.html">进入活舆图 →</a>
+              <a class="btn-link" href="act-1/index.html">旧版第一幕（v4 · 兼容回退）</a>
+            </div>
+          </article>
+        </li>
+
+        <li class="bridge" aria-label="幕间衔接">
+          <div class="rail" aria-hidden="true"></div>
+          <p><strong>1627 · 崇祯即位</strong> —— 第一幕收束于此；崇祯篇从这里开始，接续同一张辽东沙盘与同一段明清易代。</p>
+        </li>
+
+        <li class="chapter" id="chongzhen">
+          <div class="rail" aria-hidden="true"><span class="chapter-num is-qing">贰</span></div>
+          <article class="story-card">
+            <p class="eyebrow">崇祯篇 · 1627 — 1644 <span>历史沙盘 · 20 幕 · 45 位支线人物</span></p>
+            <h3>从登基到北京易手</h3>
+            <p class="subtitle">崇祯时代的决策与局势 · 逐幕讲述</p>
+            <p class="desc">
+              在真实地形沙盘上逐幕讲述，正文、镜头、地图与证据由同一导演时钟驱动；史料分级、逐拍证据窗口与
+              2D / 3D 双渲染并行。第 19 幕可进入《两京一纸书》角色推演：听取人物、作出抉择，推演不写回史实。
+            </p>
+            <ul class="tags" aria-label="内容要点">
+              <li>20 幕</li>
+              <li>54 拍导演稿</li>
+              <li>45 位支线人物</li>
+              <li>史料证据层</li>
+              <li>角色推演</li>
+            </ul>
+            <div class="actions">
+              <a class="btn" href="chongzhen/index.html">进入崇祯篇 →</a>
+              <a class="btn-link" href="chongzhen/roleplay.html">角色试玩 · 两京一纸书</a>
+            </div>
+          </article>
+        </li>
+      </ol>
+    </section>
+
+    <section class="parallel" id="coastal" aria-labelledby="coastal-title">
+      <div class="section-head">
+        <h2 id="coastal-title">平行地图</h2>
+        <p>不属于幕次叙事 · 独立专题</p>
+      </div>
+      <article class="map-card">
+        <div>
+          <p class="eyebrow">中国沿海城市地图 <span>经济 · 人口 · 语言</span></p>
+          <h3>从丹东到三亚的 54 座城</h3>
+          <p>
+            覆盖沿海地级以上城市，切换经济 / 人口着色指标，查看人口、GDP、产业结构、最快与最慢子行业及代表企业、
+            优势与风险；另含 125 个大事记与 111 位有名人物。数据取自最新年鉴与 2025 年统计公报。
+          </p>
+          <div class="actions">
+            <a class="btn" href="coastal-cities/index.html">打开沿海地图 →</a>
+          </div>
+        </div>
+        <div class="map-stats" aria-label="数据规模">
+          <div><strong>54</strong><span>沿海城市</span></div>
+          <div><strong>3</strong><span>专题图层</span></div>
+          <div><strong>125</strong><span>大事记</span></div>
+          <div><strong>111</strong><span>人物</span></div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer>
+    <p>会讲故事的地图 · Storytelling Atlas — 地图是舞台，讲述由人掌握。</p>
+    <p>地形：SRTM / Terrain Tiles 同源高程（USGS / NOAA 等上游数据）· 底图：© OpenStreetMap contributors · 海岸几何与城市数据见沿海地图页。</p>
+    <p>源码与文档：<a href="README.md">README</a> · <a href="living-atlas/docs/STATUS.md">活舆图状态</a> · <a href="docs/HANDOVER.md">项目交接</a> · <a href="docs/ATLAS_V2_DIRECTION.md">Atlas V2 导演规范</a></p>
+  </footer>
 </div>
 </body>
 </html>

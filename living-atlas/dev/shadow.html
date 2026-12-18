@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>日照与投影校准台 · Directional Shadow Proof</title>
+  <link rel="icon" href="data:," />
+  <style>
+    :root {
+      --silk: #f3efe6;
+      --silk-deep: #eae2cf;
+      --silk-high: #fbf8f1;
+      --ink: #2b2417;
+      --ink-2: #5c5340;
+      --ink-3: #776a52;
+      --line: #d8cdb2;
+      --gold: #a5761a;
+      --gold-text: #7a5510;
+      --seal: #b23a2b;
+      --font-serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", "SimSun", serif;
+      --font-sans: "Noto Sans SC", "Source Han Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; background: var(--silk); overflow: hidden; }
+    body { font-family: var(--font-serif); color: var(--ink); }
+    #stage {
+      position: fixed; inset: 0; display: block;
+      width: 100vw; height: 100vh; height: 100dvh;
+      touch-action: none; outline: none;
+    }
+    .top {
+      position: fixed; left: 34px; top: 30px; z-index: 3;
+      display: flex; align-items: flex-start; gap: 14px;
+      pointer-events: none;
+    }
+    .seal {
+      width: 42px; height: 42px; flex: 0 0 auto;
+      display: grid; place-items: center;
+      background: var(--seal); color: var(--silk-high);
+      font-size: 21px; font-weight: 900; line-height: 1;
+      clip-path: polygon(2% 3%, 97% 0%, 100% 94%, 95% 100%, 3% 97%, 0% 90%);
+    }
+    .top h1 {
+      margin: 0; font-size: 19px; font-weight: 700; letter-spacing: .14em;
+      text-shadow: 0 0 .18em var(--silk-high), 0 0 .45em var(--silk-high);
+    }
+    .top p {
+      margin: 4px 0 0; font-family: var(--font-sans); font-size: 10px;
+      letter-spacing: .16em; color: var(--ink-3);
+      text-shadow: 0 0 .18em var(--silk-high), 0 0 .45em var(--silk-high);
+    }
+    .panel {
+      position: fixed; right: 28px; bottom: 26px; z-index: 4;
+      width: 372px; max-width: calc(100vw - 32px);
+      background: rgba(243, 239, 230, .96);
+      border-top: 1px solid rgba(165, 118, 26, .35);
+      padding: 14px 16px 13px;
+      pointer-events: auto;
+      font-family: var(--font-sans);
+    }
+    .panel-head {
+      display: flex; align-items: baseline; justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .panel-head b {
+      font-family: var(--font-serif); font-size: 12px; font-weight: 700;
+      letter-spacing: .18em; color: var(--ink);
+    }
+    .panel-head span { font-size: 9px; letter-spacing: .14em; color: var(--ink-3); }
+    .profiles, .shots { display: flex; gap: 6px; }
+    .shots { margin-top: 6px; }
+    .profiles button, .shots button {
+      flex: 1 1 0; min-width: 0; height: 42px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+      padding: 0; border: 1px solid var(--line); border-radius: 1px;
+      background: var(--silk); color: var(--ink-2); cursor: pointer;
+      font-family: var(--font-sans); font-size: 11px; letter-spacing: .08em;
+      transition: border-color 160ms ease, color 160ms ease, background-color 160ms ease;
+    }
+    .profiles button small { font-size: 8px; color: var(--ink-3); letter-spacing: .04em; }
+    .profiles button:hover, .shots button:hover { border-color: var(--gold); color: var(--gold-text); }
+    .profiles button[aria-pressed="true"], .shots button[aria-pressed="true"] {
+      background: #f7f2e6; border-color: var(--gold); color: var(--gold-text);
+    }
+    .profiles button[aria-pressed="true"] small { color: var(--gold-text); }
+    .shots button { height: 30px; font-size: 10px; }
+    .row {
+      display: flex; align-items: center; gap: 10px; margin-top: 10px;
+      font-size: 10px; letter-spacing: .08em; color: var(--ink-3);
+    }
+    .row > span:first-child { width: 48px; flex: 0 0 auto; }
+    .row input[type="range"] { flex: 1 1 auto; accent-color: var(--gold); min-width: 0; }
+    .row output { width: 64px; flex: 0 0 auto; text-align: right; color: var(--gold-text); font-variant-numeric: tabular-nums; }
+    dl {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px;
+      margin: 12px 0 0; padding: 8px 0 0; border-top: 1px solid var(--line);
+    }
+    dl div { padding: 3px 0; }
+    dt { font-size: 8px; letter-spacing: .1em; color: var(--ink-3); }
+    dd { margin: 1px 0 0; font-size: 11px; color: var(--ink); font-variant-numeric: tabular-nums; }
+    .note {
+      margin: 10px 0 0; font-size: 9px; line-height: 1.5; letter-spacing: .03em; color: var(--ink-3);
+    }
+    .flag {
+      display: inline-block; margin-left: 6px; padding: 1px 5px;
+      border: 1px solid var(--gold); color: var(--gold-text);
+      font-size: 8px; letter-spacing: .08em; opacity: 0; transition: opacity 160ms ease;
+    }
+    .flag.is-on { opacity: 1; }
+    .loader {
+      position: fixed; inset: 0; z-index: 6; display: grid; place-items: center;
+      background: var(--silk); color: var(--ink-3);
+      font-family: var(--font-serif); font-size: 13px; letter-spacing: .2em;
+      transition: opacity 420ms ease; pointer-events: none;
+    }
+    .loader.is-done { opacity: 0; }
+    .loader.is-error { color: var(--seal); }
+  </style>
+</head>
+<body>
+  <canvas id="stage" aria-label="日照与投影校准用地图舞台"></canvas>
+
+  <header class="top">
+    <span class="seal" aria-hidden="true">影</span>
+    <div>
+      <h1>日照与投影 · 校准台</h1>
+      <p>真实 DEM · 地形自遮蔽 · 低日长影</p>
+    </div>
+  </header>
+
+  <section class="panel" aria-label="日照与投影控制">
+    <div class="panel-head"><b>时刻光</b><span>DIRECTIONAL SHADOW</span></div>
+    <div class="profiles" id="profiles"></div>
+    <div class="shots" id="shots"></div>
+
+    <label class="row" for="azimuth">
+      <span>方位</span>
+      <input id="azimuth" type="range" min="0" max="360" step="1" value="90" />
+      <output id="azimuth-value" for="azimuth">90°</output>
+    </label>
+    <label class="row" for="elevation">
+      <span>仰角</span>
+      <input id="elevation" type="range" min="0" max="85" step="0.5" value="20" />
+      <output id="elevation-value" for="elevation">20.0°</output>
+    </label>
+    <label class="row" for="strength">
+      <span>影强</span>
+      <input id="strength" type="range" min="0" max="1.2" step="0.01" value="0.8" />
+      <output id="strength-value" for="strength">0.80</output>
+    </label>
+    <label class="row" for="softness">
+      <span>羽化</span>
+      <input id="softness" type="range" min="0.3" max="3" step="0.05" value="0.95" />
+      <output id="softness-value" for="softness">0.95</output>
+    </label>
+
+    <dl id="caption">
+      <div><dt>太阳方向</dt><dd id="c-sun">—</dd></div>
+      <div><dt>影强</dt><dd id="c-shadow">—</dd></div>
+      <div><dt>对比</dt><dd id="c-contrast">—</dd></div>
+      <div><dt>曝光</dt><dd id="c-exposure">—</dd></div>
+    </dl>
+    <p class="note">滑杆直接写舞台的主光方向与投影 uniform；
+      选择 profile 会先清除手动覆盖，再走 0.8 拍过渡。<span class="flag" id="manual">手动</span></p>
+  </section>
+
+  <div class="loader" id="loader">山河载入中</div>
+
+  <script type="module">
+    import demHiUrl from '../src/assets/dem-hi.png';
+    import waterMaskUrl from '../src/assets/water-mask.png';
+    import { loadTerrainData } from '../src/stage/terrain.js';
+    import { createStage } from '../src/stage/scene.js';
+
+    const canvas = document.getElementById('stage');
+    const loader = document.getElementById('loader');
+    const profileHost = document.getElementById('profiles');
+    const shotHost = document.getElementById('shots');
+    const manualFlag = document.getElementById('manual');
+
+    const sliders = {
+      az: document.getElementById('azimuth'),
+      elev: document.getElementById('elevation'),
+      strength: document.getElementById('strength'),
+      soft: document.getElementById('softness'),
+    };
+    const outputs = {
+      az: document.getElementById('azimuth-value'),
+      elev: document.getElementById('elevation-value'),
+      strength: document.getElementById('strength-value'),
+      soft: document.getElementById('softness-value'),
+    };
+    const caption = {
+      sun: document.getElementById('c-sun'),
+      shadow: document.getElementById('c-shadow'),
+      contrast: document.getElementById('c-contrast'),
+      exposure: document.getElementById('c-exposure'),
+    };
+
+    function fail(message) {
+      loader.classList.remove('is-done');
+      loader.classList.add('is-error');
+      loader.textContent = message;
+      console.error(message);
+    }
+
+    /* Compass azimuth → the stage's light vector (0 = north, 90 = east). */
+    function anglesFromDir(dir) {
+      const az = Math.atan2(dir[0], -dir[2]) * (180 / Math.PI);
+      const elev = Math.asin(Math.max(-1, Math.min(1, dir[1]))) * (180 / Math.PI);
+      return { az: (az + 360) % 360, elev };
+    }
+
+    async function boot() {
+      const terrain = await loadTerrainData(demHiUrl, waterMaskUrl);
+      const stage = createStage(canvas, terrain);
+      stage.start({ x: 0, z: -3.5 });
+
+      let current = 'dawn';
+      let syncing = false;
+      const profileButtons = new Map();
+      const shotButtons = new Map();
+      const SHOT_FOCUS = { x: 0, z: -3.5 };
+
+      function paintProfiles() {
+        for (const [key, button] of profileButtons) {
+          button.setAttribute('aria-pressed', key === current ? 'true' : 'false');
+        }
+      }
+
+      function paintShots() {
+        const shot = stage.getShot();
+        for (const [index, button] of shotButtons) {
+          button.setAttribute('aria-pressed', index === shot ? 'true' : 'false');
+        }
+      }
+
+      function writeSliderDefaults(name) {
+        const profile = stage.getLightProfiles().find((p) => p.key === name);
+        if (!profile) return;
+        const { az, elev } = anglesFromDir(profile.sunDir);
+        syncing = true;
+        sliders.az.value = String(Math.round(az));
+        sliders.elev.value = String(Math.round(elev * 2) / 2);
+        sliders.strength.value = String(profile.shadowStrength);
+        sliders.soft.value = String(profile.shadowSoft);
+        syncing = false;
+        paintOutputs();
+      }
+
+      function selectProfile(name) {
+        if (!stage.getLightProfiles().some((p) => p.key === name)) return;
+        current = name;
+        paintProfiles();
+        stage.clearLightOverride();
+        stage.setLightProfile(name, { transitionBeats: 0.8 });
+        writeSliderDefaults(name);
+        manualFlag.classList.remove('is-on');
+      }
+
+      for (const profile of stage.getLightProfiles()) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.setAttribute('aria-pressed', profile.key === current ? 'true' : 'false');
+        const name = document.createElement('span');
+        name.textContent = profile.label;
+        const meta = document.createElement('small');
+        meta.textContent = `${profile.kelvin}K`;
+        button.append(name, meta);
+        button.addEventListener('click', () => selectProfile(profile.key));
+        profileButtons.set(profile.key, button);
+        profileHost.append(button);
+      }
+
+      const SHOTS = [
+        [0, '全景'],
+        [2, '中景'],
+        [3, '近景'],
+      ];
+      for (const [index, label] of SHOTS) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = label;
+        button.addEventListener('click', () => {
+          stage.flyTo(index, SHOT_FOCUS.x, SHOT_FOCUS.z);
+          paintShots();
+        });
+        shotButtons.set(index, button);
+        shotHost.append(button);
+      }
+
+      function paintOutputs() {
+        outputs.az.textContent = `${Number(sliders.az.value).toFixed(0)}°`;
+        outputs.elev.textContent = `${Number(sliders.elev.value).toFixed(1)}°`;
+        outputs.strength.textContent = Number(sliders.strength.value).toFixed(2);
+        outputs.soft.textContent = Number(sliders.soft.value).toFixed(2);
+      }
+
+      function markManual() {
+        if (syncing) return;
+        manualFlag.classList.add('is-on');
+      }
+
+      sliders.az.addEventListener('input', () => {
+        paintOutputs();
+        markManual();
+        stage.setSunDirectionOverride(Number(sliders.az.value), Number(sliders.elev.value));
+      });
+      sliders.elev.addEventListener('input', () => {
+        paintOutputs();
+        markManual();
+        stage.setSunDirectionOverride(Number(sliders.az.value), Number(sliders.elev.value));
+      });
+      sliders.strength.addEventListener('input', () => {
+        paintOutputs();
+        markManual();
+        stage.setShadowStrength(Number(sliders.strength.value));
+      });
+      sliders.soft.addEventListener('input', () => {
+        paintOutputs();
+        markManual();
+        stage.setShadowSoftness(Number(sliders.soft.value));
+      });
+
+      function paintCaption() {
+        const s = stage.getLightState();
+        caption.sun.textContent = s.sunDir.map((v) => v.toFixed(2)).join(' ');
+        caption.shadow.textContent = s.shadowStrength.toFixed(2);
+        caption.contrast.textContent = s.contrast.toFixed(2);
+        caption.exposure.textContent = s.exposure.toFixed(2);
+        paintShots();
+      }
+
+      /* Start on dusk: the low western sun throws the longest readable
+       * shadows across the Liaodong plain. */
+      selectProfile('dusk');
+      paintCaption();
+      setInterval(paintCaption, 90);
+      loader.classList.add('is-done');
+
+      window.__shadowPage = {
+        stage,
+        selectProfile,
+        setSun: (az, elev) => stage.setSunDirectionOverride(az, elev),
+        setShadow: (value) => stage.setShadowStrength(value),
+        setSoftness: (value) => stage.setShadowSoftness(value),
+        state: () => stage.getLightState(),
+        profiles: () => stage.getLightProfiles(),
+      };
+    }
+
+    boot().catch((error) => fail(`载入失败：${error && error.message ? error.message : error}`));
+  </script>
+</body>
+</html>

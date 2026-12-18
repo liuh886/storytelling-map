@@ -1,0 +1,467 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>地图标签层 · 验证台</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23f3efe6'/%3E%3Crect x='5' y='5' width='6' height='6' fill='%23a33327'/%3E%3C/svg%3E" />
+<style>
+  :root {
+    --silk: #f3efe6;
+    --silk-deep: #eae2cf;
+    --ink: #2b2417;
+    --ink-2: #5c5340;
+    --line-strong: #c4b48d;
+  }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: var(--silk); }
+  body {
+    font-family: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", "SimSun", serif;
+    color: var(--ink);
+  }
+  #app { position: fixed; inset: 0; }
+  #stage { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  #labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+  .dev-hint {
+    position: fixed;
+    left: 20px;
+    top: 18px;
+    z-index: 8;
+    font-size: 12px;
+    line-height: 1.7;
+    letter-spacing: .08em;
+    color: var(--ink-2);
+    text-shadow: 0 0 .18em var(--silk), 0 0 .45em var(--silk);
+    pointer-events: none;
+  }
+  .dev-hint b { font-weight: 400; color: var(--ink); }
+  .dev-hint kbd {
+    font: inherit;
+    color: var(--ink);
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <canvas id="stage"></canvas>
+  <div id="labels"></div>
+</div>
+<div class="dev-hint">
+  地图标签层 · <b id="hint-shot">1 全景</b><br />
+  按 <kbd>1</kbd>–<kbd>5</kbd> 切换景别 · <kbd>T</kbd> 巡游
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { createLabelLayer, DENSITY } from '../src/stage/labels.js';
+
+const W = 104;
+const TD = 74;
+
+/* ---------------------------------------------------------------- terrain */
+
+const clamp = (n, lo, hi) => (n < lo ? lo : n > hi ? hi : n);
+
+function terrainHeight(x, z) {
+  let h = 0.35
+    + Math.sin(x * 0.32) * Math.cos(z * 0.27) * 0.16
+    + Math.sin(x * 0.13 + 1.7) * Math.cos(z * 0.11 + 0.6) * 0.2;
+  const r = clamp((x - 27) / 22, 0, 1) * clamp((64 - x) / 18, 0, 1);
+  h += r * r * 4.2 * (0.72 + 0.28 * Math.sin(z * 0.45 + 1.2));
+  const rn = clamp((-z - 17) / 15, 0, 1) * clamp((z + 54) / 14, 0, 1);
+  h += rn * rn * 1.8;
+  const d = Math.hypot(x - 43, z - 15);
+  h += Math.max(0, 2.0 - d * 0.15) * clamp((64 - x) / 18, 0, 1);
+  return h;
+}
+
+function buildTerrainGeometry(segX, segZ) {
+  /* The label frame is 104 x 74; the demo plane runs wider so 全景 has no
+   * naked slab edge. */
+  const geo = new THREE.PlaneGeometry(260, 220, segX, segZ);
+  geo.rotateX(-Math.PI / 2);
+  const pos = geo.attributes.position;
+  for (let i = 0; i < pos.count; i += 1) {
+    pos.setY(i, terrainHeight(pos.getX(i), pos.getZ(i)));
+  }
+  pos.needsUpdate = true;
+  geo.computeVertexNormals();
+  return geo;
+}
+
+/* ----------------------------------------------------------------- labels */
+
+/* 60 labels in five priority tiers (100–84, 79–70, 59–50, 39–30, 19–10).
+ * Shot thresholds [80, 60, 40, 20, 0] therefore admit exactly one tier more
+ * for every closer shot. Clusters near 赫图阿拉 exercise collision. */
+const ITEMS = [
+  { id: 'hetu', text: '赫图阿拉', lon: 124.08, lat: 41.88, kind: 'capital', priority: 100, sub: '都城 · 建州' },
+  { id: 'shenyang', text: '沈阳', lon: 123.43, lat: 41.80, kind: 'capital', priority: 96, sub: '盛京' },
+  { id: 'liaoyang', text: '辽阳', lon: 123.17, lat: 41.27, kind: 'capital', priority: 93, sub: '辽东都司' },
+  { id: 'feala', text: '费阿拉', lon: 124.15, lat: 41.95, kind: 'capital', priority: 88, sub: '山城' },
+  { id: 'jiefan', text: '界凡城', lon: 124.00, lat: 41.60, kind: 'capital', priority: 84, sub: '临时都城' },
+
+  { id: 'fushun', text: '抚顺', lon: 123.90, lat: 41.86, kind: 'city', priority: 79, sub: '关市' },
+  { id: 'kaiyuan', text: '开原', lon: 124.04, lat: 42.54, kind: 'city', priority: 78 },
+  { id: 'tieling', text: '铁岭', lon: 123.84, lat: 42.29, kind: 'city', priority: 77 },
+  { id: 'guangning', text: '广宁', lon: 121.79, lat: 41.60, kind: 'city', priority: 76, sub: '重镇' },
+  { id: 'jinzhou', text: '锦州', lon: 121.13, lat: 41.10, kind: 'city', priority: 75 },
+  { id: 'ningyuan', text: '宁远', lon: 120.70, lat: 40.62, kind: 'city', priority: 74 },
+  { id: 'shanhaiguan', text: '山海关', lon: 119.75, lat: 40.00, kind: 'city', priority: 73, sub: '关隘' },
+  { id: 'pidao', text: '皮岛', lon: 124.35, lat: 39.82, kind: 'city', priority: 72, sub: '东江' },
+  { id: 'zhenjiang', text: '镇江', lon: 124.35, lat: 40.10, kind: 'city', priority: 71 },
+  { id: 'kuandian', text: '宽甸', lon: 124.78, lat: 40.73, kind: 'city', priority: 70 },
+  { id: 'haizhou', text: '海州', lon: 122.75, lat: 40.85, kind: 'city', priority: 70 },
+  { id: 'fenghuang', text: '凤凰城', lon: 124.07, lat: 40.45, kind: 'city', priority: 70 },
+
+  { id: 'gule', text: '古勒山', lon: 124.30, lat: 41.70, kind: 'place', priority: 59, sub: '战场' },
+  { id: 'tulun', text: '图伦城', lon: 123.80, lat: 41.75, kind: 'place', priority: 58 },
+  { id: 'sarhu', text: '萨尔浒', lon: 124.05, lat: 41.70, kind: 'place', priority: 56, sub: '战场' },
+  { id: 'qinghe', text: '清河城', lon: 124.30, lat: 42.10, kind: 'place', priority: 55 },
+  { id: 'yehe', text: '叶赫', lon: 124.60, lat: 42.70, kind: 'place', priority: 54 },
+  { id: 'hada', text: '哈达', lon: 124.20, lat: 42.40, kind: 'place', priority: 53 },
+  { id: 'huifa', text: '辉发', lon: 125.40, lat: 42.60, kind: 'place', priority: 52 },
+  { id: 'wula', text: '乌拉', lon: 126.20, lat: 43.20, kind: 'place', priority: 51 },
+  { id: 'korchin', text: '科尔沁', lon: 122.60, lat: 44.00, kind: 'place', priority: 50, sub: '盟' },
+  { id: 'changbai', text: '长白山', lon: 127.60, lat: 42.10, kind: 'place', priority: 50, sub: '山' },
+  { id: 'songhua', text: '松花江', lon: 126.80, lat: 43.60, kind: 'place', priority: 50, sub: '水' },
+  { id: 'hunhe', text: '浑河', lon: 123.40, lat: 41.50, kind: 'place', priority: 50, sub: '水' },
+
+  { id: 'nurhaci', text: '努尔哈赤', lon: 124.10, lat: 41.90, kind: 'person', priority: 39, sub: '后金大汗' },
+  { id: 'hongtaiji', text: '皇太极', lon: 124.12, lat: 41.92, kind: 'person', priority: 38 },
+  { id: 'fan', text: '范文程', lon: 124.05, lat: 41.85, kind: 'person', priority: 37 },
+  { id: 'wanli', text: '万历帝', lon: 119.10, lat: 40.30, kind: 'person', priority: 36, sub: '明神宗' },
+  { id: 'xiong', text: '熊廷弼', lon: 123.20, lat: 41.30, kind: 'person', priority: 35, sub: '辽东经略' },
+  { id: 'yuan', text: '袁崇焕', lon: 120.70, lat: 40.62, kind: 'person', priority: 34, sub: '宁远守将' },
+  { id: 'liyongfang', text: '李永芳', lon: 123.90, lat: 41.87, kind: 'person', priority: 33 },
+  { id: 'yanghao', text: '杨镐', lon: 119.20, lat: 40.30, kind: 'person', priority: 32 },
+  { id: 'dusong', text: '杜松', lon: 124.00, lat: 41.60, kind: 'person', priority: 31 },
+  { id: 'liuting', text: '刘綎', lon: 124.40, lat: 41.55, kind: 'person', priority: 31 },
+  { id: 'daishan', text: '代善', lon: 124.15, lat: 41.95, kind: 'person', priority: 30 },
+  { id: 'dorgon', text: '多尔衮', lon: 124.12, lat: 41.90, kind: 'person', priority: 30 },
+
+  { id: 'suzi', text: '苏子河', lon: 124.20, lat: 41.80, kind: 'place', priority: 19, sub: '水' },
+  { id: 'liaohe', text: '辽河', lon: 122.90, lat: 41.30, kind: 'place', priority: 18, sub: '水' },
+  { id: 'yalu', text: '鸭绿江', lon: 124.80, lat: 40.60, kind: 'place', priority: 17, sub: '水' },
+  { id: 'tumen', text: '图们江', lon: 128.20, lat: 42.60, kind: 'place', priority: 17, sub: '水' },
+  { id: 'mudan', text: '牡丹江', lon: 127.00, lat: 44.10, kind: 'place', priority: 16, sub: '水' },
+  { id: 'daling', text: '大凌河', lon: 121.20, lat: 41.40, kind: 'place', priority: 16, sub: '水' },
+  { id: 'xiaoling', text: '小凌河', lon: 120.90, lat: 41.20, kind: 'place', priority: 15, sub: '水' },
+  { id: 'yiwulv', text: '医巫闾山', lon: 121.60, lat: 41.90, kind: 'place', priority: 15, sub: '山' },
+  { id: 'qianshan', text: '千山', lon: 123.00, lat: 40.90, kind: 'place', priority: 14, sub: '山' },
+  { id: 'liaoxi', text: '辽西走廊', lon: 120.60, lat: 40.50, kind: 'place', priority: 14 },
+  { id: 'jianzhouwei', text: '建州卫', lon: 124.00, lat: 41.90, kind: 'place', priority: 13 },
+  { id: 'haixi', text: '海西', lon: 124.80, lat: 42.80, kind: 'place', priority: 13 },
+  { id: 'chahar', text: '察哈尔', lon: 121.00, lat: 43.80, kind: 'place', priority: 12 },
+  { id: 'khalkha', text: '喀尔喀', lon: 120.00, lat: 44.20, kind: 'place', priority: 12 },
+  { id: 'jarud', text: '扎鲁特', lon: 121.50, lat: 44.10, kind: 'place', priority: 11 },
+  { id: 'bohai', text: '渤海', lon: 121.00, lat: 39.50, kind: 'place', priority: 11, sub: '海' },
+  { id: 'huanghai', text: '黄海', lon: 123.50, lat: 39.35, kind: 'place', priority: 10, sub: '海' },
+  { id: 'dongjiang', text: '东江镇', lon: 124.30, lat: 39.85, kind: 'place', priority: 10 },
+  { id: 'sarhushan', text: '萨尔浒山', lon: 124.03, lat: 41.68, kind: 'place', priority: 10, sub: '山' },
+];
+
+/* ---------------------------------------------------------------- renderer */
+
+const canvas = document.getElementById('stage');
+const labelHost = document.getElementById('labels');
+const renderer = new THREE.WebGLRenderer({
+  canvas,
+  antialias: true,
+  alpha: false,
+  powerPreference: 'high-performance',
+});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.0;
+renderer.setClearColor(0xf3efe6, 1);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xf3efe6);
+scene.fog = new THREE.Fog(0xf3efe6, 190, 360);
+
+const camera = new THREE.PerspectiveCamera(30, 1, 0.5, 4200);
+camera.aspect = window.innerWidth / window.innerHeight;
+camera.updateProjectionMatrix();
+
+const hemi = new THREE.HemisphereLight(0xfff8ea, 0x9a8c6e, 1.15);
+scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xfff3dd, 1.5);
+sun.position.set(-46, 62, -38);
+scene.add(sun);
+
+const terrainMat = new THREE.MeshStandardMaterial({
+  color: 0xe7dfcd,
+  roughness: 1,
+  metalness: 0,
+});
+const terrain = new THREE.Mesh(buildTerrainGeometry(150, 110), terrainMat);
+scene.add(terrain);
+
+const wireGeo = new THREE.WireframeGeometry(buildTerrainGeometry(26, 18));
+const contours = new THREE.LineSegments(
+  wireGeo,
+  new THREE.LineBasicMaterial({ color: 0xb7a683, transparent: true, opacity: 0.16 }),
+);
+contours.position.y = 0.015;
+scene.add(contours);
+
+/* ------------------------------------------------------------------ camera */
+
+const SHOTS = [
+  { factor: 2.40, pitch: 58, fov: 30, duration: 2600, label: '1 全景' },
+  { factor: 1.40, pitch: 52, fov: 32, duration: 2200, label: '2 远景' },
+  { factor: 0.75, pitch: 46, fov: 34, duration: 1800, label: '3 中景' },
+  { factor: 0.42, pitch: 40, fov: 36, duration: 1400, label: '4 近景' },
+  { factor: 0.22, pitch: 34, fov: 38, duration: 1100, label: '5 特写' },
+];
+
+const FOCUS = { x: 3.0, z: -1.0 };
+
+function fitFor(aspect) {
+  const landscape = 0.62;
+  const portrait = 0.80;
+  if (aspect >= 1.2) return landscape;
+  const t = clamp((1.2 - aspect) / (1.2 - 0.462), 0, 1);
+  return landscape + (portrait - landscape) * t;
+}
+
+function makeBezier(p1x, p1y, p2x, p2y) {
+  const cx = 3 * p1x;
+  const bx = 3 * (p2x - p1x) - cx;
+  const ax = 1 - cx - bx;
+  const cy = 3 * p1y;
+  const by = 3 * (p2y - p1y) - cy;
+  const ay = 1 - cy - by;
+  const sampleX = (t) => ((ax * t + bx) * t + cx) * t;
+  const sampleY = (t) => ((ay * t + by) * t + cy) * t;
+  const slopeX = (t) => (3 * ax * t + 2 * bx) * t + cx;
+  return (x) => {
+    let t = x;
+    for (let i = 0; i < 8; i += 1) {
+      const dx = sampleX(t) - x;
+      const d = slopeX(t);
+      if (Math.abs(dx) < 1e-6 || Math.abs(d) < 1e-6) break;
+      t = clamp(t - dx / d, 0, 1);
+    }
+    return sampleY(t);
+  };
+}
+const easeCamera = makeBezier(0.65, 0.02, 0.23, 1);
+
+let current = 0;
+let anim = null;
+const state = {
+  factor: SHOTS[0].factor,
+  pitch: SHOTS[0].pitch,
+  fov: SHOTS[0].fov,
+};
+let tourTimer = null;
+let ready = false;
+
+function syncCamera() {
+  const aspect = window.innerWidth / Math.max(1, window.innerHeight);
+  const mobile = window.innerWidth < 600;
+  const dist = state.factor * W * fitFor(aspect);
+  const pitch = state.pitch * Math.PI / 180;
+  const fov = state.fov + (mobile ? 4 : 0);
+  const ty = terrainHeight(FOCUS.x, FOCUS.z) + 0.68;
+  const horiz = Math.cos(pitch) * dist;
+  const vert = Math.sin(pitch) * dist;
+  camera.position.set(FOCUS.x, ty + vert, FOCUS.z + horiz);
+  camera.lookAt(FOCUS.x, ty, FOCUS.z);
+  if (camera.fov !== fov) {
+    camera.fov = fov;
+    camera.updateProjectionMatrix();
+  }
+  camera.aspect = aspect;
+  camera.updateProjectionMatrix();
+}
+
+function setShot(level, options = {}) {
+  const next = clamp(Math.round(Number(level) || 0), 0, 4);
+  current = next;
+  const target = SHOTS[next];
+  if (options.instant) {
+    anim = null;
+    state.factor = target.factor;
+    state.pitch = target.pitch;
+    state.fov = target.fov;
+  } else {
+    anim = {
+      from: { ...state },
+      to: { factor: target.factor, pitch: target.pitch, fov: target.fov },
+      start: performance.now(),
+      duration: target.duration,
+    };
+  }
+  layer.setShot(next);
+  const hint = document.getElementById('hint-shot');
+  if (hint) hint.textContent = target.label;
+  if (options.instant) {
+    syncCamera();
+    layer.update();
+    renderer.render(scene, camera);
+  }
+  return layer.getStats();
+}
+
+/* ------------------------------------------------------------------ layer */
+
+const layer = createLabelLayer({
+  camera,
+  renderer,
+  domElement: canvas,
+  container: labelHost,
+  getHeightAt: (x, z) => terrainHeight(x, z),
+});
+
+layer.setItems(ITEMS);
+layer.setShot(0);
+
+/* ------------------------------------------------------------------- input */
+
+window.addEventListener('keydown', (event) => {
+  if (event.defaultPrevented) return;
+  const key = event.key;
+  if (key >= '1' && key <= '5') {
+    stopTour();
+    setShot(Number(key) - 1);
+    event.preventDefault();
+  } else if (key === 't' || key === 'T') {
+    if (tourTimer) stopTour();
+    else startTour();
+    event.preventDefault();
+  }
+});
+
+function startTour() {
+  stopTour();
+  let level = 1;
+  tourTimer = setInterval(() => {
+    setShot(level % 5);
+    level = (level + 1) % 5;
+  }, 3400);
+}
+function stopTour() {
+  if (tourTimer) clearInterval(tourTimer);
+  tourTimer = null;
+}
+
+/* ----------------------------------------------------------------- render */
+
+function resize() {
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / Math.max(1, h);
+  camera.updateProjectionMatrix();
+  syncCamera();
+  if (ready) {
+    layer.update();
+    renderer.render(scene, camera);
+  }
+}
+window.addEventListener('resize', resize);
+
+let last = performance.now();
+function frame(now) {
+  last = now;
+  if (anim) {
+    const t = clamp((now - anim.start) / anim.duration, 0, 1);
+    const e = easeCamera(t);
+    state.factor = anim.from.factor + (anim.to.factor - anim.from.factor) * e;
+    state.pitch = anim.from.pitch + (anim.to.pitch - anim.from.pitch) * e;
+    state.fov = anim.from.fov + (anim.to.fov - anim.from.fov) * e;
+    if (t >= 1) anim = null;
+  }
+  syncCamera();
+  layer.update();
+  renderer.render(scene, camera);
+  if (!ready) {
+    ready = true;
+    window.__labelsDemo.ready = true;
+  }
+  requestAnimationFrame(frame);
+}
+
+/* -------------------------------------------------------------- test hooks */
+
+window.__labelsDemo = {
+  ready: false,
+  layer,
+  camera,
+  renderer,
+  items: ITEMS,
+  density: DENSITY,
+  shots: SHOTS,
+  setShot,
+  setItems(list) {
+    layer.setItems(list);
+    syncCamera();
+    layer.update();
+    renderer.render(scene, camera);
+    return layer.getStats();
+  },
+  getStats() {
+    return layer.getStats();
+  },
+  getVisible() {
+    const out = [];
+    document.querySelectorAll('.sml-label[data-visible="1"]').forEach((el) => {
+      const r = el.getBoundingClientRect();
+      const mains = el.querySelectorAll('.sml-main, .sml-sub');
+      let minFont = Infinity;
+      mains.forEach((m) => {
+        if (m.offsetParent !== null || m.getClientRects().length) {
+          minFont = Math.min(minFont, parseFloat(getComputedStyle(m).fontSize));
+        }
+      });
+      out.push({
+        id: el.dataset.labelId,
+        kind: el.dataset.kind,
+        vertical: el.classList.contains('is-vertical'),
+        minFont: Number.isFinite(minFont) ? minFont : NaN,
+        rect: { x: r.x, y: r.y, w: r.width, h: r.height },
+      });
+    });
+    return out;
+  },
+  /* Temporarily measure the JS cost of layer.update() with n labels. */
+  benchmark(n = 80, frames = 400) {
+    const source = ITEMS;
+    const expanded = [];
+    for (let i = 0; i < n; i += 1) {
+      const base = source[i % source.length];
+      expanded.push({
+        ...base,
+        id: `bench-${i}`,
+        lon: base.lon + ((i % 7) - 3) * 0.035,
+        lat: base.lat + ((i % 5) - 2) * 0.03,
+        priority: 100 - Math.floor(i / 4),
+      });
+    }
+    layer.setItems(expanded);
+    const start = performance.now();
+    for (let f = 0; f < frames; f += 1) {
+      camera.position.x += Math.sin(f * 0.07) * 0.01;
+      layer.update();
+    }
+    const avg = (performance.now() - start) / frames;
+    const stats = layer.getStats();
+    layer.setItems(source);
+    syncCamera();
+    layer.update();
+    renderer.render(scene, camera);
+    return { frames, avgMs: avg, items: stats.items, visible: stats.visible };
+  },
+};
+
+/* ------------------------------------------------------------------- boot */
+
+resize();
+syncCamera();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

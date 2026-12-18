@@ -1,2 +1,26 @@
+# Root release build (Chongzhen release / campaign / film candidates)
 /dist/
 /.release-stage-*/
+
+# Node dependencies
+/node_modules/
+/living-atlas/node_modules/
+/living-atlas/qa/node_modules/
+
+# Living Atlas build output (the committed living-atlas/index.html is the publishable copy)
+/living-atlas/dist/
+
+# Living Atlas QA runs
+/living-atlas/qa/runs/
+
+# Asset pipeline caches and generated previews
+/tools/.cache/
+/tools/__pycache__/
+/tools/preview_hillshade*.png
+
+# Python / editor / OS noise
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+*.log

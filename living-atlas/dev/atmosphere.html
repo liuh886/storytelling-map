@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>氛围与体量校准台 · Atmosphere Proof</title>
+  <link rel="icon" href="data:," />
+  <style>
+    :root {
+      --silk: #f3efe6;
+      --silk-deep: #eae2cf;
+      --silk-high: #fbf8f1;
+      --ink: #2b2417;
+      --ink-2: #5c5340;
+      --ink-3: #776a52;
+      --line: #d8cdb2;
+      --line-strong: #c4b48d;
+      --gold: #a5761a;
+      --gold-text: #7a5510;
+      --shiqing: #2f5f7a;
+      --seal: #b23a2b;
+      --font-serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", "SimSun", serif;
+      --font-sans: "Noto Sans SC", "Source Han Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; background: var(--silk); overflow: hidden; }
+    body { font-family: var(--font-serif); color: var(--ink); }
+    #stage {
+      position: fixed; inset: 0; display: block;
+      width: 100vw; height: 100vh; height: 100dvh;
+      touch-action: none; outline: none;
+    }
+    .top {
+      position: fixed; left: 34px; top: 30px; z-index: 3;
+      display: flex; align-items: flex-start; gap: 14px;
+      pointer-events: none;
+    }
+    .seal {
+      width: 42px; height: 42px; flex: 0 0 auto;
+      display: grid; place-items: center;
+      background: var(--seal); color: var(--silk-high);
+      font-size: 21px; font-weight: 900; line-height: 1;
+      clip-path: polygon(2% 3%, 97% 0%, 100% 94%, 95% 100%, 3% 97%, 0% 90%);
+    }
+    .top h1 {
+      margin: 0; font-size: 19px; font-weight: 700; letter-spacing: .14em;
+      text-shadow: 0 0 .18em var(--silk-high), 0 0 .45em var(--silk-high);
+    }
+    .top p {
+      margin: 4px 0 0; font-family: var(--font-sans); font-size: 10px;
+      letter-spacing: .16em; color: var(--ink-3);
+      text-shadow: 0 0 .18em var(--silk-high), 0 0 .45em var(--silk-high);
+    }
+    .panel {
+      position: fixed; right: 28px; bottom: 26px; z-index: 4;
+      width: 360px; max-width: calc(100vw - 32px);
+      background: rgba(243, 239, 230, .96);
+      border-top: 1px solid rgba(165, 118, 26, .35);
+      padding: 14px 16px 13px;
+      pointer-events: auto;
+      font-family: var(--font-sans);
+    }
+    .panel-head {
+      display: flex; align-items: baseline; justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .panel-head b {
+      font-family: var(--font-serif); font-size: 12px; font-weight: 700;
+      letter-spacing: .18em; color: var(--ink);
+    }
+    .panel-head span { font-size: 9px; letter-spacing: .14em; color: var(--ink-3); }
+    .profiles { display: flex; gap: 6px; }
+    .profiles button {
+      flex: 1 1 0; min-width: 0; height: 46px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+      padding: 0; border: 1px solid var(--line); border-radius: 1px;
+      background: var(--silk); color: var(--ink-2); cursor: pointer;
+      font-family: var(--font-sans); font-size: 11px; letter-spacing: .08em;
+      transition: border-color 160ms ease, color 160ms ease, background-color 160ms ease;
+    }
+    .profiles button small { font-size: 8px; color: var(--ink-3); letter-spacing: .04em; }
+    .profiles button:hover { border-color: var(--gold); color: var(--gold-text); }
+    .profiles button[aria-pressed="true"] {
+      background: #f7f2e6; border-color: var(--gold); color: var(--gold-text);
+    }
+    .profiles button[aria-pressed="true"] small { color: var(--gold-text); }
+    .row {
+      display: flex; align-items: center; gap: 10px; margin-top: 12px;
+      font-size: 10px; letter-spacing: .08em; color: var(--ink-3);
+    }
+    .row input[type="range"] { flex: 1 1 auto; accent-color: var(--gold); }
+    .row output { width: 58px; text-align: right; color: var(--gold-text); font-variant-numeric: tabular-nums; }
+    dl {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px;
+      margin: 12px 0 0; padding: 8px 0 0; border-top: 1px solid var(--line);
+    }
+    dl div { padding: 3px 0; }
+    dt { font-size: 8px; letter-spacing: .1em; color: var(--ink-3); }
+    dd { margin: 1px 0 0; font-size: 11px; color: var(--ink); font-variant-numeric: tabular-nums; }
+    .note {
+      margin: 10px 0 0; font-size: 9px; line-height: 1.5; letter-spacing: .03em; color: var(--ink-3);
+    }
+    .loader {
+      position: fixed; inset: 0; z-index: 6; display: grid; place-items: center;
+      background: var(--silk); color: var(--ink-3);
+      font-family: var(--font-serif); font-size: 13px; letter-spacing: .2em;
+      transition: opacity 420ms ease; pointer-events: none;
+    }
+    .loader.is-done { opacity: 0; }
+    .loader.is-error { color: var(--seal); }
+  </style>
+</head>
+<body>
+  <canvas id="stage" aria-label="氛围校准用地图舞台"></canvas>
+
+  <header class="top">
+    <span class="seal" aria-hidden="true">光</span>
+    <div>
+      <h1>氛围与体量 · 校准台</h1>
+      <p>同一机位 · 五个时刻 · 3.5 拍过渡</p>
+    </div>
+  </header>
+
+  <section class="panel" aria-label="氛围控制">
+    <div class="panel-head"><b>时刻光</b><span>ATMOSPHERE PROFILES</span></div>
+    <div class="profiles" id="profiles"></div>
+
+    <label class="row" for="beats">
+      <span>过渡</span>
+      <input id="beats" type="range" min="0.5" max="8" step="0.5" value="3.5" />
+      <output id="beats-value" for="beats">3.5 拍</output>
+    </label>
+
+    <dl id="caption">
+      <div><dt>色温</dt><dd id="c-kelvin">—</dd></div>
+      <div><dt>雾密度</dt><dd id="c-fog">—</dd></div>
+      <div><dt>远景入纸</dt><dd id="c-haze">—</dd></div>
+      <div><dt>曝光</dt><dd id="c-exposure">—</dd></div>
+      <div><dt>对比</dt><dd id="c-contrast">—</dd></div>
+      <div><dt>暗角</dt><dd id="c-vignette">—</dd></div>
+      <div><dt>谷雾</dt><dd id="c-valley">—</dd></div>
+      <div><dt>中景雾</dt><dd id="c-mid">—</dd></div>
+      <div><dt>硝烟</dt><dd id="c-smoke">—</dd></div>
+      <div><dt>晨光</dt><dd id="c-shaft">—</dd></div>
+      <div><dt>阴云</dt><dd id="c-cloud">—</dd></div>
+      <div><dt>进度</dt><dd id="c-progress">—</dd></div>
+    </dl>
+    <p class="note">过渡直接用舞台的 setLightProfile(name, { transitionBeats })；
+      这里展示的是 interpolate 中的实时 uniform 值。</p>
+  </section>
+
+  <div class="loader" id="loader">山河载入中</div>
+
+  <script type="module">
+    import demHiUrl from '../src/assets/dem-hi.png';
+    import waterMaskUrl from '../src/assets/water-mask.png';
+    import { loadTerrainData } from '../src/stage/terrain.js';
+    import { createStage } from '../src/stage/scene.js';
+
+    const canvas = document.getElementById('stage');
+    const loader = document.getElementById('loader');
+    const profileHost = document.getElementById('profiles');
+    const beats = document.getElementById('beats');
+    const beatsValue = document.getElementById('beats-value');
+    const captionEls = {
+      kelvin: document.getElementById('c-kelvin'),
+      fog: document.getElementById('c-fog'),
+      haze: document.getElementById('c-haze'),
+      exposure: document.getElementById('c-exposure'),
+      contrast: document.getElementById('c-contrast'),
+      vignette: document.getElementById('c-vignette'),
+      valley: document.getElementById('c-valley'),
+      mid: document.getElementById('c-mid'),
+      smoke: document.getElementById('c-smoke'),
+      shaft: document.getElementById('c-shaft'),
+      cloud: document.getElementById('c-cloud'),
+      progress: document.getElementById('c-progress'),
+    };
+
+    function fail(message) {
+      loader.classList.remove('is-done');
+      loader.classList.add('is-error');
+      loader.textContent = message;
+      console.error(message);
+    }
+
+    async function boot() {
+      const terrain = await loadTerrainData(demHiUrl, waterMaskUrl);
+      const stage = createStage(canvas, terrain);
+      stage.start({ x: 0, z: -3.5 });
+
+      let current = 'morning';
+      const buttons = new Map();
+
+      function paintButtons() {
+        for (const [key, button] of buttons) {
+          button.setAttribute('aria-pressed', key === current ? 'true' : 'false');
+        }
+      }
+
+      function select(name) {
+        if (!stage.getLightProfiles().some((p) => p.key === name)) return;
+        current = name;
+        paintButtons();
+        stage.setLightProfile(name, { transitionBeats: Number(beats.value) });
+      }
+
+      for (const profile of stage.getLightProfiles()) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.setAttribute('aria-pressed', profile.key === 'morning' ? 'true' : 'false');
+        const name = document.createElement('span');
+        name.textContent = profile.label;
+        const meta = document.createElement('small');
+        meta.textContent = `${profile.kelvin}K`;
+        button.append(name, meta);
+        button.addEventListener('click', () => select(profile.key));
+        buttons.set(profile.key, button);
+        profileHost.append(button);
+      }
+
+      beats.addEventListener('input', () => {
+        beatsValue.textContent = `${Number(beats.value).toFixed(1)} 拍`;
+      });
+
+      function paintCaption() {
+        const s = stage.getLightState();
+        captionEls.kelvin.textContent = `${s.kelvin} K`;
+        captionEls.fog.textContent = s.fog.toFixed(2);
+        captionEls.haze.textContent = s.haze.toFixed(2);
+        captionEls.exposure.textContent = s.exposure.toFixed(2);
+        captionEls.contrast.textContent = s.contrast.toFixed(2);
+        captionEls.vignette.textContent = s.vignette.toFixed(2);
+        captionEls.valley.textContent = s.valleyMist.toFixed(2);
+        captionEls.mid.textContent = s.midHaze.toFixed(2);
+        captionEls.smoke.textContent = s.smoke.toFixed(2);
+        captionEls.shaft.textContent = s.shaft.toFixed(3);
+        captionEls.cloud.textContent = s.cloud.toFixed(3);
+        captionEls.progress.textContent = s.transitioning
+          ? `${Math.round(s.progress * 100)}%`
+          : '停';
+      }
+
+      paintCaption();
+      setInterval(paintCaption, 80);
+      loader.classList.add('is-done');
+
+      /* Handy for automated proof; the page itself needs none of it. */
+      window.__atmospherePage = {
+        stage,
+        select,
+        state: () => stage.getLightState(),
+        profiles: () => stage.getLightProfiles(),
+      };
+    }
+
+    boot().catch((error) => fail(`载入失败：${error && error.message ? error.message : error}`));
+  </script>
+</body>
+</html>

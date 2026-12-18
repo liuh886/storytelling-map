@@ -1,0 +1,1337 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>活舆图 · 视觉基调板</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700;900&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  /* ============================================================
+     活舆图 / Living Atlas — Art Direction Board
+     Values mirror docs/design/tokens.json v1.0
+     ============================================================ */
+  :root{
+    --silk:#f3efe6; --silk-deep:#eae2cf; --silk-high:#fbf8f1;
+    --board:#f4f0e7;
+    --ink:#2b2417; --ink-2:#5c5340; --ink-3:#776a52;
+    --line:#d8cdb2; --line-strong:#c4b48d;
+    --gold:#a5761a; --gold-text:#7a5510; --gold-light:#c9962e; --gold-wash:#e8cf94;
+    --verm:#a33327; --seal:#b23a2b;
+    --shiqing:#2f5f7a; --shiqing-light:#7fa6b8; --huaqing:#29425c;
+    --shilv:#4f7d5c; --shilv-text:#3f6a4c; --shilv-light:#8fae8b;
+    --zheshi:#9a5a2f; --teal:#2e5f5a; --water:#e8ebe1;
+    --serif:"Noto Serif SC","Source Han Serif SC","Songti SC","STSong","SimSun",serif;
+    --sans:"Noto Sans SC","Source Han Sans SC","PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+    --mono:"SFMono-Regular","Cascadia Mono","Consolas",monospace;
+    --ease-silk:cubic-bezier(.22,.61,.21,1);
+    --noise:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+  }
+  *{box-sizing:border-box}
+  html{overflow-x:hidden;scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--board);color:var(--ink);
+    font-family:var(--sans);-webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  ::selection{background:var(--gold-wash);color:var(--ink)}
+  svg{display:block}
+  .wrap{max-width:1480px;margin:0 auto;padding:0 clamp(20px,4.2vw,64px)}
+  .svg-defs{position:absolute;width:0;height:0;overflow:hidden}
+
+  /* ---------- header ---------- */
+  .board-head{
+    display:flex;align-items:center;justify-content:space-between;gap:24px;
+    padding:26px 0 18px;border-bottom:1px solid var(--line-strong);
+  }
+  .brand{display:flex;align-items:baseline;gap:12px;min-width:0}
+  .brand b{font-family:var(--serif);font-weight:900;font-size:20px;letter-spacing:.14em}
+  .brand small{
+    font-family:var(--mono);font-size:9px;letter-spacing:.26em;
+    color:var(--ink-2);text-transform:uppercase;
+  }
+  .head-meta{
+    font-family:var(--mono);font-size:9px;line-height:1.8;letter-spacing:.08em;
+    color:var(--ink-2);text-align:right;
+  }
+  .head-mark{
+    width:32px;height:32px;flex:0 0 auto;background:var(--seal);position:relative;
+  }
+  .head-mark::after{
+    content:"活";position:absolute;inset:0;display:grid;place-items:center;
+    color:var(--silk);font-family:var(--serif);font-weight:900;font-size:17px;
+  }
+
+  /* ---------- hero ---------- */
+  .hero{
+    display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,.65fr);
+    gap:clamp(32px,6vw,96px);align-items:end;
+    padding:clamp(44px,7vw,104px) 0 clamp(36px,5vw,72px);
+  }
+  .eyebrow{
+    font-family:var(--mono);font-size:10px;letter-spacing:.2em;text-transform:uppercase;
+    color:var(--gold-text);margin:0;
+  }
+  .hero h1{
+    font-family:var(--serif);font-weight:900;
+    font-size:clamp(40px,6.6vw,100px);line-height:1.24;letter-spacing:.02em;
+    margin:18px 0 0;font-feature-settings:"palt" 1;
+  }
+  .hero h1 span{display:block}
+  .hero h1 span:last-child{color:var(--gold-text)}
+  .hero-rule{width:min(340px,100%);height:1px;background:var(--line-strong);margin:28px 0 0}
+  .hero-lede{
+    font-family:var(--serif);font-size:clamp(18px,1.5vw,24px);font-weight:500;
+    line-height:1.6;letter-spacing:.04em;margin:0 0 18px;
+  }
+  .hero-copy{
+    font-size:13px;line-height:1.95;color:var(--ink-2);margin:0;
+    border-top:1px solid var(--line-strong);padding-top:18px;
+  }
+  .hero-copy b{color:var(--ink);font-weight:500}
+  .facts{
+    display:grid;grid-template-columns:1fr 1fr;gap:1px;
+    background:var(--line-strong);border:1px solid var(--line-strong);margin-top:28px;
+  }
+  .fact{background:var(--board);padding:14px 16px}
+  .fact b{
+    display:block;font-family:var(--serif);font-size:clamp(24px,2.2vw,34px);
+    font-weight:700;color:var(--gold-text);line-height:1;font-variant-numeric:tabular-nums;
+  }
+  .fact span{display:block;margin-top:6px;font-size:9px;letter-spacing:.16em;color:var(--ink-2)}
+
+  /* ---------- sections ---------- */
+  .section{padding:clamp(56px,7vw,96px) 0 0}
+  .sec-head{
+    display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:16px 24px;
+    align-items:end;border-top:1px solid var(--line-strong);padding-top:18px;
+  }
+  .sec-num{
+    font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:var(--gold-text);
+    border:1px solid var(--line-strong);width:34px;height:24px;display:grid;place-items:center;
+  }
+  .sec-title{
+    font-family:var(--serif);font-size:clamp(24px,2.8vw,40px);font-weight:700;
+    letter-spacing:.06em;line-height:1.1;margin:0;
+  }
+  .sec-en{
+    font-family:var(--mono);font-size:9px;letter-spacing:.2em;text-transform:uppercase;
+    color:var(--ink-2);text-align:right;
+  }
+  .sec-desc{
+    grid-column:2/-1;font-size:13px;line-height:1.9;color:var(--ink-2);
+    max-width:72ch;margin:10px 0 0;
+  }
+
+  /* ---------- palette ---------- */
+  .palette-grid{
+    display:grid;grid-template-columns:repeat(6,minmax(0,1fr));
+    gap:clamp(16px,2vw,28px);margin-top:clamp(28px,4vw,44px);
+  }
+  .swatch{margin:0;min-width:0}
+  .swatch.wide{grid-column:span 2}
+  .chip{
+    position:relative;height:132px;overflow:hidden;
+    border:1px solid rgba(43,36,23,.10);background:var(--sw);
+  }
+  .chip .glyph{
+    position:absolute;right:8px;bottom:0;font-family:var(--serif);font-weight:900;
+    font-size:52px;line-height:1.05;color:var(--fg);opacity:.16;
+  }
+  .chip.silk{
+    background-color:#f3efe6;
+    background-image:
+      repeating-linear-gradient(90deg,rgba(120,100,60,.055) 0 1px,transparent 1px 3px),
+      repeating-linear-gradient(0deg,rgba(120,100,60,.045) 0 1px,transparent 1px 4px),
+      radial-gradient(120% 80% at 25% 5%,#fbf8f1,transparent 62%),
+      radial-gradient(120% 100% at 95% 100%,#e3d8be,transparent 58%);
+  }
+  .chip.gold{
+    background:linear-gradient(118deg,#8a5f12 0%,#a5761a 18%,#c9962e 34%,#eed79a 47%,#b98a24 58%,#8f6414 70%,#d8ab45 86%,#8a5f12 100%);
+  }
+  .swatch figcaption{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;padding-top:9px}
+  .sw-name{font-family:var(--serif);font-size:14px;font-weight:700;letter-spacing:.04em;white-space:nowrap}
+  .sw-name em{
+    font-family:var(--mono);font-style:normal;font-size:9px;font-weight:400;
+    letter-spacing:.04em;color:var(--ink-2);margin-left:5px;
+  }
+  .sw-hex{
+    font-family:var(--mono);font-size:10px;letter-spacing:.02em;color:var(--ink-2);
+    text-transform:uppercase;align-self:center;
+  }
+  .sw-hsl{grid-column:1/-1;font-family:var(--mono);font-size:9px;line-height:1.5;color:var(--ink-2)}
+
+  /* ---------- terrain strip ---------- */
+  .terrain-strip{margin-top:36px;border-top:1px solid var(--line);padding-top:16px}
+  .terrain-bar{height:22px;border:1px solid rgba(43,36,23,.12)}
+  .bands-light{
+    background:linear-gradient(90deg,#e8ebe1 0 14%,#e6d8bd 14% 34%,#b7c6a4 34% 57%,#7c9d84 57% 78%,#4e7a77 78% 92%,#305f74 92% 100%);
+  }
+  .bands-dark{
+    background:linear-gradient(90deg,#1a1d1c 0 14%,#3a3122 14% 34%,#4d5a44 34% 57%,#5d7a6b 57% 78%,#527a82 78% 92%,#6f9db4 92% 100%);
+  }
+  .terrain-labels{
+    display:flex;justify-content:space-between;gap:8px;
+    font-size:10px;letter-spacing:.16em;color:var(--ink-2);margin-top:8px;
+  }
+  .terrain-note{
+    font-family:var(--mono);font-size:8px;line-height:1.8;letter-spacing:.02em;
+    color:var(--ink-2);margin:8px 0 0;
+  }
+
+  /* ---------- night panel ---------- */
+  .night-panel{
+    position:relative;overflow:hidden;margin-top:44px;
+    background:#12100b;color:#ece2c8;border:1px solid #3d3520;
+    padding:clamp(20px,3vw,36px);
+  }
+  .night-panel::before{
+    content:"";position:absolute;inset:0;background-image:var(--noise);
+    opacity:.09;mix-blend-mode:screen;pointer-events:none;
+  }
+  .night-head{
+    display:flex;justify-content:space-between;align-items:baseline;gap:16px;
+    border-bottom:1px solid #3d3520;padding-bottom:14px;margin-bottom:22px;
+  }
+  .night-title{font-family:var(--serif);font-size:20px;font-weight:700;letter-spacing:.08em}
+  .night-note{font-family:var(--mono);font-size:9px;letter-spacing:.14em;color:#978a6b;text-align:right}
+  .night-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:18px 16px}
+  .night-chip{height:30px;border:1px solid rgba(236,226,200,.14);background:var(--sw)}
+  .night-name{font-family:var(--serif);font-size:11px;margin-top:6px;color:#c3b894;white-space:nowrap}
+  .night-hex{font-family:var(--mono);font-size:8px;color:#978a6b;letter-spacing:.03em}
+  .night-bands-wrap{margin-top:24px;border-top:1px solid #3d3520;padding-top:18px}
+  .night-bands-wrap .terrain-labels{color:#978a6b}
+  .night-bands-wrap .terrain-note{color:#978a6b}
+  /* ---------- semantic cards ---------- */
+  .sem-grid{
+    display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:clamp(16px,2.4vw,32px);margin-top:clamp(28px,4vw,44px);
+  }
+  .sem-card{border-top:1px solid var(--line-strong);padding-top:16px;min-width:0}
+  .sem-visual{
+    height:104px;display:flex;align-items:stretch;border:1px solid var(--line);
+    margin-bottom:16px;overflow:hidden;
+  }
+  .terr{
+    flex:1;display:grid;place-items:center;font-size:11px;letter-spacing:.24em;
+    font-family:var(--serif);
+  }
+  .terr-jin{
+    background:rgba(165,118,26,.16);border:1.5px solid var(--gold);
+    color:var(--gold-text);font-weight:700;
+  }
+  .terr-ming{
+    background:rgba(163,51,39,.10);border:1.5px dashed var(--verm);color:var(--verm);
+  }
+  .seam{width:1px;background:var(--silk);flex:0 0 auto}
+  .sem-card h3{font-family:var(--serif);font-size:16px;letter-spacing:.08em;margin:0 0 6px;font-weight:700}
+  .sem-card p{font-size:12px;line-height:1.8;color:var(--ink-2);margin:0}
+  .route-list{display:flex;flex-direction:column;gap:11px;justify-content:center;padding:0 18px}
+  .route-row{display:flex;align-items:center;gap:10px;font-size:10px;letter-spacing:.14em;color:var(--ink-2)}
+  .line-sample{width:64px;height:0;border-top:2px solid var(--ink);flex:0 0 auto}
+  .line-sample.enemy{border-top:2px dashed var(--huaqing)}
+  .line-sample.counter{border-top:2px solid var(--gold);position:relative}
+  .line-sample.counter::after{
+    content:"";position:absolute;right:-1px;top:-4px;
+    border-left:6px solid var(--gold);border-top:3px solid transparent;border-bottom:3px solid transparent;
+  }
+  .flag{
+    display:inline-block;width:14px;height:10px;background:var(--gold-light);
+    border:1px solid var(--gold-text);margin-right:6px;vertical-align:-1px;
+  }
+  .flag.ming{background:var(--verm);border-color:var(--verm)}
+  .water-visual{position:relative;background:var(--water);border:1px solid var(--line);overflow:hidden}
+  .water-visual i{position:absolute;left:8%;height:1px;background:rgba(47,95,122,.28)}
+  .water-visual .pct{
+    position:absolute;right:14px;bottom:8px;font-family:var(--serif);font-weight:700;
+    font-size:34px;line-height:1;color:var(--gold-text);
+  }
+  .water-visual .pct small{font-size:11px;letter-spacing:.2em;color:var(--ink-2);font-weight:500}
+
+  /* ---------- typography ---------- */
+  .type-layout{
+    display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,.55fr);
+    gap:clamp(32px,5vw,72px);margin-top:clamp(28px,4vw,44px);align-items:start;
+  }
+  .spec{padding:22px 0;border-top:1px solid var(--line)}
+  .spec:first-child{border-top:0;padding-top:0}
+  .spec-head{
+    display:flex;justify-content:space-between;align-items:baseline;gap:16px;
+    font-family:var(--mono);font-size:9px;letter-spacing:.08em;color:var(--ink-2);
+    margin-bottom:12px;flex-wrap:wrap;
+  }
+  .spec-h1{
+    font-family:var(--serif);font-weight:900;font-size:clamp(34px,4.6vw,72px);
+    line-height:1.08;letter-spacing:.08em;margin:0;font-feature-settings:"palt" 1;
+  }
+  .spec-h2{
+    font-family:var(--serif);font-weight:700;font-size:clamp(22px,2.4vw,36px);
+    line-height:1.18;letter-spacing:.06em;margin:0;
+  }
+  .spec-sub{
+    font-family:var(--serif);font-weight:500;font-size:clamp(17px,1.7vw,26px);
+    line-height:1.55;letter-spacing:.05em;margin:0;
+  }
+  .spec-body{
+    font-family:var(--serif);font-size:clamp(15px,1.15vw,17px);line-height:1.85;
+    letter-spacing:.02em;max-width:40em;margin:0;
+  }
+  .spec-body b{color:var(--gold-text);font-weight:700}
+  .spec-label{font-size:clamp(11px,.9vw,13px);letter-spacing:.18em;font-weight:500;margin:0}
+  .spec-meta{
+    font-family:var(--sans);font-size:11px;letter-spacing:.12em;color:var(--ink-2);
+    font-variant-numeric:tabular-nums;margin:0;
+  }
+  .scroll-sample{position:sticky;top:24px}
+  .scroll-mount{
+    position:relative;height:530px;border:1px solid var(--line-strong);overflow:hidden;
+    background:linear-gradient(180deg,#e6dcc5 0 30px,#f3efe6 30px calc(100% - 30px),#e6dcc5 calc(100% - 30px));
+  }
+  .scroll-mount::before{
+    content:"";position:absolute;inset:14px;border:1px solid rgba(196,180,141,.55);
+    pointer-events:none;
+  }
+  .scroll-mount::after{
+    content:"";position:absolute;inset:0;background-image:var(--noise);
+    opacity:.14;mix-blend-mode:multiply;pointer-events:none;
+  }
+  .scroll-title{
+    position:absolute;top:58px;right:40px;writing-mode:vertical-rl;text-orientation:upright;
+    font-family:var(--serif);font-weight:700;font-size:clamp(22px,2.1vw,32px);
+    line-height:1;letter-spacing:.22em;white-space:nowrap;
+  }
+  .scroll-sub{
+    position:absolute;top:58px;right:96px;writing-mode:vertical-rl;text-orientation:mixed;
+    font-family:var(--serif);font-size:12px;letter-spacing:.2em;color:var(--ink-2);
+    line-height:1.2;white-space:nowrap;
+  }
+  .scroll-rule{
+    position:absolute;top:58px;right:80px;width:1px;height:calc(100% - 130px);
+    background:rgba(196,180,141,.5);
+  }
+  .scroll-seal{position:absolute;left:26px;bottom:28px;width:56px;mix-blend-mode:multiply;opacity:.94}
+  .sample-caption{
+    font-family:var(--mono);font-size:9px;line-height:1.8;color:var(--ink-2);
+    margin:12px 0 0;letter-spacing:.03em;
+  }
+
+  /* ---------- stage / HUD ---------- */
+  .stage-frame{
+    background:#e7dfcc;border:1px solid var(--line-strong);
+    padding:clamp(6px,1vw,14px);margin-top:clamp(28px,4vw,44px);
+  }
+  .stage{
+    position:relative;aspect-ratio:16/10;overflow:hidden;background:var(--silk);
+    container-type:inline-size;container-name:stage;
+    border:1px solid rgba(43,36,23,.18);
+  }
+  .stage-art{position:absolute;inset:0;width:100%;height:100%}
+  .stage::after{
+    content:"";position:absolute;inset:0;pointer-events:none;z-index:8;
+    box-shadow:inset 0 0 120px rgba(43,36,23,.16),inset 0 -50px 90px rgba(43,36,23,.10);
+  }
+  .hud-seal{position:absolute;left:2.5%;top:3.2%;width:clamp(30px,4cqw,56px);z-index:6}
+  .hud-seal svg{width:100%;height:auto}
+  .hud-chapter{
+    position:absolute;left:2.6%;top:11.5%;z-index:6;
+    writing-mode:vertical-rl;text-orientation:upright;white-space:nowrap;
+    font-family:var(--serif);font-weight:700;font-size:clamp(13px,2.2cqw,34px);
+    letter-spacing:.22em;line-height:1;color:var(--ink);
+    text-shadow:0 0 8px rgba(243,239,230,.95),0 0 16px rgba(243,239,230,.9);
+  }
+  .hud-chapter span{display:block}
+  .hud-chapter span+span{
+    margin-right:.9em;color:var(--ink-2);font-weight:500;font-size:.86em;
+  }
+  .hud-shots{
+    position:absolute;top:4.4%;left:50%;transform:translateX(-50%);z-index:6;
+    display:flex;gap:clamp(6px,1.2cqw,18px);white-space:nowrap;
+    font-family:var(--sans);font-size:clamp(7px,.82cqw,12px);letter-spacing:.12em;
+    color:var(--ink-3);
+  }
+  .hud-shots span{padding-bottom:4px;border-bottom:1px solid transparent}
+  .hud-shots .on{color:var(--gold-text);font-weight:700;border-bottom-color:var(--gold)}
+  .hud-speed{
+    position:absolute;right:2.5%;top:3.6%;z-index:6;display:flex;align-items:center;
+    gap:clamp(3px,.4cqw,6px);font-family:var(--mono);
+    font-size:clamp(7px,.75cqw,11px);letter-spacing:.1em;color:var(--ink-2);
+  }
+  .hud-speed .lbl{
+    font-family:var(--sans);letter-spacing:.2em;font-size:clamp(7px,.7cqw,10px);
+    color:var(--ink-3);margin-right:2px;
+  }
+  .hud-speed .seg{width:clamp(8px,1.2cqw,18px);height:2px;background:var(--line-strong)}
+  .hud-speed .seg.on{height:3px;background:var(--gold)}
+  .hud-speed b{
+    font-weight:700;color:var(--gold-text);font-family:var(--sans);
+    letter-spacing:.08em;font-size:clamp(7px,.8cqw,12px);
+  }
+  .hud-legend{
+    position:absolute;left:2.5%;top:46%;z-index:6;width:clamp(96px,15cqw,236px);
+    border:1px solid rgba(196,180,141,.55);border-top:1px solid rgba(165,118,26,.5);
+    padding:clamp(4px,.7cqw,9px) clamp(5px,.8cqw,10px);
+    font-family:var(--sans);font-size:clamp(7px,.8cqw,12px);letter-spacing:.1em;
+    color:var(--ink-2);background:rgba(243,239,230,.94);
+  }
+  .legend-title{
+    font-size:clamp(6px,.6cqw,9px);letter-spacing:.22em;color:var(--ink-3);
+    margin-bottom:clamp(2px,.4cqw,5px);
+  }
+  .legend-row{
+    display:flex;align-items:center;gap:clamp(4px,.55cqw,8px);
+    height:clamp(12px,1.7cqw,25px);white-space:nowrap;
+  }
+  .legend-row i{display:block;flex:0 0 auto;width:clamp(10px,1.2cqw,18px);height:0;border-top:2px solid var(--ink)}
+  .legend-row i.jin{height:clamp(5px,.6cqw,9px);border:1px solid var(--gold);background:rgba(165,118,26,.16)}
+  .legend-row i.ming{height:clamp(5px,.6cqw,9px);border:1px dashed var(--verm);background:rgba(163,51,39,.10)}
+  .legend-row i.enemy{border-top:2px dashed var(--huaqing)}
+  .legend-row i.counter{border-top:2px solid var(--gold)}
+  .legend-row i.city{
+    width:clamp(4px,.5cqw,7px);height:clamp(4px,.5cqw,7px);
+    border:1px solid var(--gold);background:var(--seal);border-radius:50%;
+  }
+  .hud-subtitle{
+    position:absolute;left:50%;bottom:9.2%;transform:translateX(-50%);z-index:7;
+    width:max-content;max-width:56%;
+    background:rgba(243,239,230,.96);
+    border-top:1px solid rgba(165,118,26,.60);border-bottom:1px solid var(--line);
+    padding:clamp(5px,.8cqw,12px) clamp(10px,1.8cqw,28px);
+    font-family:var(--serif);font-weight:500;font-size:clamp(12px,1.65cqw,26px);
+    line-height:1.55;letter-spacing:.05em;color:var(--ink);text-align:center;
+  }
+  .hud-subtitle::before{
+    content:"萨尔浒 · 1619";display:block;font-family:var(--sans);
+    font-size:clamp(5px,.55cqw,9px);letter-spacing:.24em;color:var(--gold-text);
+    margin-bottom:clamp(1px,.3cqw,4px);
+  }
+  .hud-timeline{position:absolute;left:2.5%;right:2.5%;bottom:3.4%;z-index:6}
+  .tl-years{
+    display:flex;justify-content:space-between;font-family:var(--mono);
+    font-size:clamp(6px,.72cqw,10px);letter-spacing:.04em;color:var(--ink-3);
+    margin-bottom:clamp(2px,.4cqw,5px);font-variant-numeric:tabular-nums;
+  }
+  .tl-track{display:flex;gap:clamp(3px,.5cqw,8px);height:clamp(2px,.35cqw,4px)}
+  .tl-seg{background:var(--ink);opacity:.22;position:relative}
+  .tl-seg.on{background:var(--gold);opacity:1}
+  .tl-seg::after{
+    content:"";position:absolute;left:0;top:50%;width:1px;
+    height:clamp(5px,.8cqw,10px);transform:translateY(-50%);
+    background:var(--ink);opacity:.4;
+  }
+  .tl-play{
+    position:absolute;left:74%;bottom:clamp(4px,.7cqw,9px);width:1px;
+    height:clamp(8px,1.6cqw,22px);background:var(--gold);
+  }
+  .tl-play::before{
+    content:"";position:absolute;left:50%;top:-3px;width:clamp(3px,.5cqw,7px);
+    height:clamp(3px,.5cqw,7px);background:var(--gold);
+    transform:translateX(-50%) rotate(45deg);
+  }
+  .hud-source{
+    position:absolute;right:2.5%;bottom:9.4%;z-index:6;max-width:18%;
+    font-family:var(--mono);font-size:clamp(5px,.65cqw,9px);letter-spacing:.02em;
+    color:var(--ink-2);text-align:right;line-height:1.5;opacity:.9;
+  }
+  .stage-key{
+    display:grid;grid-template-columns:repeat(6,1fr);gap:12px;
+    margin:16px 0 0;padding:14px 0 0;list-style:none;
+    border-top:1px solid var(--line);
+  }
+  .stage-key li{font-size:10px;line-height:1.6;color:var(--ink-2);letter-spacing:.04em;min-width:0}
+  .stage-key b{
+    display:block;font-family:var(--mono);font-size:9px;color:var(--gold-text);margin-bottom:3px;
+  }
+
+  /* ---------- seal ---------- */
+  .seal-grid{
+    display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:clamp(16px,2.4vw,32px);margin-top:clamp(28px,4vw,44px);
+  }
+  .seal-card{border-top:1px solid var(--line-strong);padding-top:16px;min-width:0}
+  .seal-stage{
+    height:200px;display:grid;place-items:center;position:relative;overflow:hidden;
+    background:var(--silk);border:1px solid var(--line);
+  }
+  .seal-stage::before{
+    content:"";position:absolute;inset:0;background-image:var(--noise);
+    opacity:.12;mix-blend-mode:multiply;pointer-events:none;
+  }
+  .seal-lg{width:150px;mix-blend-mode:multiply}
+  .seal-row{
+    height:200px;display:flex;align-items:flex-end;justify-content:center;
+    gap:clamp(10px,2vw,26px);padding:20px;background:var(--silk);border:1px solid var(--line);
+  }
+  .seal-md{width:56px}.seal-sm{width:44px}.seal-xs{width:28px}
+  .seal-pressed{width:100px;transform:rotate(-2.2deg);mix-blend-mode:multiply;opacity:.93}
+  .seal-card h3{font-family:var(--serif);font-size:16px;font-weight:700;letter-spacing:.08em;margin:14px 0 6px}
+  .seal-card p{font-size:12px;line-height:1.8;color:var(--ink-2);margin:0}
+  .seal-spec{font-family:var(--mono);font-size:9px;line-height:1.9;color:var(--ink-2);margin:8px 0 0}
+
+  /* ---------- materials ---------- */
+  .materials{
+    display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:clamp(16px,2.4vw,32px);margin-top:clamp(28px,4vw,44px);
+  }
+  .mat-card{min-width:0}
+  .mat-tile{position:relative;height:220px;border:1px solid rgba(43,36,23,.14);overflow:hidden}
+  .mat-glyph{
+    position:absolute;right:16px;bottom:6px;font-family:var(--serif);font-weight:900;
+    font-size:84px;line-height:1;opacity:.14;
+  }
+  .mat-silk{
+    background-color:#f3efe6;
+    background-image:
+      repeating-linear-gradient(90deg,rgba(120,100,60,.06) 0 1px,transparent 1px 3px),
+      repeating-linear-gradient(0deg,rgba(120,100,60,.05) 0 1px,transparent 1px 4px),
+      radial-gradient(120% 90% at 25% 0%,#fbf8f1,transparent 60%),
+      radial-gradient(130% 100% at 100% 100%,#e2d6ba,transparent 62%);
+  }
+  .mat-silk .mat-glyph{color:#2b2417}
+  .mat-ink{
+    background:
+      radial-gradient(ellipse 62% 58% at 32% 42%,#2b2417 0%,#2b2417 36%,rgba(43,36,23,0) 72%),
+      radial-gradient(ellipse 34% 28% at 57% 64%,rgba(43,36,23,.92),rgba(43,36,23,0) 70%),
+      radial-gradient(ellipse 22% 18% at 73% 27%,rgba(43,36,23,.45),rgba(43,36,23,0) 70%),
+      #f0e9d8;
+  }
+  .mat-ink .mat-glyph{color:#f3efe6;opacity:.22}
+  .mat-ink::before{
+    content:"";position:absolute;left:10%;top:54%;width:58%;height:11%;
+    background:rgba(43,36,23,.5);border-radius:50%;transform:rotate(-16deg);
+    filter:blur(2px);pointer-events:none;
+  }
+  .mat-gold{
+    background:linear-gradient(118deg,#7a5510 0%,#a5761a 16%,#c9962e 30%,#efd99b 44%,#b98a24 55%,#8f6414 68%,#d8ab45 82%,#8a5f12 100%);
+  }
+  .mat-gold .mat-glyph{color:#f3efe6;opacity:.22}
+  .mat-tile::after{
+    content:"";position:absolute;inset:0;background-image:var(--noise);
+    opacity:.26;mix-blend-mode:multiply;pointer-events:none;
+  }
+  .mat-ink::after{mix-blend-mode:overlay;opacity:.35}
+  .mat-gold::after{
+    background-image:radial-gradient(rgba(255,248,220,.55) .6px,transparent .9px),var(--noise);
+    background-size:7px 7px,180px 180px;opacity:.5;mix-blend-mode:soft-light;
+  }
+  .mat-name{
+    display:flex;align-items:baseline;gap:10px;margin:14px 0 6px;
+    font-family:var(--serif);font-size:17px;font-weight:700;letter-spacing:.06em;
+  }
+  .mat-name em{
+    font-family:var(--mono);font-style:normal;font-size:9px;color:var(--ink-2);
+    letter-spacing:.1em;font-weight:400;
+  }
+  .mat-card p{font-size:12px;line-height:1.85;color:var(--ink-2);margin:0}
+  .mat-spec{
+    font-family:var(--mono);font-size:9px;line-height:1.9;color:var(--ink-2);
+    border-top:1px solid var(--line);margin-top:10px;padding-top:8px;
+  }
+
+  /* ---------- banned ---------- */
+  .banned-grid{
+    display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:clamp(12px,1.8vw,24px);margin-top:clamp(24px,3.5vw,40px);
+  }
+  .reject{
+    position:relative;overflow:hidden;min-height:132px;padding:14px;
+    border:1px solid var(--line);background:var(--silk);
+  }
+  .reject::after{
+    content:"";position:absolute;left:50%;top:50%;width:150%;height:1px;
+    background:var(--seal);transform:translate(-50%,-50%) rotate(-24deg);
+    opacity:.5;z-index:3;
+  }
+  .reject .sample{
+    position:relative;height:40px;border:1px solid rgba(43,36,23,.1);
+    margin-bottom:10px;overflow:hidden;
+  }
+  .reject b{display:block;font-family:var(--serif);font-size:13px;letter-spacing:.06em}
+  .reject span{
+    display:block;font-family:var(--mono);font-size:8px;line-height:1.7;
+    color:var(--ink-2);margin-top:4px;
+  }
+  .reject>*{position:relative;z-index:2}
+  .r-white .sample{background:#fff}
+  .r-osm .sample{
+    background:linear-gradient(90deg,#f2efe9 0 25%,#aad3df 25% 50%,#f9b29c 50% 75%,#f7fabf 75% 100%);
+  }
+  .r-neon .sample{background:#00e5ff}
+  .r-glass .sample{background:linear-gradient(120deg,#dfe7ea,#f4f7f8)}
+  .r-glass .sample::after{
+    content:"blur(16px)";position:absolute;inset:0;display:grid;place-items:center;
+    font-family:var(--mono);font-size:8px;color:#6d7b80;background:rgba(255,255,255,.35);
+  }
+  .r-arial b{font-family:Arial,Helvetica,sans-serif;font-weight:400}
+  .r-poly .sample{background:#efe9da}
+  .r-poly .sample::before{
+    content:"";position:absolute;left:18px;bottom:0;
+    border-left:14px solid transparent;border-right:14px solid transparent;border-bottom:28px solid #4f7d5c;
+  }
+  .r-poly .sample::after{
+    content:"";position:absolute;left:44px;bottom:0;
+    border-left:10px solid transparent;border-right:10px solid transparent;border-bottom:20px solid #2e5f5a;
+  }
+  .r-emoji .sample{
+    display:grid;place-items:center;font-family:var(--mono);font-size:9px;color:#8a7d63;
+    background:repeating-linear-gradient(45deg,#f3efe6 0 6px,#ece5d3 6px 12px);
+  }
+  .r-pill .sample{display:grid;place-items:center}
+  .r-pill .sample::after{
+    content:"";width:46%;height:12px;border-radius:999px;background:#fff;
+    border:1px solid #ddd;
+  }
+
+  /* ---------- footer ---------- */
+  .board-foot{
+    display:grid;grid-template-columns:1.2fr 1fr auto;gap:32px;align-items:start;
+    margin-top:clamp(64px,8vw,120px);border-top:1px solid var(--line-strong);
+    padding:28px 0 64px;
+  }
+  .foot-label{
+    font-family:var(--mono);font-size:9px;letter-spacing:.2em;color:var(--gold-text);
+    text-transform:uppercase;margin-bottom:8px;
+  }
+  .board-foot p{
+    font-family:var(--mono);font-size:9px;line-height:1.9;color:var(--ink-2);
+    margin:0;overflow-wrap:anywhere;
+  }
+  .foot-seal{width:40px;mix-blend-mode:multiply;justify-self:end}
+
+  /* ---------- responsive ---------- */
+  @container stage (max-width:700px){
+    .hud-chapter{display:none}
+    .hud-legend{display:none}
+    .hud-shots{top:6.5%;gap:10px}
+    .hud-shots span{
+      font-size:0;width:5px;height:5px;border-radius:50%;
+      background:var(--ink-3);padding:0;border:0;
+    }
+    .hud-shots .on{width:8px;height:8px;background:var(--gold);border:0}
+    .hud-speed{font-size:7px}
+    .hud-speed .lbl{display:none}
+    .hud-speed .seg{width:8px}
+    .hud-subtitle{max-width:86%;font-size:12px;bottom:10%;padding:5px 10px}
+    .hud-subtitle::before{font-size:5px}
+    .hud-source{display:none}
+    .hud-seal{width:30px}
+    .tl-years span{display:none}
+    .tl-years span:first-child,.tl-years span:nth-child(5),.tl-years span:last-child{display:block;font-size:7px}
+  }
+  @media(max-width:1180px){
+    .palette-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .swatch.wide{grid-column:span 3}
+    .night-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  }
+  @media(max-width:980px){
+    .hero{grid-template-columns:1fr;align-items:start}
+    .hero-aside{max-width:560px}
+    .type-layout{grid-template-columns:1fr}
+    .scroll-sample{position:static;max-width:420px}
+    .sem-grid{grid-template-columns:1fr}
+    .seal-grid{grid-template-columns:1fr}
+    .materials{grid-template-columns:1fr}
+    .mat-tile{height:240px}
+    .stage-key{grid-template-columns:repeat(3,1fr)}
+    .banned-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  }
+  @media(max-width:700px){
+    .sec-head{grid-template-columns:34px minmax(0,1fr)}
+    .sec-en{display:none}
+    .sec-desc{grid-column:2}
+    .palette-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .swatch.wide{grid-column:span 2}
+    .night-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .banned-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .board-foot{grid-template-columns:1fr;gap:24px}
+    .foot-seal{justify-self:start}
+    .head-meta{display:none}
+  }
+  @media(max-width:560px){
+    .scroll-mount{height:440px}
+    .scroll-title{right:32px;font-size:22px}
+    .scroll-sub{right:82px}
+    .scroll-rule{right:66px}
+    .hud-subtitle{max-width:88%;font-size:12px}
+    .stage-key{grid-template-columns:repeat(2,1fr)}
+    .night-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .chip{height:112px}
+    .chip .glyph{font-size:42px}
+    .swatch figcaption{grid-template-columns:1fr;gap:1px}
+    .sw-name{font-size:13px}
+    .sw-name em{display:none}
+    .sw-hex{grid-column:1;grid-row:auto;font-size:9px}
+    .sw-hsl{font-size:8px}
+    .night-head{flex-wrap:wrap}
+  }
+  @media(prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    *{transition:none!important;animation:none!important}
+  }
+</style>
+</head>
+<body>
+<svg class="svg-defs" aria-hidden="true" focusable="false">
+  <defs>
+    <filter id="sealErode" x="-8%" y="-8%" width="116%" height="116%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="2.6" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="sealErodeSoft" x="-8%" y="-8%" width="116%" height="116%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="2" seed="13" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="2" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </defs>
+</svg>
+
+<div class="wrap">
+  <header class="board-head">
+    <div class="brand">
+      <b>活舆图</b>
+      <small>Living Atlas · Art Direction</small>
+    </div>
+    <div class="head-meta">
+      ART DIRECTION BOARD / v1.0 / 2026.11<br>
+      SPECIMEN — NOT PRODUCTION UI
+    </div>
+    <div class="head-mark" aria-hidden="true"></div>
+  </header>
+
+  <section class="hero">
+    <div>
+      <p class="eyebrow">会讲故事的地图 / 第一幕 · 赫图阿拉到萨尔浒</p>
+      <h1><span>绢本之上，</span><span>山河入戏</span></h1>
+      <div class="hero-rule"></div>
+    </div>
+    <aside class="hero-aside">
+      <p class="hero-lede">满屏剧场 · 青绿山水 · 电影光</p>
+      <p class="hero-copy">
+        地图不是被嵌进页面的一张图。它是页面本身：一张摊开的绢，山川在光里起伏，
+        人物、军队与路线直接写在绢上。UI 只是浮起来的纸签，播放时退到 0.15，必要时完全消失。
+        所有颜色、线与光都必须能回答一个问题——<b>它是绢、墨、石、金，还是印？</b>
+      </p>
+      <div class="facts">
+        <div class="fact"><b>5</b><span>景别 / SHOT SCALES</span></div>
+        <div class="fact"><b>6</b><span>场 / CHAPTERS</span></div>
+        <div class="fact"><b>22%</b><span>绢面留白下限</span></div>
+        <div class="fact"><b>28%</b><span>颜料覆盖上限</span></div>
+      </div>
+    </aside>
+  </section>
+
+  <section class="section" id="palette">
+    <div class="sec-head">
+      <span class="sec-num">01</span>
+      <h2 class="sec-title">色谱</h2>
+      <span class="sec-en">Pigment &amp; Silk</span>
+      <p class="sec-desc">
+        以原型的五个锚点为骨：绢 #f3efe6、墨 #2b2417、金 #a5761a、朱 #a33327、青 #2e5f5a。
+        扩展为《千里江山图》的颜料层序：赭石打底、石绿为肉、石青为神、金为势、朱砂为记。
+        图形色与文字色分离——金色小字必须用 #7a5510（5.84:1），石绿小字用 #3f6a4c（5.42:1）。
+      </p>
+    </div>
+
+    <div class="palette-grid">
+      <figure class="swatch wide">
+        <div class="chip silk" style="--sw:#f3efe6;--fg:#2b2417"><span class="glyph">绢</span></div>
+        <figcaption>
+          <span class="sw-name">绢底 <em>silk</em></span>
+          <span class="sw-hex">#F3EFE6</span>
+          <span class="sw-hsl">hsl(42 35% 93%) · 全屏底色 / 纸签 / 字幕条</span>
+        </figcaption>
+      </figure>
+      <figure class="swatch">
+        <div class="chip" style="--sw:#2b2417;--fg:#f3efe6"><span class="glyph">墨</span></div>
+        <figcaption>
+          <span class="sw-name">墨 <em>ink</em></span>
+          <span class="sw-hex">#2B2417</span>
+          <span class="sw-hsl">hsl(39 30% 13%) · 13.38:1</span>
+        </figcaption>
+      </figure>
+      <figure class="swatch">
+        <div class="chip gold" style="--sw:#a5761a;--fg:#fbf8f1"><span class="glyph">金</span></div>
+        <figcaption>
+          <span class="sw-name">金 <em>gold</em></span>
+          <span class="sw-hex">#A5761A</span>
+          <span class="sw-hsl">hsl(40 73% 37%) · 图形 3.52:1</span>
+        </figcaption>
+      </figure>
+      <figure class="swatch">
+        <div class="chip" style="--sw:#a33327;--fg:#f3efe6"><span class="glyph">朱</span></div>
+        <figcaption>
+          <span class="sw-name">朱（明） <em>vermilion</em></span>
+          <span class="sw-hex">#A33327</span>
+          <span class="sw-hsl">hsl(6 61% 40%) · 5.98:1</span>
+        </figcaption>
+      </figure>
+      <figure class="swatch">
+        <div class="chip" style="--sw:#2f5f7a;--fg:#f3efe6"><span class="glyph">青</span></div>
+        <figcaption>
+          <span class="sw-name">石青 <em>shiqing</em></span>
+          <span class="sw-hex">#2F5F7A</span>
+          <span class="sw-hsl">hsl(202 44% 33%) · 6.02:1</span>
+        </figcaption>
+      </figure>
+      <figure class="swatch">
+        <div class="chip" style="--sw:#4f7d5c;--fg:#f3efe6"><span class="glyph">绿</span></div>
+        <figcaption>
+          <span class="sw-name">石绿 <em>shilv</em></span>
+          <span class="sw-hex">#4F7D5C</span>
+          <span class="sw-hsl">hsl(137 23% 40%) · 图形 4.14:1</span>
+        </figcaption>
+      </figure>
+      <figure class="swatch">
+        <div class="chip" style="--sw:#29425c;--fg:#f3efe6"><span class="glyph">花</span></div>
+        <figcaption>
+          <span class="sw-name">花青 <em>huaqing</em></span>
+          <span class="sw-hex">#29425C</span>
+          <span class="sw-hsl">hsl(211 38% 26%) · 9.02:1</span>
+        </figcaption>
+      </figure>
+      <figure class="swatch">
+        <div class="chip" style="--sw:#9a5a2f;--fg:#f3efe6"><span class="glyph">赭</span></div>
+        <figcaption>
+          <span class="sw-name">赭石 <em>zheshi</em></span>
+          <span class="sw-hex">#9A5A2F</span>
+          <span class="sw-hsl">hsl(24 53% 39%) · 4.72:1</span>
+        </figcaption>
+      </figure>
+      <figure class="swatch">
+        <div class="chip" style="--sw:#b23a2b;--fg:#f3efe6"><span class="glyph">印</span></div>
+        <figcaption>
+          <span class="sw-name">朱砂（印） <em>seal</em></span>
+          <span class="sw-hex">#B23A2B</span>
+          <span class="sw-hsl">hsl(7 61% 43%) · 5.18:1</span>
+        </figcaption>
+      </figure>
+      <figure class="swatch">
+        <div class="chip" style="--sw:#2e5f5a;--fg:#f3efe6"><span class="glyph">青</span></div>
+        <figcaption>
+          <span class="sw-name">青（UI） <em>teal</em></span>
+          <span class="sw-hex">#2E5F5A</span>
+          <span class="sw-hsl">hsl(174 35% 28%) · 6.31:1</span>
+        </figcaption>
+      </figure>
+      <figure class="swatch">
+        <div class="chip" style="--sw:#e8ebe1;--fg:#2b2417"><span class="glyph">水</span></div>
+        <figcaption>
+          <span class="sw-name">水 <em>water</em></span>
+          <span class="sw-hex">#E8EBE1</span>
+          <span class="sw-hsl">hsl(78 20% 90%) · 海的负空间</span>
+        </figcaption>
+      </figure>
+    </div>
+
+    <div class="terrain-strip">
+      <div class="terrain-bar bands-light" aria-hidden="true"></div>
+      <div class="terrain-labels" aria-hidden="true">
+        <span>水</span><span>平原</span><span>丘陵</span><span>山地</span><span>高山</span><span>主峰</span>
+      </div>
+      <p class="terrain-note">高程色带 0–120–350–900–1600–2400m · 连续 LUT 后量化 12 级 · 石青与赭石之间必须隔 1px 绢缝 · 垂直夸张 ≤1.8×</p>
+    </div>
+
+    <div class="night-panel">
+      <div class="night-head">
+        <span class="night-title">夜观舆图 · 夜版</span>
+        <span class="night-note">金是唯一光源 · bloom 0.12 · 除金外不发光</span>
+      </div>
+      <div class="night-grid">
+        <div class="night-sw"><div class="night-chip" style="--sw:#12100b"></div><div class="night-name">夜底</div><div class="night-hex">#12100B</div></div>
+        <div class="night-sw"><div class="night-chip" style="--sw:#1b1710"></div><div class="night-name">夜绢</div><div class="night-hex">#1B1710</div></div>
+        <div class="night-sw"><div class="night-chip" style="--sw:#ece2c8"></div><div class="night-name">月墨</div><div class="night-hex">#ECE2C8</div></div>
+        <div class="night-sw"><div class="night-chip" style="--sw:#c3b894"></div><div class="night-name">淡墨</div><div class="night-hex">#C3B894</div></div>
+        <div class="night-sw"><div class="night-chip" style="--sw:#d9a83f"></div><div class="night-name">金</div><div class="night-hex">#D9A83F</div></div>
+        <div class="night-sw"><div class="night-chip" style="--sw:#eebd55"></div><div class="night-name">金文</div><div class="night-hex">#EEBD55</div></div>
+        <div class="night-sw"><div class="night-chip" style="--sw:#d96a55"></div><div class="night-name">明朱</div><div class="night-hex">#D96A55</div></div>
+        <div class="night-sw"><div class="night-chip" style="--sw:#d97a63"></div><div class="night-name">印</div><div class="night-hex">#D97A63</div></div>
+        <div class="night-sw"><div class="night-chip" style="--sw:#7fa9c4"></div><div class="night-name">石青</div><div class="night-hex">#7FA9C4</div></div>
+        <div class="night-sw"><div class="night-chip" style="--sw:#86b394"></div><div class="night-name">石绿</div><div class="night-hex">#86B394</div></div>
+        <div class="night-sw"><div class="night-chip" style="--sw:#c08a5e"></div><div class="night-name">赭石</div><div class="night-hex">#C08A5E</div></div>
+        <div class="night-sw"><div class="night-chip" style="--sw:#1a1d1c"></div><div class="night-name">水</div><div class="night-hex">#1A1D1C</div></div>
+      </div>
+      <div class="night-bands-wrap">
+        <div class="terrain-bar bands-dark" aria-hidden="true"></div>
+        <p class="terrain-note">夜版地形仍保留青绿关系，只降明度、提饱和 4%；禁止把所有山压成灰蓝。</p>
+      </div>
+    </div>
+
+    <div class="sem-grid">
+      <article class="sem-card">
+        <div class="sem-visual">
+          <div class="terr terr-jin">后金</div>
+          <div class="seam"></div>
+          <div class="terr terr-ming">明</div>
+        </div>
+        <h3>版图：金与朱</h3>
+        <p>金 16% 填充、金实线；明用朱 10% 填充、朱虚线。两色之间留 1px 绢缝，禁止混叠出褐色。金只属于后金。</p>
+      </article>
+      <article class="sem-card">
+        <div class="sem-visual">
+          <div class="route-list">
+            <div class="route-row"><span class="line-sample"></span>叙事主线 · 墨 82%</div>
+            <div class="route-row"><span class="line-sample enemy"></span>敌军推进 · 花青虚线</div>
+            <div class="route-row"><span class="line-sample counter"></span>反击 · 金实线</div>
+            <div class="route-row"><span class="flag"></span>后金旗 · 金　<span class="flag ming"></span>明军旗 · 朱</div>
+          </div>
+        </div>
+        <h3>军队与路线</h3>
+        <p>规模用旗数表达，不用圆点大小。明军永远朱，后金永远金；颜色之外再用实线／虚线双编码。</p>
+      </article>
+      <article class="sem-card">
+        <div class="sem-visual water-visual">
+          <i style="top:26%;width:38%"></i>
+          <i style="top:46%;width:54%;left:14%"></i>
+          <i style="top:66%;width:44%;left:10%"></i>
+          <i style="top:82%;width:58%;left:18%"></i>
+          <span class="pct">22%<small> 留白</small></span>
+        </div>
+        <h3>海是未画的绢</h3>
+        <p>海面不填蓝色，只留绢底与 8–12% 石青冷洗；水波是 1px 花青短线。任何画面至少保留 22% 的绢色负空间。</p>
+      </article>
+    </div>
+  </section>
+  <section class="section" id="type">
+    <div class="sec-head">
+      <span class="sec-num">02</span>
+      <h2 class="sec-title">字体</h2>
+      <span class="sec-en">Typography</span>
+      <p class="sec-desc">
+        标题、正文、字幕、地名一律 Noto Serif SC；HUD 小标签用 Noto Sans SC。
+        正文行高 1.85 是长文阅读的底线；中文不用斜体，不靠负字距假装紧凑。
+        竖排题签只出现在章节、城名、姓名三处。
+      </p>
+    </div>
+
+    <div class="type-layout">
+      <div class="specimens">
+        <div class="spec">
+          <div class="spec-head"><span>H1 · 幕题</span><span>Noto Serif SC 900 · 72 / 1.08 / .08em</span></div>
+          <p class="spec-h1">赫图阿拉到萨尔浒</p>
+        </div>
+        <div class="spec">
+          <div class="spec-head"><span>H2 · 场题</span><span>Noto Serif SC 700 · 36 / 1.18 / .06em</span></div>
+          <p class="spec-h2">萨尔浒 · 六步</p>
+        </div>
+        <div class="spec">
+          <div class="spec-head"><span>字幕</span><span>Noto Serif SC 500 · 26 / 1.55 / .05em</span></div>
+          <p class="spec-sub">「凭尔几路来，我只一路去。」</p>
+        </div>
+        <div class="spec">
+          <div class="spec-head"><span>正文</span><span>Noto Serif SC 400 · 17 / 1.85 / .02em</span></div>
+          <p class="spec-body">
+            万历十一年（1583），二十五岁的努尔哈赤以<b>十三副遗甲</b>起兵。建州女真五部，彼此攻杀；
+            明廷以「分而治之」的羁縻之策居中制衡。他的起点小得不能再小，但此后四十四年，
+            版图在长大，路线在收紧，攻守在辽东的雪与河之间悄悄换了边。
+          </p>
+        </div>
+        <div class="spec">
+          <div class="spec-head"><span>标签 / 元信息</span><span>Noto Sans SC 500 · 13 / .18em　·　11 / .12em / tabular</span></div>
+          <p class="spec-label">全景 · 国势与版图</p>
+          <p class="spec-meta" style="margin-top:8px">1583 — 1627　·　建州左卫　·　时年二十五岁</p>
+        </div>
+      </div>
+
+      <aside class="scroll-sample">
+        <div class="scroll-mount">
+          <div class="scroll-title">赫图阿拉到萨尔浒</div>
+          <div class="scroll-sub">第一幕 · 1583—1627</div>
+          <div class="scroll-rule"></div>
+          <svg class="scroll-seal" viewBox="0 0 100 100" aria-hidden="true">
+            <g filter="url(#sealErode)">
+              <rect x="4" y="4" width="92" height="92" fill="#b23a2b"/>
+              <rect x="11" y="11" width="78" height="78" fill="none" stroke="#f3efe6" stroke-width="2.4" opacity=".92"/>
+              <g fill="#f3efe6" font-family="Noto Serif SC,SimSun,serif" font-weight="900" font-size="29" text-anchor="middle">
+                <text x="31" y="45">萨</text><text x="69" y="45">尔</text>
+                <text x="31" y="83">浒</text><text x="69" y="83">战</text>
+              </g>
+            </g>
+          </svg>
+        </div>
+        <p class="sample-caption">
+          题签 · writing-mode: vertical-rl<br>
+          text-orientation: upright · 字距 .22em<br>
+          仅章节 / 城名（全景·远景）/ 姓名；≤12 字 / 列；&lt;600px 改横排
+        </p>
+      </aside>
+    </div>
+  </section>
+
+  <section class="section" id="stage">
+    <div class="sec-head">
+      <span class="sec-num">03</span>
+      <h2 class="sec-title">舞台与 HUD</h2>
+      <span class="sec-en">Full-bleed Stage</span>
+      <p class="sec-desc">
+        地图就是页面。HUD 是浮在绢上的纸签：实色、1px 界栏、0–2px 圆角、无阴影、无模糊。
+        下列布局按 1600×1000 设计；移动端 390×844 另有一套收敛规则。
+      </p>
+    </div>
+
+    <figure class="stage-frame" style="margin-left:0;margin-right:0">
+      <div class="stage">
+        <svg class="stage-art" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" role="img" aria-label="绢本青绿山水与萨尔浒战局示意">
+          <defs>
+            <linearGradient id="seaGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#e8ebe1"/><stop offset="1" stop-color="#eef0e8"/>
+            </linearGradient>
+            <radialGradient id="lightSweep" cx="28%" cy="12%" r="75%">
+              <stop offset="0" stop-color="#fffdf6" stop-opacity=".55"/>
+              <stop offset=".55" stop-color="#fffdf6" stop-opacity=".12"/>
+              <stop offset="1" stop-color="#fffdf6" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="fogTop" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#f3efe6" stop-opacity=".85"/>
+              <stop offset="1" stop-color="#f3efe6" stop-opacity="0"/>
+            </linearGradient>
+            <marker id="arrowEnemy" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 Z" fill="#29425c"/>
+            </marker>
+            <marker id="arrowGold" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 Z" fill="#a5761a"/>
+            </marker>
+          </defs>
+
+          <rect width="1600" height="1000" fill="#f3efe6"/>
+
+          <path d="M300,700 C460,660 620,690 760,700 C900,710 1040,680 1180,700 C1320,720 1480,700 1600,720 L1600,1000 L280,1000 Z" fill="#e6d8bd" opacity=".58"/>
+
+          <path d="M0,300 C60,270 100,180 180,196 C250,210 280,272 350,262 C430,250 460,150 560,150 C650,150 690,240 770,238 C850,236 890,160 980,168 C1070,176 1100,260 1180,252 C1270,243 1300,170 1390,180 C1460,188 1500,262 1600,250 L1600,0 L0,0 Z" fill="#7fa6b8" opacity=".28" stroke="#5d8fa3" stroke-width="1.4"/>
+          <path d="M0,352 C90,326 150,270 240,282 C330,294 370,350 460,340 C550,330 600,270 700,278 C800,286 840,352 940,342 C1040,332 1090,270 1190,280 C1290,290 1330,352 1430,344 C1510,338 1560,300 1600,306 L1600,0 L0,0 Z" fill="#7fa6b8" opacity=".14"/>
+
+          <path d="M944,262 C968,206 1000,168 1032,176 C1064,184 1086,232 1076,268 Z" fill="#305f74" opacity=".18"/>
+          <path d="M540,258 C566,200 596,160 626,172 C656,184 676,230 664,262 Z" fill="#305f74" opacity=".13"/>
+          <path d="M1032,176 C1050,204 1058,240 1050,268" fill="none" stroke="#f4eddd" stroke-width="2.4" opacity=".4"/>
+          <path d="M626,172 C642,200 650,232 644,258" fill="none" stroke="#f4eddd" stroke-width="2" opacity=".34"/>
+
+          <path d="M-20,470 C40,450 90,398 150,410 C210,422 230,360 290,360 C350,360 370,300 430,310 C490,320 512,390 480,440 C450,490 468,542 420,580 C370,620 300,632 240,612 C180,592 130,652 60,634 C20,622 -20,604 -20,604 Z" fill="#4f7d5c" opacity=".54" stroke="#3f6a4c" stroke-width="1.6"/>
+          <path d="M10,520 C70,500 110,450 170,462 C230,474 250,430 300,430 C350,430 380,470 360,510 C340,550 300,580 240,584 C180,588 130,610 70,600 C30,594 0,570 10,520 Z" fill="#3f6a4c" opacity=".24"/>
+          <path d="M150,410 C180,430 200,470 190,510" fill="none" stroke="#2f5f7a" stroke-width="2" opacity=".34"/>
+          <path d="M290,360 C312,392 322,440 310,478" fill="none" stroke="#2f5f7a" stroke-width="1.8" opacity=".36"/>
+          <path d="M60,470 C110,450 150,470 190,500 C230,530 260,562 250,600" fill="none" stroke="#2f5f7a" stroke-width="1.6" opacity=".28"/>
+          <path d="M330,400 C360,430 372,470 360,510" fill="none" stroke="#3f6a4c" stroke-width="1.6" opacity=".4"/>
+          <path d="M430,310 C452,344 462,390 448,430" fill="none" stroke="#f4eddd" stroke-width="2" opacity=".46"/>
+
+          <path d="M520,560 C560,520 580,470 620,470 C660,470 682,410 720,410 C758,410 776,340 818,336 C860,332 880,400 918,400 C956,400 976,330 1018,338 C1060,346 1072,420 1110,440 C1148,460 1170,520 1210,562 C1140,600 1080,592 1010,604 C940,616 880,600 810,606 C740,612 680,600 610,600 Z" fill="#7c9d84" opacity=".64" stroke="#3f6a4c" stroke-width="1.8"/>
+          <path d="M668,455 C710,435 748,450 780,470 C812,490 826,532 800,556 C770,584 712,580 684,552 C656,524 644,478 668,455 Z" fill="#4f7d5c" opacity=".34"/>
+          <path d="M918,400 C958,382 1000,398 1030,424 C1060,450 1064,500 1036,526 C1004,556 950,544 928,514 C906,484 896,430 918,400 Z" fill="#4f7d5c" opacity=".32"/>
+          <path d="M818,336 C842,360 854,394 842,430" fill="none" stroke="#f4eddd" stroke-width="2.6" opacity=".56"/>
+          <path d="M1018,338 C1042,362 1052,398 1040,432" fill="none" stroke="#f4eddd" stroke-width="2.2" opacity=".46"/>
+          <path d="M620,470 C646,496 660,530 650,566" fill="none" stroke="#2f5f7a" stroke-width="1.8" opacity=".32"/>
+
+          <path d="M1200,520 C1240,460 1280,420 1330,420 C1380,420 1400,360 1450,360 C1500,360 1520,300 1570,310 C1610,318 1620,400 1600,460 L1600,680 C1540,700 1480,680 1420,700 C1360,720 1300,700 1260,660 C1220,620 1180,570 1200,520 Z" fill="#4e7a77" opacity=".52" stroke="#3f6a4c" stroke-width="1.6"/>
+          <path d="M1330,420 C1358,448 1370,486 1356,520" fill="none" stroke="#f4eddd" stroke-width="2.2" opacity=".46"/>
+          <path d="M1450,360 C1476,388 1486,426 1472,458" fill="none" stroke="#2f5f7a" stroke-width="1.8" opacity=".4"/>
+          <path d="M1570,310 C1590,340 1598,380 1590,416" fill="none" stroke="#f4eddd" stroke-width="2" opacity=".42"/>
+          <path d="M1400,470 C1440,500 1452,542 1440,580" fill="none" stroke="#2f5f7a" stroke-width="1.6" opacity=".3"/>
+          <path d="M1260,560 C1300,590 1318,628 1310,664" fill="none" stroke="#3f6a4c" stroke-width="1.6" opacity=".4"/>
+
+          <path d="M-20,700 C50,650 120,600 200,610 C280,620 320,680 300,740 C280,800 200,840 120,860 C60,874 -20,880 -20,880 Z" fill="#3f6a4c" opacity=".46"/>
+          <path d="M1220,700 C1290,650 1370,620 1440,640 C1510,660 1540,720 1520,780 C1500,840 1420,880 1340,880 C1260,880 1190,800 1220,700 Z" fill="#3f6a4c" opacity=".4"/>
+          <path d="M60,700 C120,670 180,690 210,720" fill="none" stroke="#2f5f7a" stroke-width="1.6" opacity=".32"/>
+          <path d="M1310,700 C1370,680 1430,700 1470,730" fill="none" stroke="#2f5f7a" stroke-width="1.6" opacity=".32"/>
+
+          <path d="M0,762 C120,742 244,752 334,802 C394,837 424,892 434,1000 L0,1000 Z" fill="url(#seaGrad)"/>
+          <path d="M0,762 C120,742 244,752 334,802 C394,837 424,892 434,1000" fill="none" stroke="#29425c" stroke-width="1.5" opacity=".45"/>
+          <g stroke="#2f5f7a" stroke-width="1.2" opacity=".26">
+            <path d="M58,842 C126,834 168,840 228,836"/>
+            <path d="M34,880 C100,872 150,878 206,874"/>
+            <path d="M92,916 C150,908 196,914 246,910"/>
+            <path d="M46,950 C110,944 158,948 210,944"/>
+            <path d="M130,800 C176,795 210,798 248,795"/>
+            <path d="M70,990 C130,984 180,988 230,984"/>
+          </g>
+
+          <path d="M1600,500 C1500,520 1450,580 1360,600 C1270,620 1200,680 1100,700 C1000,720 940,690 860,680 C780,670 720,710 650,760 C590,800 540,860 500,940" fill="none" stroke="#29425c" stroke-width="3.4" opacity=".52"/>
+          <path d="M840,560 C850,610 820,650 780,690" fill="none" stroke="#29425c" stroke-width="2.1" opacity=".46"/>
+          <path d="M960,600 C980,650 1000,680 1040,710" fill="none" stroke="#29425c" stroke-width="1.8" opacity=".4"/>
+          <path d="M1220,600 C1250,640 1270,670 1300,700" fill="none" stroke="#29425c" stroke-width="1.6" opacity=".34"/>
+
+          <g fill="none" stroke="#9a5a2f" stroke-width="1" opacity=".21">
+            <path d="M120,450 C180,430 210,470 260,470 C310,470 340,430 380,440"/>
+            <path d="M640,500 C700,470 740,500 800,470 C860,440 900,470 950,460"/>
+            <path d="M1280,480 C1330,450 1370,490 1420,480 C1470,470 1500,490 1540,480"/>
+            <path d="M700,600 C760,580 820,600 880,590 C940,580 980,600 1020,590"/>
+            <path d="M250,540 C300,520 350,550 400,540"/>
+            <path d="M1400,560 C1450,540 1500,570 1550,560"/>
+            <path d="M560,640 C620,620 680,640 740,630"/>
+            <path d="M1060,640 C1110,620 1160,650 1210,640"/>
+          </g>
+
+          <g stroke="#3f6a4c" stroke-width="1.8" stroke-linecap="round" opacity=".55">
+            <path d="M600,540 v-8 M610,552 v-6 M624,536 v-7 M636,560 v-6 M650,542 v-8 M664,552 v-5 M678,534 v-7 M690,566 v-6 M704,548 v-8 M718,558 v-6"/>
+            <path d="M740,524 v-7 M752,540 v-6 M766,520 v-8 M780,548 v-7 M794,530 v-6 M808,558 v-8 M822,536 v-6 M836,566 v-7 M850,544 v-6 M864,572 v-8"/>
+            <path d="M884,520 v-7 M898,548 v-6 M912,526 v-8 M926,556 v-7 M940,534 v-6 M954,562 v-8 M968,540 v-6 M982,568 v-7 M996,546 v-6 M1010,574 v-8"/>
+            <path d="M1030,510 v-6 M1044,532 v-7 M1058,512 v-6 M1072,540 v-8 M1086,520 v-6 M1100,548 v-7 M1114,528 v-6"/>
+            <path d="M130,540 v-7 M146,556 v-6 M162,532 v-8 M178,566 v-6 M194,544 v-7 M210,572 v-6 M226,550 v-8"/>
+            <path d="M1260,600 v-7 M1276,620 v-6 M1292,596 v-8 M1308,628 v-6 M1324,606 v-7 M1340,636 v-6 M1356,614 v-8"/>
+          </g>
+
+          <path d="M700,500 L818,432 L936,470 L978,558 L900,650 L782,690 L682,604 Z" fill="#a5761a" opacity=".20" stroke="#a5761a" stroke-width="3" stroke-linejoin="round"/>
+          <text x="898" y="614" font-family="Noto Serif SC,SimSun,serif" font-size="18" font-weight="700" letter-spacing="6" fill="#7a5510" paint-order="stroke" stroke="#f3efe6" stroke-width="5">后金</text>
+
+          <path d="M1004,962 L1058,852 L1198,802 L1378,822 L1542,782 L1600,820 L1600,1000 L1004,1000 Z" fill="#a33327" opacity=".10" stroke="#a33327" stroke-width="2.4" stroke-dasharray="10 6" stroke-linejoin="round"/>
+          <text x="1064" y="884" font-family="Noto Serif SC,SimSun,serif" font-size="14" letter-spacing="4" fill="#a33327" opacity=".78" paint-order="stroke" stroke="#f3efe6" stroke-width="5" stroke-linejoin="round">明 · 辽东都司</text>
+
+          <path d="M1128,800 C1080,762 1046,722 1012,696 C980,671 922,666 862,660 C822,656 792,654 764,650" fill="none" stroke="#29425c" stroke-width="3.2" stroke-dasharray="9 7" opacity=".86" marker-end="url(#arrowEnemy)"/>
+          <path d="M902,530 C880,562 850,602 820,626 C800,642 784,648 768,650" fill="none" stroke="#29425c" stroke-width="2.8" stroke-dasharray="9 7" opacity=".78" marker-end="url(#arrowEnemy)"/>
+          <path d="M822,554 C808,586 792,616 770,646" fill="none" stroke="#a5761a" stroke-width="3.8" marker-end="url(#arrowGold)"/>
+
+          <g>
+            <rect x="812" y="532" width="10" height="10" fill="#a5761a" stroke="#7a5510" stroke-width="1"/>
+            <circle cx="817" cy="537" r="2.2" fill="#b23a2b"/>
+            <text x="830" y="528" font-family="Noto Serif SC,SimSun,serif" font-size="17" font-weight="700" fill="#2b2417" paint-order="stroke" stroke="#f3efe6" stroke-width="5" stroke-linejoin="round">赫图阿拉</text>
+
+            <circle cx="752" cy="650" r="3" fill="#b23a2b"/>
+            <circle cx="752" cy="650" r="7" fill="none" stroke="#a5761a" stroke-width="1.2"/>
+            <text x="764" y="642" font-family="Noto Serif SC,SimSun,serif" font-size="15" font-weight="700" fill="#2b2417" paint-order="stroke" stroke="#f3efe6" stroke-width="5" stroke-linejoin="round">萨尔浒</text>
+
+            <circle cx="1010" cy="692" r="3" fill="#b23a2b"/>
+            <circle cx="1010" cy="692" r="7" fill="none" stroke="#a5761a" stroke-width="1"/>
+            <text x="1022" y="686" font-family="Noto Serif SC,SimSun,serif" font-size="15" fill="#2b2417" paint-order="stroke" stroke="#f3efe6" stroke-width="5" stroke-linejoin="round">抚顺</text>
+
+            <rect x="1122" y="792" width="10" height="10" fill="#a5761a" stroke="#7a5510" stroke-width="1"/>
+            <circle cx="1127" cy="797" r="2.2" fill="#b23a2b"/>
+            <text x="1140" y="790" font-family="Noto Serif SC,SimSun,serif" font-size="17" font-weight="700" fill="#2b2417" paint-order="stroke" stroke="#f3efe6" stroke-width="5" stroke-linejoin="round">沈阳</text>
+
+            <circle cx="902" cy="522" r="3" fill="#b23a2b"/>
+            <circle cx="902" cy="522" r="7" fill="none" stroke="#a5761a" stroke-width="1"/>
+            <text x="916" y="506" font-family="Noto Serif SC,SimSun,serif" font-size="14" fill="#2b2417" paint-order="stroke" stroke="#f3efe6" stroke-width="5" stroke-linejoin="round">开原</text>
+
+            <circle cx="1238" cy="692" r="2.6" fill="#b23a2b"/>
+            <text x="1250" y="686" font-family="Noto Serif SC,SimSun,serif" font-size="13" fill="#2b2417" paint-order="stroke" stroke="#f3efe6" stroke-width="5" stroke-linejoin="round">宽甸</text>
+          </g>
+
+          <rect width="1600" height="1000" fill="url(#lightSweep)"/>
+          <rect width="1600" height="330" fill="url(#fogTop)"/>
+        </svg>
+
+        <div class="hud-seal" aria-hidden="true">
+          <svg viewBox="0 0 100 100">
+            <g filter="url(#sealErode)">
+              <rect x="4" y="4" width="92" height="92" fill="#b23a2b"/>
+              <rect x="11" y="11" width="78" height="78" fill="none" stroke="#f3efe6" stroke-width="2.4" opacity=".92"/>
+              <g fill="#f3efe6" font-family="Noto Serif SC,SimSun,serif" font-weight="900" font-size="29" text-anchor="middle">
+                <text x="31" y="45">萨</text><text x="69" y="45">尔</text>
+                <text x="31" y="83">浒</text><text x="69" y="83">战</text>
+              </g>
+            </g>
+          </svg>
+        </div>
+        <div class="hud-chapter"><span>第一幕</span><span>赫图阿拉到萨尔浒</span></div>
+        <div class="hud-shots">
+          <span>全景</span><span>远景</span><span class="on">中景</span><span>近景</span><span>特写</span>
+        </div>
+        <div class="hud-speed">
+          <span class="lbl">时流</span>
+          <span class="seg"></span><span class="seg on"></span><span class="seg"></span>
+          <b>中速</b>
+        </div>
+        <div class="hud-legend">
+          <div class="legend-title">图例</div>
+          <div class="legend-row"><i class="jin"></i>后金版图</div>
+          <div class="legend-row"><i class="ming"></i>明朝辖地</div>
+          <div class="legend-row"><i class="enemy"></i>进军路线</div>
+          <div class="legend-row"><i class="counter"></i>反击</div>
+          <div class="legend-row"><i class="city"></i>城池</div>
+        </div>
+        <div class="hud-subtitle">凭尔几路来，我只一路去。</div>
+        <div class="hud-timeline">
+          <div class="tl-years"><span>1583</span><span>1593</span><span>1616</span><span>1618</span><span>1619</span><span>1627</span></div>
+          <div class="tl-track">
+            <span class="tl-seg" style="width:18%"></span>
+            <span class="tl-seg" style="width:16%"></span>
+            <span class="tl-seg" style="width:11%"></span>
+            <span class="tl-seg" style="width:9%"></span>
+            <span class="tl-seg on" style="width:35%"></span>
+            <span class="tl-seg" style="width:11%"></span>
+          </div>
+          <div class="tl-play"></div>
+        </div>
+        <div class="hud-source">地形 SRTM DEM<br>底图 © OpenStreetMap contributors</div>
+      </div>
+
+      <ol class="stage-key">
+        <li><b>01</b>章节印 56px + 竖题签，左缘</li>
+        <li><b>02</b>景别五档，顶部居中</li>
+        <li><b>03</b>时流三档，右上</li>
+        <li><b>04</b>图例左中，5 项</li>
+        <li><b>05</b>字幕条，底部居中，实色绢</li>
+        <li><b>06</b>时间轴 + 常驻数据来源</li>
+      </ol>
+    </figure>
+  </section>
+
+  <section class="section" id="seal">
+    <div class="sec-head">
+      <span class="sec-num">04</span>
+      <h2 class="sec-title">印</h2>
+      <span class="sec-en">Seal</span>
+      <p class="sec-desc">
+        朱砂印是唯一允许的「强调」。一屏最多两枚；方块或竖长方；边缘必须有 8–12% 侵蚀缺口，禁止完美矩形。
+        不做投影，只做 −0.06mm 的浅压痕与 0.3px 的暗边。
+      </p>
+    </div>
+
+    <div class="seal-grid">
+      <article class="seal-card">
+        <div class="seal-stage">
+          <svg class="seal-lg" viewBox="0 0 100 100" role="img" aria-label="萨尔浒之战 印章">
+            <g filter="url(#sealErode)">
+              <rect x="4" y="4" width="92" height="92" fill="#b23a2b"/>
+              <rect x="11" y="11" width="78" height="78" fill="none" stroke="#f3efe6" stroke-width="2.4" opacity=".92"/>
+              <g fill="#f3efe6" font-family="Noto Serif SC,SimSun,serif" font-weight="900" font-size="29" text-anchor="middle">
+                <text x="31" y="45">萨</text><text x="69" y="45">尔</text>
+                <text x="31" y="83">浒</text><text x="69" y="83">战</text>
+              </g>
+            </g>
+          </svg>
+        </div>
+        <h3>章节印 · 2×2 印文</h3>
+        <p>印面 56px，四字均分；字距收紧，笔画在转角处自然并连。印面不旋转、不描边、不发光。</p>
+        <p class="seal-spec">#B23A2B · roughness .50 · erosion 8–12% · 无 shadow</p>
+      </article>
+
+      <article class="seal-card">
+        <div class="seal-row">
+          <svg class="seal-md" viewBox="0 0 100 100" aria-hidden="true">
+            <g filter="url(#sealErode)"><rect x="4" y="4" width="92" height="92" fill="#b23a2b"/><rect x="11" y="11" width="78" height="78" fill="none" stroke="#f3efe6" stroke-width="3" opacity=".9"/><g fill="#f3efe6" font-family="Noto Serif SC,SimSun,serif" font-weight="900" font-size="30" text-anchor="middle"><text x="31" y="45">萨</text><text x="69" y="45">尔</text><text x="31" y="83">浒</text><text x="69" y="83">战</text></g></g>
+          </svg>
+          <svg class="seal-sm" viewBox="0 0 100 100" aria-hidden="true">
+            <g filter="url(#sealErodeSoft)"><rect x="4" y="4" width="92" height="92" fill="#b23a2b"/><rect x="12" y="12" width="76" height="76" fill="none" stroke="#f3efe6" stroke-width="3.4" opacity=".9"/><g fill="#f3efe6" font-family="Noto Serif SC,SimSun,serif" font-weight="900" font-size="31" text-anchor="middle"><text x="31" y="46">萨</text><text x="69" y="46">尔</text><text x="31" y="84">浒</text><text x="69" y="84">战</text></g></g>
+          </svg>
+          <svg class="seal-xs" viewBox="0 0 100 100" aria-hidden="true">
+            <g filter="url(#sealErodeSoft)"><rect x="4" y="4" width="92" height="92" fill="#b23a2b"/><rect x="13" y="13" width="74" height="74" fill="none" stroke="#f3efe6" stroke-width="4" opacity=".9"/><g fill="#f3efe6" font-family="Noto Serif SC,SimSun,serif" font-weight="900" font-size="33" text-anchor="middle"><text x="31" y="47">萨</text><text x="69" y="47">尔</text><text x="31" y="85">浒</text><text x="69" y="85">战</text></g></g>
+          </svg>
+        </div>
+        <h3>三级尺寸</h3>
+        <p>桌面章节印 56px，移动 44px，人物卡落款 28px；最小 24px，再小不刻字。</p>
+        <p class="seal-spec">56 / 44 / 28 px · min 24 · 可点区域 ≥44×44</p>
+      </article>
+
+      <article class="seal-card">
+        <div class="seal-stage">
+          <svg class="seal-pressed" viewBox="0 0 100 100" aria-hidden="true">
+            <g filter="url(#sealErodeSoft)">
+              <rect x="4" y="4" width="92" height="92" fill="#b23a2b"/>
+              <rect x="11" y="11" width="78" height="78" fill="none" stroke="#f3efe6" stroke-width="2.4" opacity=".92"/>
+              <g fill="#f3efe6" font-family="Noto Serif SC,SimSun,serif" font-weight="900" font-size="29" text-anchor="middle">
+                <text x="31" y="45">萨</text><text x="69" y="45">尔</text>
+                <text x="31" y="83">浒</text><text x="69" y="83">战</text>
+              </g>
+            </g>
+          </svg>
+        </div>
+        <h3>钤于绢 · 转印</h3>
+        <p>内部 alpha 0.90，压力噪声让局部降到 0.82；绢纤维处留 2–3% 的 1px 针孔。旋转 −2°，像真的盖下去。</p>
+        <p class="seal-spec">transfer .90 · pressure .82–.90 · pinhole 2–3% · rim 0.3px #7D2419</p>
+      </article>
+    </div>
+  </section>
+  <section class="section" id="materials">
+    <div class="sec-head">
+      <span class="sec-num">05</span>
+      <h2 class="sec-title">材质</h2>
+      <span class="sec-en">Material Language</span>
+      <p class="sec-desc">
+        五种材质共用一台相机、同一套光：绢、墨、矿物颜料、金箔、印泥。先定材质，再谈后期；
+        后期最多两遍。以下三块是程序化示意，参数直接可交给 Three.js。
+      </p>
+    </div>
+
+    <div class="materials">
+      <article class="mat-card">
+        <div class="mat-tile mat-silk"><span class="mat-glyph">绢</span></div>
+        <div class="mat-name">绢 <em>SILK</em></div>
+        <p>绢不是「米色背景」，是一层有经纬、有绒毛、会吃光的织物。高光峰值 ≤0.08，只在掠射角出现；颗粒必须跟着表面走，不能用全屏噪点。</p>
+        <p class="mat-spec">roughness .92 · sheen .40 · metalness 0 · grain ±2.8% · weave 0.8 × 1.1mm · normal .15</p>
+      </article>
+      <article class="mat-card">
+        <div class="mat-tile mat-ink"><span class="mat-glyph">墨</span></div>
+        <div class="mat-name">墨 <em>INK</em></div>
+        <p>湿边、飞白、洇散三件事的总和，不是一条 2px 黑线。笔心不得穿孔，边缘 8–14% 被噪声剔除；墨层干后有极弱的油光。</p>
+        <p class="mat-spec">alpha .86 / .55 · wet edge 1.5px · dry brush 8–14% · bleed .7px · roughness .58 · spec .12</p>
+      </article>
+      <article class="mat-card">
+        <div class="mat-tile mat-gold"><span class="mat-glyph">金</span></div>
+        <div class="mat-name">金 <em>GOLD LEAF</em></div>
+        <p>金是贴上去的，不是画上去的：有接缝、有箔斑、有不均匀的抛光。高光小而锐，不大面积泛光；除金色外任何颜色不得 bloom。</p>
+        <p class="mat-spec">metalness .82 · roughness .36 · env .55 · flake ±10% · seam 40–80px / 0.6px · fill 16%</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="section" id="banned">
+    <div class="sec-head">
+      <span class="sec-num">06</span>
+      <h2 class="sec-title">禁用</h2>
+      <span class="sec-en">Not This</span>
+      <p class="sec-desc">
+        出现任意一条，即视为不通过。完整清单见 ART_DIRECTION.md §8。
+      </p>
+    </div>
+
+    <div class="banned-grid">
+      <div class="reject r-white">
+        <div class="sample"></div>
+        <b>纯白表面</b>
+        <span>#FFFFFF · 刺目、无绢气</span>
+      </div>
+      <div class="reject r-osm">
+        <div class="sample"></div>
+        <b>OSM 原色</b>
+        <span>#F2EFE9 · #AAD3DF · #F9B29C</span>
+      </div>
+      <div class="reject r-neon">
+        <div class="sample"></div>
+        <b>霓虹 / 荧光</b>
+        <span>#00E5FF · S&gt;70% 且 L&gt;55%</span>
+      </div>
+      <div class="reject r-glass">
+        <div class="sample"></div>
+        <b>玻璃拟态</b>
+        <span>backdrop-filter: blur()</span>
+      </div>
+      <div class="reject r-arial">
+        <div class="sample" style="display:grid;place-items:center;font-family:Arial,Helvetica,sans-serif;font-size:18px;color:#2b2417">Herd</div>
+        <b>默认 Arial</b>
+        <span>无字体意图 · 回退到系统无衬线</span>
+      </div>
+      <div class="reject r-poly">
+        <div class="sample"></div>
+        <b>低多边形假山</b>
+        <span>flat shading · 绿锥树 · 彩色几何体</span>
+      </div>
+      <div class="reject r-emoji">
+        <div class="sample">emoji</div>
+        <b>emoji / 图标字体</b>
+        <span>地图类符号用于任何 UI 位置</span>
+      </div>
+      <div class="reject r-pill">
+        <div class="sample"></div>
+        <b>胶囊 + 投影</b>
+        <span>radius 999px · box-shadow 装饰</span>
+      </div>
+    </div>
+  </section>
+
+  <footer class="board-foot">
+    <div>
+      <div class="foot-label">Files</div>
+      <p>docs/design/ART_DIRECTION.md<br>docs/design/tokens.json<br>docs/design/moodboard.html</p>
+    </div>
+    <div>
+      <div class="foot-label">Note</div>
+      <p>本板为静态示意：地图由 CSS/SVG 绘制，不是产品实现。数值以 tokens.json 与 ART_DIRECTION.md 为准；任何偏差先改文件，再改代码。</p>
+    </div>
+    <svg class="foot-seal" viewBox="0 0 100 100" aria-hidden="true">
+      <g filter="url(#sealErodeSoft)">
+        <rect x="4" y="4" width="92" height="92" fill="#b23a2b"/>
+        <rect x="12" y="12" width="76" height="76" fill="none" stroke="#f3efe6" stroke-width="3" opacity=".9"/>
+        <text x="50" y="66" fill="#f3efe6" font-family="Noto Serif SC,SimSun,serif" font-weight="900" font-size="46" text-anchor="middle">舆</text>
+      </g>
+    </svg>
+  </footer>
+</div>
+</body>
+</html>

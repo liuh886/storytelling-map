@@ -1,0 +1,16 @@
+# Normalize text files to LF in the repository and in checkouts.
+# Generated files and tests compare exact bytes; CRLF breaks compile --check.
+* text=auto eol=lf
+
+# Binary assets (never normalized)
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.mp3 binary
+*.woff binary
+*.woff2 binary
+*.ico binary
+
+# Generated single-file build artifact (contains bundled third-party code)
+living-atlas/index.html binary

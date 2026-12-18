@@ -1,0 +1,939 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>声音与节拍校准台 · Audio Proof</title>
+  <link rel="icon" href="data:," />
+  <style>
+    :root {
+      --silk: #f3efe6;
+      --silk-deep: #eae2cf;
+      --silk-high: #fbf8f1;
+      --ink: #2b2417;
+      --ink-2: #5c5340;
+      --ink-3: #776a52;
+      --line: #d8cdb2;
+      --line-strong: #c4b48d;
+      --gold: #a5761a;
+      --gold-text: #7a5510;
+      --gold-light: #c9962e;
+      --vermilion: #a33327;
+      --seal: #b23a2b;
+      --shiqing: #2f5f7a;
+      --shiqing-light: #7fa6b8;
+      --huaqing: #29425c;
+      --shilv: #4f7d5c;
+      --teal: #2e5f5a;
+      --font-serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", "SimSun", serif;
+      --font-sans: "Noto Sans SC", "Source Han Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+      --label-w: 92px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; background: var(--silk); }
+    body {
+      font-family: var(--font-serif);
+      color: var(--ink);
+      min-height: 100vh;
+      padding: 26px 40px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      overflow-x: hidden;
+    }
+
+    /* ---------- masthead ---------- */
+    .masthead {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex: 0 0 auto;
+    }
+    .seal {
+      width: 56px;
+      height: 56px;
+      flex: 0 0 auto;
+      display: grid;
+      place-items: center;
+      background: var(--seal);
+      color: var(--silk-high);
+      font-family: var(--font-serif);
+      font-size: 30px;
+      font-weight: 900;
+      line-height: 1;
+      border-radius: 2px;
+      /* subtle seal erosion: corner notches, no gradient */
+      clip-path: polygon(0 0, 100% 0, 100% 8%, 96% 12%, 100% 18%, 100% 100%, 86% 100%, 82% 96%, 76% 100%, 0 100%, 0 84%, 4% 80%, 0 74%);
+    }
+    .masthead .titles { min-width: 0; }
+    .kicker {
+      margin: 0 0 3px;
+      font-family: var(--font-sans);
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      color: var(--ink-3);
+    }
+    h1 {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: clamp(24px, 2.2vw, 34px);
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      line-height: 1.1;
+    }
+    .masthead .meta {
+      margin-left: auto;
+      text-align: right;
+      font-family: var(--font-sans);
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      color: var(--ink-3);
+      line-height: 1.8;
+      white-space: nowrap;
+    }
+    #modeBadge {
+      display: inline-block;
+      padding: 2px 7px;
+      border: 1px solid var(--teal);
+      border-radius: 2px;
+      color: var(--teal);
+      letter-spacing: 0.12em;
+    }
+    #modeBadge.fallback {
+      border-color: var(--vermilion);
+      color: var(--vermilion);
+    }
+
+    /* ---------- paper panels ---------- */
+    .panel {
+      background: var(--silk-high);
+      border: 1px solid var(--line);
+      border-top: 1px solid rgba(165, 118, 26, 0.55);
+      border-radius: 2px;
+      padding: 14px 18px;
+    }
+    .panel-head {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--line);
+    }
+    .panel-head h2 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+    }
+    .panel-head .sub {
+      font-family: var(--font-sans);
+      font-size: 10px;
+      letter-spacing: 0.16em;
+      color: var(--ink-3);
+    }
+    .panel-head .aside {
+      margin-left: auto;
+      font-family: var(--font-sans);
+      font-size: 11px;
+      color: var(--ink-2);
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+
+    /* ---------- transport ---------- */
+    .transport {
+      display: grid;
+      grid-template-columns: auto minmax(150px, 0.85fr) minmax(220px, 1fr) minmax(180px, 0.9fr) minmax(130px, 0.6fr);
+      align-items: center;
+      gap: 18px;
+      flex: 0 0 auto;
+    }
+    .play {
+      width: 86px;
+      height: 74px;
+      border: 1px solid var(--gold);
+      border-radius: 2px;
+      background: var(--silk);
+      color: var(--gold-text);
+      font-family: var(--font-serif);
+      font-size: 34px;
+      font-weight: 900;
+      letter-spacing: 0.1em;
+      cursor: pointer;
+      transition: background 120ms linear, color 120ms linear;
+    }
+    .play:hover { background: var(--gold-wash, #e8cf94); }
+    .play:active { transform: translateY(1px); }
+    .play:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+    .play.running { background: var(--gold); color: var(--silk-high); }
+
+    .beatread .label {
+      font-family: var(--font-sans);
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      color: var(--ink-3);
+    }
+    .beatread .value {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+    #beatNow {
+      font-family: var(--font-serif);
+      font-size: clamp(34px, 3.6vw, 48px);
+      font-weight: 900;
+      line-height: 0.95;
+      color: var(--ink);
+    }
+    .beatread .of {
+      font-family: var(--font-sans);
+      font-size: 12px;
+      color: var(--ink-3);
+      letter-spacing: 0.1em;
+    }
+    #chapterNow {
+      margin-top: 5px;
+      font-size: 13px;
+      letter-spacing: 0.06em;
+      color: var(--gold-text);
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-content: center;
+    }
+    .controls button {
+      min-height: 44px;
+      padding: 6px 12px;
+      border: 1px solid var(--line-strong);
+      border-radius: 2px;
+      background: var(--silk);
+      color: var(--ink-2);
+      font-family: var(--font-sans);
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      cursor: pointer;
+      transition: color 120ms linear, border-color 120ms linear;
+    }
+    .controls button:hover { color: var(--gold-text); border-color: var(--gold); }
+    .controls button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+    .controls button.on {
+      color: var(--silk-high);
+      background: var(--ink-2);
+      border-color: var(--ink-2);
+    }
+
+    .intensity .row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      font-family: var(--font-sans);
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      color: var(--ink-3);
+    }
+    .intensity .row b {
+      color: var(--gold-text);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .intensity input[type="range"] {
+      width: 100%;
+      margin: 8px 0 3px;
+      accent-color: var(--gold);
+      cursor: pointer;
+      height: 20px;
+    }
+    .intensity .scale {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-sans);
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      color: var(--ink-3);
+    }
+
+    .meters { display: grid; gap: 5px; }
+    .meter {
+      display: grid;
+      grid-template-columns: 44px 1fr 34px;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--font-sans);
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      color: var(--ink-3);
+    }
+    .meter .track {
+      position: relative;
+      height: 7px;
+      background: var(--silk-deep);
+      border: 1px solid var(--line);
+      border-radius: 1px;
+      overflow: hidden;
+    }
+    .meter .fill {
+      position: absolute;
+      inset: 0;
+      transform-origin: left center;
+      transform: scaleX(0);
+      transition: transform 90ms linear;
+    }
+    .meter[data-bus="music"] .fill { background: var(--gold); }
+    .meter[data-bus="ambience"] .fill { background: var(--shiqing); }
+    .meter[data-bus="sfx"] .fill { background: var(--seal); }
+    .meter .db {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink-3);
+    }
+
+    /* ---------- staff ---------- */
+    .staff {
+      flex: 1 1 auto;
+      min-height: 260px;
+      display: flex;
+      flex-direction: column;
+    }
+    .staff-body {
+      position: relative;
+      flex: 1 1 auto;
+      display: flex;
+    }
+    .staff-grid {
+      flex: 1 1 auto;
+      display: grid;
+      grid-template-columns: var(--label-w) 1fr;
+      grid-auto-rows: minmax(20px, 1fr);
+      align-content: stretch;
+    }
+    .lane-label {
+      display: flex;
+      align-items: center;
+      padding-right: 10px;
+      font-family: var(--font-sans);
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      color: var(--ink-3);
+      white-space: nowrap;
+    }
+    .lane-label.top { color: var(--ink-2); border-bottom: 1px solid var(--line); }
+
+    .chapter-band {
+      display: flex;
+      border-bottom: 1px solid var(--line);
+      min-width: 0;
+    }
+    .chapter-seg {
+      position: relative;
+      min-width: 0;
+      padding: 4px 6px 0;
+      border-right: 1px solid var(--silk);
+      background: var(--silk-deep);
+      overflow: hidden;
+      transition: background 160ms linear;
+    }
+    .chapter-seg:nth-child(odd) { background: rgba(234, 226, 207, 0.55); }
+    .chapter-seg.current { background: var(--gold-wash, #e8cf94); }
+    .chapter-seg .name {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--ink-2);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .chapter-seg .initial { display: none; }
+    .chapter-seg .span {
+      font-family: var(--font-sans);
+      font-size: 9px;
+      letter-spacing: 0.08em;
+      color: var(--ink-3);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .lane {
+      position: relative;
+      border-bottom: 1px solid rgba(216, 205, 178, 0.5);
+    }
+    .lane:last-child { border-bottom: none; }
+    .lane::before {
+      content: "";
+      position: absolute;
+      inset: 50% 0 auto 0;
+      height: 1px;
+      background: rgba(216, 205, 178, 0.65);
+    }
+    .tick {
+      position: absolute;
+      top: 50%;
+      width: 2px;
+      height: 58%;
+      transform: translate(-50%, -50%);
+      border-radius: 0;
+      transition: transform 110ms linear, background-color 110ms linear, opacity 110ms linear;
+    }
+    .type-chapter-start { background: var(--gold); height: 86%; width: 3px; }
+    .type-subtitle { background: var(--ink-2); }
+    .type-territory-stage { background: var(--shilv); }
+    .type-route-draw { background: var(--huaqing); }
+    .type-army-appear { background: var(--vermilion); }
+    .type-battle-step { background: var(--seal); height: 92%; width: 3px; }
+    .type-ending-bell { background: var(--gold-text); height: 86%; width: 3px; }
+    .tick.flash {
+      background: var(--gold);
+      transform: translate(-50%, -50%) scaleX(2.4) scaleY(1.18);
+    }
+
+    .playhead-layer {
+      position: absolute;
+      left: var(--label-w);
+      right: 0;
+      top: 0;
+      bottom: 0;
+      pointer-events: none;
+    }
+    .playhead {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: 1px;
+      background: var(--gold);
+    }
+    .playhead::before {
+      content: "";
+      position: absolute;
+      top: -3px;
+      left: -3px;
+      width: 7px;
+      height: 7px;
+      background: var(--gold);
+      transform: rotate(45deg);
+    }
+
+    .staff-foot {
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid var(--line);
+      font-family: var(--font-sans);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      color: var(--ink-3);
+      flex-wrap: wrap;
+    }
+    .staff-foot .cue-now {
+      color: var(--gold-text);
+      letter-spacing: 0.1em;
+      min-width: 150px;
+    }
+    .cue-counts { display: flex; flex-wrap: wrap; gap: 4px 10px; }
+    .cue-counts span { white-space: nowrap; }
+    .cue-counts b { color: var(--ink-2); font-weight: 700; font-variant-numeric: tabular-nums; }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 12px;
+      margin-left: auto;
+      font-family: var(--font-sans);
+      font-size: 10px;
+      color: var(--ink-3);
+    }
+    .legend i {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      margin-right: 4px;
+      vertical-align: -1px;
+      border-radius: 0;
+    }
+
+    footer {
+      flex: 0 0 auto;
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      font-family: var(--font-sans);
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      color: var(--ink-3);
+      border-top: 1px solid var(--line);
+      padding-top: 8px;
+    }
+    footer .fallback-note { color: var(--vermilion); }
+    footer .fallback-note[hidden] { display: none; }
+
+    @media (max-width: 1100px) and (min-width: 901px) {
+      .transport { grid-template-columns: auto 1fr 1fr; }
+      .controls { grid-column: 2 / -1; }
+    }
+    @media (max-width: 900px) {
+      body { padding: 16px 16px 12px; gap: 10px; }
+      .masthead { gap: 10px; }
+      .seal { width: 44px; height: 44px; font-size: 23px; }
+      .masthead .meta { font-size: 9px; line-height: 1.6; }
+      h1 { font-size: 21px; }
+      .kicker { font-size: 9px; letter-spacing: 0.12em; }
+      .transport {
+        grid-template-columns: auto 1fr;
+        gap: 10px 12px;
+      }
+      .play { width: 72px; height: 64px; font-size: 28px; }
+      .controls { grid-column: 1 / -1; }
+      .intensity { grid-column: 1 / -1; }
+      .meters { grid-column: 1 / -1; grid-template-columns: repeat(3, 1fr); }
+      .meter { grid-template-columns: 1fr; gap: 3px; }
+      .meter .db { display: none; }
+      .panel { padding: 10px 12px; }
+      .staff { min-height: 200px; }
+      :root { --label-w: 56px; }
+      .lane-label { font-size: 9px; padding-right: 4px; letter-spacing: 0.04em; }
+      .chapter-seg { padding: 3px 3px 0; }
+      .chapter-seg .name { display: none; }
+      .chapter-seg.wide .name { display: block; font-size: 9px; letter-spacing: 0; }
+      .chapter-seg .initial {
+        display: block;
+        font-size: 9px;
+        font-weight: 700;
+        color: var(--ink-2);
+        line-height: 1.5;
+      }
+      .chapter-seg.wide .initial { display: none; }
+      .chapter-seg .span { display: none; }
+      .panel-head .sub { display: none; }
+      .legend { margin-left: 0; }
+      .staff-foot { gap: 6px 10px; }
+      footer { flex-direction: column; gap: 4px; }
+    }
+    @media (max-width: 420px) {
+      .masthead .meta { display: none; }
+      .lane-label { font-size: 8px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="seal" aria-hidden="true">音</div>
+    <div class="titles">
+      <p class="kicker">第一幕 · 赫图阿拉到萨尔浒</p>
+      <h1>声音与节拍校准台</h1>
+    </div>
+    <div class="meta">
+      <span id="modeBadge">WebAudio · 待启动</span><br />
+      60 BPM · 1 拍 = 1 秒 · 78 拍
+    </div>
+  </header>
+
+  <section class="panel transport" aria-label="走带控制">
+    <button id="playBtn" class="play" type="button" aria-label="起">起</button>
+
+    <div class="beatread">
+      <div class="label">当前拍</div>
+      <div class="value"><span id="beatNow">0.00</span><span class="of">/ 78</span></div>
+      <div id="chapterNow">第一场 · 起兵</div>
+    </div>
+
+    <div class="controls">
+      <button id="stopBtn" type="button">止</button>
+      <button id="jumpBtn" type="button">跳至萨尔浒 · 27</button>
+      <button id="muteBtn" type="button" aria-pressed="false">静音</button>
+    </div>
+
+    <div class="intensity">
+      <div class="row"><label for="intensity">强度</label><b><span id="intensityVal">35</span> / 100</b></div>
+      <input id="intensity" type="range" min="0" max="100" value="35" step="1" />
+      <div class="scale"><span>克制</span><span>战鼓</span></div>
+    </div>
+
+    <div class="meters" id="meters" aria-label="总线电平">
+      <div class="meter" data-bus="music"><span>乐</span><div class="track"><div class="fill"></div></div><span class="db">music</span></div>
+      <div class="meter" data-bus="ambience"><span>境</span><div class="track"><div class="fill"></div></div><span class="db">amb</span></div>
+      <div class="meter" data-bus="sfx"><span>效</span><div class="track"><div class="fill"></div></div><span class="db">sfx</span></div>
+    </div>
+  </section>
+
+  <section class="panel staff" aria-label="78 拍谱">
+    <div class="panel-head">
+      <h2>全幕拍谱</h2>
+      <span class="sub">78 拍 · 6 场 · 拍点即视觉事件</span>
+      <span class="aside" id="cueTotal">—</span>
+    </div>
+    <div class="staff-body">
+      <div class="staff-grid" id="staffGrid">
+        <div class="lane-label top">章</div>
+        <div class="chapter-band" id="chapterBand"></div>
+        <!-- lanes injected here -->
+      </div>
+      <div class="playhead-layer" aria-hidden="true"><div class="playhead" id="playhead"></div></div>
+    </div>
+    <div class="staff-foot">
+      <span class="cue-now" id="cueNow">尚未开始</span>
+      <div class="cue-counts" id="cueCounts"></div>
+      <div class="legend" id="legend"></div>
+    </div>
+  </section>
+
+  <footer>
+    <span>拍点由 AudioContext 时钟调度 · 前瞻 120ms · 无外部音频文件</span>
+    <span class="fallback-note" id="fallbackNote" hidden>AudioContext 不可用或被阻止，已切换为 performance.now() 降级时钟；视觉仍按拍运行，但无声音。</span>
+    <span id="audioStats">—</span>
+  </footer>
+
+  <script type="module">
+    import { createAudioEngine } from '/src/audio/engine.js';
+    import { createScore } from '/src/audio/score.js';
+    import {
+      CUES,
+      CUES_BY_CHAPTER,
+      CUES_BY_TYPE,
+      CUE_TYPES,
+      CHAPTER_START_BEATS,
+      CHAPTER_BEAT_WINDOWS,
+      CHAPTER_CUE_COUNTS,
+      TOTAL_BEATS,
+      chapterAtBeat,
+    } from '/src/audio/cues.js';
+    import { CHAPTERS, TIMELINE_SHORT_NAMES } from '/src/data/chapters.js';
+
+    const TYPE_COLORS = {
+      'chapter-start': '#a5761a',
+      subtitle: '#5c5340',
+      'territory-stage': '#4f7d5c',
+      'route-draw': '#29425c',
+      'army-appear': '#a33327',
+      'battle-step': '#b23a2b',
+      'ending-bell': '#7a5510',
+    };
+
+    const engine = createAudioEngine({ bpm: 60, lookaheadMs: 120 });
+    const score = createScore(engine, { intensity: 0.35 });
+
+    /* ----------------------------------------------------------- beat log */
+    const beatLog = [];
+    engine.onBeat(({ beat, time, ideal, late }) => {
+      beatLog.push({ beat, t: time, ideal, late, mode: engine.mode });
+      if (beatLog.length > 600) beatLog.shift();
+    });
+
+    /* ------------------------------------------------------------- staff UI */
+    const staffGrid = document.getElementById('staffGrid');
+    const chapterBand = document.getElementById('chapterBand');
+    const cueTickEls = new Map();
+
+    for (const win of CHAPTER_BEAT_WINDOWS) {
+      const seg = document.createElement('div');
+      seg.className = 'chapter-seg';
+      if (win.weight >= 10) seg.classList.add('wide');
+      seg.style.flex = `${win.weight} 1 0`;
+      seg.dataset.chapter = String(win.index);
+      const name = document.createElement('div');
+      name.className = 'name';
+      name.textContent = TIMELINE_SHORT_NAMES[win.index];
+      const initial = document.createElement('div');
+      initial.className = 'initial';
+      initial.textContent = TIMELINE_SHORT_NAMES[win.index].slice(0, 1);
+      const span = document.createElement('div');
+      span.className = 'span';
+      span.textContent = `${win.start}–${win.end} 拍`;
+      seg.append(name, initial, span);
+      seg.title = `${CHAPTERS[win.index].kicker} · ${CHAPTERS[win.index].title} · ${win.start}–${win.end} 拍`;
+      chapterBand.appendChild(seg);
+    }
+
+    for (const meta of CUE_TYPES) {
+      const label = document.createElement('div');
+      label.className = 'lane-label';
+      label.textContent = meta.label;
+      const lane = document.createElement('div');
+      lane.className = 'lane';
+      lane.dataset.lane = meta.type;
+
+      for (const cue of CUES_BY_TYPE[meta.type] || []) {
+        const tick = document.createElement('div');
+        tick.className = `tick type-${meta.type}`;
+        tick.style.left = `${(cue.atBeat / TOTAL_BEATS) * 100}%`;
+        tick.dataset.cue = cue.id;
+        tick.title = describeCue(cue);
+        lane.appendChild(tick);
+        cueTickEls.set(cue.id, tick);
+      }
+      staffGrid.append(label, lane);
+    }
+
+    function describeCue(cue) {
+      const p = cue.payload || {};
+      switch (cue.type) {
+        case 'chapter-start': return `${p.kicker || ''} · ${p.title || ''} · 第 ${cue.atBeat} 拍`;
+        case 'subtitle': return `字幕 · 第 ${(p.paragraph ?? 0) + 1} 段 · 第 ${cue.atBeat} 拍`;
+        case 'territory-stage': return `版图 · 阶段 ${p.stage} · 第 ${cue.atBeat} 拍`;
+        case 'route-draw': return `行军线 · ${p.kind} · 第 ${cue.atBeat} 拍`;
+        case 'army-appear': return `军队 · ${p.side} · 第 ${cue.atBeat} 拍`;
+        case 'battle-step': return `萨尔浒 · ${p.label} · 第 ${cue.atBeat} 拍`;
+        case 'ending-bell': return `尾声钟 · 第 ${cue.atBeat} 拍`;
+        default: return `${cue.type} · 第 ${cue.atBeat} 拍`;
+      }
+    }
+
+    const cueCounts = document.getElementById('cueCounts');
+    CHAPTER_CUE_COUNTS.forEach((count, i) => {
+      const el = document.createElement('span');
+      el.innerHTML = `${TIMELINE_SHORT_NAMES[i]} <b>${count}</b>`;
+      cueCounts.appendChild(el);
+    });
+    document.getElementById('cueTotal').textContent = `${CUES.length} 个拍点 · 78 拍`;
+
+    const legend = document.getElementById('legend');
+    for (const meta of CUE_TYPES) {
+      const item = document.createElement('span');
+      const swatch = document.createElement('i');
+      swatch.style.background = TYPE_COLORS[meta.type];
+      item.append(swatch, document.createTextNode(meta.label));
+      legend.appendChild(item);
+    }
+
+    /* --------------------------------------------------------- DOM handles */
+    const playBtn = document.getElementById('playBtn');
+    const stopBtn = document.getElementById('stopBtn');
+    const jumpBtn = document.getElementById('jumpBtn');
+    const muteBtn = document.getElementById('muteBtn');
+    const intensityInput = document.getElementById('intensity');
+    const intensityVal = document.getElementById('intensityVal');
+    const beatNow = document.getElementById('beatNow');
+    const chapterNow = document.getElementById('chapterNow');
+    const modeBadge = document.getElementById('modeBadge');
+    const fallbackNote = document.getElementById('fallbackNote');
+    const cueNow = document.getElementById('cueNow');
+    const playhead = document.getElementById('playhead');
+    const audioStats = document.getElementById('audioStats');
+    const chapterSegs = [...chapterBand.querySelectorAll('.chapter-seg')];
+
+    let started = false;
+    let starting = false;
+    let lastBeat = -1;
+    let lastCueText = '尚未开始';
+    let meterAccum = 0;
+
+    /* ------------------------------------------------------------ transport */
+    function modeText() {
+      if (engine.mode === 'fallback') {
+        return started ? '降级时钟 · 无音频' : '降级时钟 · 待启动';
+      }
+      if (engine.ctx) return `WebAudio · ${engine.ctx.state}`;
+      return 'WebAudio · 待启动';
+    }
+
+    function updateModeUI() {
+      modeBadge.textContent = modeText();
+      modeBadge.classList.toggle('fallback', engine.mode === 'fallback');
+      fallbackNote.hidden = engine.mode !== 'fallback';
+      audioStats.textContent = engine.mode === 'fallback'
+        ? '时钟：performance.now()'
+        : `时钟：AudioContext · 通道 ${engine.levels.music.toFixed(2)} / ${engine.levels.ambience.toFixed(2)} / ${engine.levels.sfx.toFixed(2)}`;
+    }
+
+    function updateTransportUI() {
+      const playing = engine.isPlaying();
+      if (playing) {
+        playBtn.textContent = '停';
+        playBtn.classList.add('running');
+      } else if (started) {
+        playBtn.textContent = '续';
+        playBtn.classList.remove('running');
+      } else {
+        playBtn.textContent = '起';
+        playBtn.classList.remove('running');
+      }
+      muteBtn.classList.toggle('on', engine.muted);
+      muteBtn.textContent = engine.muted ? '已静音' : '静音';
+      muteBtn.setAttribute('aria-pressed', String(engine.muted));
+      updateModeUI();
+    }
+
+    async function togglePlay() {
+      if (starting) return;
+      if (!started) {
+        starting = true;
+        playBtn.disabled = true;
+        try {
+          await engine.resume();
+          engine.play();
+          score.start();
+          started = true;
+          lastBeat = -1;
+          beatLog.length = 0;
+        } finally {
+          starting = false;
+          playBtn.disabled = false;
+        }
+      } else if (engine.isPlaying()) {
+        engine.pause();
+      } else {
+        engine.play();
+      }
+      updateTransportUI();
+    }
+
+    playBtn.addEventListener('click', togglePlay);
+
+    stopBtn.addEventListener('click', () => {
+      engine.stop();
+      score.stop();
+      started = false;
+      lastBeat = -1;
+      lastCueText = '已停止';
+      beatNow.textContent = '0.00';
+      playhead.style.left = '0%';
+      updateTransportUI();
+    });
+
+    jumpBtn.addEventListener('click', () => {
+      engine.seek(CHAPTER_START_BEATS[4]);
+      lastBeat = CHAPTER_START_BEATS[4];
+      lastCueText = '已跳至 萨尔浒 · 第 27 拍';
+      updateTransportUI();
+    });
+
+    muteBtn.addEventListener('click', () => {
+      engine.setMuted(!engine.muted);
+      updateTransportUI();
+    });
+
+    intensityInput.addEventListener('input', () => {
+      const v = Number(intensityInput.value);
+      intensityVal.textContent = String(v);
+      score.setIntensity(v / 100, 1.5);
+      intensityInput.setAttribute('aria-valuetext', v >= 70 ? '战鼓' : v <= 30 ? '克制' : '中');
+    });
+
+    window.addEventListener('keydown', (event) => {
+      const target = event.target;
+      const typing = target instanceof HTMLElement && /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName);
+      if (event.code === 'Space' && !typing) {
+        event.preventDefault();
+        togglePlay();
+      }
+    });
+
+    engine.onTransport((event) => {
+      if (event.type === 'seek') lastBeat = engine.now();
+      updateTransportUI();
+    });
+
+    /* ------------------------------------------------------------- visuals */
+    let flashTimers = new WeakMap();
+
+    function triggerCueAudio(cue) {
+      switch (cue.type) {
+        case 'chapter-start':
+          score.playDrum(0.75);
+          break;
+        case 'subtitle':
+          score.duck(1.5);
+          break;
+        case 'army-appear':
+          score.playDrum(0.45);
+          break;
+        case 'battle-step':
+          score.playDrum(1.05);
+          break;
+        case 'ending-bell':
+          score.playBell();
+          break;
+        default:
+          break;
+      }
+    }
+
+    function flashCue(cue) {
+      const el = cueTickEls.get(cue.id);
+      if (!el) return;
+      el.classList.add('flash');
+      const old = flashTimers.get(el);
+      if (old) clearTimeout(old);
+      const timer = setTimeout(() => el.classList.remove('flash'), 700);
+      flashTimers.set(el, timer);
+      lastCueText = describeCue(cue);
+      triggerCueAudio(cue);
+    }
+
+    function frame() {
+      const playing = engine.isPlaying();
+      const beat = Math.max(0, Math.min(TOTAL_BEATS, engine.now()));
+
+      playhead.style.left = `${(beat / TOTAL_BEATS) * 100}%`;
+      beatNow.textContent = beat.toFixed(2);
+
+      const chapterIndex = chapterAtBeat(Math.min(beat, TOTAL_BEATS - 0.001));
+      chapterNow.textContent = CHAPTERS[chapterIndex]
+        ? `${CHAPTERS[chapterIndex].kicker} · ${CHAPTERS[chapterIndex].title}`
+        : '—';
+      chapterSegs.forEach((seg, i) => seg.classList.toggle('current', i === chapterIndex));
+
+      if (playing) {
+        if (beat < lastBeat - 0.05) {
+          lastBeat = beat;
+        } else if (beat > lastBeat + 0.0001) {
+          for (const cue of CUES) {
+            if (cue.atBeat > lastBeat + 1e-9 && cue.atBeat <= beat) flashCue(cue);
+          }
+          lastBeat = beat;
+        }
+      }
+
+      cueNow.textContent = lastCueText;
+
+      if (playing) {
+        meterAccum += 1;
+        if (meterAccum % 2 === 0) updateMeters();
+      }
+      requestAnimationFrame(frame);
+    }
+
+    function updateMeters() {
+      for (const meter of document.querySelectorAll('.meter')) {
+        const bus = meter.dataset.bus;
+        const { rms } = engine.readLevel(bus);
+        const level = Math.min(1, Math.sqrt(Math.max(0, rms) * 4));
+        meter.querySelector('.fill').style.transform = `scaleX(${level.toFixed(3)})`;
+      }
+    }
+
+    updateTransportUI();
+    requestAnimationFrame(frame);
+
+    /* --------------------------------------------------------- debug surface */
+    window.__audioDemo = {
+      engine,
+      score,
+      chapters: CHAPTERS,
+      cues: {
+        CUES, CUES_BY_CHAPTER, CUES_BY_TYPE, CUE_TYPES,
+        CHAPTER_START_BEATS, CHAPTER_BEAT_WINDOWS, CHAPTER_CUE_COUNTS,
+        TOTAL_BEATS, chapterAtBeat,
+      },
+      get beatLog() { return beatLog; },
+      clearBeatLog() { beatLog.length = 0; lastBeat = -1; },
+      get started() { return started; },
+      togglePlay,
+      stop: () => stopBtn.click(),
+      seek: (beat) => engine.seek(beat),
+    };
+  </script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+{
+  "name": "storytelling-map-qa",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Headless visual QA harness for the storytelling-map build.",
+  "scripts": {
+    "shoot": "node shoot.mjs",
+    "compare": "node compare.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "1.65.1",
+    "pngjs": "7.0.0"
+  }
+}

@@ -1,0 +1,2075 @@
+/*
+ * v5 活舆图 — full-bleed silk stage + paper-slip HUD.
+ * Tokens are the machine-readable mirror of docs/design/tokens.json.
+ * No cards, no blur, no decorative shadows, no icons.
+ */
+
+:root {
+  --silk: #f3efe6;
+  --silk-deep: #eae2cf;
+  --silk-high: #fbf8f1;
+  --ink: #2b2417;
+  --ink-2: #5c5340;
+  --ink-3: #776a52;
+  --line: #d8cdb2;
+  --line-strong: #c4b48d;
+  --gold: #a5761a;
+  --gold-text: #7a5510;
+  --gold-light: #c9962e;
+  --gold-wash: #e8cf94;
+  --vermilion: #a33327;
+  --seal: #b23a2b;
+  --seal-rim: #7d2419;
+  --shiqing: #2f5f7a;
+  --shiqing-light: #7fa6b8;
+  --huaqing: #29425c;
+  --shilv: #4f7d5c;
+  --shilv-text: #3f6a4c;
+  --shilv-light: #8fae8b;
+  --zheshi: #9a5a2f;
+  --teal: #2e5f5a;
+  --water: #e8ebe1;
+
+  --silk-96: rgba(243, 239, 230, 0.96);
+  --silk-94: rgba(243, 239, 230, 0.94);
+  --gold-60: rgba(165, 118, 26, 0.6);
+  --gold-35: rgba(165, 118, 26, 0.35);
+  --ink-25: rgba(43, 36, 23, 0.25);
+  --jin-fill: rgba(165, 118, 26, 0.16);
+  --ming-fill: rgba(163, 51, 39, 0.1);
+
+  --font-serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", "SimSun", serif;
+  --font-sans: "Noto Sans SC", "Source Han Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+
+  --type-h2: clamp(1.5rem, 1.05rem + 1.5vw, 2.25rem);
+  --type-subtitle: clamp(1rem, 0.82rem + 0.9vw, 1.625rem);
+  --type-label: clamp(0.6875rem, 0.65rem + 0.15vw, 0.8125rem);
+  --type-meta: 0.6875rem;
+  --type-vertical: clamp(1.15rem, 0.85rem + 0.95vw, 1.75rem);
+
+  --ease-silk: cubic-bezier(0.22, 0.61, 0.21, 1);
+  --ease-camera: cubic-bezier(0.65, 0.02, 0.23, 1);
+  --ease-ink: cubic-bezier(0.33, 0, 0.12, 1);
+  --ease-stamp: cubic-bezier(0.2, 0.9, 0.3, 1.08);
+
+  --safe-t: max(32px, env(safe-area-inset-top));
+  --safe-r: max(40px, env(safe-area-inset-right));
+  --safe-b: max(32px, env(safe-area-inset-bottom));
+  --safe-l: max(40px, env(safe-area-inset-left));
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  overflow-x: hidden;
+  background: var(--silk);
+  color: var(--ink);
+  font-family: var(--font-serif);
+  overscroll-behavior: none;
+}
+
+#stage {
+  position: fixed;
+  inset: 0;
+  display: block;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  touch-action: none;
+  outline: none;
+}
+
+/* 花青 ink overlay: above the stage, below the HUD. */
+#ink {
+  position: fixed;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* ------------------------------------------------------------------ HUD */
+#hud {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 400ms var(--ease-silk);
+}
+
+#hud.is-ready {
+  opacity: 1;
+}
+
+#hud button {
+  font-family: var(--font-sans);
+  pointer-events: auto;
+}
+
+#hud button:focus-visible,
+#hud #seal:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.hud-chrome {
+  transition: opacity 320ms var(--ease-silk);
+}
+
+#hud.is-idle .hud-chrome {
+  opacity: 0;
+  pointer-events: none;
+}
+#hud.is-idle .hud-chrome * {
+  pointer-events: none;
+}
+#hud.is-idle #seal {
+  opacity: 0.6;
+}
+#hud.is-idle #tiqian {
+  opacity: 0.45;
+}
+#hud.is-idle #timeline {
+  opacity: 0.35;
+  height: 12px;
+  overflow: hidden;
+}
+
+#hud.is-transitioning .hud-chrome {
+  opacity: 0.15;
+}
+#hud.is-transitioning #tiqian {
+  opacity: 0.15;
+}
+#hud.is-transitioning #seal {
+  opacity: 0.6;
+}
+#hud.is-transitioning #subtitle,
+#hud.is-transitioning #source {
+  opacity: 1;
+}
+
+#hud.is-cinema .hud-chrome,
+#hud.is-cinema #tiqian,
+#hud.is-cinema #chapter-mobile,
+#hud.is-cinema #source {
+  opacity: 0;
+  pointer-events: none;
+}
+#hud.is-cinema .hud-chrome * {
+  pointer-events: none;
+}
+#hud.is-cinema #seal {
+  opacity: 0.55;
+}
+#hud.is-cinema #subtitle {
+  opacity: 1;
+}
+
+/* ---------------------------------------------------------------- seal */
+#seal {
+  position: absolute;
+  left: var(--safe-l);
+  top: var(--safe-t);
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border: 0;
+  background: none;
+  pointer-events: auto;
+  transform-origin: 50% 50%;
+  transition: opacity 320ms var(--ease-silk);
+  cursor: default;
+}
+
+.seal-print {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transition: filter 120ms linear;
+}
+
+#seal:hover .seal-print {
+  filter: brightness(1.04);
+}
+
+.seal-rect {
+  fill: var(--seal);
+}
+
+.seal-rim {
+  fill: none;
+  stroke: var(--seal-rim);
+  stroke-width: 0.4;
+  opacity: 0.55;
+}
+
+.seal-grid {
+  position: absolute;
+  inset: 2px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  place-items: center;
+  color: var(--silk-high);
+  font-family: var(--font-serif);
+  font-size: 19px;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: 0;
+  text-align: center;
+}
+
+/* -------------------------------------------------------------- 题签 */
+.tiqian {
+  position: absolute;
+  left: calc(var(--safe-l) + 6px);
+  top: 104px;
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 10px;
+  pointer-events: none;
+  transform-origin: left top;
+  transition: opacity 320ms var(--ease-silk), transform 320ms var(--ease-silk);
+}
+
+/* 中景：竖题签缩到 0.7，给舆图让出视野；近景/特写沿用 is-close 的极简横排。 */
+#hud:has(#shots button[aria-pressed="true"][aria-label="中景"]) #tiqian {
+  transform: scale(0.7);
+}
+
+.tiqian-title {
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  width: auto;
+  height: auto;
+  white-space: nowrap;
+  overflow: visible;
+  font-family: var(--font-serif);
+  font-size: var(--type-vertical);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.16em;
+  color: var(--ink);
+  overflow: hidden;
+}
+
+.tiqian-kicker {
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  height: 320px;
+  font-family: var(--font-sans);
+  font-size: var(--type-meta);
+  font-weight: 400;
+  line-height: 1.4;
+  letter-spacing: 0.22em;
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+
+.chapter-mobile {
+  display: none;
+}
+
+.close-chapter {
+  display: none;
+  position: absolute;
+  left: calc(var(--safe-l) + 6px);
+  top: 100px;
+  max-width: 230px;
+  margin: 0;
+  overflow: hidden;
+  color: var(--ink);
+  font-family: var(--font-serif);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  text-shadow: 0 0 0.18em var(--silk-high), 0 0 0.45em var(--silk-high);
+  pointer-events: none;
+  transition: opacity 320ms var(--ease-silk);
+}
+
+#hud.is-close #tiqian,
+#hud.is-close #legend,
+#hud.is-close #legend-toggle {
+  opacity: 0;
+  pointer-events: none;
+}
+
+#hud.is-close .close-chapter {
+  display: block;
+}
+
+#hud.is-idle .close-chapter {
+  opacity: 0.45;
+}
+#hud.is-transitioning .close-chapter {
+  opacity: 0.15;
+}
+#hud.is-cinema .close-chapter {
+  opacity: 0;
+}
+
+/* --------------------------------------------------------------- shots */
+.shots {
+  position: absolute;
+  top: 40px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: flex-start;
+  gap: 18px;
+  pointer-events: auto;
+}
+
+.shots button {
+  position: relative;
+  appearance: none;
+  padding: 0 0 9px;
+  border: 0;
+  background: none;
+  color: var(--ink-3);
+  font-size: var(--type-label);
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0.18em;
+  cursor: pointer;
+  transition: color 180ms var(--ease-silk);
+}
+
+.shots button[aria-pressed="true"] {
+  color: var(--gold-text);
+  font-weight: 700;
+}
+
+.shot-dot {
+  display: none;
+}
+
+.shot-underline {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 2px;
+  width: 0;
+  background: var(--gold-text);
+  transition: transform 320ms var(--ease-silk), width 320ms var(--ease-silk);
+}
+
+/* ---------------------------------------------------------------- 时流 */
+.speed {
+  position: absolute;
+  right: var(--safe-r);
+  top: 36px;
+  width: 172px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  pointer-events: auto;
+  font-family: var(--font-sans);
+  transition: opacity 320ms var(--ease-silk);
+}
+
+.speed-title {
+  font-size: var(--type-meta);
+  font-weight: 400;
+  letter-spacing: 0.2em;
+  color: var(--ink-3);
+}
+
+.speed-segs {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  height: 8px;
+}
+
+.speed-segs i {
+  width: 20px;
+  height: 1px;
+  background: var(--line-strong);
+  transition: height 120ms linear, background-color 120ms linear;
+}
+
+.speed-segs i.is-on {
+  height: 3px;
+  background: var(--gold);
+}
+
+.speed-value {
+  min-width: 1em;
+  color: var(--gold-text);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 绢色光晕：HUD 文字直接压在地形上时也必须可读（§3.4 / §8）。 */
+#tiqian-title,
+#tiqian-kicker,
+.chapter-mobile,
+.shots button,
+.speed-title,
+.speed-value,
+.tl-name,
+.tl-year,
+.source {
+  text-shadow: 0 0 0.18em var(--silk-high), 0 0 0.45em var(--silk-high);
+}
+
+#hud.is-idle .chapter-mobile {
+  opacity: 0.45;
+}
+#hud.is-transitioning .chapter-mobile {
+  opacity: 0.15;
+}
+
+/* --------------------------------------------------------------- 图例 */
+.legend {
+  position: absolute;
+  left: var(--safe-l);
+  top: min(46vh, 460px);
+  width: 236px;
+  padding: 14px 16px 12px;
+  background: var(--silk-94);
+  border-top: 1px solid var(--gold-35);
+  pointer-events: auto;
+  transition: opacity 320ms var(--ease-silk);
+}
+
+.legend-title {
+  margin: 0 0 10px;
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.2em;
+  color: var(--ink-3);
+}
+
+.legend ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 26px;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+.sw {
+  position: relative;
+  flex: 0 0 16px;
+  width: 16px;
+  height: 10px;
+}
+
+.sw-jin {
+  background: var(--jin-fill);
+  border: 1px solid var(--gold);
+}
+
+.sw-ming {
+  background: var(--ming-fill);
+  border: 1px dashed var(--vermilion);
+}
+
+.sw-route {
+  height: 2px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--ink) 0 4px,
+    transparent 4px 7px
+  );
+}
+
+.sw-counter {
+  height: 2px;
+  background: var(--gold);
+}
+
+.sw-counter::after {
+  content: "";
+  position: absolute;
+  right: -4px;
+  top: -2px;
+  border-left: 4px solid var(--gold);
+  border-top: 3px solid transparent;
+  border-bottom: 3px solid transparent;
+}
+
+.sw-city {
+  width: 10px;
+  height: 10px;
+  flex-basis: 10px;
+  margin: 0 3px;
+  border: 1px solid var(--gold);
+  border-radius: 50%;
+}
+
+.sw-city::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 3px;
+  height: 3px;
+  margin: -1.5px 0 0 -1.5px;
+  border-radius: 50%;
+  background: var(--vermilion);
+}
+
+.legend-toggle {
+  display: none;
+  position: absolute;
+  right: var(--safe-r);
+  top: 112px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 1px;
+  background: var(--seal);
+  color: var(--silk-high);
+  font-family: var(--font-serif);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.06em;
+  clip-path: polygon(2% 3%, 97% 0%, 100% 94%, 95% 100%, 3% 97%, 0% 90%);
+  pointer-events: auto;
+  cursor: pointer;
+  transition: opacity 320ms var(--ease-silk), filter 120ms linear;
+}
+
+.legend-toggle:hover {
+  filter: brightness(1.04);
+}
+
+.legend-sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 4;
+  display: block;
+}
+
+.legend-sheet[hidden] {
+  display: none;
+}
+
+.legend-backdrop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: default;
+  pointer-events: auto;
+}
+
+.legend-panel {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  max-height: 60vh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: 24px 24px calc(24px + env(safe-area-inset-bottom));
+  background: var(--silk);
+  border-top: 1px solid var(--gold-60);
+  transform: translateY(100%);
+  transition: transform 320ms var(--ease-silk);
+  pointer-events: auto;
+}
+
+.legend-sheet.is-open .legend-panel {
+  transform: translateY(0);
+}
+
+.legend-panel .legend-title {
+  margin-bottom: 16px;
+}
+
+.legend-panel li {
+  height: 44px;
+  font-size: 14px;
+}
+
+.legend-close {
+  position: absolute;
+  right: 20px;
+  top: 18px;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: 1px;
+  background: var(--silk);
+  color: var(--ink);
+  font-family: var(--font-serif);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0;
+  cursor: pointer;
+}
+
+/* --------------------------------------------------------------- 字幕 */
+.subtitle {
+  position: absolute;
+  left: 50%;
+  bottom: 84px;
+  transform: translateX(-50%);
+  max-width: 780px;
+  min-height: 52px;
+  padding: 12px 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* Documentary lower-third: no card, just a feathered silk band. */
+  background: radial-gradient(
+    ellipse 62% 150% at 50% 50%,
+    var(--silk-96) 0%,
+    var(--silk-96) 38%,
+    transparent 100%
+  );
+  border: 0;
+  border-radius: 0;
+  pointer-events: none;
+  text-align: center;
+  transition: opacity 320ms var(--ease-silk);
+}
+
+#subtitle-text {
+  display: block;
+  max-width: 720px;
+  color: var(--ink);
+  font-family: var(--font-serif);
+  font-size: var(--type-subtitle);
+  font-weight: 500;
+  line-height: 1.55;
+  letter-spacing: 0.05em;
+}
+
+/* ------------------------------------------------------------- 时间轴 */
+.timeline {
+  position: absolute;
+  left: var(--safe-l);
+  right: var(--safe-r);
+  bottom: var(--safe-b);
+  height: 32px;
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  pointer-events: auto;
+  isolation: isolate;
+  transition: opacity 320ms var(--ease-silk), height 320ms var(--ease-silk);
+}
+
+/* 播放：一枚墨色小方印，不用圆形按钮、不用填充底。 */
+.play {
+  flex: 0 0 auto;
+  width: 26px;
+  height: 26px;
+  margin-bottom: 3px;
+  padding: 0;
+  border: 1px solid var(--gold-35);
+  border-radius: 1px;
+  background: var(--silk-96);
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.play svg {
+  width: 13px;
+  height: 13px;
+  fill: currentColor;
+}
+
+.play .play-pause {
+  display: none;
+}
+
+.play.is-playing .play-tri {
+  display: none;
+}
+
+.play.is-playing .play-pause {
+  display: block;
+}
+
+.play:hover,
+.play:focus-visible {
+  border-color: var(--gold);
+  color: var(--gold-text);
+}
+
+.play:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+/* 静音：与时流同一行，靠左 12px。 */
+.mute {
+  position: absolute;
+  right: calc(var(--safe-r) + 184px);
+  top: 38px;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-3);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  pointer-events: auto;
+  transition: color 180ms var(--ease-silk);
+}
+
+.mute svg {
+  width: 18px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.2;
+  stroke-linecap: round;
+}
+
+.mute .mute-body {
+  fill: currentColor;
+  stroke: none;
+}
+
+.mute .mute-slash {
+  display: none;
+  stroke-width: 1.4;
+}
+
+.mute.is-muted .mute-wave {
+  display: none;
+}
+
+.mute.is-muted .mute-slash {
+  display: block;
+}
+
+.mute:hover,
+.mute:focus-visible {
+  color: var(--gold-text);
+}
+
+.mute:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+/* 时间轴脚下的柔边纸带：不画卡片，只把绢底轻轻提上来。 */
+.timeline::before {
+  content: "";
+  position: absolute;
+  left: calc(-1 * var(--safe-l));
+  right: calc(-1 * var(--safe-r));
+  bottom: calc(-1 * var(--safe-b));
+  height: 66px;
+  background: linear-gradient(
+    to top,
+    var(--silk-96) 0%,
+    var(--silk-96) 42%,
+    transparent 100%
+  );
+  pointer-events: none;
+  z-index: -1;
+}
+
+.timeline-track {
+  position: relative;
+  flex: 1 1 auto;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.tl-seg {
+  flex-basis: 0;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: 0;
+  padding: 0 0 4px;
+  border: 0;
+  border-bottom: 2px solid var(--ink-25);
+  border-radius: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+  font-family: var(--font-sans);
+  transition: border-color 180ms var(--ease-silk);
+}
+
+.tl-seg[aria-current="true"] {
+  border-bottom-color: var(--gold);
+}
+
+.tl-name {
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--ink-3);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.tl-year {
+  color: var(--ink-3);
+  font-size: 10px;
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.tl-seg[aria-current="true"] .tl-name,
+.tl-seg[aria-current="true"] .tl-year {
+  color: var(--gold-text);
+}
+
+.timeline-playhead {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 1px;
+  height: 22px;
+  background: var(--gold);
+  transition: transform 400ms var(--ease-silk);
+  will-change: transform;
+}
+
+.timeline-playhead::before {
+  content: "";
+  position: absolute;
+  left: -3px;
+  top: -4px;
+  width: 7px;
+  height: 7px;
+  background: var(--gold);
+  transform: rotate(45deg);
+}
+
+.timeline-year {
+  display: none;
+}
+
+/* --------------------------------------------------------------- 来源 */
+.source {
+  position: absolute;
+  right: var(--safe-r);
+  bottom: 80px;
+  max-width: 300px;
+  margin: 0;
+  padding: 3px 7px;
+  background: var(--silk-94);
+  color: var(--ink-2);
+  font-family: var(--font-sans);
+  font-size: 10px;
+  font-weight: 400;
+  line-height: 1.4;
+  letter-spacing: 0.04em;
+  text-align: right;
+  white-space: nowrap;
+  pointer-events: none;
+  transition: opacity 320ms var(--ease-silk);
+}
+
+.source-mobile {
+  display: none;
+}
+
+/* ------------------------------------------------------- 域外 annotation */
+/* Off-frame people: one paper-margin note, bottom-left, clear of the
+ * subtitle / timeline / legend. 10px heading + 1px gold rule, 11px items. */
+.sml-edge-strip {
+  position: absolute;
+  z-index: 1;
+  max-width: 260px;
+  padding: 9px 11px;
+  background: var(--silk-94);
+  border-radius: 0;
+  pointer-events: none;
+  color: var(--ink);
+  font-family: var(--font-sans);
+}
+
+.sml-edge-head {
+  width: max-content;
+  min-width: 88px;
+  margin: 0 0 8px;
+  padding: 0 0 6px;
+  border-bottom: 1px solid var(--gold-60);
+  color: var(--ink-3);
+  font-size: 10px;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0.24em;
+  text-shadow: 0 0 0.18em var(--silk-high), 0 0 0.45em var(--silk-high);
+}
+
+.sml-edge-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sml-edge-item {
+  height: 24px;
+  color: var(--ink);
+  opacity: 0.88;
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 24px;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+  text-shadow: 0 0 0.16em var(--silk-high), 0 0 0.38em var(--silk-high);
+}
+
+@media (max-width: 600px) {
+  .sml-edge-strip {
+    max-width: 330px;
+  }
+  .sml-edge-head {
+    min-width: 72px;
+    margin-bottom: 6px;
+    padding-bottom: 5px;
+    font-size: 9px;
+  }
+  /* Items flow instead of stacking; never clip a person at 320px. */
+  .sml-edge-list {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .sml-edge-item {
+    height: auto;
+    margin-right: 8px;
+    font-size: 10px;
+    line-height: 1.35;
+  }
+}
+
+/* ------------------------------------------------------------ 窄桌面 */
+@media (max-width: 1200px) {
+  .subtitle {
+    max-width: 56vw;
+  }
+}
+
+@media (max-height: 900px) and (min-width: 601px) {
+  .tiqian-title,
+  .tiqian-kicker {
+    height: 250px;
+  }
+  .legend {
+    top: 360px;
+  }
+}
+
+/* --------------------------------------------------------------- 移动 */
+@media (max-width: 600px) {
+  :root {
+    --safe-t: max(12px, env(safe-area-inset-top));
+    --safe-r: max(16px, env(safe-area-inset-right));
+    --safe-b: max(12px, env(safe-area-inset-bottom));
+    --safe-l: max(16px, env(safe-area-inset-left));
+  }
+
+  #seal {
+    left: var(--safe-l);
+    top: var(--safe-t);
+    width: 44px;
+    height: 44px;
+  }
+
+  .seal-grid {
+    font-size: 15px;
+  }
+
+  .tiqian {
+    display: none;
+  }
+
+  .close-chapter {
+    display: none !important;
+  }
+
+  .chapter-mobile {
+    display: block;
+    position: absolute;
+    left: 68px;
+    top: 20px;
+    max-width: 170px;
+    margin: 0;
+    overflow: hidden;
+    color: var(--ink);
+    font-family: var(--font-serif);
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.4;
+    letter-spacing: 0.06em;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .shots {
+    top: 72px;
+    gap: 0;
+  }
+
+  .shots button {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .shot-label {
+    display: none;
+  }
+
+  .shot-dot {
+    display: block;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--ink-3);
+    transition: width 180ms var(--ease-silk), height 180ms var(--ease-silk),
+      background-color 180ms var(--ease-silk);
+  }
+
+  .shots button[aria-pressed="true"] .shot-dot {
+    width: 10px;
+    height: 10px;
+    background: var(--gold);
+  }
+
+  .shot-underline {
+    display: none;
+  }
+
+  .speed {
+    right: var(--safe-r);
+    top: 20px;
+    width: 64px;
+    gap: 6px;
+  }
+
+  .speed-title {
+    display: none;
+  }
+
+  .speed-segs {
+    gap: 3px;
+    height: 6px;
+  }
+
+  .speed-segs i {
+    width: 12px;
+    height: 2px;
+  }
+
+  .speed-segs i.is-on {
+    height: 2px;
+  }
+
+  .speed-value {
+    font-size: 12px;
+  }
+
+  .legend {
+    display: none;
+  }
+
+  .legend-toggle {
+    display: block;
+  }
+
+  .subtitle {
+    left: var(--safe-l);
+    right: var(--safe-r);
+    bottom: 72px;
+    transform: none;
+    max-width: none;
+    min-height: 0;
+    padding: 10px 14px;
+    text-align: center;
+  }
+
+  #subtitle-text {
+    max-width: none;
+    font-size: 16px;
+    line-height: 1.55;
+    letter-spacing: 0.04em;
+  }
+
+  .timeline {
+    left: var(--safe-l);
+    right: var(--safe-r);
+    bottom: 24px;
+    height: 24px;
+  }
+
+  .timeline::before {
+    height: 58px;
+    bottom: -24px;
+  }
+
+  .timeline-track {
+    gap: 6px;
+  }
+
+  .tl-seg {
+    padding-bottom: 2px;
+  }
+
+  .tl-name,
+  .tl-year {
+    display: none;
+  }
+
+  .timeline-playhead {
+    height: 18px;
+  }
+
+  .timeline-playhead::before {
+    left: -2px;
+    top: -3px;
+    width: 5px;
+    height: 5px;
+  }
+
+  .timeline-year {
+    display: block;
+    position: absolute;
+    right: 0;
+    bottom: 12px;
+    color: var(--gold-text);
+    font-family: var(--font-sans);
+    font-size: 10px;
+    letter-spacing: 0.04em;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .source {
+    left: var(--safe-l);
+    right: auto;
+    bottom: calc(var(--safe-b) - 6px);
+    max-width: 240px;
+    padding: 2px 5px;
+    font-size: 9px;
+    letter-spacing: 0.02em;
+    text-align: left;
+  }
+
+  .source-full {
+    display: none;
+  }
+
+  .source-mobile {
+    display: inline;
+  }
+}
+
+@media (max-height: 500px) {
+  .subtitle {
+    bottom: 56px;
+  }
+  #subtitle-text {
+    font-size: 18px;
+  }
+  .legend {
+    display: none;
+  }
+  .legend-toggle {
+    display: block;
+  }
+  .legend-panel {
+    max-height: 86vh;
+  }
+  .timeline {
+    height: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 120ms !important;
+    animation-duration: 120ms !important;
+  }
+}
+
+/* ------------------------------------------------------------ 夜观舆图 */
+/*
+ * ART_DIRECTION §1.4 / §1.6. The caller flips body[data-light="night"] (or
+ * .is-night) when the stage enters the epilogue; atmosphere.js keeps both in
+ * sync as a default. The canvas itself goes dark through uniforms — this
+ * block only reverses the paper slips, labels and ink overlay so the night
+ * map is dark ground + bright lines, not the same paper turned grey.
+ */
+body[data-light="night"],
+body.is-night {
+  --silk: #1b1710;
+  --silk-deep: #12100b;
+  --silk-high: #2a2316;
+  --ink: #ece2c8;
+  --ink-2: #c3b894;
+  --ink-3: #978a6b;
+  --line: #3d3520;
+  --line-strong: #57492a;
+  --gold: #d9a83f;
+  --gold-text: #eebd55;
+  --gold-light: #eebd55;
+  --gold-wash: #6b5220;
+  --vermilion: #d96a55;
+  --seal: #d97a63;
+  --seal-rim: #7d3a2b;
+  --shiqing: #7fa9c4;
+  --shiqing-light: #35566b;
+  --huaqing: #9fb8d6;
+  --shilv: #86b394;
+  --shilv-text: #86b394;
+  --shilv-light: #33483a;
+  --zheshi: #c08a5e;
+  --teal: #6fae9f;
+  --water: #1a1d1c;
+  --silk-96: rgba(32, 27, 17, 0.96);
+  --silk-94: rgba(32, 27, 17, 0.94);
+  --gold-60: rgba(217, 168, 63, 0.6);
+  --gold-35: rgba(217, 168, 63, 0.35);
+  --ink-25: rgba(236, 226, 200, 0.25);
+  --jin-fill: rgba(217, 168, 63, 0.22);
+  --ming-fill: rgba(217, 106, 85, 0.16);
+  background: var(--silk);
+  color: var(--ink);
+}
+
+/* 暗底上，绢色光晕会变成一圈白毛：标签改成墨色描边 + 月光墨字。 */
+body[data-light="night"] .sml-label,
+body.is-night .sml-label {
+  color: #ece2c8;
+}
+/* 一小片薄墨垫在字下：金版图上的城名也能保住 ≥4.5:1，不是白毛。 */
+body[data-light="night"] .sml-fade,
+body.is-night .sml-fade {
+  background: rgba(18, 16, 11, 0.92);
+  padding: 1px 3px;
+}
+body[data-light="night"] .sml-label.is-vertical .sml-fade,
+body.is-night .sml-label.is-vertical .sml-fade {
+  padding: 2px 1px;
+}
+body[data-light="night"] .sml-main,
+body.is-night .sml-main {
+  color: #ece2c8;
+  -webkit-text-stroke: 3px #12100b;
+  text-shadow: 0 0 0.16em #12100b, 0 0 0.38em #12100b;
+}
+body[data-light="night"] .sml-sub,
+body.is-night .sml-sub {
+  color: #c3b894;
+  -webkit-text-stroke: 3px #12100b;
+  text-shadow: 0 0 0.2em #12100b;
+}
+
+/* HUD 小字、题签、域外条：同样用墨色 halo，不再用绢光。 */
+body[data-light="night"] #tiqian-title,
+body[data-light="night"] #tiqian-kicker,
+body[data-light="night"] .chapter-mobile,
+body[data-light="night"] .shots button,
+body[data-light="night"] .speed-title,
+body[data-light="night"] .speed-value,
+body[data-light="night"] .tl-name,
+body[data-light="night"] .tl-year,
+body[data-light="night"] .source,
+body[data-light="night"] .close-chapter,
+body[data-light="night"] .sml-edge-head,
+body[data-light="night"] .sml-edge-item,
+body.is-night #tiqian-title,
+body.is-night #tiqian-kicker,
+body.is-night .chapter-mobile,
+body.is-night .shots button,
+body.is-night .speed-title,
+body.is-night .speed-value,
+body.is-night .tl-name,
+body.is-night .tl-year,
+body.is-night .source,
+body.is-night .close-chapter,
+body.is-night .sml-edge-head,
+body.is-night .sml-edge-item {
+  text-shadow: 0 0 0.18em #12100b, 0 0 0.45em #12100b;
+}
+
+/* 墨层（路线、版图边界）在暗底上提亮一档：金与朱砂成为叙事线。 */
+body[data-light="night"] #ink,
+body.is-night #ink {
+  filter: brightness(1.45) saturate(1.08);
+}
+
+/* 夜版纸签是 surface.night 实色，不是半透明灰。 */
+body[data-light="night"] .legend,
+body[data-light="night"] .subtitle,
+body[data-light="night"] .source,
+body[data-light="night"] .play,
+body[data-light="night"] .legend-panel,
+body[data-light="night"] .legend-close,
+body.is-night .legend,
+body.is-night .subtitle,
+body.is-night .source,
+body.is-night .play,
+body.is-night .legend-panel,
+body.is-night .legend-close {
+  background-color: #201b11;
+}
+
+/* --------------------------------------------------------------- 电影模式锁 */
+/* 播放中由一层透明薄膜接住所有指针事件，锁住拖拽与滚轮；HUD 在它之上。 */
+.cinema-lock {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.cinema-lock.is-on {
+  pointer-events: auto;
+  cursor: default;
+}
+
+/* ------------------------------------------------------- 开场卷轴展开 */
+/* The revealing rod: a torn 1px gold edge + 1px ink offset and a short
+ * parchment shadow. No glow, no blur, no rounded corners. */
+#scroll-rod {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 10px;
+  height: 100%;
+  margin-left: -4px;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 180ms linear;
+  will-change: transform;
+}
+
+#scroll-rod.is-visible {
+  opacity: 1;
+}
+
+#scroll-rod[hidden] {
+  display: none;
+}
+
+.scroll-rod-torn {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.scroll-rod-torn .rod-gold {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 1;
+  stroke-linecap: round;
+}
+
+.scroll-rod-torn .rod-ink {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1;
+  stroke-linecap: round;
+  opacity: 0.45;
+}
+
+/* The roll casts a whisper of shadow onto the still-covered silk. */
+.scroll-rod-shade {
+  position: absolute;
+  left: 5px;
+  top: 0;
+  bottom: 0;
+  width: 26px;
+  background: linear-gradient(
+    to right,
+    rgba(43, 36, 23, 0.12) 0%,
+    rgba(43, 36, 23, 0.045) 38%,
+    rgba(43, 36, 23, 0) 100%
+  );
+}
+
+/* --------------------------------------------------------------- 开场字幕 */
+.overture {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 14px;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 46% 42% at 50% 50%, var(--silk-96) 0%, var(--silk-96) 46%, transparent 78%);
+}
+
+.overture-kicker {
+  margin: 0;
+  color: var(--gold-text);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  letter-spacing: 0.5em;
+  text-indent: 0.5em;
+}
+
+.overture-title {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-serif);
+  font-size: clamp(30px, 4.2vw, 54px);
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  line-height: 1.12;
+  text-indent: 0.14em;
+}
+
+.overture-rule {
+  width: 96px;
+  height: 1px;
+  background: var(--gold);
+  opacity: 0.75;
+}
+
+.overture-sub {
+  margin: 0;
+  color: var(--ink-3);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  letter-spacing: 0.28em;
+  text-indent: 0.28em;
+}
+
+body.is-overture #hud {
+  opacity: 0;
+}
+
+body.is-overture #label-layer,
+body.is-overture .sml-edge-strip {
+  opacity: 0;
+  transition: opacity 420ms var(--ease-silk);
+}
+
+/* --------------------------------------------------------------- 战况板 */
+.battle-board {
+  position: fixed;
+  right: var(--safe-r);
+  bottom: calc(var(--safe-b) + 104px);
+  width: 212px;
+  padding: 10px 12px 11px;
+  background: var(--silk-96);
+  border-top: 1px solid var(--gold-60);
+  border-bottom: 1px solid var(--line);
+  font-family: var(--font-sans);
+  color: var(--ink);
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 320ms var(--ease-silk), transform 320ms var(--ease-silk);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.battle-board.is-on {
+  opacity: 1;
+  transform: none;
+}
+
+.bb-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin: 0 0 7px;
+  color: var(--gold-text);
+  font-size: 11px;
+  letter-spacing: 0.2em;
+}
+
+.bb-sub {
+  color: var(--ink-3);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+}
+
+.bb-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+}
+
+.bb-table th {
+  padding: 0 0 4px;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink-3);
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: 0.16em;
+  text-align: left;
+}
+
+.bb-table td {
+  padding: 4px 0 3px;
+  border-bottom: 1px solid var(--line);
+}
+
+.bb-road { width: 20px; color: var(--ink-3); }
+.bb-name { width: 56px; letter-spacing: 0.08em; }
+.bb-status { text-align: right; letter-spacing: 0.12em; }
+
+.bb-status.is-lost { color: var(--red, #a33327); }
+.bb-status.is-withdraw { color: var(--ink-3); }
+.bb-status.is-win { color: var(--gold-text); }
+.bb-status.is-jin { color: var(--ink); }
+
+.bb-jin td { border-bottom: 0; padding-top: 6px; }
+
+@media (max-width: 600px) {
+  .battle-board {
+    width: 158px;
+    right: var(--safe-r);
+    top: calc(var(--safe-t) + 172px);
+    bottom: auto;
+    padding: 8px 10px 9px;
+    font-size: 10px;
+  }
+  .bb-table { font-size: 10px; }
+  .bb-status { font-size: 10px; }
+}
+
+/* ---------------------------------------------- 总览链接与章节导航 */
+.portal-shortcut {
+  display: none;
+  position: absolute;
+  right: var(--safe-r);
+  top: 74px;
+  padding: 4px 2px;
+  color: var(--gold-text);
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.24em;
+  text-decoration: none;
+  text-shadow: 0 0 0.18em var(--silk-high), 0 0 0.45em var(--silk-high);
+  pointer-events: auto;
+  transition: opacity 320ms var(--ease-silk), color 180ms var(--ease-silk);
+}
+
+.portal-shortcut:hover,
+.portal-shortcut:focus-visible {
+  color: var(--ink);
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+
+@media (min-width: 601px) {
+  .portal-shortcut {
+    display: block;
+  }
+}
+
+body[data-light="night"] .portal-shortcut,
+body.is-night .portal-shortcut {
+  text-shadow: 0 0 0.18em #12100b, 0 0 0.45em #12100b;
+}
+
+#hud.is-idle .portal-shortcut {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.legend-links {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--gold-35);
+}
+
+.legend-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  color: var(--gold-text);
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  line-height: 1.4;
+  text-decoration: none;
+  pointer-events: auto;
+  transition: color 180ms var(--ease-silk);
+}
+
+.legend-link:hover,
+.legend-link:focus-visible {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.legend-link:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.legend-panel .legend-link {
+  min-height: 44px;
+  font-size: 14px;
+}
+
+.legend-panel .legend-links {
+  margin-top: 14px;
+  padding-top: 8px;
+}
+
+/* 域外人物条里的个人条目可点击（>6 人合并为地区时不可点）。 */
+.sml-edge-button {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  line-height: inherit;
+  text-align: left;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.sml-edge-button:hover,
+.sml-edge-button:focus-visible {
+  color: var(--gold-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.sml-edge-button:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+/* ------------------------------------------------------------ 人物档案 */
+.person-card {
+  position: fixed;
+  right: var(--safe-r);
+  top: 108px;
+  z-index: 3;
+  width: min(320px, calc(100vw - 80px));
+  padding: 20px 22px 18px;
+  background: var(--silk-high);
+  border-top: 1px solid var(--gold-35);
+  border-bottom: 1px solid var(--line-strong);
+  border-left: 2px solid var(--fac, var(--gold));
+  color: var(--ink);
+  max-height: calc(100dvh - 124px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  font-family: var(--font-serif);
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 240ms var(--ease-silk), transform 240ms var(--ease-silk);
+  pointer-events: auto;
+}
+
+.person-card[hidden] {
+  display: none;
+}
+
+.person-card.is-open {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.person-close {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: 1px;
+  background: var(--silk);
+  color: var(--ink);
+  font-family: var(--font-serif);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.person-close:hover,
+.person-close:focus-visible {
+  border-color: var(--gold);
+  color: var(--gold-text);
+}
+
+.person-close:focus-visible,
+.person-back:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.person-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding-right: 28px;
+}
+
+.person-seal {
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  background: var(--fac, var(--seal));
+  color: #fbf8f1;
+  font-family: var(--font-serif);
+  font-size: 24px;
+  font-weight: 900;
+  line-height: 1;
+  clip-path: polygon(2% 3%, 97% 0%, 100% 94%, 95% 100%, 3% 97%, 0% 90%);
+}
+
+.person-heading {
+  min-width: 0;
+}
+
+.person-kicker {
+  margin: 0 0 4px;
+  color: var(--ink-3);
+  font-family: var(--font-sans);
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: 0.2em;
+}
+
+.person-name {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-serif);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.08em;
+}
+
+.person-role {
+  margin: 4px 0 0;
+  color: var(--ink-2);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+}
+
+.person-facts {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 16px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--gold-35);
+}
+
+.person-fact {
+  display: block;
+}
+
+.person-fact dt {
+  margin: 0;
+  color: var(--ink-3);
+  font-family: var(--font-sans);
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: 0.18em;
+}
+
+.person-fact dd {
+  margin: 3px 0 0;
+  color: var(--ink);
+  font-family: var(--font-serif);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.65;
+  letter-spacing: 0.02em;
+}
+
+.person-chapter {
+  margin: 12px 0 0;
+  color: var(--ink-3);
+  font-family: var(--font-sans);
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: 0.12em;
+}
+
+.person-back {
+  width: 100%;
+  min-height: 36px;
+  margin-top: 14px;
+  padding: 8px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 1px;
+  background: transparent;
+  color: var(--gold-text);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  cursor: pointer;
+  pointer-events: auto;
+  transition: border-color 180ms var(--ease-silk), color 180ms var(--ease-silk);
+}
+
+.person-back:hover {
+  border-color: var(--gold);
+  color: var(--ink);
+}
+
+/* 人物档案打开时让出字幕与域外条，避免小屏互相遮挡。 */
+#hud.has-person-card #subtitle {
+  opacity: 0;
+}
+
+body.has-person-card .sml-edge-strip {
+  opacity: 0;
+  pointer-events: none;
+}
+
+body.has-person-card .sml-edge-button {
+  pointer-events: none;
+}
+
+@media (max-width: 600px) {
+  .person-card {
+    left: var(--safe-l);
+    right: var(--safe-r);
+    top: auto;
+    bottom: 96px;
+    width: auto;
+    max-width: none;
+    max-height: 56vh;
+    overflow-y: auto;
+    padding: 16px 16px 14px;
+    border-left: 0;
+    border-top: 2px solid var(--fac, var(--gold));
+  }
+
+  .person-close {
+    right: 10px;
+    top: 10px;
+    width: 44px;
+    height: 44px;
+    font-size: 14px;
+  }
+
+  .person-head {
+    padding-right: 38px;
+  }
+
+  .person-back {
+    min-height: 44px;
+  }
+
+  .person-name {
+    font-size: 22px;
+  }
+
+  .person-fact dd {
+    font-size: 14px;
+  }
+}
+
+/* WebGL / 地形失败时的降级入口 */
+.fatal-panel {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 20;
+  width: min(420px, calc(100vw - 48px));
+  padding: 26px 28px;
+  background: var(--silk-high);
+  border-top: 2px solid var(--gold);
+  border-bottom: 1px solid var(--line-strong);
+  color: var(--ink);
+  font-family: var(--font-serif);
+  text-align: left;
+}
+
+.fatal-panel p {
+  margin: 0 0 14px;
+  font-size: 18px;
+  line-height: 1.6;
+  letter-spacing: 0.04em;
+}
+
+.fatal-panel .fatal-note {
+  margin-bottom: 18px;
+  color: var(--ink-2);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 1.7;
+  letter-spacing: 0.02em;
+}
+
+.fatal-panel .fatal-links {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.fatal-panel a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--line-strong);
+  color: var(--gold-text);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-decoration: none;
+}
+
+.fatal-panel a:hover,
+.fatal-panel a:focus-visible {
+  border-color: var(--gold);
+  color: var(--ink);
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+
+/* 触屏设备（含横屏手机）至少 44px 的关闭 / 返回目标。 */
+@media (pointer: coarse) {
+  .person-close {
+    right: 10px;
+    top: 10px;
+    width: 44px;
+    height: 44px;
+    font-size: 14px;
+  }
+  .person-head {
+    padding-right: 38px;
+  }
+  .person-back {
+    min-height: 44px;
+  }
+  .legend-close {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+/* 横屏手机 / 矮窗口：人物档案压缩排版，避免返回按钮被裁出视口。 */
+@media (max-height: 500px) and (min-width: 601px) {
+  .person-card {
+    top: 72px;
+    max-height: calc(100dvh - 84px);
+    padding: 14px 18px 12px;
+  }
+  .person-seal {
+    flex-basis: 36px;
+    width: 36px;
+    height: 36px;
+    font-size: 20px;
+  }
+  .person-name {
+    font-size: 20px;
+  }
+  .person-facts {
+    gap: 6px;
+    margin-top: 10px;
+    padding-top: 8px;
+  }
+  .person-fact dd {
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .person-chapter {
+    display: none;
+  }
+  .person-close {
+    right: 10px;
+    top: 10px;
+    width: 44px;
+    height: 44px;
+    font-size: 14px;
+  }
+  .person-head {
+    padding-right: 38px;
+  }
+  .person-back {
+    min-height: 44px;
+    margin-top: 10px;
+    padding: 6px 10px;
+  }
+}

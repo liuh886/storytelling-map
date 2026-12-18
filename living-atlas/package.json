@@ -1,0 +1,22 @@
+{
+  "name": "storytelling-map",
+  "version": "5.0.0",
+  "private": true,
+  "type": "module",
+  "description": "v5 活舆图 — full-bleed narrative map stage for Act 1 (赫图阿拉到萨尔浒)",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "qa:install": "npm --prefix qa install",
+    "qa": "node qa/shoot.mjs",
+    "qa:interactions": "node qa/interactions.mjs"
+  },
+  "dependencies": {
+    "three": "0.186.0"
+  },
+  "devDependencies": {
+    "vite": "^8.3.8",
+    "vite-plugin-singlefile": "^2.3.4"
+  }
+}

@@ -1,0 +1,504 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>标记校准台 · Marker Proof</title>
+  <link rel="icon" href="data:," />
+  <style>
+    :root {
+      --silk: #f3efe6;
+      --silk-deep: #eae2cf;
+      --silk-high: #fbf8f1;
+      --ink: #2b2417;
+      --ink-2: #5c5340;
+      --ink-3: #776a52;
+      --line: #d8cdb2;
+      --gold: #a5761a;
+      --gold-text: #7a5510;
+      --gold-light: #c9962e;
+      --vermilion: #a33327;
+      --seal: #b23a2b;
+      --font-serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", "SimSun", serif;
+      --font-sans: "Noto Sans SC", "Source Han Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+    }
+
+    html, body { margin: 0; height: 100%; overflow: hidden; background: var(--silk); }
+    body { font-family: var(--font-serif); color: var(--ink); }
+
+    #stage { display: block; width: 100%; height: 100%; background: var(--silk); }
+
+    /* paper note, §5.1: no shadow, no glass, radius 0–2px */
+    #hud {
+      position: fixed;
+      left: 16px;
+      bottom: 16px;
+      z-index: 3;
+      width: 252px;
+      padding: 12px 14px 11px;
+      background: rgba(243, 239, 230, 0.96);
+      border: 1px solid var(--line);
+      border-top: 1px solid rgba(165, 118, 26, 0.6);
+      border-radius: 2px;
+      pointer-events: none;
+    }
+    #hud .kicker {
+      font-family: var(--font-sans);
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      color: var(--ink-3);
+      text-transform: none;
+    }
+    #hud .title {
+      margin-top: 3px;
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--ink);
+    }
+    #hud .counts {
+      margin-top: 4px;
+      font-family: var(--font-sans);
+      font-size: 11px;
+      color: var(--ink-2);
+      font-variant-numeric: tabular-nums;
+    }
+    #hud .shots {
+      display: flex;
+      gap: 10px;
+      margin-top: 9px;
+      padding-top: 8px;
+      border-top: 1px solid var(--line);
+      font-family: var(--font-sans);
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      color: var(--ink-3);
+    }
+    #hud .shots span { padding-bottom: 3px; border-bottom: 2px solid transparent; }
+    #hud .shots span.active { color: var(--gold-text); font-weight: 700; border-bottom-color: var(--gold); }
+    #hud .hint {
+      margin-top: 8px;
+      font-family: var(--font-sans);
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      color: var(--ink-3);
+    }
+
+    /* scale-reference overlay: H */
+    #scaleRef {
+      position: fixed;
+      inset: 0;
+      z-index: 4;
+      pointer-events: none;
+    }
+    #scaleRef[hidden] { display: none; }
+    #scaleRef .grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        repeating-linear-gradient(to right, rgba(43, 36, 23, 0.08) 0 1px, transparent 1px 10px),
+        repeating-linear-gradient(to bottom, rgba(43, 36, 23, 0.08) 0 1px, transparent 1px 10px);
+    }
+    #scaleRef .card {
+      position: absolute;
+      right: 16px;
+      bottom: 16px;
+      width: 286px;
+      padding: 12px 14px;
+      background: rgba(243, 239, 230, 0.97);
+      border: 1px solid var(--line);
+      border-top: 1px solid rgba(165, 118, 26, 0.6);
+      border-radius: 2px;
+    }
+    #scaleRef .card h2 {
+      margin: 0 0 8px;
+      font-family: var(--font-sans);
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.2em;
+      color: var(--ink-3);
+    }
+    #scaleRef .row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 24px;
+      font-family: var(--font-sans);
+      font-size: 11px;
+      color: var(--ink-2);
+    }
+    #scaleRef .sw { position: relative; flex: 0 0 auto; display: flex; align-items: flex-end; justify-content: center; }
+    #scaleRef .sw-cap { width: 9px; height: 9px; background: var(--gold); }
+    #scaleRef .sw-cap::after {
+      content: ""; position: absolute; left: 3px; top: 3px;
+      width: 3px; height: 3px; border-radius: 50%; background: var(--seal);
+    }
+    #scaleRef .sw-city { width: 7px; height: 7px; border: 1px solid var(--gold); border-radius: 50%; box-sizing: border-box; }
+    #scaleRef .sw-city::after {
+      content: ""; position: absolute; left: 2px; top: 2px;
+      width: 3px; height: 3px; border-radius: 50%; background: var(--vermilion);
+    }
+    #scaleRef .sw-person {
+      width: 7px; height: 7px; border-radius: 50%; background: var(--ink);
+      box-shadow: 0 0 0 1px var(--silk-high);
+      opacity: 0.3;
+    }
+    #scaleRef .sw-army { width: 18px; height: 8px; border-left: 1px solid var(--ink); }
+    #scaleRef .sw-army::after {
+      content: ""; position: absolute; left: 2px; top: 0;
+      width: 12px; height: 8px; background: var(--gold-light);
+      border: 0.5px solid var(--gold-text);
+    }
+    #scaleRef .ticks {
+      margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line);
+      font-family: var(--font-sans); font-size: 10px; letter-spacing: 0.12em; color: var(--ink-3);
+    }
+
+    @media (max-width: 600px) {
+      #hud { left: 12px; bottom: 12px; width: 214px; padding: 10px 12px; }
+      #hud .title { font-size: 16px; }
+      #scaleRef .card { right: 12px; bottom: 12px; width: 236px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="stage" aria-label="标记校准舞台"></canvas>
+
+  <aside id="hud">
+    <div class="kicker">标记校准台 · MARKER PROOF</div>
+    <div class="title">会讲故事的地图</div>
+    <div class="counts" id="counts">13 城 · 8 军 · 15 人</div>
+    <div class="shots" id="shots">
+      <span data-shot="0">全景</span><span data-shot="1">远景</span><span data-shot="2">中景</span><span data-shot="3">近景</span><span data-shot="4">特写</span>
+    </div>
+    <div class="hint">1–5 景别 · H 比例尺</div>
+  </aside>
+
+  <div id="scaleRef" hidden aria-hidden="true">
+    <div class="grid"></div>
+    <div class="card">
+      <h2>比例参照 · 屏幕像素</h2>
+      <div class="row"><span class="sw"><span class="sw-cap"></span></span>都城 · 9×9px 金方 + 朱砂内点</div>
+      <div class="row"><span class="sw"><span class="sw-city"></span></span>城池 · 3px 朱点 + 7px 金环 1px</div>
+      <div class="row"><span class="sw"><span class="sw-person"></span></span>人物 · 5px 墨点 + 1px 绢环 @30%</div>
+      <div class="row"><span class="sw"><span class="sw-army"></span></span>军旗 · 旗面 12×8px + 杆 全景 12px / 中景 18px / 近景 22px</div>
+      <div class="ticks">网格 10px · 图记 64/84px · 军阵线 7 划 · 3D 城默认关闭</div>
+    </div>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { createMarkerKit } from '../src/stage/markers.js';
+    import tokens from '../docs/design/tokens.json';
+
+    /* ------------------------------------------------------------------ */
+    /* data — Act 1 positions carried into the stage's real lon/lat frame  */
+    /* (1000x700 svg -> world 104x74 -> 118.6–128.4E / 39.2–44.4N).        */
+    /* 13 cities + 8 armies + 15 people = 36 markers.                      */
+    /* ------------------------------------------------------------------ */
+
+    const CITIES = [
+      { id: 'khorchin', name: '科尔沁蒙古', lon: 122.2844, lat: 43.5497, kind: 'city' },
+      { id: 'yehe', name: '叶赫', lon: 124.3292, lat: 42.8962, kind: 'city' },
+      { id: 'kaiyuan', name: '开原', lon: 124.0183, lat: 42.4886, kind: 'city' },
+      { id: 'tieling', name: '铁岭', lon: 123.7173, lat: 42.2005, kind: 'city' },
+      { id: 'shenyang', name: '沈阳', lon: 123.4340, lat: 41.8000, kind: 'city' },
+      { id: 'liaoyang', name: '辽阳', lon: 123.2456, lat: 41.3005, kind: 'city' },
+      { id: 'fushun', name: '抚顺', lon: 123.9231, lat: 41.8778, kind: 'city' },
+      { id: 'qinghe', name: '清河城', lon: 124.3387, lat: 41.5476, kind: 'city' },
+      { id: 'sarhu', name: '萨尔浒', lon: 124.0748, lat: 41.8492, kind: 'city' },
+      { id: 'hetu-ala', name: '赫图阿拉', lon: 124.6788, lat: 41.7227, kind: 'capital' },
+      { id: 'kuandian', name: '宽甸', lon: 124.7356, lat: 40.7881, kind: 'city' },
+      { id: 'ningyuan', name: '宁远', lon: 120.8144, lat: 40.6827, kind: 'city' },
+      { id: 'jinzhou', name: '锦州', lon: 121.2196, lat: 41.1395, kind: 'city' },
+    ];
+
+    const ARMIES = [
+      { id: 'ming-1', side: 'ming', lon: 123.2927, lat: 41.9270, heading: 2.2 },
+      { id: 'ming-2', side: 'ming', lon: 123.9052, lat: 42.6292, heading: 1.1 },
+      { id: 'ming-3', side: 'ming', lon: 123.1042, lat: 41.1957, heading: 0.4 },
+      { id: 'ming-4', side: 'ming', lon: 124.6127, lat: 40.9005, heading: 3.0 },
+      { id: 'ming-5', side: 'ming', lon: 123.8581, lat: 41.9686, heading: 1.9 },
+      { id: 'jin-1', side: 'jin', lon: 124.4988, lat: 41.8422, heading: 0.2 },
+      { id: 'jin-2', side: 'jin', lon: 124.4423, lat: 41.6032, heading: -1.2 },
+      { id: 'jin-3', side: 'jin', lon: 124.2350, lat: 41.7859, heading: 0.6 },
+    ];
+
+    const PEOPLE = [
+      { id: 'nurhaci', name: '努尔哈赤', lon: 123.9990, lat: 41.9200, visible: true },
+      { id: 'hongtaiji', name: '皇太极', lon: 124.8192, lat: 41.8703, visible: true },
+      { id: 'fanwencheng', name: '范文程', lon: 124.7438, lat: 41.7859, visible: true },
+      { id: 'wanli', name: '万历帝', lon: 119.2031, lat: 41.3924, visible: true },
+      { id: 'weizhongxian', name: '魏忠贤', lon: 119.5423, lat: 41.1957, visible: true },
+      { id: 'chongzhen', name: '崇祯', lon: 119.2031, lat: 40.9568, visible: true },
+      { id: 'dorgon', name: '多尔衮', lon: 124.4423, lat: 41.6595, visible: true },
+      { id: 'xiongtingbi', name: '熊廷弼', lon: 123.1702, lat: 41.3784, visible: true },
+      { id: 'yuanchonghuan', name: '袁崇焕', lon: 120.7296, lat: 39.6778, visible: true },
+      { id: 'maowenlong', name: '毛文龙', lon: 123.2173, lat: 41.9405, visible: true },
+      { id: 'shunzhi', name: '顺治', lon: 123.5471, lat: 41.9405, visible: true },
+      { id: 'hongchengchou', name: '洪承畴', lon: 119.3915, lat: 42.6292, visible: true },
+      { id: 'wusangui', name: '吴三桂', lon: 121.0500, lat: 40.9568, visible: true },
+      { id: 'lizicheng', name: '李自成', lon: 119.0335, lat: 42.1795, visible: true },
+      { id: 'zhangxianzhong', name: '张献忠', lon: 119.3915, lat: 41.7859, visible: true },
+    ];
+
+    /* ------------------------------------------------------------------ */
+    /* neutral displaced ground (stand-in for the real terrain shader)     */
+    /* ------------------------------------------------------------------ */
+
+    const MAP_W = 104;
+    const MAP_D = 74;
+
+    function groundHeight(x, z) {
+      return (
+        1.8 * Math.sin(x * 0.11 + 0.4) * Math.cos(z * 0.09 - 0.3) +
+        0.8 * Math.sin(x * 0.27 - 1.1) * Math.sin(z * 0.22 + 0.6) +
+        0.18 * Math.sin(x * 0.9 + 0.6) * Math.cos(z * 0.8 - 1.0)
+      );
+    }
+
+    const canvas = document.getElementById('stage');
+    const renderer = new THREE.WebGLRenderer({
+      canvas,
+      antialias: true,
+      alpha: false,
+      powerPreference: 'high-performance',
+      preserveDrawingBuffer: true,
+    });
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.0;
+    renderer.setClearColor(0xf3efe6, 1);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0xf3efe6);
+
+    const camera = new THREE.PerspectiveCamera(30, 1, 0.08, 900);
+
+    /* §2.6 lighting, reduced to a neutral proof stage */
+    scene.add(new THREE.HemisphereLight(0xe6ece8, 0xcbb896, 1.0));
+    const sun = new THREE.DirectionalLight(0xfff4e0, 1.9);
+    sun.position.set(-60, 84, -32);
+    scene.add(sun);
+    const rim = new THREE.DirectionalLight(0x9fc2cf, 0.55);
+    rim.position.set(58, 22, 70);
+    scene.add(rim);
+
+    const groundGeo = new THREE.PlaneGeometry(180, 130, 220, 160);
+    groundGeo.rotateX(-Math.PI / 2);
+    const gp = groundGeo.attributes.position;
+    for (let i = 0; i < gp.count; i++) {
+      const x = gp.getX(i);
+      const z = gp.getZ(i);
+      gp.setY(i, groundHeight(x, z));
+    }
+    gp.needsUpdate = true;
+    groundGeo.computeVertexNormals();
+
+    const groundMat = new THREE.MeshStandardMaterial({
+      color: new THREE.Color(0xd8d8ce),
+      roughness: 0.97,
+      metalness: 0,
+    });
+    const ground = new THREE.Mesh(groundGeo, groundMat);
+    scene.add(ground);
+
+    /* ------------------------------------------------------------------ */
+    /* marker kit                                                          */
+    /* ------------------------------------------------------------------ */
+
+    const kit = createMarkerKit({
+      scene,
+      camera,
+      renderer,
+      tokens,
+      sampleHeight: groundHeight,
+    });
+
+    kit.setCities(CITIES);
+    kit.setArmies(ARMIES);
+    kit.setPeople(PEOPLE);
+
+    const counts = kit.getCounts();
+    document.getElementById('counts').textContent =
+      counts.cities + ' 城 · ' + counts.armies + ' 军 · ' + counts.people + ' 人 = ' +
+      (counts.cities + counts.armies + counts.people);
+
+    /* ------------------------------------------------------------------ */
+    /* five-shot camera, slow orbit                                        */
+    /* ------------------------------------------------------------------ */
+
+    const SHOTS = [
+      { distance: 2.40, pitch: 58, fov: 30 },
+      { distance: 1.40, pitch: 52, fov: 32 },
+      { distance: 0.75, pitch: 46, fov: 34 },
+      { distance: 0.42, pitch: 40, fov: 36 },
+      { distance: 0.22, pitch: 34, fov: 38 },
+    ];
+
+    function framingFit(aspect) {
+      const landscape = 0.62;
+      const portrait = 0.8;
+      if (aspect >= 1.2) return landscape;
+      const t = Math.max(0, Math.min(1, (1.2 - aspect) / (1.2 - 0.462)));
+      return landscape + (portrait - landscape) * t;
+    }
+
+    const target = new THREE.Vector3(0, groundHeight(0, 0) + 0.45, 0);
+
+    let shot = 0;
+    let paused = false;
+    const cam = { yaw: -0.18, dist: 1, pitch: 58, fov: 30 };
+    const goal = { dist: 1, pitch: 58, fov: 30 };
+
+    function shotDistance(level) {
+      const aspect = Math.max(0.1, window.innerWidth / Math.max(1, window.innerHeight));
+      const mobile = window.innerWidth < 600 ? 1.15 : 1;
+      return SHOTS[level].distance * MAP_W * framingFit(aspect) * mobile;
+    }
+
+    const shotEls = Array.from(document.querySelectorAll('#shots span'));
+
+    function updateHud() {
+      shotEls.forEach((el, i) => el.classList.toggle('active', i === shot));
+    }
+
+    function applyShot(level, opts) {
+      shot = Math.max(0, Math.min(4, Math.round(Number(level) || 0)));
+      goal.dist = shotDistance(shot);
+      goal.pitch = SHOTS[shot].pitch;
+      goal.fov = SHOTS[shot].fov;
+      kit.setShot(shot);
+      if (opts && opts.immediate) {
+        cam.dist = goal.dist;
+        cam.pitch = goal.pitch;
+        cam.fov = goal.fov;
+        camera.fov = cam.fov;
+        camera.updateProjectionMatrix();
+      }
+      updateHud();
+    }
+
+    function resize() {
+      const w = Math.max(1, window.innerWidth);
+      const h = Math.max(1, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      goal.dist = shotDistance(shot);
+    }
+
+    function updateCamera(dt) {
+      if (!paused) cam.yaw += dt * 0.035; // ~2°/s — a hand scrolling the scroll
+      const k = 1 - Math.exp(-dt / 0.45);
+      cam.dist += (goal.dist - cam.dist) * k;
+      cam.pitch += (goal.pitch - cam.pitch) * k;
+      cam.fov += (goal.fov - cam.fov) * k;
+      if (Math.abs(camera.fov - cam.fov) > 1e-4) {
+        camera.fov = cam.fov;
+        camera.updateProjectionMatrix();
+      }
+      const p = THREE.MathUtils.degToRad(cam.pitch);
+      camera.position.set(
+        target.x + Math.sin(cam.yaw) * Math.cos(p) * cam.dist,
+        target.y + Math.sin(p) * cam.dist,
+        target.z + Math.cos(cam.yaw) * Math.cos(p) * cam.dist
+      );
+      camera.lookAt(target);
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* scale reference (H)                                                 */
+    /* ------------------------------------------------------------------ */
+
+    function setScaleRef(show) {
+      const el = document.getElementById('scaleRef');
+      el.hidden = !show;
+      return !el.hidden;
+    }
+
+    function toggleScaleRef() {
+      const el = document.getElementById('scaleRef');
+      return setScaleRef(el.hidden);
+    }
+
+    function onKey(event) {
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      if (event.key >= '1' && event.key <= '5') {
+        applyShot(Number(event.key) - 1);
+        event.preventDefault();
+        return;
+      }
+      if (event.key.toLowerCase() === 'h') {
+        toggleScaleRef();
+        event.preventDefault();
+      }
+    }
+
+    window.addEventListener('keydown', onKey);
+    window.addEventListener('resize', resize);
+
+    /* ------------------------------------------------------------------ */
+    /* boot + frame loop                                                   */
+    /* ------------------------------------------------------------------ */
+
+    resize();
+    applyShot(0, { immediate: true });
+
+    let last = performance.now();
+    function frame(now) {
+      const dt = Math.min(0.1, Math.max(0, (now - last) / 1000));
+      last = now;
+      updateCamera(dt);
+      kit.update(dt);
+      renderer.render(scene, camera);
+      requestAnimationFrame(frame);
+    }
+
+    updateCamera(0);
+    kit.update(0);
+    renderer.render(scene, camera);
+    requestAnimationFrame((now) => {
+      last = now;
+      requestAnimationFrame(frame);
+    });
+
+    /* ------------------------------------------------------------------ */
+    /* verification handle                                                 */
+    /* ------------------------------------------------------------------ */
+
+    window.__markersDemo = {
+      ready: true,
+      THREE,
+      scene,
+      camera,
+      renderer,
+      kit,
+      tokens,
+      data: { cities: CITIES, armies: ARMIES, people: PEOPLE },
+      counts,
+      setShot: (level, opts) => applyShot(level, opts),
+      getShot: () => shot,
+      freezeOrbit: (v = true) => {
+        paused = !!v;
+      },
+      screen: (type, id) => kit.getMarker(type, id),
+      toggleScaleRef,
+      setScaleRef,
+      resize,
+      groundHeight,
+      getCameraState: () => ({
+        shot,
+        paused,
+        yaw: cam.yaw,
+        dist: cam.dist,
+        pitch: cam.pitch,
+        fov: cam.fov,
+        aspect: camera.aspect,
+      }),
+    };
+  </script>
+</body>
+</html>

@@ -1,0 +1,701 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>故事运动学 · Story Motion</title>
+  <link rel="icon" href="data:," />
+  <style>
+    :root {
+      --silk: #f3efe6;
+      --silk-high: #fbf8f1;
+      --silk-deep: #eae2cf;
+      --ink: #2b2417;
+      --ink-2: #5c5340;
+      --ink-3: #776a52;
+      --line: #d8cdb2;
+      --line-strong: #c4b48d;
+      --gold: #a5761a;
+      --gold-light: #c9962e;
+      --gold-text: #7a5510;
+      --vermilion: #a33327;
+      --seal: #b23a2b;
+      --serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", "SimSun", serif;
+      --sans: "Noto Sans SC", "Source Han Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; background: var(--silk); overflow: hidden; }
+    body { font-family: var(--serif); color: var(--ink); }
+    #stage { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+
+    .panel {
+      position: fixed;
+      background: rgba(251, 248, 241, 0.9);
+      border: 1px solid var(--line-strong);
+      border-top: 2px solid var(--gold);
+      padding: 10px 14px;
+      pointer-events: none;
+      z-index: 3;
+      font-family: var(--sans);
+    }
+    #readout { left: 18px; top: 18px; max-width: 380px; }
+    #readout .kicker { font-size: 10px; letter-spacing: 0.22em; color: var(--ink-3); margin: 0 0 2px; }
+    #readout h1 { margin: 0 0 4px; font-family: var(--serif); font-size: 20px; letter-spacing: 0.06em; }
+    #readout .chapter { font-size: 12px; color: var(--gold-text); letter-spacing: 0.06em; }
+    #readout .beatrow { margin-top: 6px; display: flex; align-items: baseline; gap: 8px; }
+    #beatNow { font-family: var(--serif); font-size: 34px; font-weight: 900; line-height: 1; }
+    #readout .of { font-size: 11px; color: var(--ink-3); letter-spacing: 0.1em; }
+    #modeNow { margin-top: 6px; font-size: 11px; color: var(--vermilion); letter-spacing: 0.08em; }
+
+    #telemetry { right: 18px; top: 18px; min-width: 236px; }
+    #telemetry h2 { margin: 0 0 6px; font-family: var(--serif); font-size: 13px; letter-spacing: 0.12em; }
+    #telemetry table { border-collapse: collapse; width: 100%; font-size: 11px; }
+    #telemetry td { padding: 2px 0; color: var(--ink-3); letter-spacing: 0.05em; }
+    #telemetry td:last-child { text-align: right; color: var(--ink); font-variant-numeric: tabular-nums; }
+    #seekResult { margin-top: 7px; padding-top: 6px; border-top: 1px solid var(--line); font-size: 10.5px; letter-spacing: 0.05em; color: var(--ink-2); }
+    #seekResult.pass { color: #3f6b45; }
+    #seekResult.fail { color: var(--vermilion); }
+
+    #transport {
+      left: 50%;
+      bottom: 18px;
+      transform: translateX(-50%);
+      width: min(920px, calc(100vw - 36px));
+      pointer-events: auto;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 14px;
+      padding: 10px 16px;
+    }
+    #transport button {
+      font-family: var(--serif);
+      border: 1px solid var(--line-strong);
+      background: var(--silk);
+      color: var(--ink-2);
+      cursor: pointer;
+      border-radius: 1px;
+      min-height: 36px;
+      padding: 4px 12px;
+      font-size: 13px;
+      letter-spacing: 0.1em;
+    }
+    #transport button:hover { color: var(--gold-text); border-color: var(--gold); }
+    #transport button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+    #playBtn { min-width: 76px; font-weight: 900; }
+    #playBtn.on { background: var(--gold); color: var(--silk-high); border-color: var(--gold); }
+
+    .scrub { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; align-items: center; min-width: 0; }
+    .scrub input[type="range"] { width: 100%; accent-color: var(--gold); cursor: pointer; height: 22px; }
+    .scrub .ticks { grid-column: 1 / -1; display: flex; justify-content: space-between; font-size: 9px; color: var(--ink-3); letter-spacing: 0.04em; font-variant-numeric: tabular-nums; }
+    .scrub .ticks span.current { color: var(--gold-text); font-weight: 700; }
+
+    .chapterBtns { display: flex; gap: 4px; }
+    .chapterBtns button { min-width: 30px; min-height: 30px; padding: 2px 5px; font-size: 11px; font-family: var(--sans); }
+    .chapterBtns button.current { background: var(--ink-2); color: var(--silk-high); border-color: var(--ink-2); }
+
+    #hint { position: fixed; left: 50%; bottom: 92px; transform: translateX(-50%); font-family: var(--sans); font-size: 10px; letter-spacing: 0.1em; color: var(--ink-3); z-index: 2; pointer-events: none; white-space: nowrap; }
+
+    #cityLabels { position: fixed; inset: 0; pointer-events: none; z-index: 2; overflow: hidden; }
+    .city-label {
+      position: absolute;
+      transform: translate(-50%, -100%);
+      font-family: var(--serif);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      color: var(--ink-2);
+      text-shadow: 0 0 3px var(--silk), 0 0 3px var(--silk);
+      white-space: nowrap;
+      transition: color 120ms linear;
+    }
+    .city-label[data-state="围"] { color: var(--vermilion); }
+    .city-label[data-state="破"] { color: var(--ink); font-weight: 900; }
+    .city-label[data-state="降"] { color: var(--gold-text); font-weight: 700; }
+    .city-label b { font-weight: 900; }
+
+    @media (max-width: 760px) {
+      #readout { max-width: 60vw; }
+      #telemetry { display: none; }
+      #transport { grid-template-columns: auto 1fr; }
+      .chapterBtns { grid-column: 1 / -1; }
+      #hint { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="stage"></canvas>
+  <div id="cityLabels" aria-hidden="true"></div>
+
+  <section class="panel" id="readout">
+    <p class="kicker">第一幕 · 故事运动学</p>
+    <h1>地图是舞台</h1>
+    <div class="chapter" id="chapterNow">第五场 · 决战</div>
+    <div class="beatrow"><span id="beatNow">0.00</span><span class="of">/ 78 拍</span></div>
+    <div id="modeNow">—</div>
+  </section>
+
+  <section class="panel" id="telemetry">
+    <h2>运行计数</h2>
+    <table>
+      <tr><td>演员</td><td id="statActors">—</td></tr>
+      <tr><td>城池</td><td id="statCities">—</td></tr>
+      <tr><td>实例</td><td id="statInstances">—</td></tr>
+      <tr><td>绘制调用</td><td id="statCalls">—</td></tr>
+      <tr><td>update 耗时</td><td id="statUpdate">—</td></tr>
+      <tr><td>帧率</td><td id="statFps">—</td></tr>
+    </table>
+    <div id="seekResult">seek 校验：待运行</div>
+  </section>
+
+  <div id="hint">空格 播放 / 暂停 · 1–6 换场 · 拖动时间轴或点击“seek 校验”检查确定性</div>
+
+  <section class="panel" id="transport" aria-label="走带控制">
+    <button id="playBtn" type="button" aria-label="播放或暂停">起</button>
+    <div class="scrub">
+      <input id="beatRange" type="range" min="0" max="78" step="0.01" value="0" aria-label="拍点时间轴" />
+      <span class="of" id="beatTail">0.00</span>
+      <div class="ticks" id="beatTicks"></div>
+    </div>
+    <div class="chapterBtns" id="chapterBtns" aria-label="切换章节"></div>
+  </section>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { createStoryLayer } from '/src/story/actors.js';
+    import { CHAPTERS } from '/src/data/chapters.js';
+    import { CHAPTER_START_BEATS, TOTAL_BEATS, chapterAtBeat } from '/src/audio/cues.js';
+    import { TW, TD } from '/src/data/geo.js';
+    import { CITIES } from '/src/data/cities.js';
+
+    const SILK = 0xf3efe6;
+    const INK = 0x2b2417;
+    const INK_2 = 0x5c5340;
+    const PLAIN = 0xe6d8bd;
+    const GOLD = 0xa5761a;
+    const VERMILION = 0xa33327;
+
+    const canvas = document.getElementById('stage');
+
+    /* ------------------------------------------------------------ renderer */
+    const renderer = new THREE.WebGLRenderer({
+      canvas,
+      antialias: true,
+      alpha: false,
+      powerPreference: 'high-performance',
+      preserveDrawingBuffer: true,
+    });
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.NoToneMapping;
+    renderer.setClearColor(SILK, 1);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(SILK);
+
+    const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 800);
+
+    /* -------------------------------------------------- neutral ground */
+    /* A deliberately neutral displaced sheet: it is not the real DEM, it is a
+     * stage.  The same function feeds the mesh and sampleHeight(), so actors,
+     * trails and dust sit exactly on the visible surface. */
+    function groundHeight(x, z) {
+      return (
+        0.32 +
+        Math.sin(x * 0.155 + 0.4) * Math.cos(z * 0.121 - 0.32) * 0.62 +
+        Math.sin(x * 0.071 - 1.1) * 0.3 +
+        Math.cos(z * 0.093 + 0.8) * 0.24 +
+        Math.sin((x + z) * 0.043 + 2.1) * 0.18
+      );
+    }
+
+    const groundGeo = new THREE.PlaneGeometry(TW, TD, 160, 116);
+    groundGeo.rotateX(-Math.PI / 2);
+    {
+      const pos = groundGeo.attributes.position;
+      const colors = new Float32Array(pos.count * 3);
+      const cLow = new THREE.Color(0xf3efe6);
+      const cMid = new THREE.Color(0xe6d8bd);
+      const cHigh = new THREE.Color(0xd8cdb2);
+      const tmp = new THREE.Color();
+      for (let i = 0; i < pos.count; i++) {
+        const x = pos.getX(i);
+        const z = pos.getZ(i);
+        const y = groundHeight(x, z);
+        pos.setY(i, y);
+        const t = Math.min(1, Math.max(0, (y - 0.05) / 1.1));
+        tmp.copy(cLow).lerp(cMid, Math.min(1, t * 1.6));
+        if (t > 0.55) tmp.lerp(cHigh, (t - 0.55) / 0.45);
+        colors[i * 3] = tmp.r;
+        colors[i * 3 + 1] = tmp.g;
+        colors[i * 3 + 2] = tmp.b;
+      }
+      pos.needsUpdate = true;
+      groundGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+      groundGeo.computeVertexNormals();
+    }
+
+    const groundMat = new THREE.MeshStandardMaterial({
+      vertexColors: true,
+      roughness: 1,
+      metalness: 0,
+      flatShading: false,
+    });
+    const ground = new THREE.Mesh(groundGeo, groundMat);
+    ground.receiveShadow = false;
+    scene.add(ground);
+
+    /* faint ink contour mesh for scale legibility */
+    const contour = new THREE.Mesh(
+      groundGeo.clone(),
+      new THREE.MeshBasicMaterial({
+        color: INK_2,
+        wireframe: true,
+        transparent: true,
+        opacity: 0.045,
+        depthWrite: false,
+      })
+    );
+    contour.position.y = 0.012;
+    scene.add(contour);
+
+    /* a wide silk bed under the sheet so the frame edge never shows void */
+    const bed = new THREE.Mesh(
+      new THREE.PlaneGeometry(420, 420).rotateX(-Math.PI / 2),
+      new THREE.MeshBasicMaterial({ color: SILK })
+    );
+    bed.position.y = -2.2;
+    scene.add(bed);
+
+    scene.add(new THREE.HemisphereLight(0xfff8e8, 0x6b5f48, 2.0));
+    const sun = new THREE.DirectionalLight(0xfff3dc, 1.5);
+    sun.position.set(-60, 90, 40);
+    scene.add(sun);
+
+    /* --------------------------------------------------------- story layer */
+    const story = createStoryLayer({
+      scene,
+      camera,
+      renderer,
+      sampleHeight: groundHeight,
+      tokens: null,
+    });
+
+    /* ------------------------------------------------------------ camera rig */
+    const target = new THREE.Vector3(5, 0.3, 1.5);
+    let camDist = 76;
+    let camAz = 0.03;
+    let camElev = 0.69;
+    let dragging = null;
+
+    function applyCamera() {
+      const horiz = Math.cos(camElev) * camDist;
+      camera.position.set(
+        target.x + Math.sin(camAz) * horiz,
+        target.y + Math.sin(camElev) * camDist,
+        target.z + Math.cos(camAz) * horiz
+      );
+      camera.lookAt(target.x, target.y, target.z);
+    }
+
+    canvas.addEventListener('pointerdown', (e) => {
+      if (e.button !== undefined && e.button !== 0) return;
+      dragging = { x: e.clientX, y: e.clientY };
+      canvas.setPointerCapture?.(e.pointerId);
+    });
+    canvas.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      const dx = e.clientX - dragging.x;
+      const dy = e.clientY - dragging.y;
+      dragging = { x: e.clientX, y: e.clientY };
+      camAz -= dx * 0.004;
+      camElev = Math.min(1.18, Math.max(0.28, camElev + dy * 0.004));
+      applyCamera();
+    });
+    canvas.addEventListener('pointerup', (e) => {
+      dragging = null;
+      try { canvas.releasePointerCapture?.(e.pointerId); } catch (_) {}
+    });
+    canvas.addEventListener('pointercancel', () => { dragging = null; });
+    canvas.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      camDist = Math.min(180, Math.max(34, camDist * Math.exp(e.deltaY * 0.0012)));
+      applyCamera();
+    }, { passive: false });
+
+    /* ------------------------------------------------------------- beat clock */
+    const params = new URLSearchParams(location.search);
+    let currentChapter = Number(params.get('chapter'));
+    if (!Number.isFinite(currentChapter)) currentChapter = 4;
+    currentChapter = Math.max(0, Math.min(5, currentChapter | 0));
+
+    let beat = params.has('beat')
+      ? Math.max(0, Math.min(TOTAL_BEATS, Number(params.get('beat')) || 0))
+      : 33;
+    let playing = params.get('play') === '1';
+    let scrubbing = false;
+
+    const WINDOW = CHAPTER_START_BEATS.map((start, i) => ({
+      start,
+      end: i + 1 < CHAPTER_START_BEATS.length ? CHAPTER_START_BEATS[i + 1] : TOTAL_BEATS,
+    }));
+
+    function chapterFor(beatValue) {
+      return Math.max(0, Math.min(5, chapterAtBeat(Math.min(TOTAL_BEATS - 0.001, Math.max(0, beatValue)))));
+    }
+
+    function applyBeat(nextBeat, opts = {}) {
+      beat = Math.max(0, Math.min(TOTAL_BEATS, Number(nextBeat) || 0));
+      const ch = chapterFor(beat);
+      if (ch !== currentChapter || opts.forceChapter) {
+        currentChapter = ch;
+        story.setChapter(ch);
+      }
+      if (opts.seek !== false) story.setBeat(beat);
+      syncUi();
+    }
+
+    function setChapter(index) {
+      currentChapter = Math.max(0, Math.min(5, index | 0));
+      story.setChapter(currentChapter);
+      beat = CHAPTER_START_BEATS[currentChapter] + 0.001;
+      applyBeat(beat);
+    }
+
+    /* --------------------------------------------------------------- UI */
+    const beatNow = document.getElementById('beatNow');
+    const beatTail = document.getElementById('beatTail');
+    const beatRange = document.getElementById('beatRange');
+    const chapterNow = document.getElementById('chapterNow');
+    const modeNow = document.getElementById('modeNow');
+    const playBtn = document.getElementById('playBtn');
+    const chapterBtns = document.getElementById('chapterBtns');
+    const beatTicks = document.getElementById('beatTicks');
+    const seekResult = document.getElementById('seekResult');
+    const statActors = document.getElementById('statActors');
+    const statCities = document.getElementById('statCities');
+    const statInstances = document.getElementById('statInstances');
+    const statCalls = document.getElementById('statCalls');
+    const statUpdate = document.getElementById('statUpdate');
+    const statFps = document.getElementById('statFps');
+
+    for (let i = 0; i < CHAPTERS.length; i++) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.textContent = String(i + 1);
+      btn.title = `${CHAPTERS[i].kicker} · ${CHAPTERS[i].title}`;
+      btn.addEventListener('click', () => setChapter(i));
+      chapterBtns.appendChild(btn);
+    }
+
+    for (let i = 0; i < CHAPTER_START_BEATS.length; i++) {
+      const span = document.createElement('span');
+      span.textContent = `${i + 1}·${CHAPTER_START_BEATS[i]}`;
+      beatTicks.appendChild(span);
+    }
+    const tickSpans = Array.from(beatTicks.children);
+
+    function currentModeText() {
+      const actors = story.getActors();
+      const moving = actors.filter((a) => a.mode === 'march' || a.mode === 'retreat' || a.mode === 'clash');
+      const list = moving.length ? moving : actors;
+      return list.map((a) => `${a.name} · ${verbZh(a.mode)}`).join('  ·  ');
+    }
+
+    function syncUi() {
+      beatNow.textContent = beat.toFixed(2);
+      beatTail.textContent = beat.toFixed(2);
+      if (!scrubbing) beatRange.value = String(beat);
+      const ch = CHAPTERS[currentChapter];
+      chapterNow.textContent = `${ch.kicker} · ${ch.title}`;
+      playBtn.textContent = playing ? '停' : '起';
+      playBtn.classList.toggle('on', playing);
+      modeNow.textContent = currentModeText();
+
+      Array.from(chapterBtns.children).forEach((b, i) => b.classList.toggle('current', i === currentChapter));
+      tickSpans.forEach((span, i) => {
+        span.classList.toggle('current', i === currentChapter);
+      });
+    }
+
+    function verbZh(mode) {
+      return {
+        march: '行军',
+        camp: '扎营',
+        besiege: '围城',
+        clash: '交锋',
+        volley: '齐射',
+        retreat: '撤退',
+        claim: '拓地',
+        raise: '升旗',
+        fall: '城破',
+        idle: '驻止',
+      }[mode] || mode;
+    }
+
+    beatRange.addEventListener('pointerdown', () => { scrubbing = true; });
+    beatRange.addEventListener('input', () => {
+      applyBeat(Number(beatRange.value));
+    });
+    beatRange.addEventListener('pointerup', () => { scrubbing = false; });
+    beatRange.addEventListener('change', () => { scrubbing = false; });
+
+    playBtn.addEventListener('click', () => {
+      playing = !playing;
+      syncUi();
+    });
+
+    document.getElementById('transport').addEventListener('click', (e) => {
+      if (e.target === playBtn) return;
+      if (e.target.closest('button')) return;
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.target instanceof HTMLElement && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+      if (e.code === 'Space') {
+        e.preventDefault();
+        playing = !playing;
+        syncUi();
+      } else if (e.key >= '1' && e.key <= '6') {
+        setChapter(Number(e.key) - 1);
+      } else if (e.key === 'ArrowRight') {
+        applyBeat(beat + 0.5);
+        e.preventDefault();
+      } else if (e.key === 'ArrowLeft') {
+        applyBeat(beat - 0.5);
+        e.preventDefault();
+      }
+    });
+
+    /* --------------------------------------------------------- city labels */
+    const LABEL_CITIES = new Set(['shenyang', 'kaiyuan', 'kuandian', 'qinghe', 'sarhu', 'hetuala', 'fushun']);
+    const labelLayer = document.getElementById('cityLabels');
+    const labelEls = new Map();
+    for (const city of CITIES) {
+      if (!LABEL_CITIES.has(city.id)) continue;
+      const el = document.createElement('div');
+      el.className = 'city-label';
+      el.dataset.city = city.id;
+      labelLayer.appendChild(el);
+      labelEls.set(city.id, el);
+    }
+
+    const _v = new THREE.Vector3();
+    function updateCityLabels() {
+      const w = canvas.clientWidth || window.innerWidth;
+      const h = canvas.clientHeight || window.innerHeight;
+      const cities = story.getCities();
+      for (const city of cities) {
+        const el = labelEls.get(city.id);
+        if (!el) continue;
+        const y = groundHeight(city.x, city.z);
+        _v.set(city.x, y + 3.9, city.z).project(camera);
+        if (_v.z < -1 || _v.z > 1) {
+          el.style.display = 'none';
+          continue;
+        }
+        const sx = (_v.x * 0.5 + 0.5) * w;
+        const sy = (-_v.y * 0.5 + 0.5) * h;
+        el.style.display = '';
+        el.style.left = `${sx.toFixed(1)}px`;
+        el.style.top = `${sy.toFixed(1)}px`;
+        el.dataset.state = city.state;
+        el.innerHTML = city.state === '安' ? city.n : `${city.n} <b>${city.state}</b>`;
+      }
+    }
+
+    /* --------------------------------------------------- determinism probe */
+    function deepEqual(a, b) {
+      return JSON.stringify(a) === JSON.stringify(b);
+    }
+
+    function runSeekTest() {
+      const start = CHAPTER_START_BEATS[currentChapter];
+      const end = WINDOW[currentChapter].end;
+      const span = Math.max(1, end - start);
+      const probes = [0.08, 0.2, 0.36, 0.55, 0.72, 0.9].map(
+        (f) => start + Math.min(span - 0.05, span * f)
+      );
+
+      let checks = 0;
+      let failed = null;
+
+      /* 1. evaluate(b) twice at the same beat */
+      for (const b of probes) {
+        const a = story.evaluate(b);
+        const c = story.evaluate(b);
+        checks += 1;
+        if (!deepEqual(a, c) && failed == null) failed = `same-beat ${b.toFixed(2)}`;
+      }
+
+      /* 2. forward seek snapshots, then seek backwards and compare */
+      const forward = probes.map((b) => {
+        story.setBeat(b);
+        return JSON.stringify(story.evaluate(b));
+      });
+      for (let i = probes.length - 1; i >= 0; i--) {
+        story.setBeat(probes[i]);
+        const back = story.evaluate(probes[i]);
+        checks += 1;
+        if (JSON.stringify(back) !== forward[i] && failed == null) {
+          failed = `backward ${probes[i].toFixed(2)}`;
+        }
+      }
+
+      /* 3. jump far away, then return to the exact same beat */
+      const probe = probes[2];
+      const saved = JSON.stringify(story.evaluate(probe));
+      story.setBeat(start);
+      story.setBeat(end - 0.1);
+      const returned = JSON.stringify(story.evaluate(probe));
+      checks += 1;
+      if (returned !== saved && failed == null) failed = `far-jump ${probe.toFixed(2)}`;
+
+      story.setBeat(beat);
+      const ok = failed == null;
+      seekResult.textContent = ok
+        ? `seek 校验：通过 · ${checks} 项 · 拍 ${start}–${end.toFixed(0)}`
+        : `seek 校验：失败 · ${failed}`;
+      seekResult.classList.toggle('pass', ok);
+      seekResult.classList.toggle('fail', !ok);
+      return { pass: ok, checks, failed, probes, chapter: currentChapter };
+    }
+
+    /* ------------------------------------------------------------ main loop */
+    function resize() {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      applyCamera();
+    }
+    window.addEventListener('resize', resize);
+
+    let lastNow = performance.now();
+    let fpsEma = 60;
+    let updateEma = 0;
+    let statTick = 0;
+
+    function frame(now) {
+      const dt = Math.min(0.1, Math.max(0, (now - lastNow) / 1000));
+      lastNow = now;
+      fpsEma = fpsEma * 0.92 + (dt > 0 ? 1 / dt : 60) * 0.08;
+
+      if (playing) {
+        beat += dt; /* 60 BPM: one authored beat per second */
+        if (beat >= TOTAL_BEATS) beat = 0;
+        const ch = chapterFor(beat);
+        if (ch !== currentChapter) {
+          currentChapter = ch;
+          story.setChapter(ch);
+          syncUi();
+        }
+      }
+
+      const t0 = performance.now();
+      story.update(dt, beat);
+      const t1 = performance.now();
+      updateEma = updateEma * 0.9 + (t1 - t0) * 0.1;
+
+      if (playing || scrubbing) {
+        /* UI only when the clock moved */
+        beatNow.textContent = beat.toFixed(2);
+        beatTail.textContent = beat.toFixed(2);
+        if (!scrubbing) beatRange.value = String(beat);
+      }
+
+      updateCityLabels();
+      applyCamera();
+      renderer.render(scene, camera);
+      const calls = renderer.info.render.calls;
+
+      statTick += dt;
+      if (statTick > 0.25) {
+        statTick = 0;
+        const stats = story.getStats();
+        statActors.textContent = String(stats.actors);
+        statCities.textContent = String(stats.cities);
+        statInstances.textContent = String(stats.instances);
+        statCalls.textContent = String(calls);
+        statUpdate.textContent = `${updateEma.toFixed(2)} ms`;
+        statFps.textContent = String(Math.round(fpsEma));
+        modeNow.textContent = currentModeText();
+      }
+
+      requestAnimationFrame(frame);
+    }
+
+    /* -------------------------------------------------------------- expose */
+    window.__storyDemo = {
+      ready: false,
+      THREE,
+      renderer,
+      scene,
+      camera,
+      story,
+      CHAPTERS,
+      CHAPTER_START_BEATS,
+      TOTAL_BEATS,
+      get beat() { return beat; },
+      get chapter() { return currentChapter; },
+      get playing() { return playing; },
+      setPlaying(value) { playing = !!value; syncUi(); },
+      setChapter,
+      seek(chapterIndex, beatValue) {
+        currentChapter = Math.max(0, Math.min(5, chapterIndex | 0));
+        story.setChapter(currentChapter);
+        beat = Math.max(0, Math.min(TOTAL_BEATS, Number(beatValue) || 0));
+        applyBeat(beat, { forceChapter: true });
+        syncUi();
+        return { chapter: currentChapter, beat };
+      },
+      step(delta) { applyBeat(beat + delta); },
+      evaluate: (b) => story.evaluate(b),
+      setBeat: (b) => story.setBeat(b),
+      getActors: () => story.getActors(),
+      getCities: () => story.getCities(),
+      getStats: () => story.getStats(),
+      getCounts: () => ({
+        actors: story.getStats().actors,
+        cities: story.getStats().cities,
+        instances: story.getStats().instances,
+        drawCalls: renderer.info.render.calls,
+      }),
+      deepEqual,
+      runSeekTest,
+      resize,
+      applyCamera,
+      setCameraRig({ dist, az, elev } = {}) {
+        if (Number.isFinite(dist)) camDist = Math.min(220, Math.max(28, dist));
+        if (Number.isFinite(az)) camAz = az;
+        if (Number.isFinite(elev)) camElev = Math.min(1.25, Math.max(0.2, elev));
+        applyCamera();
+        return { camDist, camAz, camElev };
+      },
+      getCameraRig: () => ({ target: target.toArray(), camDist, camAz, camElev }),
+    };
+
+    resize();
+    applyCamera();
+    story.setChapter(currentChapter);
+    story.setBeat(beat);
+    syncUi();
+
+    /* Run the determinism probe once the first frame has rendered. */
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        try {
+          window.__storyDemo.seekTest = runSeekTest();
+        } catch (error) {
+          seekResult.textContent = `seek 校验：异常 · ${error.message}`;
+          seekResult.classList.add('fail');
+          console.error(error);
+        }
+        window.__storyDemo.ready = true;
+      });
+    });
+
+    requestAnimationFrame(frame);
+  </script>
+</body>
+</html>
