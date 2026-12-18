@@ -8,9 +8,7 @@
 
 建州女真 / 努尔哈赤崛起，到清军入关，整条线对照明朝的衰落来讲。
 
-- **第一幕《赫图阿拉到萨尔浒》**：六场，萨尔浒六步，15 位支线人物，收在 1627 年崇祯登基。现有两代页面并存：
-  - **活舆图 v5（默认入口，`living-atlas/`）**：Vite + Three.js 单文件满屏舞台，真实 SRTM 高程 1536×1104 + 绢本青绿着色、六章光照、五档景别、演员行军与原创五声配乐；支持点击人物 → 镜头俯冲 → 人物卡 → 飞回，移动端触控与 2D 兼容回退入口。
-  - **旧版 v4（`act-1/index.html`）**：冻结对照与兼容回退，单文件、本地直接打开。
+- **第一幕《赫图阿拉到萨尔浒》**：六场，萨尔浒六步，15 位支线人物，收在 1627 年崇祯登基。入口为 **活舆图 v5（`living-atlas/`）**：Vite + Three.js 单文件满屏舞台，真实 SRTM 高程 1536×1104 + 绢本青绿着色、六章光照、五档景别、演员行军与原创五声配乐；支持点击人物 → 镜头俯冲 → 人物卡 → 飞回，移动端触控与降级入口。旧版 v4 页面已删除。
 - **《崇祯篇》**（`chongzhen/`）：1627 年登基到 1644 年北京易手，20 幕、54 拍导演稿、45 位支线人物；带史料证据层、2D / 3D 同一导演时钟与全篇战役存档；第 19 幕可进入《两京一纸书》角色推演，推演不写回史实。
 - 第一幕收在 1627 年崇祯即位，崇祯篇从同一年接续；统一门户 `index.html` 按这条时间线组织两个入口。
 
@@ -36,10 +34,9 @@ living-atlas/              第一幕 · 活舆图 v5 子工程
   index.html               发布副本（单文件，可由静态服务器直接打开；由 build 生成）
   app.html                 源码入口（Vite）
   src/                     舞台、着色器、叙事数据、配乐、导演层
-  qa/                      截图矩阵 QA（74 项）与交互联测（38 项）
+  qa/                      截图矩阵 QA（74 项）与交互联测（36 项）
   docs/                    活舆图状态、路线图、导演谱、美术规范与设计文档
   ENGINEERING.md           工程基线与源码说明
-act-1/                     第一幕旧版 v4（冻结对照 / 兼容回退）
 chongzhen/                 崇祯篇：20 幕历史沙盘、证据编译、角色推演、Atlas V2 导演层与测试
 coastal-cities/            沿海城市地图页面与 coast.geojson
 shared/                    沿海地图与 map_helpers 共用底层（MapLibre 栈）
@@ -49,6 +46,7 @@ docs/                      项目交接、Atlas V2 规范、合并说明、Map A
 atlas-data/                地图基础设施：数据集登记与本地缓存（registry.json + datasets/）
 atlas-recipes/             地图基础设施：参数化配方契约（choropleth、bubble-cluster）
 atlas-engine/              地图基础设施：map.spec schema / 校验器 / 渲染引擎（MapLibre+deck.gl）/ 构建导出 QA CLI / 测试
+atlas-pilots/              Map Atlas 上线图集：两张试点交互地图（OceanHub 机会 / 中东市场）+ 能力说明页
 skills/map-atlas/          Map Atlas Agent Skill（SKILL.md + references/ + 启动器）
 tasks/map-atlas/           Map Atlas PM 执行看板与基线证据
 ```
@@ -57,15 +55,16 @@ tasks/map-atlas/           Map Atlas PM 执行看板与基线证据
 
 - `living-atlas/` 是独立 Vite + Three.js 子工程，拥有自己的 `package.json`、依赖与构建输出；根目录不再有 `package.json`，避免 `"type": "module"` 影响 `chongzhen/` 的 CommonJS 测试。
 - 崇祯篇发布构建仍输出到根目录 `dist/`（gitignored）；活舆图的构建输出是 `living-atlas/dist/`（gitignored）并同步一份发布副本到 `living-atlas/index.html`（入库），两者互不覆盖。
-- 活舆图源码资源位于 `living-atlas/src/assets/`，由根目录 `tools/` 管线生成与校验；冻结旧版 `act-1/assets/` 保持提交原样，不被脚本改写。
+- 活舆图源码资源位于 `living-atlas/src/assets/`，由根目录 `tools/` 管线生成与校验；旧版 v4 页面已下线并删除。
 - 时间线组织与版本关系见 [`docs/V5_INTEGRATION.md`](docs/V5_INTEGRATION.md)。
 
-### 地图基础设施 · Map Atlas（建设中）
+### 地图基础设施 · Map Atlas（已上线 · 2026-12-18）
 
 按 [`Storytelling_Map.PRD`](file:///D:/Documents/zhihaol/100_Project/Storytelling_Map.PRD.md) 的新定位，本仓库同时承载**配置驱动的地图基础设施 + Agent Skill**：`atlas-data/` 登记并本地缓存公开数据集，`atlas-recipes/` 沉淀参数化渲染配方，`atlas-engine/` 用 `map.spec.json` 驱动校验、离线静态页构建、1920×1080 PNG 导出与 QA。现有 `living-atlas`、`chongzhen`、`coastal-cities` 保持为案例与特例，不改写冻结叙事。
 
 - 当前进度：M0–M4 全部完成 ✅（M0 基线、M1 骨架、M2 试点两图、M3 Skill 与空白目录复现、M4 OceanHub 周报 PNG/PPTX + 交互地图组件接管 + 225 离线手册插图）。进展与证据见 [`tasks/map-atlas/README.md`](tasks/map-atlas/README.md) 与 [`docs/evidence/map-atlas-m4/README.md`](docs/evidence/map-atlas-m4/README.md)。
 - M2 证据与复现命令见 [`docs/evidence/map-atlas-m2/README.md`](docs/evidence/map-atlas-m2/README.md)；M3 复现与失败路径见 [`docs/evidence/map-atlas-m3/README.md`](docs/evidence/map-atlas-m3/README.md)；M4 接入证据见 [`docs/evidence/map-atlas-m4/README.md`](docs/evidence/map-atlas-m4/README.md)。
+- 已上线图集：[`atlas-pilots/index.html`](atlas-pilots/index.html)（能力说明 + 两张可交互试点地图：`atlas-pilots/oceanhub-opportunity/`、`atlas-pilots/me-market-225/`，底图与数据全部本地静态托管，无外部瓦片）。
 - 架构、契约与已决技术决策见 [`docs/MAP_ATLAS_ARCHITECTURE.md`](docs/MAP_ATLAS_ARCHITECTURE.md)。
 
 ```bash
@@ -81,7 +80,7 @@ npm test --prefix atlas-engine
 
 ```bash
 python -m http.server 8000
-# 打开 http://localhost:8000/ 浏览门户、活舆图、崇祯篇、旧版第一幕、沿海地图
+# 打开 http://localhost:8000/ 浏览门户、活舆图、崇祯篇、沿海地图与 Map Atlas 图集
 ```
 
 崇祯篇发布包（根目录 `dist/`）：
@@ -100,10 +99,10 @@ npm run qa:install   # 安装 qa/ 独立测试依赖（playwright-core / pngjs�
 npm run dev          # http://localhost:5173/app.html
 npm run build        # 生成 living-atlas/dist/index.html 并同步 living-atlas/index.html
 npm run qa           # 26 张截图矩阵 + 74 项检查（需本机 Chrome）
-npm run qa:interactions  # 门户 / 人物卡 / 触控 / WebGL 降级 38 项联测
+npm run qa:interactions  # 门户 / 人物卡 / 触控 / WebGL 降级 36 项联测
 ```
 
-活舆图页面中的「总览」「续读 · 崇祯篇」「旧版第一幕（兼容回退）」使用相对路径，按仓库目录整体静态托管或本地直接打开即可。
+活舆图页面中的「总览」「续读 · 崇祯篇」使用相对路径，按仓库目录整体静态托管或本地直接打开即可。旧版第一幕页面已删除。
 
 ### 验证
 
@@ -124,8 +123,11 @@ node scripts/check-atlas-player-gate.cjs
 
 ## 状态（2026-12-18）
 
-- 本地 v5 活舆图已通过集成分支并入本地 `main`（尚未推送远端），统一门户 `index.html` 完成，旧 `act-1/` 冻结保留为兼容回退。
-- 活舆图补齐「点击人物 → 镜头俯冲 → 人物卡 → 飞回」；新增总览 / 续读崇祯篇 / 旧版回退入口、WebGL 失败降级面板、触控点击修复。
-- 活舆图 QA：74/74 通过（1600×1000、1440×900、390×844、844×390 截图矩阵）；交互联测 38/38 通过。
-- 崇祯篇：53 项单元测试通过，`compile.cjs --check` 通过。
+- 本地 v5 活舆图已并入 `main`，统一门户 `index.html` 完成；旧版 v4 页面已删除。
+- 活舆图补齐「点击人物 → 镜头俯冲 → 人物卡 → 飞回」；新增总览 / 续读崇祯篇入口、WebGL 失败降级面板、触控点击修复。
+- 活舆图行军升级（2026-12-18）：密集墨色人形方阵（全景 3 排 → 近景 5 排，24–48 人）、行进步态起伏与错步、前导 / 殿后副旗、加宽淡墨拖尾与从全景起可见的扬尘。
+- 崇祯篇统一到第一幕绢本青绿风格：新增 `chongzhen/assets/relief-silk.jpg` 重映射地形、V5 token 全站换肤、地图标签与图集页面同色系；全部功能保持不变。
+- 活舆图 QA：74/74 通过（1600×1000、1440×900、390×844、844×390 截图矩阵）；交互联测 36/36 通过。
+- 崇祯篇：53 项单元测试通过，`compile.cjs --check` 通过，浏览器冒烟通过（WebGL / 2D / 20 幕 / 45 人 / 移动端）。
+- Map Atlas 上线：`atlas-pilots/` 两张试点地图可从门户「图集」进入；OceanHub `main` 已合并 M4 报告与交互地图接管。
 - 尚未验收（仍需真人确认）：活舆图与崇祯篇的真实浏览器质感 / 讲述者试讲、真人静音理解、中端真机性能、活舆图剩余路线图项（时间拖拽连续变形、近景城池体量、墨笔树、第二幕另见崇祯篇）。

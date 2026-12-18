@@ -1143,7 +1143,7 @@ async function init() {
 function siteRootPrefix() {
   /* living-atlas/index.html lives one level down; living-atlas/dist/index.html
    * lives two levels down. Both copies are self-contained and must reach the
-   * repository-root pages (portal, legacy act-1, chongzhen) correctly. */
+   * repository-root pages (portal, chongzhen) correctly. */
   return /\/dist\/(?:index\.html)?$/.test(window.location.pathname) ? '../../' : '../';
 }
 
@@ -1158,11 +1158,10 @@ function showFatal(message) {
   const note = document.createElement('p');
   note.className = 'fatal-note';
   note.textContent =
-    '当前设备未能启用 WebGL 或地形数据载入失败。可打开旧版第一幕继续讲述（兼容回退），或返回总览选择其他内容。';
+    '当前设备未能启用 WebGL 或地形数据载入失败。可前往崇祯篇继续讲述，或返回总览选择其他内容。';
   const links = document.createElement('div');
   links.className = 'fatal-links';
   for (const [label, href] of [
-    ['打开旧版第一幕（兼容回退）', `${prefix}act-1/index.html`],
     ['进入崇祯篇', `${prefix}chongzhen/index.html`],
     ['返回总览', `${prefix}index.html`],
   ]) {

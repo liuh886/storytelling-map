@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f3efe6">
+<link rel="icon" href="data:,">
+<title>图集 · Map Atlas · 会讲故事的地图</title>
+<meta name="description" content="Map Atlas：写一份 map.spec.json，生成本地交互地图、1920×1080 报告 PNG 与 Office 配图的可复用地图基础设施。">
+<style>
+  :root{
+    color-scheme:light;
+    --silk:#f3efe6; --silk-deep:#eae2cf; --silk-high:#fbf8f1;
+    --ink:#2b2417; --ink-2:#5c5340; --ink-3:#776a52;
+    --line:#d8cdb2; --line-strong:#c4b48d;
+    --gold:#a5761a; --gold-text:#7a5510; --gold-wash:#e8cf94;
+    --seal:#b23a2b; --seal-rim:#7d2419; --shilv:#4f7d5c; --shiqing:#2f5f7a; --zheshi:#9a5a2f;
+    --serif:"Noto Serif SC","Source Han Serif SC","Songti SC","STSong","SimSun",serif;
+    --sans:"Noto Sans SC","Source Han Sans SC","PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+    --gutter:clamp(16px,3vw,44px);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:linear-gradient(180deg,var(--silk-high),var(--silk) 38%);color:var(--ink);font:15px/1.65 var(--sans)}
+  a{color:inherit;text-underline-offset:.22em}
+  a:hover{color:var(--seal)}
+  h1,h2,h3,p{margin:0}
+  h1,h2,h3{font-family:var(--serif);line-height:1.22;letter-spacing:.04em}
+  .wrap{max-width:1240px;margin:auto;padding:0 var(--gutter)}
+  .skip{position:absolute;left:-999px;top:8px;background:var(--ink);color:var(--silk-high);padding:8px 12px;z-index:9}
+  .skip:focus{left:8px}
+  :focus-visible{outline:2px solid var(--seal);outline-offset:2px}
+
+  header.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:66px;border-bottom:1px solid var(--line-strong);padding-block:8px}
+  .brand{display:flex;align-items:center;gap:11px;text-decoration:none}
+  .seal-mark{display:grid;grid-template-columns:1fr 1fr;place-items:center;width:38px;height:38px;background:var(--seal);color:var(--silk-high);font:900 13px/1 var(--serif);transform:rotate(-1.5deg);border-radius:2px;box-shadow:inset 0 0 0 2px var(--seal),inset 0 0 0 3px rgba(251,248,241,.55)}
+  .seal-mark span{display:block}
+  .brand strong{display:block;font:700 17px/1.2 var(--serif);letter-spacing:.1em}
+  .brand small{display:block;margin-top:3px;color:var(--ink-3);font-size:10px;letter-spacing:.26em}
+  nav.topnav{display:flex;align-items:center;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+  nav.topnav a{display:inline-flex;align-items:center;min-height:44px;padding:0 10px;font-size:13px;font-weight:600;letter-spacing:.06em;text-decoration:none;color:var(--ink-2)}
+  nav.topnav a:hover{color:var(--seal);background:rgba(234,226,207,.55)}
+
+  .hero{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:clamp(20px,4vw,64px);align-items:center;padding-block:clamp(36px,6vw,76px) clamp(28px,4vw,52px);border-bottom:1px solid var(--line)}
+  .kicker{display:flex;align-items:center;gap:9px;color:var(--seal);font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase}
+  .kicker::before{content:"";width:22px;height:1px;background:var(--seal)}
+  .hero h1{font-size:clamp(34px,5.4vw,68px);letter-spacing:.05em;margin:14px 0 18px}
+  .hero h1 .accent{color:var(--seal)}
+  .lead{max-width:37em;color:var(--ink-2);font-size:clamp(15px,1.4vw,18px);line-height:1.8}
+  .chips{display:flex;flex-wrap:wrap;gap:7px;list-style:none;padding:0;margin:22px 0 0}
+  .chips li{padding:4px 10px;border:1px solid var(--line-strong);border-radius:2px;background:rgba(251,248,241,.7);font-size:12px;color:var(--ink-2)}
+  .hero-aside{border-left:1px solid var(--line-strong);padding-left:clamp(16px,2vw,28px)}
+  .hero-aside p{font:500 16px/1.75 var(--serif);color:var(--ink)}
+  .hero-aside small{display:block;margin-top:12px;color:var(--ink-3);font-size:12px;letter-spacing:.03em}
+  .hero-aside ol{margin:16px 0 0;padding:0;list-style:none;counter-reset:step;display:grid;gap:8px}
+  .hero-aside li{counter-increment:step;display:flex;gap:9px;align-items:baseline;font-size:13px;color:var(--ink-2)}
+  .hero-aside li::before{content:counter(step,upper-roman);font:700 11px/1 var(--serif);color:var(--gold-text);min-width:22px}
+
+  section.block{padding-block:clamp(32px,5vw,60px);border-bottom:1px solid var(--line)}
+  .section-head{display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:24px}
+  .section-head h2{font-size:clamp(24px,2.5vw,34px)}
+  .section-head p{color:var(--ink-3);font-size:12px;letter-spacing:.12em}
+
+  .pilots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,2.2vw,28px)}
+  .pilot{display:flex;flex-direction:column;border:1px solid var(--line-strong);background:var(--silk-high);border-radius:3px;overflow:hidden;box-shadow:0 2px 10px rgba(43,36,23,.06)}
+  .pilot-media{position:relative;display:block;aspect-ratio:16/9;background:var(--silk-deep);overflow:hidden;border-bottom:1px solid var(--line)}
+  .pilot-media img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s cubic-bezier(.22,.61,.21,1)}
+  .pilot-media:hover img{transform:scale(1.025)}
+  .pilot-tag{position:absolute;right:12px;top:12px;padding:3px 8px;background:rgba(251,248,241,.94);border:1px solid var(--line-strong);border-radius:2px;font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--ink-2)}
+  .pilot-body{display:flex;flex-direction:column;gap:10px;padding:clamp(16px,2vw,24px);flex:1}
+  .pilot-body .eyebrow{color:var(--gold-text);font-size:11px;font-weight:700;letter-spacing:.14em}
+  .pilot-body h3{font-size:clamp(21px,2vw,27px)}
+  .pilot-body p{color:var(--ink-2);font-size:14px;line-height:1.75}
+  .pilot-facts{display:flex;flex-wrap:wrap;gap:6px 8px;list-style:none;margin:2px 0 0;padding:0}
+  .pilot-facts li{font-size:12px;color:var(--ink-3);padding:2px 7px;border:1px solid var(--line);border-radius:2px;background:var(--silk)}
+  .pilot-note{margin-top:auto;padding-top:10px;border-top:1px dashed var(--line-strong);color:var(--ink-3);font-size:12px;line-height:1.65}
+  .pilot-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:4px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 18px;background:var(--seal);color:var(--silk-high);border:1px solid var(--seal);border-radius:2px;font:700 14px/1.3 var(--serif);letter-spacing:.06em;text-decoration:none;box-shadow:inset 0 0 0 2px var(--seal),inset 0 0 0 3px rgba(232,207,148,.35)}
+  .btn:hover{background:var(--seal-rim);border-color:var(--seal-rim);color:var(--silk-high)}
+  .btn-link{font-size:13px;font-weight:600;color:var(--ink-2)}
+
+  .caps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+  .cap{padding:18px 16px;border:1px solid var(--line);border-top:2px solid var(--gold);background:rgba(251,248,241,.62)}
+  .cap b{display:block;font:700 11px/1 var(--sans);letter-spacing:.18em;color:var(--gold-text);margin-bottom:8px}
+  .cap h3{font-size:19px;margin-bottom:8px}
+  .cap p{color:var(--ink-2);font-size:13px;line-height:1.7}
+
+  .cli{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(16px,3vw,42px);align-items:start}
+  .cli h2{font-size:clamp(23px,2.2vw,30px);margin-bottom:12px}
+  .cli p{color:var(--ink-2);margin-bottom:10px}
+  .cli ul{margin:0;padding-left:18px;color:var(--ink-2);font-size:14px}
+  .cli li{margin-block:5px}
+  pre{margin:0;padding:16px 18px;background:var(--ink);color:var(--silk);border-radius:3px;overflow:auto;font:13px/1.8 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;box-shadow:0 4px 14px rgba(43,36,23,.16)}
+  pre .c{color:var(--gold-wash)}
+  .links{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .links a{display:inline-flex;align-items:center;min-height:40px;padding:6px 11px;border:1px solid var(--line-strong);border-radius:2px;background:rgba(251,248,241,.7);font-size:13px;font-weight:600;text-decoration:none;color:var(--ink-2)}
+  .links a:hover{border-color:var(--seal);color:var(--seal)}
+
+  footer{padding-block:26px 34px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;color:var(--ink-3);font-size:12px;line-height:1.8}
+  footer a{color:var(--ink-2)}
+
+  @media(max-width:1000px){
+    .caps{grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
+  @media(max-width:820px){
+    .hero{grid-template-columns:minmax(0,1fr)}
+    .hero-aside{border-left:0;border-top:1px solid var(--line);padding-left:0;padding-top:18px}
+    .pilots,.cli{grid-template-columns:minmax(0,1fr)}
+  }
+  @media(max-width:560px){
+    .caps{grid-template-columns:minmax(0,1fr)}
+    .brand small{display:none}
+    nav.topnav a{padding:0 7px;font-size:12px}
+  }
+  @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">跳到主要内容</a>
+<div class="wrap">
+  <header class="topbar">
+    <a class="brand" href="../index.html" aria-label="会讲故事的地图 首页">
+      <span class="seal-mark" aria-hidden="true"><span>舆</span><span>图</span><span>讲</span><span>史</span></span>
+      <span><strong>会讲故事的地图</strong><small>MAP ATLAS · 图集</small></span>
+    </a>
+    <nav class="topnav" aria-label="页面导航">
+      <a href="#pilots">试点地图</a>
+      <a href="#capabilities">能力</a>
+      <a href="#cli">使用方式</a>
+      <a href="../index.html">返回总览</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <div>
+        <p class="kicker">Map Atlas · 配置驱动的地图基础设施</p>
+        <h1 id="hero-title">写一份规格，<br><span class="accent">长成一张地图。</span></h1>
+        <p class="lead">
+          Map Atlas 把「做一张地图」拆成可复用的配方：声明式 <code>map.spec.json</code>、本地校验过的数据源、渲染配方与统一 CLI。
+          一份规格同时产出离线可用的交互网页、1920×1080 报告 PNG 与 Office 配图，也可以由 Agent 通过 <code>map-atlas</code> 技能直接调用。
+        </p>
+        <ul class="chips" aria-label="核心特征">
+          <li>声明式 map.spec.json</li>
+          <li>本地数据 + 离线 PMTiles</li>
+          <li>交互网页 / PNG / Office 图</li>
+          <li>Choropleth · Bubble cluster</li>
+          <li>Agent Skill 可调用</li>
+        </ul>
+      </div>
+      <aside class="hero-aside" aria-label="工作流程">
+        <p>不再是每次重写一份地图页面：换数据、换区域、换配色，仍走同一套校验、构建、导出与 QA。</p>
+        <ol>
+          <li>选数据并登记 checksum</li>
+          <li>写规格，定义图层、配方与主题</li>
+          <li>构建、导出与自动 QA</li>
+        </ol>
+        <small>全部底图与数据随站点静态托管，不依赖外部瓦片或商业密钥。</small>
+      </aside>
+    </section>
+
+    <section class="block" id="pilots" aria-labelledby="pilots-title">
+      <div class="section-head">
+        <h2 id="pilots-title">两张已经上线的试点地图</h2>
+        <p>LIVE · 2026-12</p>
+      </div>
+      <div class="pilots">
+        <article class="pilot">
+          <a class="pilot-media" href="oceanhub-opportunity/index.html" aria-label="打开 OceanHub 全球机会分布交互地图">
+            <img src="screenshots/oceanhub-opportunity.png" alt="OceanHub 全球机会分布地图预览：深色海洋底图上的国家填色与机会气泡" width="1920" height="1080" loading="lazy">
+            <span class="pilot-tag">试点 A · OceanHub</span>
+          </a>
+          <div class="pilot-body">
+            <p class="eyebrow">机会分布 · 国家填色 + 机会气泡</p>
+            <h3>OceanHub 全球机会分布</h3>
+            <p>
+              把 OceanHub 的 29 个国家 / 地区、25 个机会坐标接入 Map Atlas 引擎：按公开机会数量分级填色，用气泡呈现可估算价值，
+              深色海洋主题与项目现有视觉保持一致。
+            </p>
+            <ul class="pilot-facts">
+              <li>29 个国家/地区</li>
+              <li>25 个机会点</li>
+              <li>数据源：OceanHub 公开夹具</li>
+              <li>主题：ocean-dark</li>
+            </ul>
+            <p class="pilot-note">底图为 Natural Earth 110m 离线几何；金额为示例估算值，仅用于展示地图能力。</p>
+            <div class="pilot-actions">
+              <a class="btn" href="oceanhub-opportunity/index.html">打开交互地图 →</a>
+              <a class="btn-link" href="https://github.com/liuh886/storytelling-map/blob/main/atlas-engine/specs/pilots/oceanhub-opportunity-pilot.spec.json" target="_blank" rel="noopener">查看规格</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="pilot">
+          <a class="pilot-media" href="me-market-225/index.html" aria-label="打开中东区域市场示意交互地图">
+            <img src="screenshots/me-market-225.png" alt="中东区域市场示意地图预览：阿拉伯半岛及周边国家填色与卡塔尔等锚点气泡" width="1920" height="1080" loading="lazy">
+            <span class="pilot-tag">试点 B · 225_Strategy</span>
+          </a>
+          <div class="pilot-body">
+            <p class="eyebrow">区域市场示意 · 离线矢量底图</p>
+            <h3>中东区域市场示意 · 卡塔尔与海湾</h3>
+            <p>
+              面向研究知识库的区域市场示意图：World Bank WDI 与 Natural Earth 1:50m 生成示意分与国家锚点，
+              使用离线裁片的 Protomaps PMTiles（z0–8，中东范围）作为本地底图，不向外部请求任何瓦片。
+            </p>
+            <ul class="pilot-facts">
+              <li>11 个国家</li>
+              <li>离线 PMTiles 底图</li>
+              <li>资料来源：World Bank WDI</li>
+              <li>已用于《中东》手册插图</li>
+            </ul>
+            <p class="pilot-note">「资源市场示意分」是为展示地图能力构造的示意数据，不是官方指数，也不构成投资建议；也门缺值以无数据样式显示。</p>
+            <div class="pilot-actions">
+              <a class="btn" href="me-market-225/index.html">打开交互地图 →</a>
+              <a class="btn-link" href="https://github.com/liuh886/storytelling-map/blob/main/atlas-engine/specs/pilots/me-market-225-pilot.spec.json" target="_blank" rel="noopener">查看规格</a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="block" id="capabilities" aria-labelledby="caps-title">
+      <div class="section-head">
+        <h2 id="caps-title">一套规格，四种能力</h2>
+        <p>M0 – M4</p>
+      </div>
+      <div class="caps">
+        <article class="cap">
+          <b>01 · SCHEMA</b>
+          <h3>规格与数据校验</h3>
+          <p>JSON Schema（draft 2020-12）+ 语义校验：数据注册表、checksum、图层配方参数、阈值色阶与输出契约先验证再构建。</p>
+        </article>
+        <article class="cap">
+          <b>02 · RECIPES</b>
+          <h3>渲染配方</h3>
+          <p>Choropleth 分级填色与 Bubble cluster 气泡聚类都有参数契约，可在不同主题与数据上复用；缺值、无坐标显式处理。</p>
+        </article>
+        <article class="cap">
+          <b>03 · OUTPUTS</b>
+          <h3>网页、PNG 与 Office</h3>
+          <p>一次构建同时产出静态交互地图、1920×1080 报告 PNG 与可嵌入 PPTX / Word 的配图，并提供自动 QA 报告。</p>
+        </article>
+        <article class="cap">
+          <b>04 · AGENT</b>
+          <h3>Map Atlas Skill</h3>
+          <p><code>map-atlas</code> 技能让 Agent 按路由选择引擎、初始化空目录、登记数据、构建、导出与排查错误码。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="block" id="cli" aria-labelledby="cli-title">
+      <div class="cli">
+        <div>
+          <h2 id="cli-title">从空目录到一张地图</h2>
+          <p>在仓库根目录运行 <code>atlas</code> CLI（Node 24）。Skill 与各参考文档位于仓库 <code>skills/map-atlas/</code>。</p>
+          <ul>
+            <li>本地交互：<code>atlas serve map.spec.json</code></li>
+            <li>报告图：<code>atlas export map.spec.json --png</code></li>
+            <li>质量门：<code>atlas qa map.spec.json</code></li>
+          </ul>
+          <div class="links">
+            <a href="https://github.com/liuh886/storytelling-map/blob/main/docs/MAP_ATLAS_ARCHITECTURE.md" target="_blank" rel="noopener">架构说明</a>
+            <a href="https://github.com/liuh886/storytelling-map/blob/main/skills/map-atlas/SKILL.md" target="_blank" rel="noopener">Map Atlas Skill</a>
+            <a href="https://github.com/liuh886/storytelling-map/blob/main/atlas-recipes/README.md" target="_blank" rel="noopener">配方契约</a>
+            <a href="https://github.com/liuh886/storytelling-map/blob/main/atlas-data/README.md" target="_blank" rel="noopener">数据注册表</a>
+          </div>
+        </div>
+        <pre aria-label="Map Atlas CLI 示例"><span class="c"># 1. 初始化规格与目录</span>
+node atlas-engine/bin/atlas.mjs init my-map --id my-map
+<span class="c"># 2. 登记本地数据（写入 checksum）</span>
+node atlas-engine/bin/atlas.mjs add-data my-map --id cities --format geojson --path ./cities.geojson
+<span class="c"># 3. 校验、构建与导出</span>
+node atlas-engine/bin/atlas.mjs validate my-map/map.spec.json
+node atlas-engine/bin/atlas.mjs build my-map/map.spec.json
+node atlas-engine/bin/atlas.mjs export my-map/map.spec.json --png
+node atlas-engine/bin/atlas.mjs qa my-map/map.spec.json</pre>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>会讲故事的地图 · Map Atlas — 配置驱动的地图基础设施。</p>
+    <p>底图与数据：Natural Earth · World Bank WDI · Protomaps（© OpenStreetMap contributors）· OceanHub 公开示例 · <a href="../index.html">返回总览</a></p>
+  </footer>
+</div>
+</body>
+</html>

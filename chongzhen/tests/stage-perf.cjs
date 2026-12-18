@@ -11,7 +11,7 @@ const {chromium}=require('playwright');
    const raf=window.requestAnimationFrame.bind(window);
    window.requestAnimationFrame=fn=>raf(t=>{m.raf++;return fn(t);});
   });
-  await p.route('**/act-1/assets/three.min.js',async route=>{
+  await p.route('**/chongzhen/assets/three.min.js',async route=>{
    const response=await route.fetch();
    await route.fulfill({response,body:(await response.text())+`
 ;(()=>{

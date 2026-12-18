@@ -192,9 +192,16 @@
 本地未提交的 v5「活舆图」重做版由 `integration/v5-living-atlas` 分支并入主线，详见 [`docs/V5_INTEGRATION.md`](V5_INTEGRATION.md)。
 
 - 新增 `living-atlas/` 子工程：Vite + Three.js 源码、`qa/` 截图与交互联测、V5 自己的 `docs/`、`ENGINEERING.md`；源码不碰远端 `chongzhen/`、`coastal-cities/`、`shared/`、`scripts/`。
-- 根 `index.html` 重做为绢本青绿统一门户：第一幕默认进入活舆图 v5，并沿 1627 年衔接崇祯篇；旧 `act-1/index.html` 保留为冻结对照与兼容回退。
+- 根 `index.html` 重做为绢本青绿统一门户：第一幕默认进入活舆图 v5，并沿 1627 年衔接崇祯篇。旧 `act-1/` 已按用户要求删除（2026-12-18），原 `three.min.js` 迁至 `chongzhen/assets/three.min.js`，旧版回退链接与测试同步移除。
 - 路由与构建边界：根 `dist/` 仍归崇祯篇发布脚本；活舆图构建输出 `living-atlas/dist/` 并同步入库发布副本 `living-atlas/index.html`。根 `package.json` 不再存放 V5 配置，避免影响 `chongzhen/` 的 CommonJS 测试。
-- 资产管线 `tools/` 留在仓库根，继续服务 `act-1/assets/`；活舆图使用 `living-atlas/src/assets/` 副本。根 `.gitattributes` 固定 LF 文本检出，本地 `core.autocrlf=false` 以通过证据逐字节校验。
+- 资产管线 `tools/` 留在仓库根，服务 `living-atlas/src/assets/`；活舆图继续使用其副本。根 `.gitattributes` 固定 LF 文本检出，本地 `core.autocrlf=false` 以通过证据逐字节校验。
 - 活舆图补齐人物卡（点人物 → 镜头俯冲 → 当前幕档案 → 飞回）、域外人物可点条目、总览 / 续读崇祯篇 / 旧版回退入口与 WebGL 失败降级面板。
 - 验证（2026-12-18）：活舆图 QA 74/74、交互联测 38/38；崇祯篇 `node --test chongzhen/tests/*.test.cjs` 53/53、`node chongzhen/evidence/compile.cjs --check` 通过。
 - `review/atlas-v2-historical-film` 仍为未合并的影片 / 课堂声画候选分支，本轮未纳入。
+
+## 2026-12-18 风格统一、行军改进与 Map Atlas 上线
+
+- **删除旧版第一幕**：`act-1/` 整体移除，`three.min.js` 迁入 `chongzhen/assets/`；源码、测试、门户与失败回退链接已同步清理。
+- **活舆图 v5 行军升级**：队列改为密集的墨色人形方阵（全景 3 排 → 近景 5 排，24–48 人、每人行进步态起伏/前后错步/交锋散开），每队新增前导与殿后两枚副旗；主旗加大并随行进摆动；扬尘改为自带尺寸的淡墨尾雾（全景起可见）；行军拖尾加宽为淡墨刷痕。
+- **崇祯篇统一到第一幕风格**：新增 `chongzhen/assets/relief-silk.jpg`（以 `elevation.webp` 高程 + `relief.jpg` 山影重映射为绢本青绿调色板，海面 `#e6edef`、低地赭米、丘陵石绿、高山石青）；地图改用无光照直显以保持 V5 色值；UI 全部切到 V5 token（绢 `#f3efe6` / 墨 `#2b2417` / 朱 `#b23a2b` / 金 `#a5761a`），地图标签、图例、工具、镜头条、时间轴、人物志与战役面板同步换肤。
+- **Map Atlas 上线**：`atlas-data`、`atlas-recipes`、`atlas-engine`（M0–M4 CLI/浏览器引擎/交互组件）、`skills/map-atlas` 并入本分支；OceanHub 周报与交互地图接管分支同步合并到 OceanHub `main` 触发部署。

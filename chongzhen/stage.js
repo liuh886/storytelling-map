@@ -16,9 +16,11 @@
     ['southwest','云贵',102.7,25.5],['coast','东南沿海',117.9,25.5],
     ['strait','台湾海峡',120.0,23.5],['japan','日本列岛',138.5,36.5]
   ];
-  const COLORS = {water:"#9acddd",amber:"#efc777",neutral:"#d0d4bc",ming:'#a9d4d0',jin:'#eed087',qing:'#e9bc6a',rebel:'#ee9c80',shun:'#ec8d70',mongol:'#c5b8e2',joseon:'#a4cfa3',xi:'#e9b485'};
+  /* Associated with the Act 1 活舆图 pigments: every territory / route ink
+   * must hold contrast on the silk 青绿 ground (no pastel night-map tints). */
+  const COLORS = {water:'#2f5f7a',amber:'#a5761a',neutral:'#776a52',ming:'#2f5f7a',jin:'#a5761a',qing:'#9a5a2f',rebel:'#b23a2b',shun:'#a33327',mongol:'#6b5a86',joseon:'#4f7d5c',xi:'#8a4a24'};
   const SIDES = {water:"水蓝",amber:"琥珀",neutral:"中性",ming:'明',jin:'后金',qing:'清',rebel:'起事各部',shun:'大顺',mongol:'蒙古诸部',joseon:'朝鲜',xi:'大西'};
-  const color = side => COLORS[side] || '#e7cfa3';
+  const color = side => COLORS[side] || '#776a52';
   const clamp = (v,a,b) => Math.max(a,Math.min(b,v));
   const mix = (a,b,f) => a + (b-a)*f;
   const svg = (name, attrs={}) => {
@@ -154,17 +156,18 @@
       T=window.THREE;
       renderer=new T.WebGLRenderer({alpha:true,antialias:true,powerPreference:'high-performance'});
       const heights=loadImage('assets/elevation.webp').catch(()=>loadImage('assets/elevation.png'));
-      const [heightmap, tile]=await Promise.all([heights,loadImage('assets/relief.jpg')]);
+      const silkTile=loadImage('assets/relief-silk.jpg').catch(()=>loadImage('assets/relief.jpg'));
+      const [heightmap, tile]=await Promise.all([heights,silkTile]);
       const canvas=document.createElement('canvas');canvas.width=heightmap.width;canvas.height=heightmap.height;
       const ctx=canvas.getContext('2d',{willReadFrequently:true});
       ctx.drawImage(heightmap,0,0);
       dem=ctx.getImageData(0,0,canvas.width,canvas.height);
-      renderer.setClearColor(0x0e1915,0);
+      renderer.setClearColor(0xe6edef,0);
       renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.75));
       if ('outputColorSpace' in renderer && T.SRGBColorSpace) renderer.outputColorSpace=T.SRGBColorSpace;
       world=new T.Scene();
-      world.background=new T.Color(0x0b1513);
-      world.fog=new T.FogExp2(0x10201b,.0017);
+      world.background=new T.Color(0xe6edef);
+      world.fog=new T.FogExp2(0xe6edef,.00035);
       camera=new T.PerspectiveCamera(projection.fov,1,.45,2500);
       const geom=new T.PlaneGeometry(WIDTH,DEPTH,342,276);
       geom.rotateX(-Math.PI/2);
@@ -176,11 +179,10 @@
       else if ('encoding' in tex && T.sRGBEncoding) tex.encoding=T.sRGBEncoding;
       tex.anisotropy=Math.min(renderer.capabilities.getMaxAnisotropy(),8);
       tex.needsUpdate=true;
-      mesh=new T.Mesh(geom,new T.MeshStandardMaterial({map:tex,roughness:.92,metalness:.08}));
+      /* The relief texture already carries the hillshade, so display it
+       * directly in the shared V5 silk palette (no scene lighting shift). */
+      mesh=new T.Mesh(geom,new T.MeshBasicMaterial({map:tex}));
       world.add(mesh);
-      world.add(new T.HemisphereLight(0xffeacc,0x547069,2.4));
-      const sun=new T.DirectionalLight(0xffe7be,1.55);sun.position.set(-95,130,-80);world.add(sun);
-      const fill=new T.DirectionalLight(0xafcbd2,.38);fill.position.set(85,30,90);world.add(fill);
       mapOverlays=new T.Group();world.add(mapOverlays);
       renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();useFlat('WebGL 已断开');});
       $('terrainCanvas').replaceChildren(renderer.domElement);
@@ -598,7 +600,7 @@
     const [x,z]=xz(lon,lat);
     node.hidden=true;
     $('markers').append(node);
-    const guide=type==='person'?svg('line',{class:'marker-guide',stroke:node.style.getPropertyValue('--side')||'#c3b08c'}):null;
+    const guide=type==='person'?svg('line',{class:'marker-guide',stroke:node.style.getPropertyValue('--side')||'#a5761a'}):null;
     if(guide)$('markerGuides').append(guide);
     markerEntries.push({node,type,lon,lat,x,z,personId,guide,width:0,height:0});
   }
@@ -657,7 +659,7 @@
       if(!hasPosition(beat)) continue;
       const mark=button('marker person'+(person===protagonist?' protagonist':'')+(isApprox(beat)?' approx':''),person.name+(beat.phase?' · '+beat.phase:''),()=>select(person.id,true));
       mark.title=(beat.place||'点此跟随')+(beat.certainty?' · '+beat.certainty:'');
-      mark.style.setProperty('--side',person===protagonist?'#f4ca82':color(beat.side||person.side));
+      mark.style.setProperty('--side',person===protagonist?'#b23a2b':color(beat.side||person.side));
       mark.dataset.personMarker=person.id;
       addMarker(mark,'person',beat.lon,beat.lat,person.id);
     }
@@ -729,7 +731,7 @@
       const mat=new T.ShaderMaterial({
         uniforms:{tint:{value:new T.Color(color(realm.side))}},
         vertexShader:'varying vec2 q; void main(){q=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
-        fragmentShader:'varying vec2 q;uniform vec3 tint; void main(){float f=length((q-.5)*2.);float a=(1.-smoothstep(.17,1.,f))*.26;gl_FragColor=vec4(tint,a);}',
+        fragmentShader:'varying vec2 q;uniform vec3 tint; void main(){float f=length((q-.5)*2.);float a=(1.-smoothstep(.17,1.,f))*.17;gl_FragColor=vec4(tint,a);}',
         transparent:true,depthWrite:false
       });
       const item=new T.Mesh(geom,mat);item.renderOrder=1;mapOverlays.add(item);
@@ -739,8 +741,8 @@
       const motion=motionFor(r,i), curve=new T.CatmullRomCurve3(sampled);
       const side=color(r.side);
       const stroke=new T.Mesh(new T.TubeGeometry(curve,Math.min(sampled.length*2,700),.17,6,false),
-        new T.MeshBasicMaterial({color:side,transparent:true,opacity:motion.effect==='travel'?.42:.86,depthWrite:false}));
-      const glow=new T.Mesh(new T.TubeGeometry(curve,Math.min(sampled.length*2,700),.32,6,false),new T.MeshBasicMaterial({color:side,transparent:true,opacity:.26,depthWrite:false}));
+        new T.MeshBasicMaterial({color:side,transparent:true,opacity:motion.effect==='travel'?.42:.84,depthWrite:false}));
+      const glow=new T.Mesh(new T.TubeGeometry(curve,Math.min(sampled.length*2,700),.32,6,false),new T.MeshBasicMaterial({color:side,transparent:true,opacity:.2,depthWrite:false}));
       const head=new T.Mesh(new T.SphereGeometry(.70,10,10),new T.MeshBasicMaterial({color:side,transparent:true,opacity:.94}));
       const ring=new T.Mesh(new T.RingGeometry(.75,1.12,30),new T.MeshBasicMaterial({color:side,transparent:true,opacity:.43,side:T.DoubleSide,depthWrite:false}));
       ring.rotation.x=-Math.PI/2;
@@ -769,7 +771,7 @@
       const length=item.getTotalLength();item.style.strokeDasharray=String(length);
       const motion=motionFor(r,i);
       if(motion.effect==='travel')item.setAttribute('stroke-opacity','.48');
-      const head=svg('circle',{r:'3.5',fill:color(r.side),stroke:'#faf2d4','stroke-width':'1.2',visibility:'hidden','pointer-events':'none'});
+      const head=svg('circle',{r:'3.5',fill:color(r.side),stroke:'#fbf8f1','stroke-width':'1.3',visibility:'hidden','pointer-events':'none'});
       parent.append(head);
       routeObjects.push({item,length,head,motion});
     }
@@ -898,7 +900,7 @@
     if(mapMode==='three'&&temp.w&&temp.h){
       if(needsPlacement){
         const look=elevation(state.x,state.z)*.36;
-        world.fog.density=Math.min(.0017,.35/state.d);
+        world.fog.density=Math.min(.00035,.055/state.d);
         const orbit=state.d*Math.cos(state.tilt);
         camera.position.set(state.x+Math.sin(state.bearing)*orbit,look+state.d*Math.sin(state.tilt)+2,state.z+Math.cos(state.bearing)*orbit);
         camera.lookAt(state.x,look,state.z);

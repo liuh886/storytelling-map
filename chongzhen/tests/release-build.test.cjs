@@ -4,7 +4,7 @@ const {createHash}=require('node:crypto');
 const root=path.join(__dirname,'../..'),tmp=fs.mkdtempSync(path.join(os.tmpdir(),'test-map-release-'));
 const build=(...args)=>spawnSync(process.execPath,[path.join(tmp,'scripts/build-release.cjs'),...args],{encoding:'utf8'});
 try{
- for(const name of ['index.html','scripts','act-1','chongzhen']) fs.cpSync(path.join(root,name),path.join(tmp,name),{recursive:true});
+ for(const name of ['index.html','scripts','chongzhen']) fs.cpSync(path.join(root,name),path.join(tmp,name),{recursive:true});
  assert.equal(build().status,0);
  const m=path.join(tmp,'dist/release.json'), first=fs.readFileSync(m,'utf8'), map=JSON.parse(first);
  assert.equal(map.entry,'chongzhen/');
@@ -25,7 +25,7 @@ try{
   assert.ok(map.sha256['chongzhen/'+url], 'roleplay.css references unpackaged '+url);
  }
  assert.ok(map.sha256['chongzhen/assets/elevation.webp']);
- assert.ok(!fs.existsSync(path.join(tmp,'dist/act-1/index.html')));
+ assert.ok(!fs.existsSync(path.join(tmp,'dist/act-1')));
  assert.ok(!fs.existsSync(path.join(tmp,'dist/coastal-cities')));
  assert.match(fs.readFileSync(path.join(tmp,'dist/index.html'),'utf8'),/url=chongzhen\//);
  assert.doesNotMatch(fs.readFileSync(path.join(tmp,'dist/index.html'),'utf8'),/coastal-cities/);

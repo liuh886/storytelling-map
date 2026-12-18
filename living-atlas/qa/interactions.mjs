@@ -131,7 +131,6 @@ try {
     'living-atlas/index.html',
     'chongzhen/index.html',
     'chongzhen/roleplay.html',
-    'act-1/index.html',
     'coastal-cities/index.html',
   ];
   const portalHrefs = await portal.evaluate(() =>
@@ -343,8 +342,7 @@ try {
   }));
   check(
     'WebGL failure shows fallback links',
-    fatal.links.includes('../act-1/index.html') &&
-      fatal.links.includes('../chongzhen/index.html') &&
+    fatal.links.includes('../chongzhen/index.html') &&
       fatal.links.includes('../index.html'),
     fatal.links.join(', ')
   );
@@ -360,7 +358,7 @@ try {
   check(
     'dist copy rewrites repo links one level deeper',
     distLinks.shortcut === '../../index.html' &&
-      distLinks.legend.length >= 6 &&
+      distLinks.legend.length >= 4 &&
       distLinks.legend.every((h) => h.startsWith('../../')),
     JSON.stringify(distLinks)
   );

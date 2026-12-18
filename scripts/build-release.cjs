@@ -7,10 +7,10 @@ const args=process.argv.slice(2);
 if(args.length>1 || (args.length===1&&args[0]!=='--campaign'))throw new Error('Usage: node scripts/build-release.cjs [--campaign]');
 const campaign=args.length===1;
 const legacyAssets=[
- 'index.html','act-1/assets/three.min.js',
+ 'index.html','chongzhen/assets/three.min.js',
  ...['index.html','style.css','stage.js','stage-runtime.js','story-data.js','program-contract.js',
  'program.html','program-editor.js','program-example.json','authoring.html','authoring.css','authoring.js','roleplay.html','roleplay.css','roleplay-art.css','roleplay-motion.css','roleplay-deluxe.css','roleplay-cinema.css','roleplay-profile.js','roleplay-briefing.js','roleplay-cinema.js','roleplay-bridge.js','roleplay.js','palace-runtime.js','palace-story.js','assets/palace-cover.webp','assets/palace-dusk.webp','assets/palace-dawn.webp','assets/palace-after.webp','assets/palace-portraits.webp',
- 'assets/elevation.webp','assets/elevation.png','assets/relief.jpg','evidence/generated-scenes.js'].map(p=>'chongzhen/'+p)
+ 'assets/elevation.webp','assets/elevation.png','assets/relief.jpg','assets/relief-silk.jpg','evidence/generated-scenes.js'].map(p=>'chongzhen/'+p)
 ];
 const campaignAssets=[
  'atlas-campaign-browser.js','atlas-campaign-content.js','atlas-campaign.css','atlas-campaign.js',

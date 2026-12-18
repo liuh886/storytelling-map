@@ -6,12 +6,13 @@
 > 子工程并入仓库主线；最新状态以 `docs/STATUS.md` 与根 `docs/V5_INTEGRATION.md`
 > 为准。下文保留的工程约束（数据冻结、单文件构建、资产来源）仍然有效。
 >
-> 路径说明：下文路径除非特别注明，均相对 `living-atlas/`；旧版参考位于
-> 仓库根 `act-1/`，资产管线位于仓库根 `tools/`。
+> 路径说明：下文路径除非特别注明，均相对 `living-atlas/`；旧版参考
+> `act-1/` 已于 2026-12-18 删除（`three.min.js` 迁至 `chongzhen/assets/`），
+> 资产管线位于仓库根 `tools/`。
 
 Status: **integrated** (originally an engineering scaffold; see status note above).
 
-`act-1/` is the frozen reference build and must not be modified. `README.md` and
+(Historical note: the legacy `act-1/` reference build was removed on 2026-12-18.) `README.md` and
 `docs/HANDOVER.md` at the repository root belong to the project/design side and
 are not maintained here.
 

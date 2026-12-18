@@ -1,8 +1,8 @@
 # Living Atlas v5 real-data assets
 
 The v5 living-atlas stage (`living-atlas/`) loads these real-data assets from
-`living-atlas/src/assets/`. The frozen legacy v4 page (`act-1/`) keeps its own
-original committed assets and is never modified by these scripts.
+`living-atlas/src/assets/`. The legacy v4 page (`act-1/`) has been removed from the
+repository; these scripts never recreate it.
 
 | Asset | Used for | Format |
 |---|---|---|
@@ -16,8 +16,7 @@ original committed assets and is never modified by these scripts.
 `--hi` the two high-res stage assets); `tools/verify_assets.py` checks the DEMs
 against known real-world elevations and checks the water mask. Preview images
 are optional and skipped by the verifier when absent.
-Neither script modifies `act-1/` or `act-1/index.html`; preview PNGs in `tools/`
-are generated for eyeballing only and are gitignored.
+Preview PNGs in `tools/` are generated for eyeballing only and are gitignored.
 
 ## Quick start
 
@@ -66,8 +65,7 @@ elevation levels and full detail are preserved.
 
 ## Frame constants
 
-These must stay in sync with `GEO`, `DEM_W`, `DEM_H` and `px()` in
-`act-1/index.html`, the v5 `living-atlas/src/data/geo.js`, and the build
+These must stay in sync with the v5 `living-atlas/src/data/geo.js` and the build
 constants in both scripts.
 
 | Constant | Value |
@@ -189,7 +187,7 @@ Portrait
 
 - Public domain, see above.
 
-`act-1/index.html` already carries SRTM / OpenStreetMap attribution in its
+The v5 living-atlas page carries SRTM / OpenStreetMap attribution in its
 footer and legend; keep it there.
 
 ## Verification (last run 2026-11-25)

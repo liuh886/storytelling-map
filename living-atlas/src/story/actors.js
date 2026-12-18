@@ -152,17 +152,28 @@ function canvasTexture(logicalW, logicalH, draw, opts = {}) {
   return tex;
 }
 
-/* 16 x 64 brush mark: a single vertical ink stroke, thin at the tip, slightly
- * heavier low, with a dry-brush taper at the foot.  At 7–14 screen px it reads
- * as a written tick in a marching line, not a human figure. */
+/* 16 x 64 ink soldier mark: head knob, shoulders, coat tapering into two
+ * stride-split legs.  Painted white so instance colour stays ink; the shaft
+ * occupies ~67.5% of the texture width and ~93.6% of its height.  At 13–30
+ * screen px this reads as a massed rank of infantry, not a loose tick. */
 function drawSilhouette(ctx) {
   ctx.fillStyle = '#ffffff';
   ctx.beginPath();
-  ctx.moveTo(8.0, 1.8);
-  ctx.quadraticCurveTo(12.0, 17.0, 11.2, 38.0);
-  ctx.quadraticCurveTo(10.6, 54.0, 7.9, 62.2);
-  ctx.quadraticCurveTo(4.6, 53.0, 4.9, 36.0);
-  ctx.quadraticCurveTo(5.4, 17.0, 6.4, 1.8);
+  ctx.ellipse(8.0, 5.2, 2.5, 2.9, 0, 0, TAU);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(5.4, 9.0);
+  ctx.quadraticCurveTo(8.0, 7.4, 10.6, 9.0);
+  ctx.quadraticCurveTo(12.0, 18.0, 10.6, 29.0);
+  ctx.quadraticCurveTo(13.4, 37.0, 13.2, 45.0);
+  ctx.lineTo(12.6, 62.2);
+  ctx.lineTo(9.2, 62.2);
+  ctx.quadraticCurveTo(8.6, 51.0, 8.0, 41.0);
+  ctx.quadraticCurveTo(7.4, 51.0, 6.8, 62.2);
+  ctx.lineTo(3.4, 62.2);
+  ctx.lineTo(2.8, 45.0);
+  ctx.quadraticCurveTo(2.6, 37.0, 5.4, 29.0);
+  ctx.quadraticCurveTo(4.0, 18.0, 5.4, 9.0);
   ctx.closePath();
   ctx.fill();
 }
@@ -573,7 +584,7 @@ export function createStoryLayer({
       ...basic,
       map: textures.flag,
       color: 0xffffff,
-      opacity: 0.8,
+      opacity: 0.86,
       alphaTest: 0.06,
     }),
     lead: new THREE.MeshBasicMaterial({
@@ -598,7 +609,7 @@ export function createStoryLayer({
       ...basic,
       map: textures.dust,
       color: inkColor,
-      opacity: 0.26,
+      opacity: 0.42,
       toneMapped: false,
     }),
     smoke: new THREE.MeshBasicMaterial({
@@ -611,7 +622,7 @@ export function createStoryLayer({
     trail: new THREE.ShaderMaterial({
       uniforms: {
         uInk: { value: inkColor.clone() },
-        uOpacity: { value: 0.55 },
+        uOpacity: { value: 0.5 },
       },
       vertexShader: /* glsl */ `
         attribute float aAlpha;
@@ -645,12 +656,13 @@ export function createStoryLayer({
 
   const maxCast = Math.max(...CHOREOGRAPHY.map((s) => s.cast.length));
   const maxCities = CITIES.length;
-  const FIGURES_PER_ACTOR = 24;
-  const DUST_PER_ACTOR = 7;
+  const FIGURES_PER_ACTOR = 48;
+  const DUST_PER_ACTOR = 12;
+  const PENNANTS_PER_ACTOR = 2;
   const SMOKE_PER_CITY = 6;
-  const TRAIL_SEGMENTS = 20;
-  const TRAIL_SPAN_BEATS = 3;
-  const TRAIL_HALF_PX = 4.7; /* ≈9.4px wide at the head */
+  const TRAIL_SEGMENTS = 24;
+  const TRAIL_SPAN_BEATS = 4;
+  const TRAIL_HALF_PX = 9.0; /* ≈18px wash at the head, fading to a point */
 
   const maxFigures = maxCast * FIGURES_PER_ACTOR;
   const maxDust = maxCast * DUST_PER_ACTOR;
@@ -706,6 +718,8 @@ export function createStoryLayer({
     smoke: instanced(geometries.billboard, materials.smoke, maxSmoke, 9),
     armyPole: instanced(geometries.pole, materials.pole, maxCast, 12),
     armyFlag: instanced(geometries.flag, materials.flag, maxCast, 12, true),
+    armyPennantPole: instanced(geometries.pole, materials.pole, maxCast * PENNANTS_PER_ACTOR, 12),
+    armyPennant: instanced(geometries.flag, materials.flag, maxCast * PENNANTS_PER_ACTOR, 12, true),
     leadDot: instanced(geometries.lead, materials.lead, maxCast, 13, true),
     figureBody: instanced(geometries.silhouette, materials.silhouette, maxFigures, 12),
     figureTip: instanced(geometries.tip, materials.tip, maxFigures, 12, true),
@@ -793,7 +807,7 @@ export function createStoryLayer({
         const b = coreActorState(actor, beat - back - 0.25, actorActions);
         const s = Math.hypot(a.x - b.x, a.z - b.z) / 0.25;
         const w = 1 - back / 2;
-        dust = Math.max(dust, clamp01(s / 1.4) * w);
+        dust = Math.max(dust, clamp01(s / 0.9) * w);
       }
 
       /* march trail: last three beats of the column's own centreline */
@@ -804,6 +818,9 @@ export function createStoryLayer({
         trail.push({ x: past.x, z: past.z, age });
       }
 
+      const phase = hash01(`${actor.id}-phase`) * TAU;
+      const movingSpeed = clamp01(speed / 0.8);
+      const marching = core.mode === 'march' || core.mode === 'retreat' || core.mode === 'clash';
       return {
         id: actor.id,
         kind: actor.kind,
@@ -817,6 +834,9 @@ export function createStoryLayer({
         z: core.z,
         heading: core.heading,
         speed,
+        gait: marching ? Math.sin(beat * TAU * 2.35 + phase) * movingSpeed : 0,
+        gaitSpeed: marching ? movingSpeed : 0,
+        phase,
         dust,
         mode: core.mode,
         trail,
@@ -925,28 +945,29 @@ export function createStoryLayer({
   /* One soldier height for the whole cast, so near and far columns never
    * differ by the 2x the brief forbids.  The stage's framingFit() makes the
    * five shots sit at ≈135 / 79 / 42 / 24 / 12 world units:
-   *   全景 9px · 远景 11px · 中景 13px · 近景 16px · 特写 18px
-   * (hard cap 20px). */
+   *   全景 13px · 远景 17px · 中景 21px · 近景 25px · 特写 29px
+   * (hard cap 32px).  Figures are stylised map marks, scaled up so a massed
+   * rank reads clearly at 1600×1000 instead of dissolving into loose ticks. */
   function soldierPxFromDepth(depth) {
-    if (!Number.isFinite(depth) || depth >= 135) return 9;
-    if (depth >= 79) return 9 + ((135 - depth) / (135 - 79)) * 2;
-    if (depth >= 42) return 11 + ((79 - depth) / (79 - 42)) * 2;
-    if (depth >= 24) return 13 + ((42 - depth) / (42 - 24)) * 3;
-    if (depth >= 12) return 16 + ((24 - depth) / (24 - 12)) * 2;
-    return 18;
+    if (!Number.isFinite(depth) || depth >= 135) return 13;
+    if (depth >= 79) return 13 + ((135 - depth) / (135 - 79)) * 4;
+    if (depth >= 42) return 17 + ((79 - depth) / (79 - 42)) * 4;
+    if (depth >= 24) return 21 + ((42 - depth) / (42 - 24)) * 4;
+    if (depth >= 12) return 25 + ((24 - depth) / (24 - 12)) * 4;
+    return 29;
   }
 
   function screenMetrics(soldierPx) {
-    const t = clamp01((soldierPx - 9) / 9);
+    const t = clamp01((soldierPx - 13) / 17);
     return {
       soldierPx,
-      /* flag cloth 16–22px wide × 22–29px high; pole 30–39px */
-      polePx: 30 + t * 9,
-      flagW: 16 + t * 6,
-      flagH: 22 + t * 7,
-      rankGapPx: 3.6 + t * 1.4,
-      leadPx: 2.5 + t * 0.5,
-      trailWidthPx: 9.4,
+      /* flag cloth 20–28px wide × 28–37px high; pole 38–52px */
+      polePx: 38 + t * 14,
+      flagW: 20 + t * 8,
+      flagH: 28 + t * 9,
+      rankGapPx: 5.4 + t * 2.6,
+      leadPx: 3.2 + t * 1.0,
+      trailWidthPx: 18,
       /* city ring radius 10–11px, below the DOM label's 10px lift */
       cityRadiusPx: 10 + t * 1,
       cityPolePx: 14 + t * 3,
@@ -1022,8 +1043,8 @@ export function createStoryLayer({
         }
         _perp.set(-dz, dx);
         const age = points[j].age;
-        const taper = 0.35 + 0.65 * (1 - age / TRAIL_SPAN_BEATS);
-        const brush = 1 + 0.05 * Math.sin(j * 1.7 + age * 3.1 + hash01(`${actor.id}-trail`) * TAU);
+        const taper = 0.3 + 0.7 * (1 - age / TRAIL_SPAN_BEATS);
+        const brush = 1 + 0.12 * Math.sin(j * 1.7 + age * 3.1 + hash01(`${actor.id}-trail`) * TAU);
         /* 8–10 screen px wide at the head, fading to a point at the tail */
         const halfWidth = TRAIL_HALF_PX * taper * brush * wpp;
         const y = yGround + 0.8 * wpp;
@@ -1035,9 +1056,9 @@ export function createStoryLayer({
         trailPositions[i0 + 4] = y;
         trailPositions[i0 + 5] = z - _perp.y * halfWidth;
 
-        const fade = Math.pow(1 - age / TRAIL_SPAN_BEATS, 1.25);
-        const modeFactor = actor.mode === 'retreat' ? 0.75 : 1;
-        const alpha = movingHere ? fade * modeFactor : fade * 0.3 * modeFactor;
+        const fade = Math.pow(1 - age / TRAIL_SPAN_BEATS, 1.6);
+        const modeFactor = actor.mode === 'retreat' ? 0.7 : 1;
+        const alpha = movingHere ? fade * modeFactor : fade * 0.22 * modeFactor;
         trailAlpha[base + j * 2] = alpha;
         trailAlpha[base + j * 2 + 1] = alpha;
       }
@@ -1049,13 +1070,13 @@ export function createStoryLayer({
 
   function figureCountFor(actor) {
     if (!actor || actor.kind !== 'army') return 0;
-    return Math.max(12, Math.min(24, Math.round((actor.strength || 8) * 1.15)));
+    return Math.max(24, Math.min(48, Math.round((actor.strength || 8) * 2.5)));
   }
 
   function rankCountFor(soldierPx) {
-    if (soldierPx <= 9.5) return 1;
-    if (soldierPx <= 11.5) return 2;
-    return 3;
+    if (soldierPx <= 15) return 3;
+    if (soldierPx <= 20) return 4;
+    return 5;
   }
 
   function updateArmy(actor, index, beat, metrics) {
@@ -1070,14 +1091,14 @@ export function createStoryLayer({
     const wpp = actorScale.wpp;
     const vf = actorScale.vf;
 
-    /* Column length in screen px: 52–160 by strength, ± spacing by stance,
-     * hard-capped at 180.  Marching opens the files; camp closes them. */
+    /* Column length in screen px: 58–132 by strength, ± spacing by stance,
+     * hard-capped at 140.  Marching opens the files; camp closes them. */
     const baseColumnPx = isArmy
-      ? Math.min(160, Math.max(52, 52 + strength * 4.6))
+      ? Math.min(132, Math.max(58, 44 + strength * 4.2))
       : 0;
     const spacingFactor =
-      actor.mode === 'march' ? 1.1 : actor.mode === 'retreat' ? 1.06 : actor.mode === 'camp' ? 0.84 : 1;
-    const columnPx = isArmy ? Math.min(180, baseColumnPx * spacingFactor) : 0;
+      actor.mode === 'march' ? 1.08 : actor.mode === 'retreat' ? 1.04 : actor.mode === 'camp' ? 0.82 : 1;
+    const columnPx = isArmy ? Math.min(140, baseColumnPx * spacingFactor) : 0;
     const columnWorld = columnPx * wpp;
 
     /* The whole column sits on one average ground height (five probes along
@@ -1116,42 +1137,92 @@ export function createStoryLayer({
       actor.mode === 'clash' ? 0.2 : actor.mode === 'retreat' ? -0.12 : actor.mode === 'march' ? 0.06 : 0;
     const windPhase = hash01(`${actor.id}-wind`) * TAU;
     const moving = actor.mode === 'march' || actor.mode === 'retreat' || actor.mode === 'clash';
-    const wind = (moving ? 0.06 : 0.02) * Math.sin(beat * 2.1 + windPhase);
-    const roll = (moving ? 0.08 : 0.03) * Math.sin(beat * 1.7 + windPhase * 1.7);
+    const wind = (moving ? 0.14 : 0.04) * Math.sin(beat * 3.3 + windPhase);
+    const roll = (moving ? 0.11 : 0.035) * Math.sin(beat * 2.7 + windPhase * 1.7);
     const flagQ = billboardQuat(bx, bz, tiltBase + wind, roll);
+    const flagScale = moving ? 1.06 : 1;
     placeInstance(
       meshes.armyFlag,
       index,
       bx,
-      ground + (polePx + 0.3) * wpp,
+      ground + (polePx + 0.3) * wpp + actor.gait * 0.8 * wpp,
       bz,
       flagQ,
-      (metrics.flagW / 0.91) * wpp,
-      ((metrics.flagH / 0.92) * wpp) / vf,
+      (metrics.flagW / 0.91) * flagScale * wpp,
+      ((metrics.flagH / 0.92) * flagScale * wpp) / vf,
       1
     );
     meshes.armyFlag.setColorAt(index, sideColor(actor.side, _color));
 
-    /* Figures: one ink tick per soldier.  At 全景 a single file (the queue
-     * line); by 中景 two ranks; by 近景 three. */
+    /* Flanking pennants along the column: a marching column reads as a body
+     * of troops, not a lone standard sliding across the terrain. */
+    const pennantBase = index * PENNANTS_PER_ACTOR;
+    const rankCount = rankCountFor(metrics.soldierPx);
+    const halfSpread = ((rankCount - 1) / 2) * metrics.rankGapPx;
+    if (isArmy && columnPx > 0) {
+      for (let p = 0; p < PENNANTS_PER_ACTOR; p++) {
+        const pi = pennantBase + p;
+        const forwardPx = -columnPx * (0.06 + p * 0.86);
+        const lateralPx = (p % 2 === 0 ? -1 : 1) * (halfSpread + 1.2);
+        const px = x + (lateralPx * headingCos + forwardPx * headingSin) * wpp;
+        const pz = z + (-lateralPx * headingSin + forwardPx * headingCos) * wpp;
+        const pg = sample(px, pz);
+        const pScale = computeScreenScale(px, pg, pz);
+        const ppole = metrics.polePx * 0.58;
+        const pWind = (moving ? 0.1 : 0.03) * Math.sin(beat * 3.2 + windPhase + p * 1.3);
+        const pRoll = (moving ? 0.08 : 0.025) * Math.sin(beat * 2.6 + windPhase + p * 1.1);
+        const pTilt = tiltBase * 0.7 + pWind;
+        placeInstance(
+          meshes.armyPennantPole,
+          pi,
+          px,
+          pg + 0.8 * pScale.wpp,
+          pz,
+          billboardQuat(px, pz, 0),
+          1.6 * pScale.wpp,
+          (ppole * pScale.wpp) / pScale.vf,
+          1
+        );
+        placeInstance(
+          meshes.armyPennant,
+          pi,
+          px,
+          pg + (ppole + 0.2) * pScale.wpp + actor.gait * 0.5 * pScale.wpp,
+          pz,
+          billboardQuat(px, pz, pTilt, pRoll),
+          (metrics.flagW * 0.54) * pScale.wpp,
+          ((metrics.flagH * 0.54) * pScale.wpp) / pScale.vf,
+          1
+        );
+        meshes.armyPennant.setColorAt(pi, sideColor(actor.side, _color));
+      }
+    } else {
+      for (let p = 0; p < PENNANTS_PER_ACTOR; p++) {
+        clearInstance(meshes.armyPennantPole, pennantBase + p);
+        clearInstance(meshes.armyPennant, pennantBase + p);
+      }
+    }
+
+    /* Figures: a massed block of ink soldiers — 3 ranks at 全景, 4 at 中景,
+     * 5 in 近景/特写, files staggered quincunx-style so the formation reads as
+     * a marching body of troops instead of a dotted line. */
     const figCount = figureCountFor(actor);
     const baseFig = index * FIGURES_PER_ACTOR;
     let slot = 0;
 
     if (figCount > 0) {
-      const rankCount = rankCountFor(metrics.soldierPx);
-      const rankCounts = [0, 0, 0];
+      const rankCounts = [0, 0, 0, 0, 0];
       for (let f = 0; f < figCount; f++) rankCounts[f % rankCount]++;
       const soldierPx = metrics.soldierPx;
-      const strokeH = Math.max(6.0, soldierPx - 1.4);
-      const rankGap = metrics.rankGapPx * (actor.mode === 'camp' ? 0.75 : 1);
+      const strokeH = Math.max(11, soldierPx * 0.98);
+      const rankGap = metrics.rankGapPx * (actor.mode === 'camp' ? 0.78 : 1);
       const leanRad =
         actor.mode === 'march'
-          ? (4 * Math.PI) / 180
+          ? (6 * Math.PI) / 180
           : actor.mode === 'retreat'
-            ? (3 * Math.PI) / 180
+            ? (4 * Math.PI) / 180
             : actor.mode === 'clash'
-              ? (1.5 * Math.PI) / 180
+              ? (2 * Math.PI) / 180
               : 0;
       const tanLean = Math.tan(leanRad);
       const rightX = _right.x;
@@ -1165,11 +1236,30 @@ export function createStoryLayer({
           slot += 1;
           if (slot > FIGURES_PER_ACTOR) break;
 
-          const t = count <= 1 ? 0 : file / (count - 1);
+          const t = count <= 1 ? 0.5 : (file + (rank % 2) * 0.5) / (count - 0.5);
+          const filePhase = actor.phase + file * 0.82 + rank * 0.46;
+          const stepWave = Math.sin(beat * TAU * 2.35 + filePhase);
+          const stepSway = Math.cos(beat * TAU * 1.175 + filePhase);
+          const stepShuffle = Math.sin(beat * TAU * 2.35 + filePhase - 0.95);
+          const bobPx = actor.gait * stepWave * (1.5 + hash01(`${actor.id}-fb-${rank}-${file}`) * 0.9);
+          const swayPx = actor.gait * stepSway * 1.25;
+          const shufflePx = actor.gait * stepShuffle * 0.9;
+          const clashScatter =
+            actor.mode === 'clash'
+              ? (hash01(`${actor.id}-clash-${rank}-${file}`) - 0.5) *
+                5.0 *
+                Math.abs(Math.sin(beat * TAU * 1.7 + filePhase))
+              : 0;
           const lateralPx =
-            lateralBase + (hash01(`${actor.id}-fx-${rank}-${file}`) - 0.5) * 1.1;
+            lateralBase +
+            (hash01(`${actor.id}-fx-${rank}-${file}`) - 0.5) * 1.3 +
+            swayPx +
+            clashScatter;
           const forwardPx =
-            -t * columnPx + (hash01(`${actor.id}-fz-${rank}-${file}`) - 0.5) * 1.4;
+            -t * columnPx +
+            (hash01(`${actor.id}-fz-${rank}-${file}`) - 0.5) * 2.2 +
+            shufflePx -
+            clashScatter * 0.7;
 
           const wx = x + (lateralPx * headingCos + forwardPx * headingSin) * wpp;
           const wz = z + (-lateralPx * headingSin + forwardPx * headingCos) * wpp;
@@ -1178,20 +1268,22 @@ export function createStoryLayer({
           const figVf = figScale.vf;
 
           const hPx =
-            strokeH * (0.9 + hash01(`${actor.id}-fh-${rank}-${file}`) * 0.1);
-          /* 2.6–4px visible stroke width, scaled with the 9–18px height */
+            strokeH *
+            (0.92 + hash01(`${actor.id}-fh-${rank}-${file}`) * 0.14) *
+            (1 + 0.05 * actor.gait * stepWave);
+          /* 3.0–5.2px visible shaft width, scaled with the 13–30px height */
           const wPx = Math.min(
-            4,
-            (2.6 + ((soldierPx - 9) / 9) * 1.4) *
-              (0.9 + hash01(`${actor.id}-fw-${rank}-${file}`) * 0.15)
+            5.6,
+            (3.0 + ((soldierPx - 13) / 17) * 2.0) *
+              (0.92 + hash01(`${actor.id}-fw-${rank}-${file}`) * 0.16)
           );
           const noisePx =
-            (hash01(`${actor.id}-fy-${rank}-${file}`) - 0.5) * 4; /* ±2px */
+            (hash01(`${actor.id}-fy-${rank}-${file}`) - 0.5) * 4.4;
 
-          const y = ground + (noisePx * figWpp) / figVf;
-          /* texture: stroke spans 46.25% of width, 94.4% of height */
-          const planeW = (wPx / 0.4625) * figWpp;
-          const planeH = ((hPx / 0.944) * figWpp) / figVf;
+          const y = ground + (noisePx * figWpp) / figVf + (bobPx * figWpp) / figVf;
+          /* texture: silhouette spans 67.5% of width, 93.6% of height */
+          const planeW = (wPx / 0.675) * figWpp;
+          const planeH = ((hPx / 0.936) * figWpp) / figVf;
 
           /* Sheared billboard: local Y leans toward the heading by ≤4°, so a
            * marching file visibly leans into the direction of travel. */
@@ -1203,9 +1295,9 @@ export function createStoryLayer({
           );
           meshes.figureBody.setMatrixAt(meshIndex, _mat);
 
-          const tipLift = (hPx * 1.02 * figWpp) / figVf;
-          const tipX = wx + headingSin * tanLean * tipLift;
-          const tipZ = wz + headingCos * tanLean * tipLift;
+          const tipLift = (hPx * 1.0 * figWpp) / figVf;
+          const tipX = wx + rightX * 0.22 * planeW + headingSin * tanLean * tipLift;
+          const tipZ = wz + rightZ * 0.22 * planeW + headingCos * tanLean * tipLift;
           placeInstance(
             meshes.figureTip,
             meshIndex,
@@ -1213,8 +1305,8 @@ export function createStoryLayer({
             y + tipLift,
             tipZ,
             billboardQuat(tipX, tipZ, 0),
-            1.3 * figWpp,
-            (1.4 * figWpp) / figVf,
+            2.4 * figWpp,
+            (2.8 * figWpp) / figVf,
             1
           );
           meshes.figureTip.setColorAt(meshIndex, sideColor(actor.side, _color));
@@ -1230,10 +1322,12 @@ export function createStoryLayer({
     /* Leading dot: 2.5–3px in the side colour, 5.5px ahead of the front rank. */
     const leadMoving = isArmy && (actor.mode === 'march' || actor.mode === 'retreat');
     if (leadMoving) {
-      const leadOffsetPx = 5.5;
+      const leadOffsetPx = 7.5;
       const lx = x + headingSin * leadOffsetPx * wpp;
       const lz = z + headingCos * leadOffsetPx * wpp;
-      const ly = ground + (metrics.leadPx * 0.55 * wpp) / vf;
+      const ly = ground + (metrics.leadPx * 0.55 * wpp) / vf + actor.gait * 0.8 * wpp;
+      const pulse = 1 + 0.18 * Math.sin(beat * TAU * 2.35 + actor.phase);
+      const leadSize = metrics.leadPx * pulse;
       const lq = billboardQuat(lx, lz, 0);
       placeInstance(
         meshes.leadDot,
@@ -1242,8 +1336,8 @@ export function createStoryLayer({
         ly,
         lz,
         lq,
-        metrics.leadPx * wpp,
-        (metrics.leadPx * wpp) / vf,
+        leadSize * wpp,
+        (leadSize * wpp) / vf,
         1
       );
       meshes.leadDot.setColorAt(index, sideColor(actor.side, _color));
@@ -1251,10 +1345,12 @@ export function createStoryLayer({
       clearInstance(meshes.leadDot, index);
     }
 
-    /* Dust: seven 1.5–3px puffs, only from 中景 in; none at 全景/远景. */
+    /* Dust: a soft ink plume trails the whole column, visible from 全景 to
+     * 特写 (scaled with the column's screen size), strongest while marching. */
     const baseDust = index * DUST_PER_ACTOR;
     const dust = clamp01(actor.dust || 0);
-    const showDust = isArmy && metrics.soldierPx > 12 && dust >= 0.01;
+    const showDust = isArmy && dust >= 0.01;
+    const dustScale = 0.85 + clamp01((metrics.soldierPx - 13) / 17) * 0.95;
     for (let p = 0; p < DUST_PER_ACTOR; p++) {
       const di = baseDust + p;
       if (!showDust) {
@@ -1262,15 +1358,19 @@ export function createStoryLayer({
         continue;
       }
       const phase = hash01(`${actor.id}-dust-${p}`);
-      const age = fract(beat * 0.72 + phase);
+      const age = fract(beat * 0.72 + phase + p / DUST_PER_ACTOR);
       const spreadPx =
-        (hash01(`${actor.id}-spread-${p}`) - 0.5) * (2.0 + age * 4.0);
-      const backPx = 5 + age * 11;
+        (hash01(`${actor.id}-spread-${p}`) - 0.5) * (4.0 + age * 12.0) +
+        actor.gait * 1.8;
+      const backPx =
+        columnPx * (0.18 + hash01(`${actor.id}-back-${p}`) * 0.72) +
+        age * (18 + columnPx * 0.3);
       const dx = x - headingSin * backPx * wpp - headingCos * spreadPx * wpp;
       const dz = z - headingCos * backPx * wpp + headingSin * spreadPx * wpp;
-      const dy = ground + ((1 + age * 3) * wpp) / vf;
+      const dy = ground + ((1.4 + age * 5.0) * wpp) / vf;
       const q = billboardQuat(dx, dz, 0);
-      const sizePx = (1.5 + age * 1.5) * (0.65 + 0.35 * dust);
+      const sizePx =
+        (4.2 + age * 5.6) * (0.68 + 0.32 * dust) * dustScale * (1 - age * 0.22);
       placeInstance(
         meshes.dust,
         di,
@@ -1423,20 +1523,20 @@ export function createStoryLayer({
         const actor = actors[i];
         updateArmy(actor, i, beat, metrics);
         const figCount = figureCountFor(actor);
-        activeInstances += 2 + figCount * 2; /* pole, flag, body, tip */
+        activeInstances += 2 + PENNANTS_PER_ACTOR * 2 + figCount * 2; /* main flag, pennants, figures */
         if (actor.kind === 'army' && (actor.mode === 'march' || actor.mode === 'retreat')) {
           activeInstances += 1; /* lead dot */
         }
-        if (
-          actor.kind === 'army' &&
-          metrics.soldierPx > 12 &&
-          clamp01(actor.dust || 0) >= 0.01
-        ) {
+        if (actor.kind === 'army' && clamp01(actor.dust || 0) >= 0.01) {
           activeInstances += DUST_PER_ACTOR;
         }
       } else {
         clearInstance(meshes.armyPole, i);
         clearInstance(meshes.armyFlag, i);
+        for (let p = 0; p < PENNANTS_PER_ACTOR; p++) {
+          clearInstance(meshes.armyPennantPole, i * PENNANTS_PER_ACTOR + p);
+          clearInstance(meshes.armyPennant, i * PENNANTS_PER_ACTOR + p);
+        }
         clearInstance(meshes.leadDot, i);
         for (let p = 0; p < DUST_PER_ACTOR; p++) clearInstance(meshes.dust, i * DUST_PER_ACTOR + p);
         for (let f = 0; f < FIGURES_PER_ACTOR; f++) {
@@ -1460,6 +1560,9 @@ export function createStoryLayer({
     meshes.armyPole.instanceMatrix.needsUpdate = true;
     meshes.armyFlag.instanceMatrix.needsUpdate = true;
     if (meshes.armyFlag.instanceColor) meshes.armyFlag.instanceColor.needsUpdate = true;
+    meshes.armyPennantPole.instanceMatrix.needsUpdate = true;
+    meshes.armyPennant.instanceMatrix.needsUpdate = true;
+    if (meshes.armyPennant.instanceColor) meshes.armyPennant.instanceColor.needsUpdate = true;
     meshes.leadDot.instanceMatrix.needsUpdate = true;
     if (meshes.leadDot.instanceColor) meshes.leadDot.instanceColor.needsUpdate = true;
     meshes.figureBody.instanceMatrix.needsUpdate = true;
@@ -1514,10 +1617,10 @@ export function createStoryLayer({
 
       const strength = actor.strength || 8;
       const baseColumnPx =
-        actor.kind === 'army' ? Math.min(160, Math.max(52, 52 + strength * 4.6)) : 0;
+        actor.kind === 'army' ? Math.min(132, Math.max(58, 44 + strength * 4.2)) : 0;
       const spacingFactor =
-        actor.mode === 'march' ? 1.1 : actor.mode === 'retreat' ? 1.06 : actor.mode === 'camp' ? 0.84 : 1;
-      const columnPx = actor.kind === 'army' ? Math.min(180, baseColumnPx * spacingFactor) : 0;
+        actor.mode === 'march' ? 1.08 : actor.mode === 'retreat' ? 1.04 : actor.mode === 'camp' ? 0.82 : 1;
+      const columnPx = actor.kind === 'army' ? Math.min(140, baseColumnPx * spacingFactor) : 0;
       const bannerBackPx = columnPx * 0.5 + 10;
       const bx = actor.x - Math.sin(actor.heading) * bannerBackPx * wpp;
       const bz = actor.z - Math.cos(actor.heading) * bannerBackPx * wpp;
@@ -1578,7 +1681,7 @@ export function createStoryLayer({
       fov: camera.fov,
       avgDepth: lastMetrics.avgDepth,
       cosPitch: lastMetrics.cosPitch,
-      trailOpacity: 0.55,
+      trailOpacity: 0.5,
       metrics: { ...lastMetrics },
       maxSoldierPx: Math.max(0, ...rows.map((r) => r.soldierPx)),
       maxFlagClothPx: Math.max(0, ...rows.map((r) => r.flagClothPx)),
@@ -1604,6 +1707,8 @@ export function createStoryLayer({
       1 + /* city flag */
       1 + /* army pole */
       1 + /* army flag */
+      1 + /* pennant pole */
+      1 + /* pennant flag */
       1 + /* lead dot */
       1 + /* figure body */
       1; /* figure tip */

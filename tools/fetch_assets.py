@@ -2,8 +2,8 @@
 """
 Rebuild the real-data assets used by the v5 living-atlas stage (living-atlas/src/assets/).
 
-The frozen legacy v4 page (act-1/) keeps its own original committed assets;
-this script never writes into act-1/assets.
+The legacy v4 page (act-1/) was removed on 2026-12-18; this script only writes
+into living-atlas/src/assets/.
 
 Outputs (living-atlas/src/assets/):
   dem.png        256 x 184 grayscale elevation grid.
@@ -79,7 +79,7 @@ except Exception:
     pass
 
 # --------------------------------------------------------------------------
-# Frame of record (must match GEO in act-1/index.html)
+# Frame of record (must match GEO in living-atlas/src/data/geo.js)
 # --------------------------------------------------------------------------
 LON0, LON1 = 118.6, 128.4
 LAT0, LAT1 = 39.2, 44.4
@@ -503,7 +503,7 @@ def _save_levels_png(levels: np.ndarray, path: Path) -> int:
 
 
 def build_dem_hi(dl: Downloader, z: int) -> tuple[Path, Path]:
-    """Build act-1/assets/dem-hi.png and water-mask.png.
+    """Build living-atlas/src/assets/dem-hi.png and water-mask.png.
 
     Elevation encoding is byte-for-byte the same mapping as dem.png:
     level = round(clamp(elev_m, 0, 2800) / 2800 * 255), decoded as

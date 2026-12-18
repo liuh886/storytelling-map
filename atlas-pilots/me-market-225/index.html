@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>中东区域市场示意 · 卡塔尔与海湾 · Map Atlas</title>
+<style>:root{--atlas-bg:#f4f1ea;--atlas-surface:#ffffff;--atlas-surface-alt:#f7f4ec;--atlas-ink:#1b2430;--atlas-muted:#52606d;--atlas-line:#cbd2d8;--atlas-accent:#0f6f7a;--atlas-accent-text:#0b5962;--atlas-sea:#dfeaf0;--atlas-land:#e9e5da;--atlas-no-data:#d8d4c8;--atlas-font-serif:"Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", "SimSun", serif;--atlas-font-sans:"Noto Sans SC", "Source Han Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;}</style>
+<link rel="stylesheet" href="../assets/engine.css">
+</head>
+<body>
+<div id="atlas-app" class="atlas-app">
+  <div id="atlas-map" class="atlas-map" role="application" aria-label="中东区域市场示意 · 卡塔尔与海湾"></div>
+  <header class="atlas-title-card">
+    <p class="atlas-kicker">MAP ATLAS</p>
+    <h1 id="atlas-title"></h1>
+    <p id="atlas-subtitle" class="atlas-subtitle"></p>
+  </header>
+  <div class="atlas-bottom">
+    <aside id="atlas-legend" class="atlas-legend" aria-label="图例"></aside>
+    <footer class="atlas-source-card">
+      <p id="atlas-source" class="atlas-source"></p>
+      <p id="atlas-source-links" class="atlas-source-links"></p>
+      <p id="atlas-notes" class="atlas-notes"></p>
+      <p id="atlas-asof" class="atlas-asof"></p>
+      <p id="atlas-disclaimer" class="atlas-disclaimer"></p>
+    </footer>
+  </div>
+  <p id="atlas-loading" class="atlas-loading" role="status">地图载入中…</p>
+</div>
+<noscript>此地图需要启用 JavaScript。</noscript>
+<script>window.__ATLAS_BOOT__ = "./data/map.json";</script>
+<script type="module" src="../assets/engine.js"></script>
+</body>
+</html>

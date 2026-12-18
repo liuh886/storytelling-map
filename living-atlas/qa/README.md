@@ -296,7 +296,7 @@ after `npm run build`. It starts a temporary static server at the repository roo
 and verifies the parts of the merged product that screenshots do not cover:
 
 - root portal links / CTAs resolve (200) to `living-atlas/index.html`,
-  `chongzhen/index.html`, `chongzhen/roleplay.html`, `act-1/index.html` and
+  `chongzhen/index.html`, `chongzhen/roleplay.html` and
   `coastal-cities/index.html`, with no horizontal overflow at 1440 and 390 px;
 - real mouse click on a person marker opens the chapter-specific card, dives to
   特写, pauses nothing implicitly (no playback active) and `Esc` / 回到原镜头

@@ -3,7 +3,7 @@
   margin-block:8px 2px;
   padding:9px 14px;
   max-width:60em;
-  background:linear-gradient(110deg,var(--fold,var(--leaf)),var(--paper));
+  background:linear-gradient(110deg,var(--fold,var(--leaf)),var(--silk-high));
   border-inline-start:3px solid var(--seal);
   font:15px/1.65 var(--serif);
   overflow-wrap:anywhere;
@@ -51,7 +51,7 @@
   background:
     radial-gradient(ellipse at center,#705337 1px,transparent 1.7px) 2px 0/7px 16px repeat-y,
     linear-gradient(to right,transparent 5px,#9e7e50 5px 6px,transparent 6px 10px,#a9362366 10px 11px,transparent 11px),
-    linear-gradient(104deg,#e7dcc3,var(--paper) 18%,#f3ebd8 84%,#e9dec6);
+    linear-gradient(104deg,#efe6d1,var(--silk-high) 18%,#f8f2e4 84%,#ece3ce);
   box-shadow:inset 0 1px #ad9c7980,inset 0 -1px #ad9c7980,0 2px 3px #37290e0c;
 }
 #campaignPanel .campaign-label {
@@ -63,8 +63,8 @@
              linear-gradient(90deg,#a936233d,transparent) bottom/100% 1px no-repeat;
 }
 #campaignPanel [data-campaign-choice],#campaignPanel #campaignFinish,#campaignPanel #campaignResume {
-  background:linear-gradient(110deg,#153d3e,#24524c);
-  box-shadow:inset 0 0 0 2px #153d3e,inset 0 0 0 3px #edd09a70;
+  background:linear-gradient(110deg,#33291a,#4a3b24);
+  box-shadow:inset 0 0 0 2px #2b2417,inset 0 0 0 3px rgba(232,207,148,.5);
 }
 #campaignPanel button:hover {box-shadow:inset 0 0 0 2px var(--gold)}
 #campaignPanel #campaignEnding {font-weight:bold;letter-spacing:.08em;color:var(--seal)}
@@ -72,19 +72,19 @@
 #campaignPanel .campaign-papers {
   display:grid;align-items:center;grid-template-columns:minmax(0,1fr) auto;
   gap:5px;margin:5px 0;max-width:25rem;
-  color:#213832;font:14px/1.4 var(--serif);
+  color:var(--ink);font:14px/1.4 var(--serif);
 }
 #campaignPanel .campaign-papers[data-kept=shanbei] {grid-template-columns:auto minmax(0,1fr)}
 .campaign-papers .kept {
   position:relative;padding:7px 16px 7px 9px;
-  border-left:2px solid #973322;
-  background:linear-gradient(to right,#e0cd9e55,transparent 30%),#fff8e6;
+  border-left:2px solid var(--seal);
+  background:linear-gradient(to right,rgba(224,205,158,.35),transparent 30%),var(--silk-high);
   box-shadow:inset 0 0 0 1px #b39c68,0 2px 3px #47330d22;
   clip-path:polygon(0 0,calc(100% - 13px) 0,100% 13px,100% 100%,0 100%);
 }
 .campaign-papers .kept::after {
   content:'';position:absolute;top:0;right:0;width:13px;height:13px;
-  background:linear-gradient(45deg,#ba9764,#ebd7a3 49%,transparent 50%);
+  background:linear-gradient(45deg,#b9a372,#eadcb4 49%,transparent 50%);
   box-shadow:-1px 2px 3px #37290e33;
 }
 .campaign-papers .kept b {margin-inline-end:8px;color:#8c3020;border-bottom:1px solid currentColor}
