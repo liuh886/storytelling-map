@@ -1,13 +1,29 @@
 {
   "specVersion": "0.1",
   "id": "countries-population-demo",
-  "title": "世界人口估算示意",
-  "subtitle": "Natural Earth 1:110m · POP_EST",
-  "description": "用于验证 map.spec v0.1 与 atlas-data 数据契约的示例规格。数据为 Natural Earth 估算值，不是统计公报，也不构成发展水平判断。",
-  "tags": ["example", "natural-earth", "choropleth"],
+  "title": {
+    "zh": "世界人口估算示意",
+    "en": "World Population Estimate"
+  },
+  "subtitle": {
+    "zh": "Natural Earth 1:110m · POP_EST",
+    "en": "Natural Earth 1:110m · POP_EST"
+  },
+  "description": {
+    "zh": "用于验证 map.spec v0.1 与 atlas-data 数据契约的示例规格。数据为 Natural Earth 估算值，不是统计公报，也不构成发展水平判断。",
+    "en": "Example spec for validating map.spec v0.1 and the atlas-data contract. Figures are Natural Earth estimates, not official statistics or a development judgement."
+  },
+  "tags": [
+    "example",
+    "natural-earth",
+    "choropleth"
+  ],
   "theme": "neutral",
   "view": {
-    "center": [10, 25],
+    "center": [
+      10,
+      25
+    ],
     "zoom": 1.6,
     "minZoom": 1,
     "maxZoom": 6,
@@ -19,42 +35,37 @@
   },
   "layers": [
     {
-      "id": "population",
-      "recipe": "choropleth",
-      "title": "人口估算",
-      "data": {
-        "dataset": "ne-110m-countries"
-      },
-      "params": {
-        "valueField": "POP_EST",
-        "labelField": "ADMIN",
-        "scale": {
-          "type": "quantile",
-          "classes": 5,
-          "scheme": "mineral-green",
-          "noDataColor": "#d8cdb2",
-          "opacity": 0.86
-        },
-        "strokeColor": "#f3efe6",
-        "strokeWidth": 0.5
-      },
-      "tooltip": ["ADMIN", "POP_EST", "CONTINENT"],
-      "visible": true,
-      "legend": {
-        "title": "人口估算（POP_EST）"
-      }
+      "use": "world-population-choropleth",
+      "id": "population"
     }
   ],
   "legend": {
     "position": "bottom-left",
-    "title": "图例",
+    "title": {
+      "zh": "图例",
+      "en": "Legend"
+    },
     "showNoData": true
   },
   "annotations": {
-    "source": "Natural Earth 1:110m Admin 0 Countries（Public Domain）；POP_EST 为 Natural Earth 估算值。",
-    "asOf": "Natural Earth 2026-12-18 本地缓存快照",
-    "notes": ["示例规格，用于 v0.1 校验与后续试点骨架。"],
-    "disclaimer": "示例地图"
+    "source": {
+      "zh": "Natural Earth 1:110m Admin 0 Countries（Public Domain）；POP_EST 为 Natural Earth 估算值。",
+      "en": "Natural Earth 1:110m Admin 0 Countries (Public Domain); POP_EST is a Natural Earth estimate."
+    },
+    "asOf": {
+      "zh": "Natural Earth 2026-12-18 本地缓存快照",
+      "en": "Natural Earth 2026-12-18 local cache snapshot"
+    },
+    "notes": [
+      {
+        "zh": "示例规格，用于 v0.1 校验与后续试点骨架。",
+        "en": "Example spec for v0.1 validation and later pilot scaffolding."
+      }
+    ],
+    "disclaimer": {
+      "zh": "示例地图",
+      "en": "Example map"
+    }
   },
   "outputs": {
     "web": {
@@ -70,10 +81,27 @@
   },
   "qa": {
     "screenshotViewports": [
-      { "width": 1440, "height": 900 },
-      { "width": 390, "height": 844 }
+      {
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "width": 390,
+        "height": 844
+      }
     ],
     "requireNoExternalRequests": true,
     "requireDataFields": true
+  },
+  "i18n": {
+    "default": "zh",
+    "locales": [
+      "zh",
+      "en"
+    ],
+    "labels": {
+      "zh": "中",
+      "en": "EN"
+    }
   }
 }

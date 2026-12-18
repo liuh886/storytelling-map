@@ -1,0 +1,130 @@
+{
+  "specVersion": "0.1",
+  "id": "world-tz-overlay",
+  "i18n": {
+    "default": "zh",
+    "locales": [
+      "zh",
+      "en"
+    ],
+    "labels": {
+      "zh": "中",
+      "en": "EN"
+    }
+  },
+  "title": {
+    "zh": "全球 TZ 图层叠加示例",
+    "en": "Global TZ Layer Overlay Example"
+  },
+  "subtitle": {
+    "zh": "将全球 TZ 水深、0–5 m 浅水带与项目候选区图层叠加到世界底图（示意）",
+    "en": "Overlaying the global TZ bathymetry, 0–5 m shallow belt and candidate project layers on a world basemap (illustrative)"
+  },
+  "description": {
+    "zh": "演示 TZ 核心数据图层已扩展到全球范围：任何地图规格只需 use 这三个图层包即可叠加，不需要改动引擎或复制图层定义。",
+    "en": "Demonstrates that the core TZ data layers now cover the globe: any map spec can overlay them with three layer package references, without engine changes or copied layer definitions."
+  },
+  "tags": [
+    "tz",
+    "world",
+    "layer-overlay",
+    "example"
+  ],
+  "theme": "silk",
+  "view": {
+    "center": [
+      8,
+      12
+    ],
+    "zoom": 1.5,
+    "minZoom": 1,
+    "maxZoom": 6,
+    "fit": "bounds",
+    "bounds": [
+      -180,
+      -58,
+      180,
+      74
+    ],
+    "projection": "mercator"
+  },
+  "basemap": {
+    "mode": "none",
+    "showAttribution": true
+  },
+  "layers": [
+    {
+      "use": "world-countries-land",
+      "id": "countries"
+    },
+    {
+      "use": "world-graticule",
+      "id": "graticule"
+    },
+    {
+      "use": "tz-bathymetry-world",
+      "id": "bathymetry"
+    },
+    {
+      "use": "tz-shallow-world",
+      "id": "shallow"
+    },
+    {
+      "use": "tz-projects-world",
+      "id": "tz-projects"
+    }
+  ],
+  "legend": {
+    "position": "bottom-left",
+    "title": {
+      "zh": "图例",
+      "en": "Legend"
+    },
+    "showNoData": true
+  },
+  "annotations": {
+    "source": {
+      "zh": "全球水深与 0–5 m 浅水带：NOAA ETOPO1（公共领域）；国界：Natural Earth 1:50m；TZ 项目/候选区为公开资料整理示意几何",
+      "en": "Global bathymetry & 0–5 m shallow belt: NOAA ETOPO1 (public domain); borders: Natural Earth 1:50m; TZ projects/candidates are illustrative geometries from public information"
+    },
+    "asOf": {
+      "zh": "数据整理 2026-12 · 图层叠加示例",
+      "en": "Data compiled 2026-12 · layer overlay example"
+    },
+    "notes": [
+      {
+        "zh": "全球浅水带为 0.6° 概览聚合，仅用于世界尺度叠加演示；需要欧洲近景时使用欧洲细版图层包。",
+        "en": "Global shallow belt is a 0.6° overview aggregation for world-scale overlay demos; use the Europe detail packages for close-ups."
+      },
+      {
+        "zh": "项目多边形为简化示意范围，非许可边界或已确认项目。",
+        "en": "Project polygons are simplified illustrative extents, not licence boundaries or confirmed projects."
+      }
+    ],
+    "disclaimer": {
+      "zh": "示意图 · 非官方许可边界",
+      "en": "Illustrative map · not official licence boundaries"
+    }
+  },
+  "outputs": {
+    "web": {
+      "enabled": true
+    },
+    "png": {
+      "enabled": true,
+      "width": 1920,
+      "height": 1080,
+      "filename": "world-tz-overlay.png"
+    }
+  },
+  "qa": {
+    "screenshotViewports": [
+      {
+        "width": 1440,
+        "height": 900
+      }
+    ],
+    "requireNoExternalRequests": true,
+    "requireDataFields": true
+  }
+}

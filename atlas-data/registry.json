@@ -795,7 +795,7 @@
       ],
       "unit": "m",
       "source": {
-        "title": "NOAA ETOPO1 1 arc-minute relief — Europe subset (33–65°N, 14°W–42°E)",
+        "title": "NOAA ETOPO1 relief subsets — Europe 1′ (33–65°N, 14°W–42°E) and world 0.2° (80°S–84°N)",
         "publisher": "NOAA National Centers for Environmental Information",
         "url": "https://coastwatch.pfeg.noaa.gov/erddap/griddap/etopo180",
         "accessedAt": "2026-12-18"
@@ -842,7 +842,7 @@
         }
       },
       "source": {
-        "title": "NOAA ETOPO1 1 arc-minute relief — Europe subset (33–65°N, 14°W–42°E)",
+        "title": "NOAA ETOPO1 relief subsets — Europe 1′ (33–65°N, 14°W–42°E) and world 0.2° (80°S–84°N)",
         "publisher": "NOAA National Centers for Environmental Information",
         "url": "https://coastwatch.pfeg.noaa.gov/erddap/griddap/etopo180",
         "accessedAt": "2026-12-18"
@@ -1027,10 +1027,10 @@
       "caveats": [
         "Points are approximate city/project reference locations compiled for method demonstration."
       ],
-      "sizeBytes": 3258,
+      "sizeBytes": 4051,
       "checksum": {
         "algorithm": "sha256",
-        "value": "78bc12a74ca8b3cf35c5f3dee02bc4358e62600a8c71e049953cbc27dd5e3beb"
+        "value": "65e26c4656002084f98c63281c6fae9863ebf413824ab34bd62a93f60c62a800"
       }
     },
     {
@@ -1089,10 +1089,10 @@
         "europe",
         "illustrative"
       ],
-      "sizeBytes": 4953,
+      "sizeBytes": 6142,
       "checksum": {
         "algorithm": "sha256",
-        "value": "5b01b31b4c2757ccbbbef3cb2e5fef2c188e3bbfda76886dabd9199653966318"
+        "value": "64e6b56a22a849b7018f8871fd057236c4ca50fce8353c7177ff6bfefa8b1cb1"
       }
     },
     {
@@ -1153,10 +1153,10 @@
       "caveats": [
         "Denmark polygons are approximate illustrative shapes; Europe extension zones are candidates only, not granted licences."
       ],
-      "sizeBytes": 22983,
+      "sizeBytes": 24142,
       "checksum": {
         "algorithm": "sha256",
-        "value": "e49c262543620aed8aaaa43de89c7b2683c49de096ad57ce5c8a5c7283202ebd"
+        "value": "86dc0072c251e3c7d8136c43700921fcab4bc3343c1b8e7a814ac141c523e9a4"
       }
     },
     {
@@ -1215,10 +1215,10 @@
         "europe",
         "illustrative"
       ],
-      "sizeBytes": 4898,
+      "sizeBytes": 5938,
       "checksum": {
         "algorithm": "sha256",
-        "value": "d32435d000a31c1a14290bbc462910408ed48da56ef3502aeb04721f59abc5f5"
+        "value": "f9e947a6f5c8b764fb380e900ce1550e0b1d6639aec0d04484a93d34822d255c"
       }
     },
     {
@@ -1321,10 +1321,10 @@
       "caveats": [
         "Schematic corridor, not an engineering route or cadastral geometry."
       ],
-      "sizeBytes": 767,
+      "sizeBytes": 756,
       "checksum": {
         "algorithm": "sha256",
-        "value": "7bed7251c0dee4a9bc12ba03da1077439e5a41fbc09019f15bf93e805fb06f3a"
+        "value": "e267853f4f4e14ed67111f2754e86c9efed3339e85d1813af063a27d9d99343a"
       }
     },
     {
@@ -1382,10 +1382,10 @@
       "caveats": [
         "Positions are indicative reference points for method demonstration, not asset-level locations."
       ],
-      "sizeBytes": 6624,
+      "sizeBytes": 8956,
       "checksum": {
         "algorithm": "sha256",
-        "value": "f3280fc4152ac4dd07bb2385229b3c90873c3f971856b9b11c1738bfd53aa343"
+        "value": "8901988382852f4b012c7edaa4db7c6a2c4f70286c7b7bac8e03bc75fad6e45d"
       }
     },
     {
@@ -1444,10 +1444,279 @@
         "ukraine",
         "illustrative"
       ],
-      "sizeBytes": 5402,
+      "sizeBytes": 6611,
       "checksum": {
         "algorithm": "sha256",
-        "value": "c3068d6a7174ad60230158becab83bb58c9e6088c509376fd0b003f0ca253793"
+        "value": "0759ceba073fd2eef8ad96db627cfe2a5cffc78c904ac1ca69db2859868a986b"
+      }
+    },
+    {
+      "id": "world-countries-50m",
+      "title": "Natural Earth 1:50m countries — world",
+      "description": "Global country polygons simplified for offline basemaps and thematic overlays; carries Chinese and English names.",
+      "format": "geojson",
+      "path": "atlas-data/datasets/europe/countries-50m-world.geojson",
+      "crs": "EPSG:4326",
+      "geometryTypes": [
+        "Polygon",
+        "MultiPolygon"
+      ],
+      "fields": {
+        "name": {
+          "type": "string",
+          "description": "English administrative name"
+        },
+        "name_zh": {
+          "type": "string",
+          "description": "Chinese name"
+        },
+        "iso_a3": {
+          "type": "string"
+        }
+      },
+      "source": {
+        "title": "Natural Earth 1:50m Admin 0 countries (Europe clip)",
+        "publisher": "Natural Earth",
+        "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_admin_0_countries.geojson",
+        "accessedAt": "2026-12-18"
+      },
+      "license": {
+        "name": "Public Domain",
+        "url": "https://www.naturalearthdata.com/about/terms-of-use/",
+        "attribution": "Natural Earth",
+        "redistributable": true
+      },
+      "version": "2026-12-18",
+      "tags": [
+        "basemap",
+        "world",
+        "natural-earth",
+        "global"
+      ],
+      "caveats": [
+        "Generalised 1:50m geometry; simplified tolerance 0.03°; Antarctica omitted."
+      ],
+      "sizeBytes": 917770,
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "07604c65a264f308bdfabb9f0a0b4547da9bc6a3836fa6e2b6bcb9235d0106e2"
+      }
+    },
+    {
+      "id": "world-graticule-30deg",
+      "title": "World 30° graticule lines",
+      "description": "Meridian (30°) and parallel (30°) grid over the world basemap extent; reusable cartographic lines layer.",
+      "format": "geojson",
+      "path": "atlas-data/datasets/europe/graticule-30deg-world.geojson",
+      "crs": "EPSG:4326",
+      "geometryTypes": [
+        "LineString"
+      ],
+      "fields": {
+        "axis": {
+          "type": "string"
+        },
+        "value": {
+          "type": "number"
+        }
+      },
+      "source": {
+        "title": "Map Atlas generated world graticule",
+        "publisher": "Storytelling Map / Map Atlas",
+        "url": "https://github.com/liuh886/storytelling-map/tree/main/atlas-data/scripts/prepare_europe_atlas.py",
+        "accessedAt": "2026-12-18"
+      },
+      "license": {
+        "name": "CC0 1.0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "Map Atlas Europe pilot (curated illustrative geometry)",
+        "redistributable": true,
+        "notes": "Simplified demonstrative geometry for a composable map layer; not an official licence boundary or investment map."
+      },
+      "version": "2026-12-18",
+      "tags": [
+        "graticule",
+        "world",
+        "global",
+        "reusable"
+      ],
+      "sizeBytes": 2907,
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "b902fe680462ac10bb3a8dbe8b6e20519ffc7b1562dec5f729200d791266cf77"
+      }
+    },
+    {
+      "id": "world-bathymetry",
+      "title": "World bathymetry raster (ETOPO1 0.2°, sqrt-depth ramp)",
+      "description": "Global offline ocean-depth raster rendered from a 0.2° ETOPO1 subset; ocean only (land transparent), ready to overlay on any world map.",
+      "format": "raster",
+      "path": "atlas-data/datasets/europe/bathymetry-world.webp",
+      "crs": "EPSG:4326",
+      "geometryTypes": [],
+      "bounds": [
+        -180.0,
+        -80.0,
+        180.0,
+        84.0
+      ],
+      "valueRange": [
+        -5556,
+        0
+      ],
+      "unit": "m",
+      "source": {
+        "title": "NOAA ETOPO1 relief subsets — Europe 1′ (33–65°N, 14°W–42°E) and world 0.2° (80°S–84°N)",
+        "publisher": "NOAA National Centers for Environmental Information",
+        "url": "https://coastwatch.pfeg.noaa.gov/erddap/griddap/etopo180",
+        "accessedAt": "2026-12-18"
+      },
+      "license": {
+        "name": "Public Domain (U.S. Government work)",
+        "url": "https://www.ngdc.noaa.gov/mgg/global/global.html",
+        "attribution": "NOAA National Centers for Environmental Information (ETOPO1)",
+        "redistributable": true
+      },
+      "version": "2026-12-18",
+      "tags": [
+        "raster",
+        "bathymetry",
+        "world",
+        "tz",
+        "global"
+      ],
+      "caveats": [
+        "0.2° (~22 km) overview grid; display ramp illustrative; not for navigation or engineering siting."
+      ],
+      "sizeBytes": 163996,
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "b1ac1561287b36164402ca000c379ce0250fc9a834a62697346547405dd66618"
+      }
+    },
+    {
+      "id": "world-shallow-0-5m",
+      "title": "World 0–5 m shallow-water zones (0.6° overview from ETOPO1)",
+      "description": "Global shallow-water belt for the worldwide TZ layer: 0.2° ETOPO1 0–5 m cells aggregated to 0.6° blocks for legible world-scale overlay.",
+      "format": "geojson",
+      "path": "atlas-data/datasets/europe/shallow-0-5m-world.geojson",
+      "crs": "EPSG:4326",
+      "geometryTypes": [
+        "Polygon",
+        "MultiPolygon"
+      ],
+      "fields": {
+        "zone": {
+          "type": "string"
+        },
+        "depthClass": {
+          "type": "string"
+        },
+        "resolution": {
+          "type": "string"
+        }
+      },
+      "source": {
+        "title": "NOAA ETOPO1 relief subsets — Europe 1′ (33–65°N, 14°W–42°E) and world 0.2° (80°S–84°N)",
+        "publisher": "NOAA National Centers for Environmental Information",
+        "url": "https://coastwatch.pfeg.noaa.gov/erddap/griddap/etopo180",
+        "accessedAt": "2026-12-18"
+      },
+      "license": {
+        "name": "Public Domain (U.S. Government work)",
+        "url": "https://www.ngdc.noaa.gov/mgg/global/global.html",
+        "attribution": "NOAA National Centers for Environmental Information (ETOPO1)",
+        "redistributable": true
+      },
+      "version": "2026-12-18",
+      "tags": [
+        "bathymetry",
+        "shallow",
+        "world",
+        "tz",
+        "global"
+      ],
+      "caveats": [
+        "World overview aggregation (0.6°); use the Europe detailed layer for close-up. Not for navigation or engineering siting."
+      ],
+      "sizeBytes": 359326,
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "59c312b1cf4acb8ac2f2d176d41cf8afc91d98a8ed9b418c10152c365a8a5300"
+      }
+    },
+    {
+      "id": "world-tz-projects",
+      "title": "World TZ project polygons (Denmark sites + Europe & global illustrative candidates)",
+      "description": "Worldwide TZ layer data: Denmark TZ/CCS project sites (completed/planned, approximate) plus illustrative candidate zones across Europe and other regions.",
+      "format": "geojson",
+      "path": "atlas-data/datasets/europe/world-tz-projects.geojson",
+      "crs": "EPSG:4326",
+      "geometryTypes": [
+        "Polygon",
+        "MultiPolygon"
+      ],
+      "fields": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "name_zh": {
+          "type": "string"
+        },
+        "name_en": {
+          "type": "string"
+        },
+        "country": {
+          "type": "string"
+        },
+        "country_en": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "status_label": {
+          "type": "string"
+        },
+        "status_label_en": {
+          "type": "string"
+        },
+        "category": {
+          "type": "string"
+        }
+      },
+      "source": {
+        "title": "Map Atlas Europe pilot — curated illustrative layer",
+        "publisher": "Storytelling Map / Map Atlas",
+        "url": "https://github.com/liuh886/storytelling-map/tree/main/atlas-data/scripts/prepare_europe_atlas.py",
+        "accessedAt": "2026-12-18"
+      },
+      "license": {
+        "name": "CC0 1.0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "Map Atlas Europe pilot (curated illustrative geometry)",
+        "redistributable": true,
+        "notes": "Simplified demonstrative geometry for a composable map layer; not an official licence boundary or investment map."
+      },
+      "version": "2026-12-18",
+      "tags": [
+        "tz",
+        "ccs",
+        "world",
+        "global",
+        "shallow-water",
+        "illustrative"
+      ],
+      "caveats": [
+        "Denmark polygons are approximate illustrative shapes; all other zones are candidate areas only, not granted licences or confirmed projects."
+      ],
+      "sizeBytes": 64768,
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "283791ce57fbf2f2e538f970d9e0f17463cb42126df7b0fd0b69b9c3398e71d6"
       }
     }
   ]

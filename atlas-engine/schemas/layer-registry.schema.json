@@ -1,0 +1,209 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://storytelling-map.local/schemas/layer-registry-0.1.schema.json",
+  "title": "Map Atlas reusable layer registry v0.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "registryVersion",
+    "layers"
+  ],
+  "$defs": {
+    "localeText": {
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      ]
+    },
+    "legendItem": {
+      "type": "object",
+      "required": [
+        "label"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "$ref": "#/$defs/localeText"
+        },
+        "color": {
+          "type": "string"
+        },
+        "shape": {
+          "type": "string"
+        },
+        "size": {
+          "type": "number",
+          "minimum": 2,
+          "maximum": 80
+        },
+        "stroke": {
+          "type": "string"
+        },
+        "dash": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0
+          },
+          "minItems": 2,
+          "maxItems": 4
+        }
+      }
+    },
+    "legend": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "$ref": "#/$defs/localeText"
+        },
+        "visible": {
+          "type": "boolean"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/legendItem"
+          }
+        }
+      }
+    },
+    "tooltipItem": {
+      "oneOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "field"
+          ],
+          "properties": {
+            "field": {
+              "$ref": "#/$defs/tooltipField"
+            },
+            "label": {
+              "$ref": "#/$defs/localeText"
+            }
+          }
+        }
+      ]
+    },
+    "tooltipField": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      ]
+    }
+  },
+  "properties": {
+    "registryVersion": {
+      "const": "0.1"
+    },
+    "layers": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "title",
+          "recipe",
+          "data"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{1,62}$"
+          },
+          "title": {
+            "$ref": "#/$defs/localeText"
+          },
+          "description": {
+            "$ref": "#/$defs/localeText"
+          },
+          "recipe": {
+            "type": "string",
+            "minLength": 1
+          },
+          "data": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "dataset"
+            ],
+            "properties": {
+              "dataset": {
+                "type": "string",
+                "minLength": 1
+              },
+              "filter": {
+                "type": "object"
+              },
+              "transform": {
+                "type": "string"
+              }
+            }
+          },
+          "params": {
+            "type": "object"
+          },
+          "toggleable": {
+            "type": "boolean"
+          },
+          "visible": {
+            "type": "boolean"
+          },
+          "legend": {
+            "$ref": "#/$defs/legend"
+          },
+          "tooltip": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/tooltipItem"
+            }
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "global",
+              "europe",
+              "regional",
+              "local"
+            ]
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 40
+            },
+            "uniqueItems": true
+          }
+        }
+      }
+    }
+  }
+}

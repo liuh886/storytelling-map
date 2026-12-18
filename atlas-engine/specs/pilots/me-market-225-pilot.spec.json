@@ -1,13 +1,32 @@
 {
   "specVersion": "0.1",
   "id": "me-market-225-pilot",
-  "title": "中东区域市场示意 · 卡塔尔与海湾",
-  "subtitle": "225_Strategy 风格区域市场图 · World Bank WDI + Natural Earth 1:50m",
-  "description": "Map Atlas 试点 B：面向 225_Strategy 知识库的区域/国家市场示意图。国家填充使用明确标注的「资源市场示意分」（非官方指数、非投资建议），底图为离线 Protomaps PMTiles 区域裁片，不请求外部瓦片。",
-  "tags": ["pilot-b", "225-strategy", "middle-east", "qatar", "choropleth", "illustrative"],
+  "title": {
+    "zh": "中东区域市场示意 · 卡塔尔与海湾",
+    "en": "Middle East Regional Market Illustration · Qatar & the Gulf"
+  },
+  "subtitle": {
+    "zh": "225_Strategy 风格区域市场图 · World Bank WDI + Natural Earth 1:50m",
+    "en": "225_Strategy-style regional market map · World Bank WDI + Natural Earth 1:50m"
+  },
+  "description": {
+    "zh": "Map Atlas 试点 B：面向 225_Strategy 知识库的区域/国家市场示意图。国家填充使用明确标注的「资源市场示意分」（非官方指数、非投资建议），底图为离线 Protomaps PMTiles 区域裁片，不请求外部瓦片。",
+    "en": "Map Atlas pilot B: regional/country market illustration for the 225_Strategy knowledge base. Country fill uses a clearly labelled illustrative resource market score (not an official index or investment advice); the basemap is an offline Protomaps PMTiles extract with no external tile requests."
+  },
+  "tags": [
+    "pilot-b",
+    "225-strategy",
+    "middle-east",
+    "qatar",
+    "choropleth",
+    "illustrative"
+  ],
   "theme": "neutral",
   "view": {
-    "center": [47.5, 25.5],
+    "center": [
+      47.5,
+      25.5
+    ],
     "zoom": 3.05,
     "minZoom": 2,
     "maxZoom": 8,
@@ -21,83 +40,49 @@
   },
   "layers": [
     {
-      "id": "resource-market-score",
-      "recipe": "choropleth",
-      "title": "资源市场示意分（指数为示意）",
-      "description": "由人均 GDP（2023）与石油租金占 GDP 比重（2020）的百分位排名等权合成的示意分数，仅用于演示区域比较，不是官方指数。也门缺指标，显示为无数据。",
-      "data": {
-        "dataset": "me-market-225"
-      },
-      "params": {
-        "valueField": "illustrative_resource_market_score",
-        "labelField": "name_zh",
-        "scale": {
-          "type": "quantile",
-          "classes": 4,
-          "scheme": "mineral-green",
-          "noDataColor": "#d8d4c8",
-          "opacity": 0.82
-        },
-        "strokeColor": "#fbf8f1",
-        "strokeWidth": 0.8
-      },
-      "tooltip": [
-        "name_zh",
-        "gdp_per_capita_usd_2023",
-        "oil_rents_pct_gdp_2020",
-        "illustrative_resource_market_score",
-        "illustrative_score_note"
-      ],
-      "visible": true,
-      "legend": {
-        "title": "资源市场示意分（非官方指数）"
-      }
+      "use": "me-market-score",
+      "id": "resource-market-score"
     },
     {
-      "id": "country-anchor-bubbles",
-      "recipe": "bubble-cluster",
-      "title": "国家标注点气泡（人均 GDP）",
-      "description": "Natural Earth 标注锚点（非首都、非项目位置）；气泡大小按人均 GDP（2023）绘制；卡塔尔锚点在数据中单独标记。",
-      "data": {
-        "dataset": "me-market-225-points"
-      },
-      "params": {
-        "valueField": "gdp_per_capita_usd_2023",
-        "labelField": "name_zh",
-        "color": "#0f6f7a",
-        "opacity": 0.8,
-        "radiusScale": {
-          "min": 5,
-          "max": 20,
-          "mode": "sqrt"
-        },
-        "cluster": {
-          "enabled": true,
-          "radius": 38,
-          "maxZoom": 4.5
-        }
-      },
-      "tooltip": ["name_zh", "gdp_per_capita_usd_2023", "oil_rents_pct_gdp_2020", "is_qatar_anchor"],
-      "visible": true,
-      "legend": {
-        "title": "标注点气泡（人均 GDP USD）"
-      }
+      "use": "me-market-anchors",
+      "id": "country-anchor-bubbles"
     }
   ],
   "legend": {
     "position": "bottom-left",
-    "title": "图例",
+    "title": {
+      "zh": "图例",
+      "en": "Legend"
+    },
     "showNoData": true
   },
   "annotations": {
-    "source": "World Bank World Development Indicators：人均 GDP（NY.GDP.PCAP.CD，2023）、GDP（NY.GDP.MKTP.CD，2023）、人口（SP.POP.TOTL，2023）、石油租金占 GDP（NY.GDP.PETR.RT.ZS，2020，WDI 快照 2026-12-16，CC BY 4.0）；国界与标注点：Natural Earth 1:50m（Public Domain）；底图：© OpenStreetMap contributors · Protomaps Basemap (protomaps.com)。",
-    "asOf": "World Bank WDI 更新 2026-12-16 · 获取 2026-12-18；示意分仅为演示口径",
+    "source": {
+      "zh": "World Bank World Development Indicators：人均 GDP（NY.GDP.PCAP.CD，2023）、GDP（NY.GDP.MKTP.CD，2023）、人口（SP.POP.TOTL，2023）、石油租金占 GDP（NY.GDP.PETR.RT.ZS，2020，WDI 快照 2026-12-16，CC BY 4.0）；国界与标注点：Natural Earth 1:50m（Public Domain）；底图：© OpenStreetMap contributors · Protomaps Basemap (protomaps.com)。",
+      "en": "World Bank World Development Indicators: GDP per capita (NY.GDP.PCAP.CD, 2023), GDP (NY.GDP.MKTP.CD, 2023), population (SP.POP.TOTL, 2023), oil rents % of GDP (NY.GDP.PETR.RT.ZS, 2020, WDI snapshot 2026-12-16, CC BY 4.0); borders and label anchors: Natural Earth 1:50m (Public Domain); basemap: © OpenStreetMap contributors · Protomaps Basemap (protomaps.com)."
+    },
+    "asOf": {
+      "zh": "World Bank WDI 更新 2026-12-16 · 获取 2026-12-18；示意分仅为演示口径",
+      "en": "World Bank WDI updated 2026-12-16 · accessed 2026-12-18; illustrative score only"
+    },
     "notes": [
-      "「资源市场示意分」是示意（illustrative）字段：对同时具备人均 GDP 2023 与石油租金 2020 的国家分别计算百分位排名（0–100）后等权平均；也门缺指标，保留为无数据，未插值或编造。",
-      "标注点使用 Natural Earth LABEL_X/LABEL_Y 标注锚点，不代表首都、项目或设施位置；卡塔尔由 is_qatar_anchor 标记。",
-      "底图为离线区域 PMTiles 裁片（bbox 24,11–65,40，z0–8），构建与运行时不请求外部瓦片；所有数字与图例由同一 map.spec 生成。"
+      {
+        "zh": "「资源市场示意分」是示意（illustrative）字段：对同时具备人均 GDP 2023 与石油租金 2020 的国家分别计算百分位排名（0–100）后等权平均；也门缺指标，保留为无数据，未插值或编造。",
+        "en": "The \"illustrative resource market score\" is an illustrative field: percentile ranks (0–100) of GDP per capita 2023 and oil rents 2020 are averaged with equal weights; Yemen lacks inputs and stays no-data without imputation."
+      },
+      {
+        "zh": "标注点使用 Natural Earth LABEL_X/LABEL_Y 标注锚点，不代表首都、项目或设施位置；卡塔尔由 is_qatar_anchor 标记。",
+        "en": "Bubbles use Natural Earth LABEL_X/LABEL_Y label anchors, not capitals, projects or facilities; Qatar is flagged by is_qatar_anchor."
+      },
+      {
+        "zh": "底图为离线区域 PMTiles 裁片（bbox 24,11–65,40，z0–8），构建与运行时不请求外部瓦片；所有数字与图例由同一 map.spec 生成。",
+        "en": "The basemap is an offline regional PMTiles extract (bbox 24,11–65,40, z0–8); neither build nor runtime requests external tiles. All figures and legends share one map.spec."
+      }
     ],
-    "disclaimer": "示意 · 非官方指数 / 非投资建议"
+    "disclaimer": {
+      "zh": "示意 · 非官方指数 / 非投资建议",
+      "en": "Illustrative · not an official index / not investment advice"
+    }
   },
   "outputs": {
     "web": {
@@ -113,10 +98,27 @@
   },
   "qa": {
     "screenshotViewports": [
-      { "width": 1440, "height": 900 },
-      { "width": 390, "height": 844 }
+      {
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "width": 390,
+        "height": 844
+      }
     ],
     "requireNoExternalRequests": true,
     "requireDataFields": true
+  },
+  "i18n": {
+    "default": "zh",
+    "locales": [
+      "zh",
+      "en"
+    ],
+    "labels": {
+      "zh": "中",
+      "en": "EN"
+    }
   }
 }

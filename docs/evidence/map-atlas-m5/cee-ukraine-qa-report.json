@@ -83,6 +83,11 @@
       "detail": "[\"atlas-legend:377/377@488-868\",\"atlas-source-card:157/157@710-868\"]"
     },
     {
+      "name": "1440x900: bilingual zh/en switch works",
+      "pass": true,
+      "detail": "{\"ok\":true,\"initial\":\"zh\",\"zhTitle\":\"中东欧与乌克兰油气勘探机会图\",\"enTitle\":\"CEE & Ukraine Oil & Gas Opportunities\",\"lang\":\"en\",\"buttons\":2}"
+    },
+    {
       "name": "1440x900: screenshot saved",
       "pass": true,
       "detail": "{\"path\":\"D:\\\\Documents\\\\GitHub\\\\storytelling-map\\\\atlas-output\\\\cee-ukraine-energy\\\\qa\\\\cee-ukraine-energy-1440x900.png\",\"size\":{\"width\":1440,\"height\":900}}"
@@ -148,6 +153,11 @@
       "detail": "[\"atlas-legend:281/281@444-728\",\"atlas-source-card:97/97@734-832\"]"
     },
     {
+      "name": "390x844: bilingual zh/en switch works",
+      "pass": true,
+      "detail": "{\"ok\":true,\"initial\":\"zh\",\"zhTitle\":\"中东欧与乌克兰油气勘探机会图\",\"enTitle\":\"CEE & Ukraine Oil & Gas Opportunities\",\"lang\":\"en\",\"buttons\":2}"
+    },
+    {
       "name": "390x844: screenshot saved",
       "pass": true,
       "detail": "{\"path\":\"D:\\\\Documents\\\\GitHub\\\\storytelling-map\\\\atlas-output\\\\cee-ukraine-energy\\\\qa\\\\cee-ukraine-energy-390x844.png\",\"size\":{\"width\":390,\"height\":844}}"
@@ -159,5 +169,5 @@
     }
   ],
   "failed": [],
-  "generatedAt": "2026-12-18T17:29:35.154Z"
+  "generatedAt": "2026-12-18T18:16:29.411Z"
 }

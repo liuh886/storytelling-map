@@ -1,9 +1,18 @@
 {
   "specVersion": "0.1",
   "id": "cee-ukraine-energy",
-  "title": "中东欧与乌克兰油气勘探机会图",
-  "subtitle": "含油气盆地、主力油气田、地下储气库、重点 3D 勘探区块与区域主干输气走廊（示意）",
-  "description": "Map Atlas 图层叠加示范：同一份规格组合 Natural Earth 国界、示意盆地多边形、输气走廊线、分类点符号与引线标注；每个图层独立成配方、可开关、可复用于其他区域与主题地图。",
+  "title": {
+    "zh": "中东欧与乌克兰油气勘探机会图",
+    "en": "CEE & Ukraine Oil & Gas Opportunities"
+  },
+  "subtitle": {
+    "zh": "含油气盆地、主力油气田、地下储气库、重点 3D 勘探区块与区域主干输气走廊（示意）",
+    "en": "Basins, main fields, underground gas storage, 3D exploration blocks and trunk gas corridors (illustrative)"
+  },
+  "description": {
+    "zh": "Map Atlas 图层叠加示范：同一份规格组合 Natural Earth 国界、示意盆地多边形、输气走廊线、分类点符号与引线标注；每个图层独立成配方、可开关、可复用于其他区域与主题地图。",
+    "en": "Map Atlas layer-stacking demo: a single spec composes Natural Earth borders, illustrative basin polygons, gas-corridor lines, categorical point symbols and leader callouts; each layer is an independent reusable package and can be switched on/off."
+  },
   "tags": [
     "cee",
     "ukraine",
@@ -48,32 +57,19 @@
   },
   "layers": [
     {
+      "use": "europe-countries-land",
       "id": "countries",
-      "recipe": "polygons",
-      "title": "国家与海岸线",
-      "toggleable": false,
-      "data": {
-        "dataset": "europe-countries-50m"
-      },
       "params": {
         "fillColor": "#f4efe3",
         "fillOpacity": 0.98,
         "strokeColor": "#8a9aa3",
         "strokeWidth": 0.7,
         "strokeOpacity": 0.6
-      },
-      "legend": {
-        "visible": false
       }
     },
     {
+      "use": "europe-graticule",
       "id": "graticule",
-      "recipe": "lines",
-      "title": "经纬网",
-      "toggleable": false,
-      "data": {
-        "dataset": "europe-graticule-2deg"
-      },
       "params": {
         "color": "#6f8592",
         "width": 0.5,
@@ -82,207 +78,51 @@
           2,
           3
         ]
-      },
-      "legend": {
-        "visible": false
       }
     },
     {
-      "id": "basins",
-      "recipe": "polygons",
-      "title": "含油气盆地",
-      "toggleable": true,
-      "data": {
-        "dataset": "cee-basins"
-      },
-      "params": {
-        "categoryField": "category",
-        "categories": {
-          "pannonian": {
-            "label": "潘诺尼亚盆地",
-            "color": "#f0cc8a",
-            "fillOpacity": 0.6,
-            "strokeColor": "#b88433",
-            "strokeWidth": 1.1
-          },
-          "vienna": {
-            "label": "维也纳盆地",
-            "color": "#efb27a",
-            "fillOpacity": 0.6,
-            "strokeColor": "#b37235",
-            "strokeWidth": 1.1
-          },
-          "transylvanian": {
-            "label": "特兰西瓦尼亚盆地",
-            "color": "#bfe0cf",
-            "fillOpacity": 0.6,
-            "strokeColor": "#4e8a71",
-            "strokeWidth": 1.1
-          },
-          "carpathian": {
-            "label": "喀尔巴阡前山带",
-            "color": "#cfc5e3",
-            "fillOpacity": 0.56,
-            "strokeColor": "#7a6a9c",
-            "strokeWidth": 1.1
-          },
-          "moesian": {
-            "label": "默西亚平台",
-            "color": "#b9ddcc",
-            "fillOpacity": 0.56,
-            "strokeColor": "#4c8570",
-            "strokeWidth": 1.1
-          },
-          "dnieper": {
-            "label": "第聂伯—顿涅茨盆地",
-            "color": "#f2a983",
-            "fillOpacity": 0.58,
-            "strokeColor": "#b75f3a",
-            "strokeWidth": 1.1
-          }
-        }
-      },
-      "legend": {
-        "title": "含油气盆地（示意范围）"
-      },
-      "tooltip": [
-        {
-          "field": "name_zh",
-          "label": "盆地"
-        },
-        {
-          "field": "name_en",
-          "label": "英文"
-        }
-      ]
+      "use": "cee-basins",
+      "id": "basins"
     },
     {
-      "id": "pipelines",
-      "recipe": "lines",
-      "title": "主干输气走廊",
-      "toggleable": true,
-      "data": {
-        "dataset": "cee-pipelines"
-      },
-      "params": {
-        "color": "#334e68",
-        "width": 2.4,
-        "opacity": 0.9,
-        "dash": [
-          7,
-          3,
-          1.5,
-          3
-        ],
-        "lineCap": "round"
-      },
-      "legend": {
-        "title": "区域主干管廊",
-        "items": [
-          {
-            "label": "区域主干输气走廊（示意路由）",
-            "color": "#334e68",
-            "shape": "line",
-            "dash": [
-              7,
-              3,
-              1.5,
-              3
-            ]
-          }
-        ]
-      },
-      "tooltip": [
-        {
-          "field": "name",
-          "label": "走廊"
-        }
-      ]
+      "use": "cee-pipelines",
+      "id": "pipelines"
     },
     {
-      "id": "points",
-      "recipe": "symbols",
-      "title": "油气田 · 储气库 · 3D 区块",
-      "toggleable": true,
-      "data": {
-        "dataset": "cee-points"
-      },
-      "params": {
-        "categoryField": "category",
-        "categories": {
-          "field": {
-            "label": "主力油气田",
-            "color": "#b23a2b",
-            "shape": "circle",
-            "sizePx": 7,
-            "strokeColor": "#fffdf7",
-            "strokeWidth": 1.2
-          },
-          "ugs": {
-            "label": "地下储气库 (UGS)",
-            "color": "#2f6f9f",
-            "shape": "circle",
-            "sizePx": 8,
-            "strokeColor": "#fffdf7",
-            "strokeWidth": 1.2
-          },
-          "block3d": {
-            "label": "重点 3D 勘探区块",
-            "color": "#2f7d54",
-            "shape": "diamond",
-            "sizePx": 11,
-            "strokeColor": "#fffdf7",
-            "strokeWidth": 1.4
-          }
-        }
-      },
-      "legend": {
-        "title": "点状要素（位置示意）"
-      },
-      "tooltip": [
-        {
-          "field": "name",
-          "label": "名称"
-        },
-        {
-          "field": "summary",
-          "label": "说明"
-        }
-      ]
+      "use": "cee-points",
+      "id": "points"
     },
     {
-      "id": "labels",
-      "recipe": "labels",
-      "title": "引线标注",
-      "toggleable": false,
-      "data": {
-        "dataset": "cee-labels"
-      },
-      "params": {
-        "textField": "text",
-        "subField": "sub",
-        "toneField": "tone",
-        "sizeField": "size",
-        "leaderField": "leader",
-        "labelLonField": "label_lon",
-        "labelLatField": "label_lat"
-      },
-      "legend": {
-        "visible": false
-      }
+      "use": "cee-labels",
+      "id": "labels"
     }
   ],
   "legend": {
     "position": "bottom-right",
-    "title": "图例"
+    "title": {
+      "zh": "图例",
+      "en": "Legend"
+    }
   },
   "annotations": {
-    "source": "Natural Earth 1:50m（公共领域）· 盆地、油气田、储气库、3D 区块与主干管廊为 Map Atlas 整理示意几何",
-    "asOf": "数据整理 2026-12 · 方法示范",
+    "source": {
+      "zh": "Natural Earth 1:50m（公共领域）· 盆地、油气田、储气库、3D 区块与主干管廊为 Map Atlas 整理示意几何",
+      "en": "Natural Earth 1:50m (public domain) · Basins, fields, UGS, 3D blocks and trunk pipelines are illustrative geometries compiled by Map Atlas"
+    },
+    "asOf": {
+      "zh": "数据整理 2026-12 · 方法示范",
+      "en": "Data compiled 2026-12 · method demonstration"
+    },
     "notes": [
-      "全部几何与点位为简化示意，非官方许可边界、资产坐标或工程路由；不构成投资或商业评估建议。"
+      {
+        "zh": "全部几何与点位为简化示意，非官方许可边界、资产坐标或工程路由；不构成投资或商业评估建议。",
+        "en": "All geometries and points are simplified illustrations, not official licence boundaries, asset coordinates or engineering routes; nothing here is investment or commercial advice."
+      }
     ],
-    "disclaimer": "示意图 · 非投资建议"
+    "disclaimer": {
+      "zh": "示意图 · 非投资建议",
+      "en": "Illustrative map · not investment advice"
+    }
   },
   "outputs": {
     "web": {
@@ -308,5 +148,16 @@
     ],
     "requireNoExternalRequests": true,
     "requireDataFields": true
+  },
+  "i18n": {
+    "default": "zh",
+    "locales": [
+      "zh",
+      "en"
+    ],
+    "labels": {
+      "zh": "中",
+      "en": "EN"
+    }
   }
 }

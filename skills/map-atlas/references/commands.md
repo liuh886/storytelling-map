@@ -15,7 +15,7 @@ Creates `<dir>/map.spec.json` and a short README with the commands. Refuses a
 non-empty directory unless `--force`. Templates: `starter`,
 `countries-population-demo`, `oceanhub-opportunity-pilot`,
 `me-market-225-pilot`, `europe-geothermal`, `europe-tz`,
-`cee-ukraine-energy` (aliases also include their spec ids).
+`cee-ukraine-energy`, `world-tz-overlay` (aliases also include their spec ids).
 
 Templates are the same specs used by tests/pilots; the generated project has no
 copied engine code and references datasets by id through `atlas-data/registry.json`.
@@ -41,7 +41,8 @@ without `--force`.
 
 Layers checked:
 
-1. `map.spec.json` against `atlas-engine/schemas/map.spec.schema.json`.
+1. `map.spec.json` against `atlas-engine/schemas/map.spec.schema.json` (including required `i18n` with zh/en locales).
+1b. Resolve `use` layer references against `atlas-layers/registry.json` (`--layers-root <dir>`).
 2. Registry schema, referenced dataset file existence, `sizeBytes`, sha256,
    GeoJSON structure/geometry types.
 3. Recipe exists in `atlas-recipes/`, params match `paramsSchema`, geometry is
@@ -58,7 +59,8 @@ Builds `atlas-output/<spec-id>/web/` (or `<out>/<spec-id>/web/`):
 - `index.html`, `assets/engine.js`, `assets/engine.css`,
   `assets/maplibre-gl-worker.mjs`, `data/map.json`, optional
   `data/basemap.pmtiles`, and one local image per `raster` layer
-  (`data/<layer-id>.png`).
+  (`data/<layer-id>.webp|png|jpg`). `use` layer references are resolved before
+  writing `map.json`; localized values stay as locale maps for live switching.
 - Computes class breaks, bubble radius, legend and stats once in Node for both
   web and PNG.
 
@@ -72,15 +74,18 @@ Chrome via Playwright, writing PNG to `<out>/<spec-id>/exports/<filename>`
 
 Builds and loads the page at `qa.screenshotViewports` (default 1440×900 and
 390×844), writes screenshots and `<spec-id>-qa-report.json` under
-`<out>/<spec-id>/qa/`. Checks: HTTP 200, map ready, title, source annotation,
-legend DOM count vs build plan, no page/console errors, no external requests,
-no horizontal overflow, link/anchor validity, info panels fit viewport without
-internal clipping/scroll clipping.
+`<out>/<spec-id>/qa/`. Checks per viewport: HTTP 200, map ready, title, source
+annotation, legend DOM count vs build plan, no page/console errors, no external
+requests, no horizontal overflow, link/anchor validity, info panels fit viewport
+without clipping, and **bilingual zh/en switch works** (29 checks for 2
+viewports; 16 for a single-viewport spec).
 
-## `atlas list-templates | list-datasets | list-recipes [--json]`
+## `atlas list-templates | list-datasets | list-recipes | list-layers [--json]`
 
 Discovery commands used by agents before writing a spec. `list-datasets`
-prints `id format geometryTypes title`.
+prints `id format geometryTypes title`. `list-layers` prints
+`id recipe dataset scope toggleable title` for reusable packages in
+`atlas-layers/registry.json` (`--layers-root <dir>` selects another root).
 
 ## Local serving
 

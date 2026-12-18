@@ -58,7 +58,19 @@
               "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$"
             },
             "label": {
-              "type": "string"
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "object",
+                  "minProperties": 1,
+                  "additionalProperties": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              ]
             },
             "fillOpacity": {
               "type": "number",

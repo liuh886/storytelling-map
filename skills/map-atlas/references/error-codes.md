@@ -90,3 +90,15 @@ QA tips for stacked maps: keep legend item count = build plan, use
 `"legend": { "visible": false }` for basemap/graticule/labels, keep legend
 content under the `max-height: 46vh` budget, and use `legend.position:
 "bottom-right"` when the map's data occupies the bottom-left corner.
+
+
+## i18n / layer package codes (2026-12-19)
+
+| Code | Cause | Fix |
+| --- | --- | --- |
+| `SPEC_SCHEMA_ERROR` (missing `i18n` / `title` etc.) | map.spec has no `i18n { default, locales }` or other schema violation | Add `"i18n": { "default": "zh", "locales": ["zh","en"] }`; translate text as strings or `{zh,en}` objects |
+| `I18N_LOCALES_REQUIRED` | `i18n.locales` does not include both `zh` and `en` | Use bilingual locales array including `zh` and `en` |
+| `I18N_DEFAULT_INVALID` | `i18n.default` is not in `i18n.locales` | Set default to `zh` or `en` (must be listed) |
+| `LAYER_PACKAGE_NOT_FOUND` | `layers[i].use` id missing from `atlas-layers/registry.json` | Run `atlas list-layers`; check spelling or `--layers-root` |
+| `LAYERS_REGISTRY_MISSING` / `LAYERS_SCHEMA_ERROR` / `LAYER_PACKAGE_ID_DUPLICATE` | registry file missing, malformed or duplicate package id | Fix `atlas-layers/registry.json` |
+| `RECIPE_PARAMS_INVALID` (localized labels) | Category/tooltip label or tooltip field uses an invalid object | Use string or `{ "zh": "...", "en": "..." }`; field objects map locale → property name |

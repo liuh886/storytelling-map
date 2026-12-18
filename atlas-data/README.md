@@ -77,8 +77,8 @@
 `atlas-data/scripts/prepare_europe_atlas.py` 从公开来源准备可复用图层，缓存放在 gitignored 的 `atlas-data/.cache/europe-atlas/`，派生产物写入 `atlas-data/datasets/europe/` 并由 `registry` 阶段刷新 `registry.json` 的 sha256 / size：
 
 ```bash
-python atlas-data/scripts/prepare_europe_atlas.py all      # basemap + bathymetry + heatflow + vectors + registry
-python atlas-data/scripts/prepare_europe_atlas.py vectors registry
+python atlas-data/scripts/prepare_europe_atlas.py all      # basemap + bathymetry + heatflow + vectors + world + registry
+python atlas-data/scripts/prepare_europe_atlas.py world registry   # 世界底图与全球 TZ 图层数据
 ```
 
 | 数据集 | 格式 / 几何 | 说明 |
@@ -91,6 +91,12 @@ python atlas-data/scripts/prepare_europe_atlas.py vectors registry
 | `europe-geothermal-basins` / `-sites` / `-labels` | GeoJSON 面/点/点 | 地热盆地、项目点位与引线标注（示意几何，公开资料整理） |
 | `europe-tz-projects` / `europe-tz-labels` | GeoJSON 面/点 | 丹麦 TZ 项目示意多边形 + 欧洲扩展候选区与标注 |
 | `cee-basins` / `cee-pipelines` / `cee-points` / `cee-labels` | GeoJSON 面/线/点/点 | 中东欧与乌克兰盆地、管廊、油气田/储气库/3D 区块与标注 |
+| `world-countries-50m` / `world-graticule-30deg` | GeoJSON 面/线 | Natural Earth 1:50m 全球国界（简化 0.03°，不含南极）与 30° 经纬网 |
+| `world-bathymetry` | raster WebP（`bounds: -180,-80,180,84`） | NOAA ETOPO1 0.2° 全球水深，海洋显示、陆地透明（约 160 KB） |
+| `world-shallow-0-5m` | GeoJSON 面 | 由 ETOPO1 0–5 m 格点聚合为 0.6° 并圆角合并的全球浅水带概览（683 个面） |
+| `world-tz-projects` | GeoJSON 面 | 丹麦 TZ/CCS 项目区块 + 欧洲扩展候选 + 27 个全球扩展候选区（共 44 个，示意） |
+
+各数据集在基础中文字段外附带 `_en` 字段（如 `text_en`、`sub_en`、`summary_en`、`name_en`、`country_en`、`status_label_en`），供地图中英文切换使用；缺少时回退中文。
 
 注意：盆地、项目多边形、管线与点位是用于示范「图层可叠加」方法的**简化示意几何**，不是官方许可边界、资产坐标或投资依据；栅格表面也不是官方 IHFC 热流图。所有 `source` / `license` / `caveats` 随登记表一起保存。之后新增区域时，可复用同一套 `raster` / `polygons` / `lines` / `symbols` / `labels` 配方，只需新增数据准备步骤与 `map.spec.json`。
 

@@ -86,3 +86,24 @@ screenshots, QA reports). M3 reproduction log: `docs/evidence/map-atlas-m3/`.
   errors, legend count = plan, panels fit without scroll clipping, PNG export
   from the same build. For new stack features, add unit/engine tests covering
   recipe plans, build payload contents and interactive toggles where practical.
+
+
+## Bilingual UI, layer registry & fit (2026-12-19)
+
+- Every map shows a segmented `中 / EN` switch in the title card
+  (`.atlas-lang-switch`), switching title/subtitle, legend titles & item
+  labels, source/notes/disclaimer, map labels (via `_en` data fields), tooltips
+  and `<html lang>` / `document.title` without a rebuild; `?lang=en` deep-links
+  English. `window.__atlas.setLocale()/getLocale()/getLocales()` expose it.
+- Spec layers may reference reusable packages `{ "use": "geothermal-heatflow" }`
+  from `atlas-layers/registry.json`; package ids, axes and scopes are listed by
+  `atlas list-layers`. The three Europe pilots, both legacy pilots and
+  `world-tz-overlay` use package references; overrides (`id`, `params`, `data`,
+  `legend`, `tooltip`) merge over the package.
+- `view.fit: "bounds"` fits `view.bounds` after style load (used for global
+  overview maps such as the world TZ overlay); existing maps keep explicit
+  center/zoom.
+- QA now adds `bilingual zh/en switch works` per viewport: all 2-viewport maps
+  report **29/29** checks, single-viewport specs **16/16**. Preview switches to
+  English, verifies the title changes and `lang=en`, then restores the default
+  locale before taking the screenshot.

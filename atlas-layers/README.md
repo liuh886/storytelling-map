@@ -1,0 +1,65 @@
+# Map Atlas reusable layers
+
+`atlas-layers/registry.json` is the registry of **named, reusable layer
+packages**. Each package bundles one thematic layer's rendering contract:
+recipe, dataset id, params, legend, tooltip labels, toggleable flag and scope.
+
+Any `map.spec.json` can compose packages with a reference — no copying engine
+code or layer definitions:
+
+```json
+{
+  "layers": [
+    { "use": "world-countries-land" },
+    { "use": "world-graticule" },
+    { "use": "tz-bathymetry-world" },
+    { "use": "tz-shallow-world" },
+    { "use": "tz-projects-world" }
+  ]
+}
+```
+
+- Layer id defaults to the package id; override with `"id": "my-layer-id"`.
+- Optional `params` / `data` are merged over the package's values (e.g. a map
+  can override a base layer's fill colour); `legend`, `tooltip`, `title`,
+  `description`, `toggleable`, `visible` override package values when supplied.
+- `atlas validate` / `build` / `qa` resolve `use` references against
+  `atlas-layers/registry.json`; missing ids raise `LAYER_PACKAGE_NOT_FOUND`.
+- Discover packages with `node atlas-engine/bin/atlas.mjs list-layers [--json]`.
+
+## Packages (2026-12-19)
+
+| Scope | Packages | Notes |
+| --- | --- | --- |
+| Base | `europe-countries-outline`, `europe-countries-land`, `world-countries-land`, `europe-graticule`, `world-graticule` | Natural Earth 1:50m basemap / graticule, no legend section |
+| Geothermal (core layers) | `geothermal-heatflow`, `geothermal-basins`, `geothermal-sites`, `geothermal-labels` | IHFC heat-flow raster, basin polygons, categorical project symbols, leader callouts |
+| TZ Europe detail | `tz-bathymetry-europe`, `tz-shallow-europe`, `tz-projects-europe`, `tz-labels-europe` | 1′ Europe bathymetry, 2′ shallow zones, Denmark + Europe candidate polygons |
+| **TZ world (global)** | `tz-bathymetry-world`, `tz-shallow-world`, `tz-projects-world` | Global ETOPO1 0.2° bathymetry, 0.6° aggregated 0–5 m shallow belt and 44 worldwide project/candidate polygons — ready to overlay on any world map (`specs/examples/world-tz-overlay.spec.json`) |
+| CEE / Ukraine (core layers) | `cee-basins`, `cee-pipelines`, `cee-points`, `cee-labels` | Basins, trunk corridors, fields/UGS/3D block symbols, callouts |
+| Legacy pilots (core layers) | `oceanhub-opportunity-countries`, `oceanhub-opportunity-points`, `me-market-score`, `me-market-anchors` | Kept reusable for new OceanHub/225-style maps |
+| Demo | `world-population-choropleth` | Natural Earth 1:110m population choropleth example layer |
+
+## Composition rules
+
+1. Layers are drawn in **spec order** (MapLibre sublayers; labels are DOM on top).
+2. Core thematic layers are `toggleable: true` and appear as checkboxes in the
+   legend; base layers and labels hide their legend via `legend.visible: false`.
+3. All package text (`title`, `description`, legend/tooltip labels) carries
+   `{ "zh": "...", "en": "..." }`; data-driven labels use base fields plus
+   optional `_en` fields (`text`/`text_en`, `summary`/`summary_en`, …) so one
+   built map switches language at runtime without rebuilding.
+4. Cross-map overlay example:
+
+```json
+{
+  "layers": [
+    { "use": "geothermal-heatflow", "id": "geo" },
+    { "use": "tz-projects-world" },
+    { "use": "cee-points", "id": "pts" }
+  ]
+}
+```
+
+`specs/examples/world-tz-overlay.spec.json` demonstrates the global TZ packages;
+the three Europe pilots reference packages for every layer; the older A/B pilots
+reference their core layer packages too.

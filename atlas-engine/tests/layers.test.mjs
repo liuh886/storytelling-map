@@ -204,3 +204,119 @@ test('raster datasets cannot be used by vector recipes and bad raster bounds are
   assert.equal(result.ok, false);
   assert.ok(result.errors.some((error) => error.code === 'LAYER_DATASET_FORMAT'), JSON.stringify(result.errors));
 });
+
+const WORLD_TZ = path.join(ENGINE_ROOT, 'specs/examples/world-tz-overlay.spec.json');
+
+test('reusable layer registry exposes thematic core layers and global TZ layers', async () => {
+  const { loadLayers, resolveSpecLayers } = await import('../src/layers.mjs');
+  const layers = loadLayers();
+  assert.equal(layers.ok, true, JSON.stringify(layers.errors));
+  for (const id of [
+    'geothermal-heatflow',
+    'geothermal-basins',
+    'geothermal-sites',
+    'tz-bathymetry-world',
+    'tz-shallow-world',
+    'tz-projects-world',
+    'cee-basins',
+    'cee-pipelines',
+    'cee-points',
+    'oceanhub-opportunity-countries',
+    'me-market-score',
+  ]) {
+    assert.ok(layers.byId.has(id), `missing reusable layer package ${id}`);
+  }
+  assert.equal(layers.byId.get('tz-projects-world').scope, 'global');
+  assert.equal(layers.byId.get('geothermal-heatflow').scope, 'europe');
+  const spec = {
+    layers: [
+      { use: 'geothermal-heatflow', id: 'geo' },
+      { use: 'tz-projects-world' },
+      { use: 'cee-points', id: 'pts', params: { categoryField: 'category' } },
+    ],
+  };
+  const resolved = resolveSpecLayers(spec);
+  assert.equal(resolved.errors.length, 0);
+  assert.equal(resolved.layers[0].id, 'geo');
+  assert.equal(resolved.layers[0].recipe, 'raster');
+  assert.equal(resolved.layers[1].id, 'tz-projects-world');
+  assert.equal(resolved.layers[1].data.dataset, 'world-tz-projects');
+  assert.equal(resolved.layers[2].id, 'pts');
+  assert.equal(resolved.layers[2].data.dataset, 'cee-points');
+  assert.equal(spec.layers[0].recipe, undefined, 'resolver must not mutate the source spec');
+});
+
+test('every map spec must declare zh/en i18n and translate title/labels in payload', async () => {
+  const spec = JSON.parse(fs.readFileSync(PILOT_GEOTHERMAL, 'utf8'));
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'atlas-i18n-'));
+  const write = (name, value) => {
+    const p = path.join(tmp, name);
+    fs.writeFileSync(p, JSON.stringify(value));
+    return p;
+  };
+  const noI18n = { ...spec };
+  delete noI18n.i18n;
+  const missing = validateSpecFile(write('no-i18n.spec.json', noI18n), { root: REPO_ROOT });
+  assert.equal(missing.ok, false);
+  const onlyZh = { ...spec, i18n: { default: 'zh', locales: ['zh'] } };
+  const badLocales = validateSpecFile(write('only-zh.spec.json', onlyZh), { root: REPO_ROOT });
+  assert.equal(badLocales.ok, false);
+  assert.ok(badLocales.errors.some((e) => e.code === 'I18N_LOCALES_REQUIRED' || e.code === 'SPEC_SCHEMA_ERROR'));
+
+  const outRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'atlas-i18n-build-'));
+  const built = await buildSpec(PILOT_GEOTHERMAL, { outRoot });
+  const payload = JSON.parse(fs.readFileSync(path.join(built.webDir, 'data/map.json'), 'utf8'));
+  assert.equal(payload.spec.i18n.default, 'zh');
+  assert.deepEqual(payload.spec.i18n.locales, ['zh', 'en']);
+  assert.equal(payload.spec.title.en, 'Europe Geothermal Resources & Projects');
+  assert.equal(payload.layers.find((l) => l.id === 'heatflow').layerLegend.title.en, 'Surface heat flow (mW/m²)');
+  const labels = payload.layers.find((l) => l.id === 'labels');
+  assert.equal(labels.render.textField, 'text');
+  const firstCallout = labels.data.labels.find((l) => l.leader);
+  assert.ok(firstCallout.properties.text_en, 'label dataset must carry _en fields for runtime switching');
+});
+
+test('world TZ overlay example builds from global layer packages and combines across maps', async () => {
+  const validation = validateSpecFile(WORLD_TZ);
+  assert.equal(validation.ok, true, JSON.stringify(validation.errors));
+  const outRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'atlas-world-tz-'));
+  const built = await buildSpec(WORLD_TZ, { outRoot });
+  const payload = JSON.parse(fs.readFileSync(path.join(built.webDir, 'data/map.json'), 'utf8'));
+  assert.deepEqual(payload.layers.map((l) => l.recipe), ['polygons', 'lines', 'raster', 'polygons', 'polygons']);
+  assert.equal(payload.layers[2].render.bounds[0], -180);
+  assert.equal(payload.layers[3].stats.features, 683);
+  assert.equal(payload.layers[4].stats.features, 44);
+  assert.equal(payload.layers[4].render.groups.length, 3);
+
+  // A map can overlay layers from different thematic maps in the same spec.
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'atlas-cross-stack-'));
+  const cross = {
+    specVersion: '0.1',
+    id: 'cross-stack-fixture',
+    i18n: { default: 'zh', locales: ['zh', 'en'] },
+    title: 'Cross stack',
+    view: { center: [10, 50], zoom: 4 },
+    layers: [
+      { use: 'geothermal-heatflow' },
+      { use: 'tz-projects-europe', id: 'tz' },
+      { use: 'cee-points', id: 'cee' },
+    ],
+    annotations: { source: 'fixture' },
+    outputs: { web: { enabled: true } },
+  };
+  const crossPath = path.join(tmp, 'cross.spec.json');
+  fs.writeFileSync(crossPath, JSON.stringify(cross));
+  const crossValidation = validateSpecFile(crossPath, { root: REPO_ROOT });
+  assert.equal(crossValidation.ok, true, JSON.stringify(crossValidation.errors));
+  assert.deepEqual(crossValidation.summary.recipes, ['raster', 'polygons', 'symbols']);
+  assert.deepEqual(crossValidation.summary.datasets, ['europe-heatflow', 'europe-tz-projects', 'cee-points']);
+  assert.ok(crossValidation.summary.layers === 3);
+
+  // Unknown package reference is a stable error.
+  const bad = { ...cross, layers: [{ use: 'missing-layer-package' }] };
+  const badPath = path.join(tmp, 'bad.spec.json');
+  fs.writeFileSync(badPath, JSON.stringify(bad));
+  const badResult = validateSpecFile(badPath, { root: REPO_ROOT });
+  assert.equal(badResult.ok, false);
+  assert.ok(badResult.errors.some((e) => e.code === 'LAYER_PACKAGE_NOT_FOUND'), JSON.stringify(badResult.errors));
+});

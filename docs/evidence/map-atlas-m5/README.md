@@ -55,3 +55,11 @@ for s in europe-geothermal europe-tz cee-ukraine-energy; do
   node atlas-engine/bin/atlas.mjs export "atlas-engine/specs/pilots/$s.spec.json"
 done
 ```
+
+
+## 2026-12-19 追加：中英文切换、图层包与全球 TZ 图层
+
+- **中英文切换（强制）**：`map.spec.json` 必须声明 `i18n`（含 zh/en）；标题卡内置 `中 / EN` 开关，标题/图例/来源/标注/tooltip/`html lang`/`document.title` 实时切换；数据字段 `_en` 约定（labels `text_en/sub_en`，tooltip `name_en/summary_en/status_label_en/country_en` 等）与 `?lang=en` 均已接入。所有 shipped specs（3 张欧洲地图、2 张旧试点、世界示例、starter 示例）均已双语。
+- **可复用图层包**：`atlas-layers/registry.json` 共 **25** 个图层包（含核心专题层、底图、旧试点核心层、全球 TZ 层）；spec 以 `{"use":"<id>"}` 引用，支持 `id/params/data/legend/tooltip` 覆盖；新增 CLI `atlas list-layers`；跨地图叠加测试（geothermal + TZ + CEE 同图）通过。
+- **TZ 全球图层能力**：`atlas-data/scripts/prepare_europe_atlas.py world` 生成 `world-countries-50m`、`world-graticule-30deg`、`world-bathymetry.webp`（ETOPO1 0.2°，160 KB）、`world-shallow-0-5m`（0.6° 聚合圆角，683 面）、`world-tz-projects`（44 面）；对应图层包 `tz-bathymetry-world`、`tz-shallow-world`、`tz-projects-world`，`specs/examples/world-tz-overlay.spec.json` 验证世界范围叠加；原有欧洲 TZ 地图标题与内容保持不变。
+- **QA/测试**：`npm test --prefix atlas-engine` **25/25**；三张欧洲地图与旧两张试点 QA 均 **29/29**（新增双语切换检查），`world-tz-overlay` QA **16/16**；所有 `*-qa-report.json` 与预览图已在本地重新生成（本目录旧报告已同步为最新版本）。

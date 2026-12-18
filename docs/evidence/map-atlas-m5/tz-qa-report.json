@@ -83,6 +83,11 @@
       "detail": "[\"atlas-legend:355/355@510-868\",\"atlas-source-card:155/155@712-868\"]"
     },
     {
+      "name": "1440x900: bilingual zh/en switch works",
+      "pass": true,
+      "detail": "{\"ok\":true,\"initial\":\"zh\",\"zhTitle\":\"欧洲 TZ 机会图 · 浅滩海陆过渡带\",\"enTitle\":\"Europe TZ Opportunity Map\",\"lang\":\"en\",\"buttons\":2}"
+    },
+    {
       "name": "1440x900: screenshot saved",
       "pass": true,
       "detail": "{\"path\":\"D:\\\\Documents\\\\GitHub\\\\storytelling-map\\\\atlas-output\\\\europe-tz\\\\qa\\\\europe-tz-1440x900.png\",\"size\":{\"width\":1440,\"height\":900}}"
@@ -148,6 +153,11 @@
       "detail": "[\"atlas-legend:266/266@471-740\",\"atlas-source-card:85/85@746-832\"]"
     },
     {
+      "name": "390x844: bilingual zh/en switch works",
+      "pass": true,
+      "detail": "{\"ok\":true,\"initial\":\"zh\",\"zhTitle\":\"欧洲 TZ 机会图 · 浅滩海陆过渡带\",\"enTitle\":\"Europe TZ Opportunity Map\",\"lang\":\"en\",\"buttons\":2}"
+    },
+    {
       "name": "390x844: screenshot saved",
       "pass": true,
       "detail": "{\"path\":\"D:\\\\Documents\\\\GitHub\\\\storytelling-map\\\\atlas-output\\\\europe-tz\\\\qa\\\\europe-tz-390x844.png\",\"size\":{\"width\":390,\"height\":844}}"
@@ -159,5 +169,5 @@
     }
   ],
   "failed": [],
-  "generatedAt": "2026-12-18T17:29:23.849Z"
+  "generatedAt": "2026-12-18T18:16:22.540Z"
 }

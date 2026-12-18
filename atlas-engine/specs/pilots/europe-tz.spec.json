@@ -1,9 +1,18 @@
 {
   "specVersion": "0.1",
   "id": "europe-tz",
-  "title": "欧洲 TZ 机会图 · 浅滩海陆过渡带",
-  "subtitle": "从丹麦北海到欧洲浅海：0–5 m 极浅水带、TZ 项目区块与扩展候选区（示意）",
-  "description": "Map Atlas 图层叠加示范：ETOPO1 水深栅格 + 由水深派生的 0–5 m 极浅水带 + 丹麦 TZ 项目与欧洲扩展候选多边形 + 分类图例与标注，全部声明式组合、可独立开关并导出报告 PNG。",
+  "title": {
+    "zh": "欧洲 TZ 机会图 · 浅滩海陆过渡带",
+    "en": "Europe TZ Opportunity Map"
+  },
+  "subtitle": {
+    "zh": "从丹麦北海到欧洲浅海：0–5 m 极浅水带、TZ 项目区块与扩展候选区（示意）",
+    "en": "From the Danish North Sea to European shallow seas: 0–5 m shallow-water belt, TZ project blocks and expansion candidates (illustrative)"
+  },
+  "description": {
+    "zh": "Map Atlas 图层叠加示范：ETOPO1 水深栅格 + 由水深派生的 0–5 m 极浅水带 + 丹麦 TZ 项目与欧洲扩展候选多边形 + 分类图例与标注，全部声明式组合、可独立开关并导出报告 PNG。",
+    "en": "Map Atlas layer-stacking demo: ETOPO1 bathymetry raster + 0–5 m shallow-water belt derived from depth + Danish TZ projects and European candidate polygons + categorical legends and callouts; every layer can be toggled independently and exported to report PNG."
+  },
   "tags": [
     "europe",
     "tz",
@@ -48,75 +57,16 @@
   },
   "layers": [
     {
-      "id": "bathymetry",
-      "recipe": "raster",
-      "title": "欧洲周边水深",
-      "description": "NOAA ETOPO1 1′ 网格本地渲染的海洋水深栅格（平方根深度色阶），陆地透明。",
-      "data": {
-        "dataset": "europe-bathymetry"
-      },
-      "params": {
-        "opacity": 0.95
-      },
-      "legend": {
-        "title": "水深 (m)",
-        "items": [
-          {
-            "label": "浅于 10 m",
-            "color": "#c7e8ee",
-            "shape": "square"
-          },
-          {
-            "label": "10 – 50 m",
-            "color": "#8fd0e2",
-            "shape": "square"
-          },
-          {
-            "label": "50 – 200 m",
-            "color": "#55a8cc",
-            "shape": "square"
-          },
-          {
-            "label": "200 – 1000 m",
-            "color": "#2f78ae",
-            "shape": "square"
-          },
-          {
-            "label": "深于 1000 m",
-            "color": "#174377",
-            "shape": "square"
-          }
-        ]
-      },
-      "toggleable": true
+      "use": "tz-bathymetry-europe",
+      "id": "bathymetry"
     },
     {
-      "id": "countries",
-      "recipe": "polygons",
-      "title": "欧洲陆地",
-      "toggleable": false,
-      "data": {
-        "dataset": "europe-countries-50m"
-      },
-      "params": {
-        "fillColor": "#f2ede1",
-        "fillOpacity": 0.97,
-        "strokeColor": "#83959e",
-        "strokeWidth": 0.6,
-        "strokeOpacity": 0.55
-      },
-      "legend": {
-        "visible": false
-      }
+      "use": "europe-countries-land",
+      "id": "countries"
     },
     {
+      "use": "europe-graticule",
       "id": "graticule",
-      "recipe": "lines",
-      "title": "经纬网",
-      "toggleable": false,
-      "data": {
-        "dataset": "europe-graticule-2deg"
-      },
       "params": {
         "color": "#4e6c7c",
         "width": 0.5,
@@ -125,140 +75,47 @@
           2,
           3
         ]
-      },
-      "legend": {
-        "visible": false
       }
     },
     {
-      "id": "shallow",
-      "recipe": "polygons",
-      "title": "0–5 m 极浅滩涂带",
-      "toggleable": true,
-      "data": {
-        "dataset": "europe-shallow-0-5m"
-      },
-      "params": {
-        "fillColor": "#3a9d74",
-        "fillOpacity": 0.24,
-        "strokeColor": "#1f7a57",
-        "strokeWidth": 0.65,
-        "strokeOpacity": 0.9
-      },
-      "legend": {
-        "title": "极浅水带",
-        "items": [
-          {
-            "label": "0–5 m 极浅滩涂带（大船禁区）",
-            "color": "#2f8f6a",
-            "shape": "square"
-          }
-        ]
-      },
-      "tooltip": [
-        {
-          "field": "zone",
-          "label": "类型"
-        },
-        {
-          "field": "depthClass",
-          "label": "水深"
-        }
-      ]
+      "use": "tz-shallow-europe",
+      "id": "shallow"
     },
     {
-      "id": "tz-projects",
-      "recipe": "polygons",
-      "title": "TZ 项目区块",
-      "toggleable": true,
-      "data": {
-        "dataset": "europe-tz-projects"
-      },
-      "params": {
-        "categoryField": "category",
-        "categories": {
-          "completed": {
-            "label": "已完成（丹麦）",
-            "color": "#2f8a5c",
-            "fillOpacity": 0.55,
-            "strokeColor": "#1f6a44",
-            "strokeWidth": 1.5
-          },
-          "planned": {
-            "label": "规划 / 待采集（丹麦）",
-            "color": "#e59a3a",
-            "fillOpacity": 0.46,
-            "strokeColor": "#c46a1c",
-            "strokeWidth": 1.5,
-            "strokeDash": [
-              4,
-              2.5
-            ]
-          },
-          "candidate": {
-            "label": "欧洲扩展候选区（示意）",
-            "color": "#5b9bb5",
-            "fillOpacity": 0.14,
-            "strokeColor": "#367b98",
-            "strokeWidth": 1.2,
-            "strokeDash": [
-              3,
-              3
-            ]
-          }
-        }
-      },
-      "legend": {
-        "title": "TZ 项目与扩展候选区"
-      },
-      "tooltip": [
-        {
-          "field": "name",
-          "label": "项目 / 区块"
-        },
-        {
-          "field": "country",
-          "label": "国家"
-        },
-        {
-          "field": "status_label",
-          "label": "进展"
-        }
-      ]
+      "use": "tz-projects-europe",
+      "id": "tz-projects"
     },
     {
-      "id": "labels",
-      "recipe": "labels",
-      "title": "引线标注",
-      "toggleable": false,
-      "data": {
-        "dataset": "europe-tz-labels"
-      },
-      "params": {
-        "textField": "text",
-        "subField": "sub",
-        "toneField": "tone",
-        "sizeField": "size",
-        "leaderField": "leader",
-        "labelLonField": "label_lon",
-        "labelLatField": "label_lat"
-      },
-      "legend": {
-        "visible": false
-      }
+      "use": "tz-labels-europe",
+      "id": "labels"
     }
   ],
   "legend": {
     "position": "bottom-left",
-    "title": "图例"
+    "title": {
+      "zh": "图例",
+      "en": "Legend"
+    }
   },
   "annotations": {
-    "source": "NOAA ETOPO1 水深（公共领域）· Natural Earth 1:50m · 丹麦 TZ 项目与欧洲候选区为公开资料整理示意",
-    "asOf": "数据整理 2026-12 · 方法示范",
+    "source": {
+      "zh": "NOAA ETOPO1 水深（公共领域）· Natural Earth 1:50m · 丹麦 TZ 项目与欧洲候选区为公开资料整理示意",
+      "en": "NOAA ETOPO1 bathymetry (public domain) · Natural Earth 1:50m · Danish TZ projects and European candidate zones are illustrative layers compiled from public information"
+    },
+    "asOf": {
+      "zh": "数据整理 2026-12 · 方法示范",
+      "en": "Data compiled 2026-12 · method demonstration"
+    },
     "notes": [
-      "0–5 m 浅水带由 2′ 网格聚合，仅供区域概览；项目多边形为示意范围，非许可边界。"
+      {
+        "zh": "0–5 m 浅水带由 2′ 网格聚合，仅供区域概览；项目多边形为示意范围，非许可边界。",
+        "en": "0–5 m shallow zones are aggregated from 2′ grid cells for regional overview only; project polygons are illustrative extents, not licence boundaries."
+      }
     ],
-    "disclaimer": "示意图 · 非官方许可边界"
+    "disclaimer": {
+      "zh": "示意图 · 非官方许可边界",
+      "en": "Illustrative map · not official licence boundaries"
+    }
   },
   "outputs": {
     "web": {
@@ -284,5 +141,16 @@
     ],
     "requireNoExternalRequests": true,
     "requireDataFields": true
+  },
+  "i18n": {
+    "default": "zh",
+    "locales": [
+      "zh",
+      "en"
+    ],
+    "labels": {
+      "zh": "中",
+      "en": "EN"
+    }
   }
 }

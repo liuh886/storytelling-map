@@ -1,9 +1,18 @@
 {
   "specVersion": "0.1",
   "id": "europe-geothermal",
-  "title": "欧洲地热资源与项目分布",
-  "subtitle": "地表热流密度、主要沉积盆地与深层地热项目 · 公开数据与示意图层叠加",
-  "description": "Map Atlas 图层叠加示范：IHFC 热流数据本地插值栅格 + Natural Earth 国界 + 示意沉积盆地 + 分类项目符号 + 引线标注全部由同一份 map.spec.json 声明，可独立开关、导出报告 PNG。",
+  "title": {
+    "zh": "欧洲地热资源与项目分布",
+    "en": "Europe Geothermal Resources & Projects"
+  },
+  "subtitle": {
+    "zh": "地表热流密度、主要沉积盆地与深层地热项目 · 公开数据与示意图层叠加",
+    "en": "Surface heat flow, major sedimentary basins and deep geothermal projects · public data with illustrative layers"
+  },
+  "description": {
+    "zh": "Map Atlas 图层叠加示范：IHFC 热流数据本地插值栅格 + Natural Earth 国界 + 示意沉积盆地 + 分类项目符号 + 引线标注全部由同一份 map.spec.json 声明，可独立开关、导出报告 PNG。",
+    "en": "Map Atlas layer-stacking demo: locally interpolated IHFC heat-flow raster + Natural Earth borders + illustrative sedimentary basins + categorical project symbols + leader callouts all declared in one map.spec.json; each layer can be toggled independently and exported as report PNG."
+  },
   "tags": [
     "europe",
     "geothermal",
@@ -48,75 +57,16 @@
   },
   "layers": [
     {
-      "id": "heatflow",
-      "recipe": "raster",
-      "title": "地表热流密度",
-      "description": "IHFC R2024 样点本地 IDW 插值表面（示意），陆地显示、海洋透明。",
-      "data": {
-        "dataset": "europe-heatflow"
-      },
-      "params": {
-        "opacity": 0.95
-      },
-      "legend": {
-        "title": "地表热流密度 (mW/m²)",
-        "items": [
-          {
-            "label": "< 50（相对低）",
-            "color": "#3f7c96",
-            "shape": "square"
-          },
-          {
-            "label": "50 – 65",
-            "color": "#8fb6b7",
-            "shape": "square"
-          },
-          {
-            "label": "65 – 80",
-            "color": "#e4d7a6",
-            "shape": "square"
-          },
-          {
-            "label": "80 – 100",
-            "color": "#e8a45f",
-            "shape": "square"
-          },
-          {
-            "label": "> 100（相对高）",
-            "color": "#b84a32",
-            "shape": "square"
-          }
-        ]
-      },
-      "toggleable": true
+      "use": "geothermal-heatflow",
+      "id": "heatflow"
     },
     {
-      "id": "countries",
-      "recipe": "polygons",
-      "title": "国界与海岸线",
-      "toggleable": false,
-      "data": {
-        "dataset": "europe-countries-50m"
-      },
-      "params": {
-        "fillColor": "#f1ece1",
-        "fillOpacity": 0,
-        "strokeColor": "#718591",
-        "strokeWidth": 0.8,
-        "strokeOpacity": 0.72
-      },
-      "legend": {
-        "visible": false
-      }
+      "use": "europe-countries-outline",
+      "id": "countries"
     },
     {
+      "use": "europe-graticule",
       "id": "graticule",
-      "recipe": "lines",
-      "title": "经纬网",
-      "toggleable": false,
-      "data": {
-        "dataset": "europe-graticule-2deg"
-      },
       "params": {
         "color": "#6f8592",
         "width": 0.55,
@@ -125,139 +75,47 @@
           2,
           3
         ]
-      },
-      "legend": {
-        "visible": false
       }
     },
     {
-      "id": "basins",
-      "recipe": "polygons",
-      "title": "主要沉积盆地",
-      "toggleable": true,
-      "data": {
-        "dataset": "europe-geothermal-basins"
-      },
-      "params": {
-        "fillColor": "#ece4d1",
-        "fillOpacity": 0.06,
-        "strokeColor": "#3d5666",
-        "strokeWidth": 1.4,
-        "strokeOpacity": 0.86,
-        "strokeDash": [
-          5,
-          3
-        ]
-      },
-      "legend": {
-        "title": "主要沉积盆地",
-        "items": [
-          {
-            "label": "沉积盆地（示意边界）",
-            "color": "#3d5666",
-            "shape": "line",
-            "dash": [
-              5,
-              3
-            ]
-          }
-        ]
-      },
-      "tooltip": [
-        {
-          "field": "name_zh",
-          "label": "盆地"
-        },
-        {
-          "field": "name_en",
-          "label": "英文"
-        }
-      ]
+      "use": "geothermal-basins",
+      "id": "basins"
     },
     {
-      "id": "sites",
-      "recipe": "symbols",
-      "title": "地热项目与重点靶区",
-      "toggleable": true,
-      "data": {
-        "dataset": "europe-geothermal-sites"
-      },
-      "params": {
-        "categoryField": "category",
-        "categories": {
-          "public3d": {
-            "label": "市政 / 国家大型地热 3D",
-            "color": "#2f6f9f",
-            "shape": "circle",
-            "sizePx": 10,
-            "strokeColor": "#fffdf7",
-            "strokeWidth": 1.6
-          },
-          "private3d": {
-            "label": "私营 / 重点靶区 3D",
-            "color": "#2f7d54",
-            "shape": "square",
-            "sizePx": 10,
-            "strokeColor": "#fffdf7",
-            "strokeWidth": 1.6
-          },
-          "field": {
-            "label": "深层地热田 / 开发区",
-            "color": "#b23a2b",
-            "shape": "triangle",
-            "sizePx": 11,
-            "strokeColor": "#fffdf7",
-            "strokeWidth": 1.6
-          }
-        }
-      },
-      "legend": {
-        "title": "项目与靶区（点位示意）"
-      },
-      "tooltip": [
-        {
-          "field": "name",
-          "label": "项目"
-        },
-        {
-          "field": "summary",
-          "label": "说明"
-        }
-      ]
+      "use": "geothermal-sites",
+      "id": "sites"
     },
     {
-      "id": "labels",
-      "recipe": "labels",
-      "title": "引线标注",
-      "toggleable": false,
-      "data": {
-        "dataset": "europe-geothermal-labels"
-      },
-      "params": {
-        "textField": "text",
-        "subField": "sub",
-        "toneField": "tone",
-        "sizeField": "size",
-        "leaderField": "leader",
-        "labelLonField": "label_lon",
-        "labelLatField": "label_lat"
-      },
-      "legend": {
-        "visible": false
-      }
+      "use": "geothermal-labels",
+      "id": "labels"
     }
   ],
   "legend": {
     "position": "bottom-left",
-    "title": "图例"
+    "title": {
+      "zh": "图例",
+      "en": "Legend"
+    }
   },
   "annotations": {
-    "source": "IHFC 全球热流数据库 R2024（本地 IDW 插值示意）· Natural Earth 1:50m · 盆地与点位为公开资料整理示意",
-    "asOf": "数据整理 2026-12 · 方法示范",
+    "source": {
+      "zh": "IHFC 全球热流数据库 R2024（本地 IDW 插值示意）· Natural Earth 1:50m · 盆地与点位为公开资料整理示意",
+      "en": "IHFC Global Heat Flow Database R2024 (local IDW interpolation, illustrative) · Natural Earth 1:50m · Basins and project points are curated illustrative layers from public information"
+    },
+    "asOf": {
+      "zh": "数据整理 2026-12 · 方法示范",
+      "en": "Data compiled 2026-12 · method demonstration"
+    },
     "notes": [
-      "热流表面为本地插值示意，非官方 IHFC 热流图；盆地与项目坐标为简化示意，非许可或资产边界。"
+      {
+        "zh": "热流表面为本地插值示意，非官方 IHFC 热流图；盆地与项目坐标为简化示意，非许可或资产边界。",
+        "en": "Heat-flow surface is a local interpolation for method demonstration, not the official IHFC map; basins and project coordinates are simplified illustrative shapes, not licence or asset boundaries."
+      }
     ],
-    "disclaimer": "示意图 · 非投资建议"
+    "disclaimer": {
+      "zh": "示意图 · 非投资建议",
+      "en": "Illustrative map · not investment advice"
+    }
   },
   "outputs": {
     "web": {
@@ -283,5 +141,16 @@
     ],
     "requireNoExternalRequests": true,
     "requireDataFields": true
+  },
+  "i18n": {
+    "default": "zh",
+    "locales": [
+      "zh",
+      "en"
+    ],
+    "labels": {
+      "zh": "中",
+      "en": "EN"
+    }
   }
 }

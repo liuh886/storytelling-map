@@ -14,6 +14,7 @@ const REPO_ROOT = path.resolve(ENGINE_ROOT, '..');
 const SAMPLE = path.join(ENGINE_ROOT, 'specs/examples/countries-population.spec.json');
 const INVALID_DIR = path.join(ENGINE_ROOT, 'specs/invalid');
 const RECIPES_ROOT = path.join(REPO_ROOT, 'atlas-recipes');
+const LAYERS_ROOT = path.join(REPO_ROOT, 'atlas-layers');
 const BIN = path.join(ENGINE_ROOT, 'bin/atlas.mjs');
 
 function codes(result) {
@@ -47,6 +48,7 @@ function makeSpec(overrides = {}) {
   return {
     specVersion: '0.1',
     id: 'fixture-spec',
+    i18n: { default: 'zh', locales: ['zh', 'en'] },
     title: 'Fixture spec',
     view: { center: [0, 0], zoom: 2 },
     basemap: { mode: 'none' },
@@ -177,6 +179,7 @@ test('dataset checksum mismatch and empty outputs are rejected', () => {
     root,
     dataRoot: path.join(root, 'atlas-data'),
     recipesRoot: RECIPES_ROOT,
+    layersRoot: LAYERS_ROOT,
   });
   assert.equal(result.ok, false);
   assert.ok(codes(result).includes('DATASET_CHECKSUM_MISMATCH'));
@@ -186,13 +189,15 @@ test('dataset checksum mismatch and empty outputs are rejected', () => {
 test('threshold scale color count is validated semantically', () => {
   const root = tempRoot();
   const spec = JSON.parse(fs.readFileSync(SAMPLE, 'utf8'));
-  spec.layers[0].params.scale = {
-    type: 'threshold',
-    thresholds: [1000, 1000000],
-    colors: ['#eae2cf', '#fff'],
+  spec.layers[0].params = {
+    scale: {
+      type: 'threshold',
+      thresholds: [1000, 1000000],
+      colors: ['#eae2cf', '#fff'],
+    },
   };
   writeJson(path.join(root, 'threshold.spec.json'), spec);
-  const result = validateSpecFile(path.join(root, 'threshold.spec.json'), { root, recipesRoot: RECIPES_ROOT });
+  const result = validateSpecFile(path.join(root, 'threshold.spec.json'), { root, recipesRoot: RECIPES_ROOT, layersRoot: LAYERS_ROOT });
   assert.equal(result.ok, false);
   assert.ok(result.errors.some((error) => error.code === 'RECIPE_PARAMS_INVALID' && error.path.endsWith('scale.colors')));
 });

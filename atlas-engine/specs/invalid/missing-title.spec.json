@@ -1,19 +1,46 @@
 {
   "specVersion": "0.1",
   "id": "invalid-missing-title",
-  "view": { "center": [10, 25], "zoom": 1.6 },
-  "basemap": { "mode": "none" },
+  "view": {
+    "center": [
+      10,
+      25
+    ],
+    "zoom": 1.6
+  },
+  "basemap": {
+    "mode": "none"
+  },
   "layers": [
     {
       "id": "population",
       "recipe": "choropleth",
-      "data": { "dataset": "ne-110m-countries" },
+      "data": {
+        "dataset": "ne-110m-countries"
+      },
       "params": {
         "valueField": "POP_EST",
-        "scale": { "type": "quantile", "classes": 5, "scheme": "mineral-green" }
+        "scale": {
+          "type": "quantile",
+          "classes": 5,
+          "scheme": "mineral-green"
+        }
       }
     }
   ],
-  "annotations": { "source": "示例" },
-  "outputs": { "web": { "enabled": true } }
+  "annotations": {
+    "source": "示例"
+  },
+  "outputs": {
+    "web": {
+      "enabled": true
+    }
+  },
+  "i18n": {
+    "default": "zh",
+    "locales": [
+      "zh",
+      "en"
+    ]
+  }
 }

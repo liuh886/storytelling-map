@@ -44,7 +44,8 @@ tools/                     活舆图真实地形 / OSM / 画像资产的可复�
 scripts/                   崇祯篇发布打包与 Atlas V2 校验脚本
 docs/                      项目交接、Atlas V2 规范、合并说明、Map Atlas 架构等文档
 atlas-data/                地图基础设施：数据集登记与本地缓存（registry.json + datasets/）
-atlas-recipes/             地图基础设施：参数化配方契约（choropleth、bubble-cluster）
+atlas-recipes/             地图基础设施：参数化配方契约（choropleth、bubble-cluster、polygons、lines、symbols、raster、labels）
+atlas-layers/              可复用图层包注册表（25 个图层包：核心专题层、全球 TZ 层、底图）
 atlas-engine/              地图基础设施：map.spec schema / 校验器 / 渲染引擎（MapLibre+deck.gl）/ 构建导出 QA CLI / 测试
 atlas-pilots/              Map Atlas 上线图集：两张试点交互地图（OceanHub 机会 / 中东市场）+ 能力说明页
 skills/map-atlas/          Map Atlas Agent Skill（SKILL.md + references/ + 启动器）
@@ -64,6 +65,8 @@ tasks/map-atlas/           Map Atlas PM 执行看板与基线证据
 
 - 当前进度：M0–M4 全部完成 ✅（M0 基线、M1 骨架、M2 试点两图、M3 Skill 与空白目录复现、M4 OceanHub 周报 PNG/PPTX + 交互地图组件接管 + 225 离线手册插图）。进展与证据见 [`tasks/map-atlas/README.md`](tasks/map-atlas/README.md) 与 [`docs/evidence/map-atlas-m4/README.md`](docs/evidence/map-atlas-m4/README.md)。
 - **可叠加大图层配方（2026-12-19）**：在 `choropleth` / `bubble-cluster` 之外新增 `polygons`（分类填充/描边/虚线）、`lines`（管廊/经纬网）、`symbols`（圆/方/三角/菱形/环分类符号点）、`raster`（本地地理配准栅格，离线无外部瓦片）与 `labels`（普通标签 + 引线标注框）；同一份 `map.spec.json` 可按绘制顺序叠加任意图层，`toggleable` 图层在图例中带开关，支持悬停提示与 1920×1080 同源导出。
+- **中英文切换（2026-12-19）**：每份 `map.spec.json` 强制声明 `i18n`（zh/en），地图标题卡内置 `中 / EN` 开关；标题、副标题、图层、图例、来源与声明、地图标注、tooltip 均可实时切换（数据字段用 `_en` 约定），`?lang=en` 可直接打开英文版；QA 增加双语切换断言。
+- **可复用图层包（`atlas-layers/registry.json`）**：每个专题地图的核心数据层都注册为独立图层包，其他地图用 `{"use": "<package-id>"}` 即可叠加（`atlas list-layers` 可查）；TZ 核心图层已扩展到全球——`tz-bathymetry-world`（ETOPO1 0.2°）、`tz-shallow-world`（0–5 m 全球浅水带概览）、`tz-projects-world`（丹麦 + 欧洲 + 27 个全球候选区，共 44 个示意多边形），参考 `specs/examples/world-tz-overlay.spec.json`。
 - **欧洲图集三张可复用示范地图**：`atlas-engine/specs/pilots/` 新增 `europe-geothermal`（热流栅格 + 国界 + 盆地 + 项目符号 + 引线）、`europe-tz`（水深栅格 + 0–5 m 极浅水带 + TZ 项目/候选区 + 标注）、`cee-ukraine-energy`（盆地 + 管廊 + 油气田/储气库/3D 区块 + 标注）；公开数据准备脚本 `atlas-data/scripts/prepare_europe_atlas.py` 可重复生成并登记 14 个数据集（Natural Earth、NOAA ETOPO1、IHFC R2024 与公开资料整理的示意几何），并已发布到 [OceanHub 欧洲能源图集](https://liuh886.github.io/OceanHub/europe-atlas/)（证据与复现见 [`docs/evidence/map-atlas-m5/README.md`](docs/evidence/map-atlas-m5/README.md)）。
 - M2 证据与复现命令见 [`docs/evidence/map-atlas-m2/README.md`](docs/evidence/map-atlas-m2/README.md)；M3 复现与失败路径见 [`docs/evidence/map-atlas-m3/README.md`](docs/evidence/map-atlas-m3/README.md)；M4 接入证据见 [`docs/evidence/map-atlas-m4/README.md`](docs/evidence/map-atlas-m4/README.md)。
 - 已上线图集：[`atlas-pilots/index.html`](atlas-pilots/index.html)（能力说明 + 两张可交互试点地图：`atlas-pilots/oceanhub-opportunity/`、`atlas-pilots/me-market-225/`，底图与数据全部本地静态托管，无外部瓦片）。
@@ -130,6 +133,7 @@ node scripts/check-atlas-player-gate.cjs
 - 活舆图行军升级（2026-12-18）：密集墨色人形方阵（全景 3 排 → 近景 5 排，24–48 人）、行进步态起伏与错步、前导 / 殿后副旗、加宽淡墨拖尾与从全景起可见的扬尘。
 - 崇祯篇统一到第一幕绢本青绿风格：新增 `chongzhen/assets/relief-silk.jpg` 重映射地形、V5 token 全站换肤、地图标签与图集页面同色系；全部功能保持不变。
 - 活舆图 QA：74/74 通过（1600×1000、1440×900、390×844、844×390 截图矩阵）；交互联测 36/36 通过。
+- Map Atlas（2026-12-19）：25 项单元测试通过；欧洲三张地图 QA 各 29/29（含中英文切换）、全球 TZ 叠加示例 QA 16/16。
 - 崇祯篇：53 项单元测试通过，`compile.cjs --check` 通过，浏览器冒烟通过（WebGL / 2D / 20 幕 / 45 人 / 移动端）。
 - Map Atlas 上线：`atlas-pilots/` 两张试点地图可从门户「图集」进入；OceanHub `main` 已合并 M4 报告与交互地图接管。
 - 尚未验收（仍需真人确认）：活舆图与崇祯篇的真实浏览器质感 / 讲述者试讲、真人静音理解、中端真机性能、活舆图剩余路线图项（时间拖拽连续变形、近景城池体量、墨笔树、第二幕另见崇祯篇）。

@@ -1,7 +1,8 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { DATA_ROOT, MAP_SPEC_SCHEMA_PATH, RECIPES_ROOT, REPO_ROOT } from '../paths.mjs';
+import { DATA_ROOT, LAYERS_ROOT, MAP_SPEC_SCHEMA_PATH, RECIPES_ROOT, REPO_ROOT } from '../paths.mjs';
+import { resolveSpecLayers } from '../layers.mjs';
 import { loadRegistry, resolveDatasetPath } from '../data/registry.mjs';
 import { loadRecipes } from '../recipes.mjs';
 import { ajvErrorsToItems, createAjv, pointerToPath, readJsonFile } from './ajv.mjs';
@@ -218,8 +219,18 @@ function checkLayerFields(layer, layerIndex, params, datasetInfo, entry, errors)
 
   if (Array.isArray(layer.tooltip)) {
     layer.tooltip.forEach((item, tooltipIndex) => {
-      const field = typeof item === 'string' ? item : item && item.field;
-      requireField(field, `tooltip[${tooltipIndex}]`, 'tooltip field');
+      if (typeof item === 'string') {
+        requireField(item, `tooltip[${tooltipIndex}]`, 'tooltip field');
+        return;
+      }
+      const field = item && item.field;
+      if (typeof field === 'string') {
+        requireField(field, `tooltip[${tooltipIndex}].field`, 'tooltip field');
+      } else if (field && typeof field === 'object') {
+        for (const [locale, name] of Object.entries(field)) {
+          requireField(name, `tooltip[${tooltipIndex}].field.${locale}`, 'tooltip field');
+        }
+      }
     });
   }
 }
@@ -289,6 +300,11 @@ export function validateSpecFile(specPath, opts = {}) {
     : opts.root
       ? path.join(root, 'atlas-recipes')
       : RECIPES_ROOT;
+  const layersRoot = opts.layersRoot
+    ? path.resolve(opts.layersRoot)
+    : opts.root
+      ? path.join(root, 'atlas-layers')
+      : LAYERS_ROOT;
 
   const errors = [];
   const warnings = [];
@@ -323,7 +339,27 @@ export function validateSpecFile(specPath, opts = {}) {
   }
 
   result.specId = spec.id;
-  result.title = spec.title;
+  const defaultTitle =
+    spec.title && typeof spec.title === 'object'
+      ? spec.title[spec.i18n?.default || 'zh'] ?? spec.title.zh ?? Object.values(spec.title)[0]
+      : spec.title;
+  result.title = defaultTitle || '';
+
+  /* ------------------------------ i18n ---------------------------------- */
+  const i18n = spec.i18n;
+  if (!i18n || !Array.isArray(i18n.locales) || !i18n.locales.includes('zh') || !i18n.locales.includes('en')) {
+    errors.push({
+      code: 'I18N_LOCALES_REQUIRED',
+      path: 'i18n.locales',
+      message: 'every map must declare bilingual locales ["zh", "en"] for the language switch',
+    });
+  } else if (!i18n.locales.includes(i18n.default)) {
+    errors.push({
+      code: 'I18N_DEFAULT_INVALID',
+      path: 'i18n.default',
+      message: `default locale "${i18n.default}" must be included in i18n.locales`,
+    });
+  }
 
   /* ------------------------- registry & recipes ------------------------- */
   const registryResult = loadRegistry({ dataRoot });
@@ -331,6 +367,9 @@ export function validateSpecFile(specPath, opts = {}) {
   const recipesResult = loadRecipes({ recipesRoot });
   errors.push(...recipesResult.errors);
 
+  const layerResult = resolveSpecLayers(spec, { layersRoot });
+  errors.push(...layerResult.errors);
+  const layers = layerResult.layers;
   const registry = registryResult.byId;
   const recipes = recipesResult.byId;
   const datasetCache = new Map();
@@ -423,8 +462,13 @@ export function validateSpecFile(specPath, opts = {}) {
 
   /* ------------------------------ layers -------------------------------- */
   const layerIds = new Set();
-  spec.layers.forEach((layer, index) => {
+  layers.forEach((layer, index) => {
     const base = `layers[${index}]`;
+    if (!layer || typeof layer !== 'object') return;
+    if (typeof layer.recipe !== 'string' || !layer.data || typeof layer.data.dataset !== 'string') {
+      // Unresolved `use` references already reported by resolveSpecLayers.
+      return;
+    }
     if (layerIds.has(layer.id)) {
       errors.push({ code: 'LAYER_ID_DUPLICATE', path: `${base}.id`, message: `duplicate layer id "${layer.id}"` });
     } else {
@@ -513,8 +557,8 @@ export function validateSpecFile(specPath, opts = {}) {
 
   result.summary = {
     specId: spec.id,
-    title: spec.title,
-    layers: spec.layers.length,
+    title: defaultTitle || '',
+    layers: layers.length,
     datasets: referencedDatasetIds,
     recipes: [...new Set(referencedRecipes)],
     outputs: enabledOutputs,

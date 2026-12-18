@@ -8,6 +8,7 @@
   "required": [
     "specVersion",
     "id",
+    "i18n",
     "title",
     "view",
     "layers",
@@ -23,17 +24,13 @@
       "pattern": "^[a-z0-9][a-z0-9-]{1,62}$"
     },
     "title": {
-      "type": "string",
-      "minLength": 1,
-      "maxLength": 120
+      "$ref": "#/$defs/localeText"
     },
     "subtitle": {
-      "type": "string",
-      "maxLength": 240
+      "$ref": "#/$defs/localeText"
     },
     "description": {
-      "type": "string",
-      "maxLength": 2000
+      "$ref": "#/$defs/localeText"
     },
     "tags": {
       "type": "array",
@@ -136,6 +133,13 @@
           "type": "number",
           "minimum": -180,
           "maximum": 180
+        },
+        "fit": {
+          "type": "string",
+          "enum": [
+            "bounds"
+          ],
+          "description": "Optional initial framing mode: fit the view to view.bounds at load time"
         }
       }
     },
@@ -181,11 +185,6 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": [
-          "id",
-          "recipe",
-          "data"
-        ],
         "properties": {
           "id": {
             "type": "string",
@@ -196,12 +195,10 @@
             "minLength": 1
           },
           "title": {
-            "type": "string",
-            "maxLength": 120
+            "$ref": "#/$defs/localeText"
           },
           "description": {
-            "type": "string",
-            "maxLength": 1000
+            "$ref": "#/$defs/localeText"
           },
           "data": {
             "type": "object",
@@ -226,80 +223,14 @@
             "type": "object"
           },
           "legend": {
-            "type": "object",
-            "additionalProperties": false,
-            "properties": {
-              "title": {
-                "type": "string"
-              },
-              "visible": {
-                "type": "boolean"
-              },
-              "items": {
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "required": [
-                    "label"
-                  ],
-                  "additionalProperties": false,
-                  "properties": {
-                    "label": {
-                      "type": "string"
-                    },
-                    "color": {
-                      "type": "string"
-                    },
-                    "shape": {
-                      "type": "string"
-                    },
-                    "size": {
-                      "type": "number",
-                      "minimum": 2,
-                      "maximum": 80
-                    },
-                    "stroke": {
-                      "type": "string"
-                    },
-                    "dash": {
-                      "type": "array",
-                      "items": {
-                        "type": "number",
-                        "minimum": 0
-                      },
-                      "minItems": 2,
-                      "maxItems": 4
-                    }
-                  }
-                }
-              }
-            }
+            "$ref": "#/$defs/legend"
           },
           "tooltip": {
             "type": "array",
             "items": {
-              "oneOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "object",
-                  "additionalProperties": false,
-                  "required": [
-                    "field"
-                  ],
-                  "properties": {
-                    "field": {
-                      "type": "string"
-                    },
-                    "label": {
-                      "type": "string"
-                    }
-                  }
-                }
-              ]
+              "$ref": "#/$defs/tooltipItem"
             },
-            "uniqueItems": true
+            "uniqueItems": false
           },
           "visible": {
             "type": "boolean",
@@ -312,8 +243,27 @@
             "type": "boolean",
             "default": false,
             "description": "Render a visibility checkbox in this layer's legend section so composable layers can be switched on/off in the web output"
+          },
+          "use": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{0,62}$",
+            "description": "Reference a reusable layer package in atlas-layers/registry.json"
           }
-        }
+        },
+        "anyOf": [
+          {
+            "required": [
+              "use"
+            ]
+          },
+          {
+            "required": [
+              "id",
+              "recipe",
+              "data"
+            ]
+          }
+        ]
       }
     },
     "legend": {
@@ -330,7 +280,7 @@
           ]
         },
         "title": {
-          "type": "string"
+          "$ref": "#/$defs/localeText"
         },
         "showNoData": {
           "type": "boolean",
@@ -346,25 +296,20 @@
       ],
       "properties": {
         "source": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 1200
+          "$ref": "#/$defs/localeText"
         },
         "asOf": {
-          "type": "string",
-          "maxLength": 120
+          "$ref": "#/$defs/localeText"
         },
         "notes": {
           "type": "array",
           "items": {
-            "type": "string",
-            "maxLength": 500
+            "$ref": "#/$defs/localeText"
           },
           "maxItems": 12
         },
         "disclaimer": {
-          "type": "string",
-          "maxLength": 300
+          "$ref": "#/$defs/localeText"
         }
       }
     },
@@ -481,6 +426,147 @@
           "default": true
         }
       }
+    },
+    "i18n": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "default",
+        "locales"
+      ],
+      "properties": {
+        "default": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 16
+        },
+        "locales": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 8,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z]{2,3}(-[A-Za-z]{2})?$"
+          }
+        },
+        "labels": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "maxLength": 20
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "localeText": {
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      ]
+    },
+    "legendItem": {
+      "type": "object",
+      "required": [
+        "label"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "$ref": "#/$defs/localeText"
+        },
+        "color": {
+          "type": "string"
+        },
+        "shape": {
+          "type": "string"
+        },
+        "size": {
+          "type": "number",
+          "minimum": 2,
+          "maximum": 80
+        },
+        "stroke": {
+          "type": "string"
+        },
+        "dash": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0
+          },
+          "minItems": 2,
+          "maxItems": 4
+        }
+      }
+    },
+    "legend": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "$ref": "#/$defs/localeText"
+        },
+        "visible": {
+          "type": "boolean"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/legendItem"
+          }
+        }
+      }
+    },
+    "tooltipField": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      ]
+    },
+    "tooltipItem": {
+      "oneOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "field"
+          ],
+          "properties": {
+            "field": {
+              "$ref": "#/$defs/tooltipField"
+            },
+            "label": {
+              "$ref": "#/$defs/localeText"
+            }
+          }
+        }
+      ]
     }
   }
 }

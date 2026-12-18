@@ -20,6 +20,63 @@ const TONES = {
   slate: '#5c6b76',
 };
 
+/* ----------------------------------------------------------- i18n / UI */
+
+const UI_TEXT = {
+  zh: {
+    legend: '图例',
+    noData: (n) => `无数据（${n}）`,
+    sourcePrefix: '来源：',
+    basemapPrefix: ' · 底图：',
+    sourceLinks: '数据来源链接：',
+    toggleLayer: (title) => `显示或隐藏图层：${title}`,
+    langGroup: '语言 / Language',
+    language: (code) => (code === 'zh' ? '中文' : code === 'en' ? 'English' : code),
+    colon: '：',
+  },
+  en: {
+    legend: 'Legend',
+    noData: (n) => `No data (${n})`,
+    sourcePrefix: 'Source: ',
+    basemapPrefix: ' · Basemap: ',
+    sourceLinks: 'Sources: ',
+    toggleLayer: (title) => `Show or hide layer: ${title}`,
+    langGroup: 'Language',
+    language: (code) => (code === 'zh' ? '中文' : code === 'en' ? 'English' : code),
+    colon: ': ',
+  },
+};
+
+function uiText(locale, key, ...args) {
+  const dict = UI_TEXT[locale] || UI_TEXT.en || UI_TEXT.zh;
+  const value = dict[key] ?? UI_TEXT.en[key] ?? UI_TEXT.zh[key];
+  return typeof value === 'function' ? value(...args) : value;
+}
+
+function localize(value, locale, fallback = 'zh') {
+  if (value && typeof value === 'object' && !Array.isArray(value)) {
+    return value[locale] ?? value[fallback] ?? value.zh ?? Object.values(value).find((v) => typeof v === 'string' && v) ?? '';
+  }
+  return value ?? '';
+}
+
+function localizedField(props, field, baseValue, locale, fallback = 'zh') {
+  if (field && locale !== fallback && props) {
+    const alt = props[`${field}_${locale}`];
+    if (alt !== undefined && alt !== null && String(alt).trim() !== '') return String(alt);
+  }
+  return baseValue ?? '';
+}
+
+function pickLocalizedProperty(props, field, locale, fallback = 'zh') {
+  if (!props || !field) return undefined;
+  if (locale !== fallback) {
+    const alt = props[`${field}_${locale}`];
+    if (alt !== undefined && alt !== null && String(alt).trim() !== '') return alt;
+  }
+  return props[field];
+}
+
 function applyTheme(tokens) {
   const el = document.documentElement;
   const map = {
@@ -100,7 +157,7 @@ function legendSwatch(item) {
   return swatch;
 }
 
-function renderLegend(doc, onToggle) {
+function renderLegend(doc, onToggle, locale, defaultLocale) {
   const host = byId('atlas-legend');
   if (!host) return;
   const sections = doc.layers.filter((layer) => {
@@ -120,7 +177,7 @@ function renderLegend(doc, onToggle) {
   host.replaceChildren();
   const head = document.createElement('p');
   head.className = 'atlas-legend-title';
-  head.textContent = doc.spec.legend?.title || '图例';
+  head.textContent = localize(doc.spec.legend?.title, locale, defaultLocale) || uiText(locale, 'legend');
   host.appendChild(head);
 
   for (const layer of sections) {
@@ -128,7 +185,7 @@ function renderLegend(doc, onToggle) {
     const section = document.createElement('section');
     section.className = 'atlas-legend-section';
     section.dataset.layerId = layer.id;
-    const titleText = layer.legend?.title || legacy.title || layer.title || layer.id;
+    const titleText = localize(layer.legend?.title || legacy.title || layer.title || layer.id, locale, defaultLocale) || layer.id;
     if (layer.toggleable) {
       const toggle = document.createElement('label');
       toggle.className = 'atlas-legend-toggle';
@@ -136,7 +193,7 @@ function renderLegend(doc, onToggle) {
       input.type = 'checkbox';
       input.checked = layer.visible !== false;
       input.dataset.layerToggle = layer.id;
-      input.setAttribute('aria-label', `显示或隐藏图层：${titleText}`);
+      input.setAttribute('aria-label', uiText(locale, 'toggleLayer', titleText));
       input.addEventListener('change', () => onToggle(layer.id, input.checked));
       const span = document.createElement('span');
       span.textContent = titleText;
@@ -152,7 +209,7 @@ function renderLegend(doc, onToggle) {
     for (const item of legacy.items || []) {
       const li = document.createElement('li');
       const label = document.createElement('span');
-      label.textContent = item.label;
+      label.textContent = localize(item.label, locale, defaultLocale);
       li.append(legendSwatch(item), label);
       list.appendChild(li);
     }
@@ -167,7 +224,7 @@ function renderLegend(doc, onToggle) {
       swatch.className = 'atlas-swatch';
       swatch.style.background = legacy.noDataColor;
       const label = document.createElement('span');
-      label.textContent = `无数据（${legacy.missing}）`;
+      label.textContent = uiText(locale, 'noData', legacy.missing);
       li.append(swatch, label);
       list.appendChild(li);
     }
@@ -179,7 +236,7 @@ function renderLegend(doc, onToggle) {
 
 /* --------------------------------------------------------------- text */
 
-function renderText(doc) {
+function renderText(doc, locale = 'zh', defaultLocale = 'zh') {
   const { spec, basemap } = doc;
   const annotations = doc.annotations || spec.annotations || {};
   const title = byId('atlas-title');
@@ -188,22 +245,31 @@ function renderText(doc) {
   const notes = byId('atlas-notes');
   const asOf = byId('atlas-asof');
   const disclaimer = byId('atlas-disclaimer');
-  if (title) title.textContent = spec.title;
+  const titleText = localize(spec.title, locale, defaultLocale);
+  const subtitleText = localize(spec.subtitle, locale, defaultLocale);
+  if (title) title.textContent = titleText;
   if (subtitle) {
-    subtitle.textContent = spec.subtitle || '';
-    subtitle.hidden = !spec.subtitle;
+    subtitle.textContent = subtitleText || '';
+    subtitle.hidden = !subtitleText;
   }
-  const sourceText = String(annotations.source || '');
+  document.documentElement.lang = locale === 'zh' ? 'zh-CN' : locale;
+  document.title = titleText ? `${titleText} · Map Atlas` : document.title;
+  const sourceText = String(localize(annotations.source, locale, defaultLocale) || '');
   const attribution =
     basemap && basemap.attribution && !sourceText.includes(basemap.attribution)
-      ? ` · 底图：${basemap.attribution}`
+      ? `${uiText(locale, 'basemapPrefix')}${basemap.attribution}`
       : '';
-  if (source) source.textContent = `来源：${sourceText}${attribution}`;
-  if (notes) notes.textContent = (annotations.notes || []).join(' ');
-  if (asOf) asOf.textContent = annotations.asOf || '';
+  if (source) source.textContent = `${uiText(locale, 'sourcePrefix')}${sourceText}${attribution}`;
+  if (notes) {
+    notes.textContent = (annotations.notes || [])
+      .map((note) => localize(note, locale, defaultLocale))
+      .join(' ');
+  }
+  if (asOf) asOf.textContent = localize(annotations.asOf, locale, defaultLocale) || '';
+  const disclaimerText = localize(annotations.disclaimer, locale, defaultLocale) || '';
   if (disclaimer) {
-    disclaimer.textContent = annotations.disclaimer || '';
-    disclaimer.hidden = !annotations.disclaimer;
+    disclaimer.textContent = disclaimerText;
+    disclaimer.hidden = !disclaimerText;
   }
   const linksHost = byId('atlas-source-links');
   if (linksHost) {
@@ -216,7 +282,7 @@ function renderText(doc) {
     if (!entries.length) {
       linksHost.hidden = true;
     } else {
-      linksHost.replaceChildren(document.createTextNode('数据来源链接：'));
+      linksHost.replaceChildren(document.createTextNode(uiText(locale, 'sourceLinks')));
       entries.forEach((source, index) => {
         if (index > 0) linksHost.append(document.createTextNode(' · '));
         const link = document.createElement('a');
@@ -636,6 +702,7 @@ function setupLabels(map, doc, ctx, state) {
   const entries = [];
   for (const layer of layers) {
     const labels = layer.data?.labels || [];
+    const renderCfg = layer.render || {};
     for (const label of labels) {
       const el = document.createElement('div');
       const callout = Boolean(label.leader);
@@ -652,12 +719,11 @@ function setupLabels(map, doc, ctx, state) {
       main.className = 'atlas-label-main';
       main.textContent = label.text;
       el.appendChild(main);
-      if (label.sub) {
-        const sub = document.createElement('span');
-        sub.className = 'atlas-label-sub';
-        sub.textContent = label.sub;
-        el.appendChild(sub);
-      }
+      const sub = document.createElement('span');
+      sub.className = 'atlas-label-sub';
+      sub.textContent = label.sub || '';
+      sub.style.display = label.sub ? '' : 'none';
+      el.appendChild(sub);
       host.appendChild(el);
       let line = null;
       let lineEdge = null;
@@ -668,7 +734,19 @@ function setupLabels(map, doc, ctx, state) {
         lineEdge = svgNode('circle', { class: 'atlas-leader-anchor', r: 2.2, fill: TONES[tone] || TONES.note });
         svg.appendChild(lineEdge);
       }
-      entries.push({ layerId: layer.id, label, el, line, lineEdge, width: 0, height: 0 });
+      entries.push({
+        layerId: layer.id,
+        label,
+        textField: renderCfg.textField || null,
+        subField: renderCfg.subField || null,
+        mainEl: main,
+        subEl: sub,
+        el,
+        line,
+        lineEdge,
+        width: 0,
+        height: 0,
+      });
     }
   }
 
@@ -699,6 +777,21 @@ function setupLabels(map, doc, ctx, state) {
         continue;
       }
       entry.el.style.display = '';
+      const currentLocale = state.locale || state.defaultLocale || 'zh';
+      const fallbackLocale = state.defaultLocale || 'zh';
+      const textValue = localizedField(entry.label.properties, entry.textField, entry.label.text, currentLocale, fallbackLocale);
+      const subValue = localizedField(entry.label.properties, entry.subField, entry.label.sub || '', currentLocale, fallbackLocale);
+      if (entry.mainEl.textContent !== textValue) {
+        entry.mainEl.textContent = textValue;
+        entry.width = 0;
+        entry.height = 0;
+      }
+      if (entry.subEl.textContent !== subValue) {
+        entry.subEl.textContent = subValue;
+        entry.width = 0;
+        entry.height = 0;
+      }
+      entry.subEl.style.display = subValue ? '' : 'none';
       entry.el.style.transform = `translate(${target.x}px, ${target.y}px) translate(-50%, -50%)`;
       if (!entry.width) {
         entry.width = entry.el.offsetWidth;
@@ -784,12 +877,17 @@ function setupTooltips(map, ctx, state) {
     const entry = visible.find((item) => item.mlId === feature.layer.id) || visible[0];
     const fields = entry.layer.tooltip || [];
     const lines = [];
+    const locale = state.locale || state.defaultLocale || 'zh';
+    const fallbackLocale = state.defaultLocale || 'zh';
     for (const item of fields) {
-      const field = typeof item === 'string' ? item : item.field;
-      const label = typeof item === 'string' ? item : item.label || item.field;
-      const value = feature.properties?.[field];
+      const rawField = typeof item === 'string' ? item : item.field;
+      const field = typeof rawField === 'string' ? rawField : localize(rawField, locale, fallbackLocale);
+      if (!field) continue;
+      const rawLabel = typeof item === 'string' ? item : item.label ?? rawField;
+      const label = localize(rawLabel, locale, fallbackLocale) || field;
+      const value = pickLocalizedProperty(feature.properties, field, locale, fallbackLocale);
       if (value === undefined || value === null || String(value).trim() === '') continue;
-      lines.push(`${label}：${value}`);
+      lines.push(`${label}${uiText(locale, 'colon')}${value}`);
     }
     if (!lines.length) {
       tip.hidden = true;
@@ -797,7 +895,7 @@ function setupTooltips(map, ctx, state) {
     }
     tip.replaceChildren();
     const head = document.createElement('strong');
-    head.textContent = entry.layer.title || entry.layer.id;
+    head.textContent = localize(entry.layer.title, locale, fallbackLocale) || entry.layer.id;
     tip.appendChild(head);
     for (const line of lines) {
       const p = document.createElement('div');
@@ -815,6 +913,9 @@ function setupTooltips(map, ctx, state) {
     tip.hidden = true;
   });
   ctx.tooltipRoot = anchorEl;
+  ctx.hideTooltip = () => {
+    tip.hidden = true;
+  };
 }
 
 /* --------------------------------------------------------------- boot */
@@ -824,9 +925,30 @@ async function boot() {
   const response = await fetch(bootUrl, { cache: 'no-store' });
   if (!response.ok) throw new Error(`无法载入地图数据（${response.status}）`);
   const doc = await response.json();
-  const state = { visibility: {} };
+  const i18n = doc.spec.i18n || {};
+  const locales = Array.isArray(i18n.locales) && i18n.locales.length ? [...i18n.locales] : ['zh'];
+  const defaultLocale = locales.includes(i18n.default) ? i18n.default : locales[0];
+  const requestedLang = new URLSearchParams(window.location.search).get('lang');
+  const initialLocale = requestedLang && locales.includes(requestedLang) ? requestedLang : defaultLocale;
+  const state = {
+    visibility: {},
+    locale: initialLocale,
+    defaultLocale,
+    locales,
+    localeLabels: i18n.labels || {},
+  };
   for (const layer of doc.layers) state.visibility[layer.id] = layer.visible !== false;
-  window.__atlas = { ready: false, doc, map: null, overlay: null, setLayerVisibility: null, getLayerVisibility: () => ({ ...state.visibility }) };
+  window.__atlas = {
+    ready: false,
+    doc,
+    map: null,
+    overlay: null,
+    setLayerVisibility: null,
+    getLayerVisibility: () => ({ ...state.visibility }),
+    setLocale: null,
+    getLocale: () => state.locale,
+    getLocales: () => [...state.locales],
+  };
   applyTheme(doc.theme.tokens);
   document.documentElement.dataset.theme = doc.theme.name || 'neutral';
   const appEl = byId('atlas-app');
@@ -875,6 +997,18 @@ async function boot() {
     });
     setTimeout(done, 12000);
   });
+
+  if (doc.spec.view.fit === 'bounds' && Array.isArray(doc.spec.view.bounds)) {
+    const [west, south, east, north] = doc.spec.view.bounds;
+    map.fitBounds(
+      [
+        [west, south],
+        [east, north],
+      ],
+      { padding: 0, duration: 0, maxZoom: doc.spec.view.maxZoom }
+    );
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  }
 
   const bindings = new Map();
   const ctx = {
@@ -987,12 +1121,57 @@ async function boot() {
   };
   window.__atlas.setLayerVisibility = setLayerVisibility;
 
-  renderText(doc);
-  renderLegend(doc, setLayerVisibility);
+  const langButtons = [];
+  let langSwitch = null;
 
-  for (const layer of doc.layers) {
-    if (state.visibility[layer.id] === false) updateLegendState(layer.id, false);
+  function applyLocaleUi() {
+    renderText(doc, state.locale, state.defaultLocale);
+    renderLegend(doc, setLayerVisibility, state.locale, state.defaultLocale);
+    for (const layer of doc.layers) {
+      if (state.visibility[layer.id] === false) updateLegendState(layer.id, false);
+    }
+    for (const button of langButtons) {
+      const active = button.dataset.locale === state.locale;
+      button.setAttribute('aria-pressed', active ? 'true' : 'false');
+    }
+    if (langSwitch) langSwitch.setAttribute('aria-label', uiText(state.locale, 'langGroup'));
+    if (ctx.updateLabels) ctx.updateLabels();
+    if (ctx.hideTooltip) ctx.hideTooltip();
   }
+
+  function setLocale(locale) {
+    if (!state.locales.includes(locale) || locale === state.locale) return false;
+    state.locale = locale;
+    applyLocaleUi();
+    return true;
+  }
+  window.__atlas.setLocale = setLocale;
+
+  if (state.locales.length > 1) {
+    const titleCard = document.querySelector('.atlas-title-card');
+    if (titleCard) {
+      titleCard.classList.add('has-lang');
+      langSwitch = document.createElement('div');
+      langSwitch.className = 'atlas-lang-switch';
+      langSwitch.setAttribute('role', 'group');
+      langSwitch.setAttribute('aria-label', uiText(state.locale, 'langGroup'));
+      for (const code of state.locales) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'atlas-lang-btn';
+        button.dataset.locale = code;
+        button.textContent = state.localeLabels[code] || (code === 'zh' ? '中' : code === 'en' ? 'EN' : code.toUpperCase());
+        button.setAttribute('aria-label', uiText(defaultLocale, 'language', code));
+        button.setAttribute('aria-pressed', code === state.locale ? 'true' : 'false');
+        button.addEventListener('click', () => setLocale(code));
+        langButtons.push(button);
+        langSwitch.appendChild(button);
+      }
+      titleCard.appendChild(langSwitch);
+    }
+  }
+
+  applyLocaleUi();
 
   const attributionNote = doc.basemap?.attribution || '';
   if (attributionNote) {

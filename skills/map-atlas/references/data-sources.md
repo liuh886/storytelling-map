@@ -68,8 +68,20 @@ node skills/map-atlas/scripts/atlas.mjs add-data ./file.geojson \
     fields/UGS/3D blocks & labels. Never describe these as official licence or
     asset boundaries.
   - Source cache lives in gitignored `atlas-data/.cache/europe-atlas/`; stage
-    results with `python atlas-data/scripts/prepare_europe_atlas.py all` and
+    results with `python atlas-data/scripts/prepare_europe_atlas.py all`
+    (`basemap`, `bathymetry`, `heatflow`, `vectors`, `world`, `registry`) and
     refresh checksums with the `registry` stage.
+  - **World TZ layers (global capability)**: `world-countries-50m`,
+    `world-graticule-30deg`, `world-bathymetry` (ETOPO1 0.2°, ocean-only WebP),
+    `world-shallow-0-5m` (0–5 m cells aggregated to rounded 0.6° coastal
+    patches, 683 polygons) and `world-tz-projects` (44 polygons: Denmark 8 +
+    Europe candidates 9 + 27 global candidate zones). Reusable packages
+    `tz-bathymetry-world`, `tz-shallow-world`, `tz-projects-world` overlay any
+    world map; `specs/examples/world-tz-overlay.spec.json` is the reference.
+  - **Bilingual data fields**: label/site/project datasets carry base Chinese
+    text plus `_en` fields (`text_en`, `sub_en`, `summary_en`, `name_en`,
+    `country_en`, `status_label_en`); engine resolves them when the locale is
+    `en` and falls back to base fields when absent.
 
 ## Offline basemap
 

@@ -1,0 +1,99 @@
+{
+  "ok": true,
+  "specId": "world-tz-overlay",
+  "viewports": [
+    {
+      "width": 1440,
+      "height": 900
+    }
+  ],
+  "checks": [
+    {
+      "name": "build completed",
+      "pass": true,
+      "detail": "D:\\Documents\\GitHub\\storytelling-map\\atlas-output\\world-tz-overlay\\web"
+    },
+    {
+      "name": "index.html exists",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "data/map.json exists",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "1440x900: HTTP 200",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "1440x900: map ready",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "1440x900: title matches spec",
+      "pass": true,
+      "detail": "全球 TZ 图层叠加示例 vs 全球 TZ 图层叠加示例"
+    },
+    {
+      "name": "1440x900: source annotation visible",
+      "pass": true,
+      "detail": "来源：全球水深与 0–5 m 浅水带：NOAA ETOPO1（公共领域）；国界：Natural Earth 1:50m；TZ 项目/候选区为公开资料整理示意几何"
+    },
+    {
+      "name": "1440x900: legend rendered",
+      "pass": true,
+      "detail": "9 DOM items / 9 planned"
+    },
+    {
+      "name": "1440x900: no page errors",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "1440x900: no console errors",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "1440x900: no external requests",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "1440x900: no horizontal overflow",
+      "pass": true,
+      "detail": "overflow=0"
+    },
+    {
+      "name": "1440x900: links and anchors valid",
+      "pass": true,
+      "detail": "3 anchor(s)"
+    },
+    {
+      "name": "1440x900: info panels fit without clipping",
+      "pass": true,
+      "detail": "[\"atlas-legend:355/355@510-868\",\"atlas-source-card:172/172@695-868\"]"
+    },
+    {
+      "name": "1440x900: bilingual zh/en switch works",
+      "pass": true,
+      "detail": "{\"ok\":true,\"initial\":\"zh\",\"zhTitle\":\"全球 TZ 图层叠加示例\",\"enTitle\":\"Global TZ Layer Overlay Example\",\"lang\":\"en\",\"buttons\":2}"
+    },
+    {
+      "name": "1440x900: screenshot saved",
+      "pass": true,
+      "detail": "{\"path\":\"D:\\\\Documents\\\\GitHub\\\\storytelling-map\\\\atlas-output\\\\world-tz-overlay\\\\qa\\\\world-tz-overlay-1440x900.png\",\"size\":{\"width\":1440,\"height\":900}}"
+    },
+    {
+      "name": "1440x900: state",
+      "pass": true,
+      "detail": "{\"specId\":\"world-tz-overlay\",\"layers\":[{\"id\":\"countries\",\"recipe\":\"polygons\",\"stats\":{\"features\":241,\"groups\":1,\"missingCategory\":0}},{\"id\":\"graticule\",\"recipe\":\"lines\",\"stats\":{\"features\":18,\"groups\":1}},{\"id\":\"bathymetry\",\"recipe\":\"raster\",\"stats\":{\"format\":\"raster\",\"bounds\":[-180,-80,180,84],\"valueRange\":[-5556,0],\"unit\":\"m\"}},{\"id\":\"shallow\",\"recipe\":\"polygons\",\"stats\":{\"features\":683,\"groups\":1,\"missingCategory\":0}},{\"id\":\"tz-projects\",\"recipe\":\"polygons\",\"stats\":{\"features\":44,\"groups\":3,\"missingCategory\":0}}],\"externalRequests\":[],\"pageErrors\":[],\"consoleErrors\":[]}"
+    }
+  ],
+  "failed": [],
+  "generatedAt": "2026-12-18T18:16:34.967Z"
+}

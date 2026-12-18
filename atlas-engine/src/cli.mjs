@@ -2,13 +2,14 @@ import path from 'node:path';
 import { validateSpecFile } from './spec/validator.mjs';
 import { loadRegistry } from './data/registry.mjs';
 import { loadRecipes } from './recipes.mjs';
+import { loadLayers } from './layers.mjs';
 
 const VERSION = '0.1.0';
 
 const HELP = `Map Atlas CLI v${VERSION} (M3 skill-ready)
 
 Usage:
-  atlas validate <spec.json> [--json] [--root <repo>] [--data-root <dir>] [--recipes-root <dir>]
+  atlas validate <spec.json> [--json] [--root <repo>] [--data-root <dir>] [--recipes-root <dir>] [--layers-root <dir>]
   atlas build <spec.json> [--out <dir>] [--json]
   atlas export <spec.json> [--out <dir>] [--width N] [--height N] [--filename name.png] [--json]
   atlas qa <spec.json> [--out <dir>] [--json]
@@ -18,6 +19,7 @@ Usage:
   atlas list-templates [--json]
   atlas list-datasets [--json] [--data-root <dir>]
   atlas list-recipes [--json] [--recipes-root <dir>]
+  atlas list-layers [--json] [--layers-root <dir>]
 
 Commands:
   validate       Validate map.spec.json against the v0.1 schema, dataset registry,
@@ -29,6 +31,7 @@ Commands:
   qa             Build, load in Chrome at configured viewports, screenshot + assert offline/fields/legend.
   list-datasets  List datasets registered in atlas-data/registry.json.
   list-recipes   List rendering recipes available in atlas-recipes/.
+  list-layers    List reusable layer packages (id, recipe, dataset, scope) in atlas-layers/.
 
 Exit codes: 0 success · 1 validation/build/export/QA failed · 2 usage / not implemented
 `;
@@ -39,6 +42,7 @@ function parseOptions(args) {
     root: null,
     dataRoot: null,
     recipesRoot: null,
+    layersRoot: null,
     out: null,
     width: null,
     height: null,
@@ -68,6 +72,7 @@ function parseOptions(args) {
     '--root': 'root',
     '--data-root': 'dataRoot',
     '--recipes-root': 'recipesRoot',
+    '--layers-root': 'layersRoot',
     '--out': 'out',
     '--filename': 'filename',
     '--template': 'template',
@@ -103,7 +108,7 @@ function parseOptions(args) {
     else if (arg.startsWith('-')) throw new Error(`unknown option: ${arg}`);
     else opts.positionals.push(arg);
   }
-  for (const key of ['root', 'dataRoot', 'recipesRoot', 'out', 'filename', 'template', 'id', 'title', 'publisher', 'sourceUrl', 'license', 'licenseUrl', 'attribution', 'version', 'accessedAt', 'crs', 'format', 'geometryTypes', 'featureIdField', 'bounds']) {
+  for (const key of ['root', 'dataRoot', 'recipesRoot', 'layersRoot', 'out', 'filename', 'template', 'id', 'title', 'publisher', 'sourceUrl', 'license', 'licenseUrl', 'attribution', 'version', 'accessedAt', 'crs', 'format', 'geometryTypes', 'featureIdField', 'bounds']) {
     if (key in opts && opts[key] !== null && !opts[key]) {
       throw new Error(`missing value for --${key.replace(/[A-Z]/g, (m) => '-' + m.toLowerCase())}`);
     }
@@ -173,6 +178,7 @@ export async function runCli(argv, io = { stdout: process.stdout, stderr: proces
       root: opts.root || undefined,
       dataRoot: opts.dataRoot || undefined,
       recipesRoot: opts.recipesRoot || undefined,
+      layersRoot: opts.layersRoot || undefined,
     });
     if (opts.json) io.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
     else printValidateHuman(result, io);
@@ -224,6 +230,34 @@ export async function runCli(argv, io = { stdout: process.stdout, stderr: proces
     return 0;
   }
 
+  if (command === 'list-layers') {
+    const result = loadLayers({
+      layersRoot: opts.layersRoot || (opts.root ? path.resolve(opts.root, 'atlas-layers') : undefined),
+    });
+    if (!result.ok) {
+      if (opts.json) io.stdout.write(`${JSON.stringify({ ok: false, errors: result.errors }, null, 2)}\n`);
+      else for (const error of result.errors) io.stderr.write(`FAIL [${error.code}] ${error.message}\n`);
+      return 1;
+    }
+    const layers = result.layers.map((pkg) => ({
+      id: pkg.id,
+      title: pkg.title,
+      recipe: pkg.recipe,
+      dataset: pkg.data.dataset,
+      scope: pkg.scope || 'regional',
+      toggleable: pkg.toggleable === true,
+      tags: pkg.tags || [],
+    }));
+    if (opts.json) io.stdout.write(`${JSON.stringify({ ok: true, layers }, null, 2)}\n`);
+    else {
+      for (const item of layers) {
+        const title = item.title && typeof item.title === 'object' ? item.title.zh || Object.values(item.title)[0] : item.title;
+        io.stdout.write(`${item.id}\t${item.recipe}\t${item.dataset}\t${item.scope}\t${item.toggleable ? 'toggle' : 'fixed'}\t${title}\n`);
+      }
+    }
+    return 0;
+  }
+
   if (command === 'list-recipes') {
     const result = loadRecipes({
       recipesRoot: opts.recipesRoot || (opts.root ? path.resolve(opts.root, 'atlas-recipes') : undefined),
@@ -259,6 +293,7 @@ export async function runCli(argv, io = { stdout: process.stdout, stderr: proces
       root: opts.root || undefined,
       dataRoot: opts.dataRoot || undefined,
       recipesRoot: opts.recipesRoot || undefined,
+      layersRoot: opts.layersRoot || undefined,
       outRoot: opts.out || undefined,
     };
     try {

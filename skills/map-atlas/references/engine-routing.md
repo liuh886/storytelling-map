@@ -41,3 +41,6 @@
 - Bundled third-party code may contain unused documentation URL literals; QA
   asserts actual network requests, not string absence. Never add runtime
   loaders that fetch remote resources.
+
+
+Reusable layer packages live in `atlas-layers/registry.json` and are resolved by `src/layers.mjs` before validation/build. Bilingual runtime (`i18n`, `_en` field fallback, language switch, `?lang=`) lives in `src/engine/browser/main.js`; add `i18n` and layer packages for every new map.

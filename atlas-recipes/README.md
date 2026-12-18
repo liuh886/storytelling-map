@@ -9,7 +9,9 @@ labels), in declarative order, and each layer can be toggled in the web output
 and rendered together into PNG exports.
 
 New maps should pick existing recipes and compose them instead of copying
-engine code.
+engine code. Reusable pre-styled layers (recipe + dataset + params + legend +
+tooltip + scope) live in `atlas-layers/registry.json` and are referenced with
+`{"use": "<package-id>"}`; see `atlas-layers/README.md`.
 
 ## Available (v0.1)
 

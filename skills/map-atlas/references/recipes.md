@@ -9,7 +9,12 @@ optional toggle checkbox and hover tooltips.
 
 Common layer fields (`map.spec.json`):
 
-- `id`, `recipe`, `data.dataset` (registered id), optional `data.filter`
+- **Reusable package reference**: `{ "use": "atlas-layers package id" }` (optionally with
+  `id`, `params`, `data`, `legend`, `tooltip`, `toggleable`, `visible` overrides).
+  `atlas validate/build/qa` resolve packages from `atlas-layers/registry.json`;
+  `atlas list-layers` lists them. Every map's core thematic data layers must be
+  published as packages so another map can overlay them.
+- Inline layers: `id`, `recipe`, `data.dataset` (registered id), optional `data.filter`
 - `title`, `description`, `visible`, `toggleable` (boolean; renders a legend checkbox)
 - `legend`: `{ "title"?, "visible"?, "items"?: [{ "label", "color", "shape"?: "square"|"circle"|"triangle"|"diamond"|"ring"|"line", "size"?, "stroke"?, "dash"? }] }`
   — explicit `legend.items` overrides auto legend for `polygons`/`lines`/`symbols`/`raster`; use `"legend": { "visible": false }` to omit a section (basemap, graticule, labels).
@@ -92,3 +97,23 @@ Plain region/sea/coordinate labels and boxed callouts with leader lines, rendere
 
 - `flow-arc` — origin–destination flows and arcs (requires a declared flow dataset contract)
 - `route-story` — ordered routes and story beats (draws on `living-atlas` / `chongzhen` experience, not their code)
+
+
+## Bilingual conventions (required for every map)
+
+- Every spec requires `"i18n": { "default": "zh", "locales": ["zh", "en"], "labels": { "zh": "中", "en": "EN" } }`.
+- Spec, layer and package text fields accept either a string or a locale map
+  `{ "zh": "...", "en": "..." }`: `title`, `subtitle`, `description`,
+  `legend.title`, legend item/category `label`, `annotations.source/asOf/notes/disclaimer`,
+  tooltip `label` (and `field` may be a locale map of field names).
+- Data-driven strings use base fields plus locale suffixes: `labels` reads
+  `textField` then `<field>_en` (e.g. `text_en`, `sub_en`); tooltip values read
+  `<field>` then `<field>_en` (e.g. `name_en`, `summary_en`, `status_label_en`).
+  Missing `_en` falls back to the base value.
+- The engine renders a `中 / EN` switch inside the title card by default,
+  updates title/legend/labels/tooltips/source live, sets `<html lang>` and
+  `document.title`, and exposes `window.__atlas.setLocale/getLocale/getLocales`.
+  `?lang=en` selects English on load. `view.fit: "bounds"` fits `view.bounds` at
+  load time (used by global overlay maps).
+- QA includes a bilingual check per viewport (buttons exist, zh→en title changes,
+  restores default locale for the screenshot).

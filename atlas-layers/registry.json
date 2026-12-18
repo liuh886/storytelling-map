@@ -1,0 +1,1623 @@
+{
+  "registryVersion": "0.1",
+  "layers": [
+    {
+      "id": "europe-countries-outline",
+      "title": {
+        "zh": "国界与海岸线",
+        "en": "Borders & coastline"
+      },
+      "description": {
+        "zh": "Natural Earth 1:50m 欧洲国界与海岸线，透明填充仅描边，可叠在热流栅格等底图之上。",
+        "en": "Natural Earth 1:50m European borders and coastline with transparent fill (outline only), made to overlay rasters and other base layers."
+      },
+      "recipe": "polygons",
+      "data": {
+        "dataset": "europe-countries-50m"
+      },
+      "params": {
+        "fillColor": "#f1ece1",
+        "fillOpacity": 0,
+        "strokeColor": "#718591",
+        "strokeWidth": 0.8,
+        "strokeOpacity": 0.72
+      },
+      "legend": {
+        "visible": false
+      },
+      "tags": [
+        "basemap",
+        "europe",
+        "reusable"
+      ],
+      "scope": "europe"
+    },
+    {
+      "id": "europe-countries-land",
+      "title": {
+        "zh": "欧洲陆地",
+        "en": "Europe land"
+      },
+      "description": {
+        "zh": "Natural Earth 1:50m 欧洲陆地填充与国界，用作专题叠加图层的浅色陆地底。",
+        "en": "Natural Earth 1:50m land fill and borders, used as a light land base for thematic overlays."
+      },
+      "recipe": "polygons",
+      "data": {
+        "dataset": "europe-countries-50m"
+      },
+      "params": {
+        "fillColor": "#f2ede1",
+        "fillOpacity": 0.97,
+        "strokeColor": "#83959e",
+        "strokeWidth": 0.6,
+        "strokeOpacity": 0.55
+      },
+      "legend": {
+        "visible": false
+      },
+      "tags": [
+        "basemap",
+        "europe",
+        "reusable"
+      ],
+      "scope": "europe"
+    },
+    {
+      "id": "world-countries-land",
+      "title": {
+        "zh": "世界陆地",
+        "en": "World land"
+      },
+      "description": {
+        "zh": "Natural Earth 1:50m 世界陆地填充与国界，用于全球范围叠加图层的浅色底图。",
+        "en": "Natural Earth 1:50m world land fill and borders, a light base for global overlays."
+      },
+      "recipe": "polygons",
+      "data": {
+        "dataset": "world-countries-50m"
+      },
+      "params": {
+        "fillColor": "#f2ede1",
+        "fillOpacity": 0.97,
+        "strokeColor": "#83959e",
+        "strokeWidth": 0.5,
+        "strokeOpacity": 0.52
+      },
+      "legend": {
+        "visible": false
+      },
+      "tags": [
+        "basemap",
+        "world",
+        "global",
+        "reusable"
+      ],
+      "scope": "global"
+    },
+    {
+      "id": "europe-graticule",
+      "title": {
+        "zh": "经纬网",
+        "en": "Graticule"
+      },
+      "description": {
+        "zh": "欧洲 2° 经纬网线，轻量背景参考线。",
+        "en": "European 2° graticule lines for subtle cartographic reference."
+      },
+      "recipe": "lines",
+      "data": {
+        "dataset": "europe-graticule-2deg"
+      },
+      "params": {
+        "color": "#6f8592",
+        "width": 0.5,
+        "opacity": 0.2,
+        "dash": [
+          2,
+          3
+        ]
+      },
+      "legend": {
+        "visible": false
+      },
+      "tags": [
+        "graticule",
+        "europe",
+        "reusable"
+      ],
+      "scope": "europe"
+    },
+    {
+      "id": "world-graticule",
+      "title": {
+        "zh": "世界经纬网",
+        "en": "World graticule"
+      },
+      "description": {
+        "zh": "全球 30° 经纬网线，可与全球 TZ 图层叠加。",
+        "en": "World 30° graticule lines, ready to compose with the global TZ layers."
+      },
+      "recipe": "lines",
+      "data": {
+        "dataset": "world-graticule-30deg"
+      },
+      "params": {
+        "color": "#6f8592",
+        "width": 0.5,
+        "opacity": 0.2,
+        "dash": [
+          2,
+          3
+        ]
+      },
+      "legend": {
+        "visible": false
+      },
+      "tags": [
+        "graticule",
+        "world",
+        "global",
+        "reusable"
+      ],
+      "scope": "global"
+    },
+    {
+      "id": "geothermal-heatflow",
+      "title": {
+        "zh": "地表热流密度",
+        "en": "Surface heat flow"
+      },
+      "description": {
+        "zh": "IHFC R2024 样点本地 IDW 插值表面（示意），陆地显示、海洋透明；可叠加到任意区域底图上。",
+        "en": "Local IDW surface from IHFC R2024 samples (illustrative), land only with transparent sea; overlays any regional basemap."
+      },
+      "recipe": "raster",
+      "data": {
+        "dataset": "europe-heatflow"
+      },
+      "params": {
+        "opacity": 0.95
+      },
+      "toggleable": true,
+      "legend": {
+        "title": {
+          "zh": "地表热流密度 (mW/m²)",
+          "en": "Surface heat flow (mW/m²)"
+        },
+        "items": [
+          {
+            "label": {
+              "zh": "< 50（相对低）",
+              "en": "< 50 (lower)"
+            },
+            "color": "#3f7c96",
+            "shape": "square"
+          },
+          {
+            "label": {
+              "zh": "50 – 65",
+              "en": "50 – 65"
+            },
+            "color": "#8fb6b7",
+            "shape": "square"
+          },
+          {
+            "label": {
+              "zh": "65 – 80",
+              "en": "65 – 80"
+            },
+            "color": "#e4d7a6",
+            "shape": "square"
+          },
+          {
+            "label": {
+              "zh": "80 – 100",
+              "en": "80 – 100"
+            },
+            "color": "#e8a45f",
+            "shape": "square"
+          },
+          {
+            "label": {
+              "zh": "> 100（相对高）",
+              "en": "> 100 (higher)"
+            },
+            "color": "#b84a32",
+            "shape": "square"
+          }
+        ]
+      },
+      "tags": [
+        "geothermal",
+        "raster",
+        "reusable"
+      ],
+      "scope": "europe"
+    },
+    {
+      "id": "geothermal-basins",
+      "title": {
+        "zh": "主要沉积盆地",
+        "en": "Major sedimentary basins"
+      },
+      "description": {
+        "zh": "欧洲主要沉积盆地示意边界，可叠加在热流、地质或项目底图上。",
+        "en": "Illustrative outlines of major European sedimentary basins; overlays heat-flow, geology or project bases."
+      },
+      "recipe": "polygons",
+      "data": {
+        "dataset": "europe-geothermal-basins"
+      },
+      "params": {
+        "fillColor": "#ece4d1",
+        "fillOpacity": 0.06,
+        "strokeColor": "#3d5666",
+        "strokeWidth": 1.4,
+        "strokeOpacity": 0.86,
+        "strokeDash": [
+          5,
+          3
+        ]
+      },
+      "toggleable": true,
+      "legend": {
+        "title": {
+          "zh": "主要沉积盆地",
+          "en": "Major sedimentary basins"
+        },
+        "items": [
+          {
+            "label": {
+              "zh": "沉积盆地（示意边界）",
+              "en": "Sedimentary basins (illustrative outline)"
+            },
+            "color": "#3d5666",
+            "shape": "line",
+            "dash": [
+              5,
+              3
+            ]
+          }
+        ]
+      },
+      "tooltip": [
+        {
+          "field": {
+            "zh": "name_zh",
+            "en": "name_en"
+          },
+          "label": {
+            "zh": "盆地",
+            "en": "Basin"
+          }
+        },
+        {
+          "field": {
+            "zh": "name_en",
+            "en": "name_en"
+          },
+          "label": {
+            "zh": "英文",
+            "en": "English name"
+          }
+        }
+      ],
+      "tags": [
+        "geothermal",
+        "basins",
+        "reusable"
+      ],
+      "scope": "europe"
+    },
+    {
+      "id": "geothermal-sites",
+      "title": {
+        "zh": "地热项目与重点靶区",
+        "en": "Geothermal projects & target areas"
+      },
+      "description": {
+        "zh": "地热勘查/供暖项目与深层地热田分类点位（示意位置），三类符号可复用于任何区域图。",
+        "en": "Categorical point symbols for geothermal exploration/heating projects and deep fields (indicative); reusable across maps."
+      },
+      "recipe": "symbols",
+      "data": {
+        "dataset": "europe-geothermal-sites"
+      },
+      "params": {
+        "categoryField": "category",
+        "categories": {
+          "public3d": {
+            "label": {
+              "zh": "市政 / 国家大型地热 3D",
+              "en": "Public / national large-scale geothermal 3D"
+            },
+            "color": "#2f6f9f",
+            "shape": "circle",
+            "sizePx": 10,
+            "strokeColor": "#fffdf7",
+            "strokeWidth": 1.6
+          },
+          "private3d": {
+            "label": {
+              "zh": "私营 / 重点靶区 3D",
+              "en": "Private / priority target 3D"
+            },
+            "color": "#2f7d54",
+            "shape": "square",
+            "sizePx": 10,
+            "strokeColor": "#fffdf7",
+            "strokeWidth": 1.6
+          },
+          "field": {
+            "label": {
+              "zh": "深层地热田 / 开发区",
+              "en": "Deep geothermal field / development zone"
+            },
+            "color": "#b23a2b",
+            "shape": "triangle",
+            "sizePx": 11,
+            "strokeColor": "#fffdf7",
+            "strokeWidth": 1.6
+          }
+        }
+      },
+      "toggleable": true,
+      "legend": {
+        "title": {
+          "zh": "项目与靶区（点位示意）",
+          "en": "Projects & target areas (indicative)"
+        }
+      },
+      "tooltip": [
+        {
+          "field": "name",
+          "label": {
+            "zh": "项目",
+            "en": "Project"
+          }
+        },
+        {
+          "field": "summary",
+          "label": {
+            "zh": "说明",
+            "en": "Description"
+          }
+        }
+      ],
+      "tags": [
+        "geothermal",
+        "symbols",
+        "reusable"
+      ],
+      "scope": "europe"
+    },
+    {
+      "id": "geothermal-labels",
+      "title": {
+        "zh": "引线标注",
+        "en": "Leader callouts"
+      },
+      "description": {
+        "zh": "地热图标注层：引线标注框与地名标签（中英文随切换变化）。",
+        "en": "Geothermal callout and place labels with bilingual text switching."
+      },
+      "recipe": "labels",
+      "data": {
+        "dataset": "europe-geothermal-labels"
+      },
+      "params": {
+        "textField": "text",
+        "subField": "sub",
+        "toneField": "tone",
+        "sizeField": "size",
+        "leaderField": "leader",
+        "labelLonField": "label_lon",
+        "labelLatField": "label_lat"
+      },
+      "legend": {
+        "visible": false
+      },
+      "tags": [
+        "geothermal",
+        "labels"
+      ],
+      "scope": "europe"
+    },
+    {
+      "id": "tz-bathymetry-europe",
+      "title": {
+        "zh": "欧洲周边水深",
+        "en": "Europe bathymetry"
+      },
+      "description": {
+        "zh": "NOAA ETOPO1 1′ 欧洲高清水深栅格（平方根色阶），陆地透明。",
+        "en": "High-resolution NOAA ETOPO1 1′ European bathymetry raster (sqrt depth ramp), land transparent."
+      },
+      "recipe": "raster",
+      "data": {
+        "dataset": "europe-bathymetry"
+      },
+      "params": {
+        "opacity": 0.95
+      },
+      "toggleable": true,
+      "legend": {
+        "title": {
+          "zh": "水深 (m)",
+          "en": "Depth (m)"
+        },
+        "items": [
+          {
+            "label": {
+              "zh": "浅于 10 m",
+              "en": "Shallower than 10 m"
+            },
+            "color": "#c7e8ee",
+            "shape": "square"
+          },
+          {
+            "label": {
+              "zh": "10 – 50 m",
+              "en": "10 – 50 m"
+            },
+            "color": "#8fd0e2",
+            "shape": "square"
+          },
+          {
+            "label": {
+              "zh": "50 – 200 m",
+              "en": "50 – 200 m"
+            },
+            "color": "#55a8cc",
+            "shape": "square"
+          },
+          {
+            "label": {
+              "zh": "200 – 1000 m",
+              "en": "200 – 1000 m"
+            },
+            "color": "#2f78ae",
+            "shape": "square"
+          },
+          {
+            "label": {
+              "zh": "深于 1000 m",
+              "en": "Deeper than 1000 m"
+            },
+            "color": "#174377",
+            "shape": "square"
+          }
+        ]
+      },
+      "tags": [
+        "tz",
+        "bathymetry",
+        "europe",
+        "raster"
+      ],
+      "scope": "europe"
+    },
+    {
+      "id": "tz-shallow-europe",
+      "title": {
+        "zh": "0–5 m 极浅滩涂带（欧洲细版）",
+        "en": "0–5 m shallow-water belt (Europe detail)"
+      },
+      "description": {
+        "zh": "由 ETOPO1 欧洲 1′ 水深派生的 0–5 m 极浅水带多边形（2′ 聚合），适合欧洲近景。",
+        "en": "0–5 m shallow-water polygons derived from 1′ ETOPO1 for Europe (2′ aggregation), for close-up views."
+      },
+      "recipe": "polygons",
+      "data": {
+        "dataset": "europe-shallow-0-5m"
+      },
+      "params": {
+        "fillColor": "#3a9d74",
+        "fillOpacity": 0.24,
+        "strokeColor": "#1f7a57",
+        "strokeWidth": 0.65,
+        "strokeOpacity": 0.9
+      },
+      "toggleable": true,
+      "legend": {
+        "title": {
+          "zh": "极浅水带",
+          "en": "Shallow-water belt"
+        },
+        "items": [
+          {
+            "label": {
+              "zh": "0–5 m 极浅滩涂带（大船禁区）",
+              "en": "0–5 m shallow belt (no large vessels)"
+            },
+            "color": "#2f8f6a",
+            "shape": "square"
+          }
+        ]
+      },
+      "tooltip": [
+        {
+          "field": "zone",
+          "label": {
+            "zh": "类型",
+            "en": "Type"
+          }
+        },
+        {
+          "field": "depthClass",
+          "label": {
+            "zh": "水深",
+            "en": "Depth"
+          }
+        }
+      ],
+      "tags": [
+        "tz",
+        "shallow",
+        "europe",
+        "reusable"
+      ],
+      "scope": "europe"
+    },
+    {
+      "id": "tz-projects-europe",
+      "title": {
+        "zh": "TZ 项目区块（欧洲）",
+        "en": "TZ project blocks (Europe)"
+      },
+      "description": {
+        "zh": "丹麦 TZ/CCS 项目区块（示意范围）与欧洲扩展候选区，可叠加在浅水带与水深栅格上。",
+        "en": "Danish TZ/CCS project blocks (illustrative) and European candidate zones; overlays shallow-water and bathymetry layers."
+      },
+      "recipe": "polygons",
+      "data": {
+        "dataset": "europe-tz-projects"
+      },
+      "params": {
+        "categoryField": "category",
+        "categories": {
+          "completed": {
+            "label": {
+              "zh": "已完成（丹麦）",
+              "en": "Completed (Denmark)"
+            },
+            "color": "#2f8a5c",
+            "fillOpacity": 0.55,
+            "strokeColor": "#1f6a44",
+            "strokeWidth": 1.5
+          },
+          "planned": {
+            "label": {
+              "zh": "规划 / 待采集（丹麦）",
+              "en": "Planned / pending (Denmark)"
+            },
+            "color": "#e59a3a",
+            "fillOpacity": 0.46,
+            "strokeColor": "#c46a1c",
+            "strokeWidth": 1.5,
+            "strokeDash": [
+              4,
+              2.5
+            ]
+          },
+          "candidate": {
+            "label": {
+              "zh": "欧洲扩展候选区（示意）",
+              "en": "Europe expansion candidate (illustrative)"
+            },
+            "color": "#5b9bb5",
+            "fillOpacity": 0.14,
+            "strokeColor": "#367b98",
+            "strokeWidth": 1.2,
+            "strokeDash": [
+              3,
+              3
+            ]
+          }
+        }
+      },
+      "toggleable": true,
+      "legend": {
+        "title": {
+          "zh": "TZ 项目与扩展候选区",
+          "en": "TZ projects & candidates"
+        }
+      },
+      "tooltip": [
+        {
+          "field": "name",
+          "label": {
+            "zh": "项目 / 区块",
+            "en": "Project / block"
+          }
+        },
+        {
+          "field": "country",
+          "label": {
+            "zh": "国家",
+            "en": "Country"
+          }
+        },
+        {
+          "field": "status_label",
+          "label": {
+            "zh": "进展",
+            "en": "Status"
+          }
+        }
+      ],
+      "tags": [
+        "tz",
+        "ccs",
+        "projects",
+        "europe",
+        "reusable"
+      ],
+      "scope": "europe"
+    },
+    {
+      "id": "tz-labels-europe",
+      "title": {
+        "zh": "TZ 引线标注（欧洲）",
+        "en": "TZ leader callouts (Europe)"
+      },
+      "description": {
+        "zh": "欧洲 TZ 图的引线标注框与地名标签（中英文随切换变化）。",
+        "en": "European TZ map callouts and place labels with bilingual text."
+      },
+      "recipe": "labels",
+      "data": {
+        "dataset": "europe-tz-labels"
+      },
+      "params": {
+        "textField": "text",
+        "subField": "sub",
+        "toneField": "tone",
+        "sizeField": "size",
+        "leaderField": "leader",
+        "labelLonField": "label_lon",
+        "labelLatField": "label_lat"
+      },
+      "legend": {
+        "visible": false
+      },
+      "tags": [
+        "tz",
+        "labels"
+      ],
+      "scope": "europe"
+    },
+    {
+      "id": "tz-bathymetry-world",
+      "title": {
+        "zh": "全球水深（TZ 世界图层）",
+        "en": "Global bathymetry (TZ world layer)"
+      },
+      "description": {
+        "zh": "NOAA ETOPO1 0.2° 全球水深离线栅格（平方根色阶），海洋显示、陆地透明；可直接叠加到任意世界地图。",
+        "en": "Offline NOAA ETOPO1 0.2° global bathymetry raster (sqrt ramp), ocean only; overlays any world map."
+      },
+      "recipe": "raster",
+      "data": {
+        "dataset": "world-bathymetry"
+      },
+      "params": {
+        "opacity": 0.95
+      },
+      "toggleable": true,
+      "legend": {
+        "title": {
+          "zh": "水深 (m)",
+          "en": "Depth (m)"
+        },
+        "items": [
+          {
+            "label": {
+              "zh": "浅于 10 m",
+              "en": "Shallower than 10 m"
+            },
+            "color": "#c7e8ee",
+            "shape": "square"
+          },
+          {
+            "label": {
+              "zh": "10 – 50 m",
+              "en": "10 – 50 m"
+            },
+            "color": "#8fd0e2",
+            "shape": "square"
+          },
+          {
+            "label": {
+              "zh": "50 – 200 m",
+              "en": "50 – 200 m"
+            },
+            "color": "#55a8cc",
+            "shape": "square"
+          },
+          {
+            "label": {
+              "zh": "200 – 1000 m",
+              "en": "200 – 1000 m"
+            },
+            "color": "#2f78ae",
+            "shape": "square"
+          },
+          {
+            "label": {
+              "zh": "深于 1000 m",
+              "en": "Deeper than 1000 m"
+            },
+            "color": "#174377",
+            "shape": "square"
+          }
+        ]
+      },
+      "tags": [
+        "tz",
+        "bathymetry",
+        "world",
+        "global",
+        "raster",
+        "reusable"
+      ],
+      "scope": "global"
+    },
+    {
+      "id": "tz-shallow-world",
+      "title": {
+        "zh": "全球 0–5 m 浅水带（TZ 世界图层）",
+        "en": "Global 0–5 m shallow-water belt (TZ world layer)"
+      },
+      "description": {
+        "zh": "全球 0–5 m 极浅水带概览（ETOPO1 0.2° 格点聚合到 0.6°），用于全球尺度 TZ 叠加；近景请用欧洲细版。",
+        "en": "Global 0–5 m shallow-water overview (ETOPO1 0.2° cells aggregated to 0.6°) for world-scale TZ overlays; use Europe detail for close-ups."
+      },
+      "recipe": "polygons",
+      "data": {
+        "dataset": "world-shallow-0-5m"
+      },
+      "params": {
+        "fillColor": "#3a9d74",
+        "fillOpacity": 0.28,
+        "strokeColor": "#1f7a57",
+        "strokeWidth": 0.8,
+        "strokeOpacity": 0.9
+      },
+      "toggleable": true,
+      "legend": {
+        "title": {
+          "zh": "极浅水带（全球）",
+          "en": "Shallow-water belt (global)"
+        },
+        "items": [
+          {
+            "label": {
+              "zh": "全球 0–5 m 浅水带（0.6° 概览）",
+              "en": "Global 0–5 m shallow belt (0.6° overview)"
+            },
+            "color": "#2f8f6a",
+            "shape": "square"
+          }
+        ]
+      },
+      "tooltip": [
+        {
+          "field": "zone",
+          "label": {
+            "zh": "类型",
+            "en": "Type"
+          }
+        },
+        {
+          "field": "depthClass",
+          "label": {
+            "zh": "水深",
+            "en": "Depth"
+          }
+        },
+        {
+          "field": "resolution",
+          "label": {
+            "zh": "分辨率",
+            "en": "Resolution"
+          }
+        }
+      ],
+      "tags": [
+        "tz",
+        "shallow",
+        "world",
+        "global",
+        "reusable"
+      ],
+      "scope": "global"
+    },
+    {
+      "id": "tz-projects-world",
+      "title": {
+        "zh": "全球 TZ 项目区块（TZ 世界图层）",
+        "en": "Global TZ project blocks (TZ world layer)"
+      },
+      "description": {
+        "zh": "丹麦 TZ/CCS 项目区块（示意）加上欧洲与全球扩展候选区，可作为全球图层叠加到任意底图。",
+        "en": "Danish TZ/CCS project blocks (illustrative) plus European and global candidate zones; overlays any basemap worldwide."
+      },
+      "recipe": "polygons",
+      "data": {
+        "dataset": "world-tz-projects"
+      },
+      "params": {
+        "categoryField": "category",
+        "categories": {
+          "completed": {
+            "label": {
+              "zh": "已完成（丹麦）",
+              "en": "Completed (Denmark)"
+            },
+            "color": "#2f8a5c",
+            "fillOpacity": 0.55,
+            "strokeColor": "#1f6a44",
+            "strokeWidth": 1.5
+          },
+          "planned": {
+            "label": {
+              "zh": "规划 / 待采集（丹麦）",
+              "en": "Planned / pending (Denmark)"
+            },
+            "color": "#e59a3a",
+            "fillOpacity": 0.46,
+            "strokeColor": "#c46a1c",
+            "strokeWidth": 1.5,
+            "strokeDash": [
+              4,
+              2.5
+            ]
+          },
+          "candidate": {
+            "label": {
+              "zh": "扩展候选区（示意）",
+              "en": "Expansion candidate zones (illustrative)"
+            },
+            "color": "#5b9bb5",
+            "fillOpacity": 0.14,
+            "strokeColor": "#367b98",
+            "strokeWidth": 1.2,
+            "strokeDash": [
+              3,
+              3
+            ]
+          }
+        }
+      },
+      "toggleable": true,
+      "legend": {
+        "title": {
+          "zh": "TZ 项目与全球扩展候选区",
+          "en": "TZ projects & global expansion candidates"
+        }
+      },
+      "tooltip": [
+        {
+          "field": "name",
+          "label": {
+            "zh": "项目 / 区块",
+            "en": "Project / block"
+          }
+        },
+        {
+          "field": "country",
+          "label": {
+            "zh": "国家",
+            "en": "Country"
+          }
+        },
+        {
+          "field": "status_label",
+          "label": {
+            "zh": "进展",
+            "en": "Status"
+          }
+        }
+      ],
+      "tags": [
+        "tz",
+        "ccs",
+        "projects",
+        "world",
+        "global",
+        "reusable"
+      ],
+      "scope": "global"
+    },
+    {
+      "id": "cee-basins",
+      "title": {
+        "zh": "含油气盆地",
+        "en": "Oil & gas basins"
+      },
+      "description": {
+        "zh": "中东欧与乌克兰含油气盆地示意多边形（6 类），可叠加在任意区域底图上。",
+        "en": "Illustrative oil & gas basin polygons for Central–Eastern Europe and Ukraine (6 classes); overlays any regional basemap."
+      },
+      "recipe": "polygons",
+      "data": {
+        "dataset": "cee-basins"
+      },
+      "params": {
+        "categoryField": "category",
+        "categories": {
+          "pannonian": {
+            "label": {
+              "zh": "潘诺尼亚盆地",
+              "en": "Pannonian Basin"
+            },
+            "color": "#f0cc8a",
+            "fillOpacity": 0.6,
+            "strokeColor": "#b88433",
+            "strokeWidth": 1.1
+          },
+          "vienna": {
+            "label": {
+              "zh": "维也纳盆地",
+              "en": "Vienna Basin"
+            },
+            "color": "#efb27a",
+            "fillOpacity": 0.6,
+            "strokeColor": "#b37235",
+            "strokeWidth": 1.1
+          },
+          "transylvanian": {
+            "label": {
+              "zh": "特兰西瓦尼亚盆地",
+              "en": "Transylvanian Basin"
+            },
+            "color": "#bfe0cf",
+            "fillOpacity": 0.6,
+            "strokeColor": "#4e8a71",
+            "strokeWidth": 1.1
+          },
+          "carpathian": {
+            "label": {
+              "zh": "喀尔巴阡前山带",
+              "en": "Carpathian foredeep"
+            },
+            "color": "#cfc5e3",
+            "fillOpacity": 0.56,
+            "strokeColor": "#7a6a9c",
+            "strokeWidth": 1.1
+          },
+          "moesian": {
+            "label": {
+              "zh": "默西亚平台",
+              "en": "Moesian Platform"
+            },
+            "color": "#b9ddcc",
+            "fillOpacity": 0.56,
+            "strokeColor": "#4c8570",
+            "strokeWidth": 1.1
+          },
+          "dnieper": {
+            "label": {
+              "zh": "第聂伯—顿涅茨盆地",
+              "en": "Dnieper–Donets Basin"
+            },
+            "color": "#f2a983",
+            "fillOpacity": 0.58,
+            "strokeColor": "#b75f3a",
+            "strokeWidth": 1.1
+          }
+        }
+      },
+      "toggleable": true,
+      "legend": {
+        "title": {
+          "zh": "含油气盆地（示意范围）",
+          "en": "Oil & gas basins (illustrative)"
+        }
+      },
+      "tooltip": [
+        {
+          "field": {
+            "zh": "name_zh",
+            "en": "name_en"
+          },
+          "label": {
+            "zh": "盆地",
+            "en": "Basin"
+          }
+        }
+      ],
+      "tags": [
+        "cee",
+        "ukraine",
+        "basins",
+        "oil-gas",
+        "reusable"
+      ],
+      "scope": "regional"
+    },
+    {
+      "id": "cee-pipelines",
+      "title": {
+        "zh": "主干输气走廊",
+        "en": "Trunk gas corridors"
+      },
+      "description": {
+        "zh": "乌克兰—斯洛伐克—奥地利主干管廊与匈牙利—克罗地亚支线示意路由。",
+        "en": "Illustrative Ukraine–Slovakia–Austria trunk corridor and Hungary–Croatia branch."
+      },
+      "recipe": "lines",
+      "data": {
+        "dataset": "cee-pipelines"
+      },
+      "params": {
+        "color": "#334e68",
+        "width": 2.4,
+        "opacity": 0.9,
+        "dash": [
+          7,
+          3,
+          1.5,
+          3
+        ],
+        "lineCap": "round"
+      },
+      "toggleable": true,
+      "legend": {
+        "title": {
+          "zh": "区域主干管廊",
+          "en": "Regional trunk corridors"
+        },
+        "items": [
+          {
+            "label": {
+              "zh": "区域主干输气走廊（示意路由）",
+              "en": "Trunk gas corridor (illustrative)"
+            },
+            "color": "#334e68",
+            "shape": "line",
+            "dash": [
+              7,
+              3,
+              1.5,
+              3
+            ]
+          }
+        ]
+      },
+      "tooltip": [
+        {
+          "field": "name",
+          "label": {
+            "zh": "走廊",
+            "en": "Corridor"
+          }
+        }
+      ],
+      "tags": [
+        "cee",
+        "ukraine",
+        "pipelines",
+        "reusable"
+      ],
+      "scope": "regional"
+    },
+    {
+      "id": "cee-points",
+      "title": {
+        "zh": "油气田 · 储气库 · 3D 区块",
+        "en": "Fields · UGS · 3D blocks"
+      },
+      "description": {
+        "zh": "主力油气田、地下储气库与重点 3D 勘探区块分类点位（示意位置），可复用于其他专题图。",
+        "en": "Categorical points for main fields, underground gas storage and key 3D exploration blocks (indicative); reusable across maps."
+      },
+      "recipe": "symbols",
+      "data": {
+        "dataset": "cee-points"
+      },
+      "params": {
+        "categoryField": "category",
+        "categories": {
+          "field": {
+            "label": {
+              "zh": "主力油气田",
+              "en": "Main oil & gas fields"
+            },
+            "color": "#b23a2b",
+            "shape": "circle",
+            "sizePx": 7,
+            "strokeColor": "#fffdf7",
+            "strokeWidth": 1.2
+          },
+          "ugs": {
+            "label": {
+              "zh": "地下储气库 (UGS)",
+              "en": "Underground gas storage (UGS)"
+            },
+            "color": "#2f6f9f",
+            "shape": "circle",
+            "sizePx": 8,
+            "strokeColor": "#fffdf7",
+            "strokeWidth": 1.2
+          },
+          "block3d": {
+            "label": {
+              "zh": "重点 3D 勘探区块",
+              "en": "Key 3D exploration blocks"
+            },
+            "color": "#2f7d54",
+            "shape": "diamond",
+            "sizePx": 11,
+            "strokeColor": "#fffdf7",
+            "strokeWidth": 1.4
+          }
+        }
+      },
+      "toggleable": true,
+      "legend": {
+        "title": {
+          "zh": "点状要素（位置示意）",
+          "en": "Point features (indicative)"
+        }
+      },
+      "tooltip": [
+        {
+          "field": "name",
+          "label": {
+            "zh": "名称",
+            "en": "Name"
+          }
+        },
+        {
+          "field": "summary",
+          "label": {
+            "zh": "说明",
+            "en": "Description"
+          }
+        }
+      ],
+      "tags": [
+        "cee",
+        "ukraine",
+        "fields",
+        "ugs",
+        "3d",
+        "reusable"
+      ],
+      "scope": "regional"
+    },
+    {
+      "id": "cee-labels",
+      "title": {
+        "zh": "引线标注",
+        "en": "Leader callouts"
+      },
+      "description": {
+        "zh": "中东欧与乌克兰机会图的引线标注框与地名标签（中英文随切换变化）。",
+        "en": "CEE/Ukraine opportunity map callouts and place labels with bilingual switching."
+      },
+      "recipe": "labels",
+      "data": {
+        "dataset": "cee-labels"
+      },
+      "params": {
+        "textField": "text",
+        "subField": "sub",
+        "toneField": "tone",
+        "sizeField": "size",
+        "leaderField": "leader",
+        "labelLonField": "label_lon",
+        "labelLatField": "label_lat"
+      },
+      "legend": {
+        "visible": false
+      },
+      "tags": [
+        "cee",
+        "ukraine",
+        "labels"
+      ],
+      "scope": "regional"
+    },
+    {
+      "id": "oceanhub-opportunity-countries",
+      "title": {
+        "zh": "国家在跟机会数",
+        "en": "Countries by open opportunities"
+      },
+      "description": {
+        "zh": "按 OceanHub 公开样例种子中在跟机会数分级填色的国家面图层；可叠加在其他底图或点图层下。",
+        "en": "Country choropleth by open opportunity count from the OceanHub public sample seed; overlays any basemap or point layer."
+      },
+      "recipe": "choropleth",
+      "data": {
+        "dataset": "oceanhub-pilot-countries"
+      },
+      "params": {
+        "valueField": "openOpportunityCount",
+        "labelField": "nameZh",
+        "scale": {
+          "type": "threshold",
+          "thresholds": [
+            0,
+            1
+          ],
+          "colors": [
+            "#1d3348",
+            "#1f6f92",
+            "#38bdf8"
+          ],
+          "noDataColor": "#26384a",
+          "opacity": 0.88
+        },
+        "strokeColor": "#0b1a2a",
+        "strokeWidth": 0.6
+      },
+      "legend": {
+        "title": {
+          "zh": "在跟机会数（国家）",
+          "en": "Open opportunities (countries)"
+        }
+      },
+      "tooltip": [
+        {
+          "field": {
+            "zh": "nameZh",
+            "en": "nameEn"
+          },
+          "label": {
+            "zh": "国家",
+            "en": "Country"
+          }
+        },
+        {
+          "field": "marketStage",
+          "label": {
+            "zh": "市场阶段",
+            "en": "Market stage"
+          }
+        },
+        {
+          "field": "opportunityCount",
+          "label": {
+            "zh": "机会数",
+            "en": "Opportunities"
+          }
+        },
+        {
+          "field": "openOpportunityCount",
+          "label": {
+            "zh": "在跟机会数",
+            "en": "Open opportunities"
+          }
+        },
+        {
+          "field": "closingSoonCount",
+          "label": {
+            "zh": "临近截止",
+            "en": "Closing soon"
+          }
+        },
+        {
+          "field": "valueUsdEstMillions",
+          "label": {
+            "zh": "估算金额（百万美元）",
+            "en": "Est. value (USD m)"
+          }
+        }
+      ],
+      "scope": "global",
+      "tags": [
+        "oceanhub",
+        "choropleth",
+        "reusable"
+      ]
+    },
+    {
+      "id": "oceanhub-opportunity-points",
+      "title": {
+        "zh": "机会点气泡",
+        "en": "Opportunity bubbles"
+      },
+      "description": {
+        "zh": "仅绘制公开样例种子中具有坐标的机会点，气泡大小按估算金额并支持聚类；可叠加在任意国家底图上。",
+        "en": "Point bubbles for geolocated sample opportunities, sized by estimated value with clustering; overlays any country base."
+      },
+      "recipe": "bubble-cluster",
+      "data": {
+        "dataset": "oceanhub-pilot-opportunities"
+      },
+      "params": {
+        "valueField": "valueUsdEst",
+        "labelField": "title",
+        "color": "#f59e0b",
+        "opacity": 0.86,
+        "radiusScale": {
+          "min": 5,
+          "max": 24,
+          "mode": "sqrt"
+        },
+        "cluster": {
+          "enabled": true,
+          "radius": 48,
+          "maxZoom": 4
+        }
+      },
+      "legend": {
+        "title": {
+          "zh": "机会点气泡（估算金额 USD）",
+          "en": "Opportunity bubbles (est. USD)"
+        }
+      },
+      "tooltip": [
+        {
+          "field": "title",
+          "label": {
+            "zh": "机会",
+            "en": "Opportunity"
+          }
+        },
+        {
+          "field": "countryCode",
+          "label": {
+            "zh": "国家代码",
+            "en": "Country code"
+          }
+        },
+        {
+          "field": "businessCategory",
+          "label": {
+            "zh": "业务类别",
+            "en": "Business category"
+          }
+        },
+        {
+          "field": "lifecycle",
+          "label": {
+            "zh": "生命周期",
+            "en": "Lifecycle"
+          }
+        },
+        {
+          "field": "valueUsdEst",
+          "label": {
+            "zh": "估算金额 USD",
+            "en": "Est. value USD"
+          }
+        }
+      ],
+      "scope": "global",
+      "tags": [
+        "oceanhub",
+        "bubble-cluster",
+        "reusable"
+      ]
+    },
+    {
+      "id": "me-market-score",
+      "title": {
+        "zh": "资源市场示意分（指数为示意）",
+        "en": "Illustrative resource market score (not an official index)"
+      },
+      "description": {
+        "zh": "由人均 GDP（2023）与石油租金占 GDP（2020）百分位等权合成的示意分，仅用于区域比较演示；也门缺指标显示为无数据。",
+        "en": "Illustrative score combining percentile ranks of GDP per capita (2023) and oil rents (2020); Yemen is shown as no data."
+      },
+      "recipe": "choropleth",
+      "data": {
+        "dataset": "me-market-225"
+      },
+      "params": {
+        "valueField": "illustrative_resource_market_score",
+        "labelField": "name_zh",
+        "scale": {
+          "type": "quantile",
+          "classes": 4,
+          "scheme": "mineral-green",
+          "noDataColor": "#d8d4c8",
+          "opacity": 0.82
+        },
+        "strokeColor": "#fbf8f1",
+        "strokeWidth": 0.8
+      },
+      "legend": {
+        "title": {
+          "zh": "资源市场示意分（非官方指数）",
+          "en": "Illustrative resource market score (not an official index)"
+        }
+      },
+      "tooltip": [
+        {
+          "field": {
+            "zh": "name_zh",
+            "en": "name_en"
+          },
+          "label": {
+            "zh": "国家/地区",
+            "en": "Country / area"
+          }
+        },
+        {
+          "field": "gdp_per_capita_usd_2023",
+          "label": {
+            "zh": "人均 GDP 2023 (USD)",
+            "en": "GDP per capita 2023 (USD)"
+          }
+        },
+        {
+          "field": "oil_rents_pct_gdp_2020",
+          "label": {
+            "zh": "石油租金占 GDP 2020 (%)",
+            "en": "Oil rents % of GDP 2020"
+          }
+        },
+        {
+          "field": "illustrative_resource_market_score",
+          "label": {
+            "zh": "资源市场示意分",
+            "en": "Illustrative score"
+          }
+        },
+        {
+          "field": "illustrative_score_note",
+          "label": {
+            "zh": "示意口径说明",
+            "en": "Score note"
+          }
+        }
+      ],
+      "scope": "regional",
+      "tags": [
+        "225-strategy",
+        "choropleth",
+        "middle-east",
+        "reusable"
+      ]
+    },
+    {
+      "id": "me-market-anchors",
+      "title": {
+        "zh": "国家标注点气泡（人均 GDP）",
+        "en": "Country anchor bubbles (GDP per capita)"
+      },
+      "description": {
+        "zh": "Natural Earth 标注锚点（非首都/非项目位置）按人均 GDP（2023）绘制气泡；可叠加到任意中东区域底图上。",
+        "en": "Natural Earth label anchors (not capitals or project locations) drawn as GDP-per-capita bubbles; overlays any Middle East base."
+      },
+      "recipe": "bubble-cluster",
+      "data": {
+        "dataset": "me-market-225-points"
+      },
+      "params": {
+        "valueField": "gdp_per_capita_usd_2023",
+        "labelField": "name_zh",
+        "color": "#0f6f7a",
+        "opacity": 0.8,
+        "radiusScale": {
+          "min": 5,
+          "max": 20,
+          "mode": "sqrt"
+        },
+        "cluster": {
+          "enabled": true,
+          "radius": 38,
+          "maxZoom": 4.5
+        }
+      },
+      "legend": {
+        "title": {
+          "zh": "国家标注点气泡（人均 GDP USD）",
+          "en": "Country anchor bubbles (GDP per capita USD)"
+        }
+      },
+      "tooltip": [
+        {
+          "field": {
+            "zh": "name_zh",
+            "en": "name_en"
+          },
+          "label": {
+            "zh": "国家/地区",
+            "en": "Country / area"
+          }
+        },
+        {
+          "field": "gdp_per_capita_usd_2023",
+          "label": {
+            "zh": "人均 GDP 2023 (USD)",
+            "en": "GDP per capita 2023 (USD)"
+          }
+        },
+        {
+          "field": "oil_rents_pct_gdp_2020",
+          "label": {
+            "zh": "石油租金占 GDP 2020 (%)",
+            "en": "Oil rents % of GDP 2020"
+          }
+        },
+        {
+          "field": "is_qatar_anchor",
+          "label": {
+            "zh": "卡塔尔标注锚点",
+            "en": "Qatar anchor flag"
+          }
+        }
+      ],
+      "scope": "regional",
+      "tags": [
+        "225-strategy",
+        "bubble-cluster",
+        "middle-east",
+        "reusable"
+      ]
+    },
+    {
+      "id": "world-population-choropleth",
+      "title": {
+        "zh": "世界人口估算（示例层）",
+        "en": "World population estimate (demo layer)"
+      },
+      "description": {
+        "zh": "Natural Earth 1:110m POP_EST 分级着色示例图层，可作为其他世界底图的基础统计层。",
+        "en": "Natural Earth 1:110m POP_EST choropleth demo layer, reusable as a base statistical layer on other world maps."
+      },
+      "recipe": "choropleth",
+      "data": {
+        "dataset": "ne-110m-countries"
+      },
+      "params": {
+        "valueField": "POP_EST",
+        "labelField": "ADMIN",
+        "scale": {
+          "type": "quantile",
+          "classes": 5,
+          "scheme": "mineral-green",
+          "noDataColor": "#d8cdb2",
+          "opacity": 0.86
+        },
+        "strokeColor": "#f3efe6",
+        "strokeWidth": 0.5
+      },
+      "legend": {
+        "title": {
+          "zh": "人口估算（POP_EST）",
+          "en": "Population estimate (POP_EST)"
+        }
+      },
+      "tooltip": [
+        {
+          "field": "ADMIN",
+          "label": {
+            "zh": "国家",
+            "en": "Country"
+          }
+        },
+        {
+          "field": "POP_EST",
+          "label": {
+            "zh": "人口估算",
+            "en": "Population estimate"
+          }
+        },
+        {
+          "field": "CONTINENT",
+          "label": {
+            "zh": "大洲",
+            "en": "Continent"
+          }
+        }
+      ],
+      "toggleable": true,
+      "scope": "global",
+      "tags": [
+        "example",
+        "world",
+        "choropleth",
+        "reusable"
+      ]
+    }
+  ]
+}

@@ -56,7 +56,7 @@ export function prepareLabels({ dataset, params }) {
     recipe: 'labels',
     labels,
     legend: { title: '', items: [] },
-    render: {},
+    render: { textField: params.textField, subField: params.subField || null },
     stats: { features: features.length, labels: labels.length, skipped },
   };
 }

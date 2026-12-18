@@ -5,7 +5,8 @@ import esbuild from 'esbuild';
 import { validateSpecFile } from '../spec/validator.mjs';
 import { loadRegistry, resolveDatasetPath } from '../data/registry.mjs';
 import { readJsonFile } from '../spec/ajv.mjs';
-import { DATA_ROOT, REPO_ROOT } from '../paths.mjs';
+import { DATA_ROOT, LAYERS_ROOT, REPO_ROOT } from '../paths.mjs';
+import { resolveSpecLayers } from '../layers.mjs';
 import { resolveTheme, themeCssVariables } from './themes.mjs';
 import { prepareChoropleth } from './recipes/choropleth.mjs';
 import { prepareBubbleCluster } from './recipes/bubble-cluster.mjs';
@@ -20,6 +21,13 @@ const BROWSER_ENTRY = path.resolve(ENGINE_DIR, 'browser/main.js');
 function writeJson(file, value) {
   fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.writeFileSync(file, `${JSON.stringify(value)}\n`, 'utf8');
+}
+
+function displayText(value, fallback = 'zh') {
+  if (value && typeof value === 'object' && !Array.isArray(value)) {
+    return value[fallback] ?? value.zh ?? Object.values(value).find(Boolean) ?? '';
+  }
+  return String(value ?? '');
 }
 
 function htmlEscape(value) {
@@ -38,7 +46,7 @@ function cssVarsBlock(theme) {
 }
 
 function renderHtml(spec, theme) {
-  const title = htmlEscape(spec.title);
+  const title = htmlEscape(displayText(spec.title, spec.i18n?.default || 'zh'));
   return `<!doctype html>
 <html lang="zh-CN">
 <head>
@@ -115,14 +123,18 @@ function prepareBasemap({ spec, registry, root, webDir, theme }) {
  * @param {{outRoot?:string, root?:string, dataRoot?:string, recipesRoot?:string}} [opts]
  */
 export async function buildSpec(specPath, opts = {}) {
-  const validation = validateSpecFile(specPath, opts);
+  const layersRoot = opts.layersRoot ? path.resolve(opts.layersRoot) : opts.root ? path.join(path.resolve(opts.root), 'atlas-layers') : LAYERS_ROOT;
+  const validation = validateSpecFile(specPath, { ...opts, layersRoot });
   if (!validation.ok) {
     const error = new Error(`spec validation failed:\n${validation.errors.map((e) => `[${e.code}] ${e.path}: ${e.message}`).join('\n')}`);
     error.code = 'SPEC_INVALID';
     error.validation = validation;
     throw error;
   }
-  const spec = readJsonFile(specPath);
+  const rawSpec = readJsonFile(specPath);
+  const layerResult = resolveSpecLayers(rawSpec, { layersRoot });
+  if (layerResult.errors.length) throw new Error(layerResult.errors.map((e) => e.message).join('; '));
+  const spec = { ...rawSpec, layers: layerResult.layers };
   const root = path.resolve(opts.root || REPO_ROOT);
   const dataRoot = opts.dataRoot ? path.resolve(opts.dataRoot) : opts.root ? path.join(root, 'atlas-data') : DATA_ROOT;
   const registryResult = loadRegistry({ dataRoot });
@@ -297,6 +309,7 @@ export async function buildSpec(specPath, opts = {}) {
       description: spec.description || '',
       tags: spec.tags || [],
       theme: spec.theme || 'neutral',
+      i18n: spec.i18n,
       view: spec.view,
       basemap: spec.basemap || { mode: 'none' },
       legend: spec.legend || {},

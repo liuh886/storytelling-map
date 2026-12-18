@@ -124,7 +124,11 @@ export async function qaSpec(specPath, opts = {}) {
         };
       });
       add(`${label}: map ready`, state.ready === true);
-      add(`${label}: title matches spec`, state.title === spec.title, `${state.title} vs ${spec.title}`);
+      const expectedTitle =
+        spec.title && typeof spec.title === 'object'
+          ? spec.title[spec.i18n?.default || 'zh'] ?? spec.title.zh ?? Object.values(spec.title)[0]
+          : spec.title;
+      add(`${label}: title matches spec`, state.title === expectedTitle, `${state.title} vs ${expectedTitle}`);
       add(`${label}: source annotation visible`, state.source.length > 10, state.source.slice(0, 80));
       add(
         `${label}: legend rendered`,
@@ -168,6 +172,26 @@ export async function qaSpec(specPath, opts = {}) {
         ),
         JSON.stringify(panels.map((panel) => `${panel.className}:${panel.scrollHeight}/${panel.clientHeight}@${panel.top}-${panel.bottom}`))
       );
+      const langCheck = await page.evaluate(() => {
+        const buttons = Array.from(document.querySelectorAll('.atlas-lang-btn'));
+        const byLocale = Object.fromEntries(buttons.map((b) => [b.dataset.locale, b]));
+        if (!byLocale.zh || !byLocale.en) {
+          return { ok: false, reason: `missing zh/en buttons (${buttons.map((b) => b.dataset.locale).join(',')})` };
+        }
+        const initial = window.__atlas.getLocale();
+        if (initial !== 'zh') byLocale.zh.click();
+        const zhTitle = document.getElementById('atlas-title')?.textContent || '';
+        byLocale.en.click();
+        const enTitle = document.getElementById('atlas-title')?.textContent || '';
+        const lang = document.documentElement.lang;
+        const enOk = Boolean(enTitle) && enTitle !== zhTitle && lang === 'en';
+        if (initial === 'zh') byLocale.zh.click();
+        else byLocale.en.click();
+        return { ok: enOk, initial, zhTitle, enTitle, lang, buttons: buttons.length };
+      });
+      add(`${label}: bilingual zh/en switch works`, langCheck.ok, JSON.stringify(langCheck));
+      await page.waitForTimeout(180);
+
       const shotPath = path.join(qaDir, `${spec.id}-${label}.png`);
       await page.screenshot({ path: shotPath, type: 'png', fullPage: false });
       const size = readPngSize(shotPath);

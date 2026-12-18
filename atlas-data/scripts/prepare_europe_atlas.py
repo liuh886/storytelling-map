@@ -828,6 +828,382 @@ def stage_vectors():
             )
         )
     write_geojson(OUT_DIR / "cee-labels.geojson", cee_labels)
+    apply_english_fields()
+
+# --------------------------------------------------------------------------
+# stage: bilingual fields (suffix convention `_en`; engine resolves by locale)
+# --------------------------------------------------------------------------
+GEO_SUMMARY_EN = {
+    "paris-geoscan": "Urban geothermal 3D exploration (Île-de-France)",
+    "nl-scan": "National onshore seismic framework programme",
+    "ruhr": "District-heating geothermal and 3D exploration in the Ruhr",
+    "upper-rhine-vulcan": "Upper Rhine Graben lithium–geothermal co-production project",
+    "thurgau": "Deep geothermal 3D exploration, northern Switzerland",
+    "munich-gigam": "Molasse Basin geothermal district heating around Munich",
+    "berlin": "Deep geothermal and brine exploration, North German Basin",
+    "altmark": "Deep brine and geothermal resource exploration",
+    "vienna": "Basin geothermal heating and oil/gas well reuse",
+    "budapest": "High-temperature geothermal district heating",
+    "szeged": "High-temperature geothermal field utilisation",
+    "larderello": "Historic dry-steam geothermal power district",
+}
+
+GEO_CALLOUT_EN = {
+    "paris": ("Paris · GEOSCAN", "Urban geothermal 3D exploration"),
+    "nl": ("Netherlands · SCAN", "Onshore seismic framework programme"),
+    "ruhr": ("Ruhr · geothermal 3D", "Industrial district heating transition"),
+    "rhine": ("Upper Rhine · Vulcan", "Lithium–geothermal co-production"),
+    "thurgau": ("Switzerland · Thurgau", "Deep geothermal 3D exploration"),
+    "munich": ("Munich · GIGA-M", "Molasse Basin geothermal heating"),
+    "berlin": ("North German Basin · Berlin", "Deep geothermal & brine exploration"),
+    "altmark": ("Altmark", "Deep brine–geothermal exploration"),
+    "vienna": ("Vienna Basin", "Urban geothermal heating"),
+    "budapest": ("Pannonian · Budapest", "High-temperature geothermal heating"),
+    "szeged": ("Szeged", "High-temperature geothermal field"),
+    "larderello": ("Tuscany · Larderello", "Dry-steam geothermal power"),
+}
+
+GEO_PLAIN_EN = {
+    "法国": "France",
+    "德国": "Germany",
+    "波兰": "Poland",
+    "意大利": "Italy",
+    "英国": "United Kingdom",
+    "奥地利": "Austria",
+    "匈牙利": "Hungary",
+    "捷克": "Czechia",
+    "北欧": "Nordics",
+}
+
+TZ_CALLOUT_EN = {
+    "dk-cluster": ("Denmark · North Sea TZ cluster", "8 blocks · 2025–2029"),
+    "no-fjord": ("Norway · SW fjords", "Candidate zone (illustrative)"),
+    "nl-wadden": ("Netherlands · Wadden coast", "Candidate zone (illustrative)"),
+    "de-wadden": ("Germany · Wadden coast", "Candidate zone (illustrative)"),
+    "uk-wash": ("UK · The Wash", "Candidate zone (illustrative)"),
+    "pl-gdansk": ("Poland · Gdańsk Bay", "Candidate zone (illustrative)"),
+    "lv-riga": ("Latvia · Gulf of Riga", "Candidate zone (illustrative)"),
+    "fr-atlantic": ("France · Atlantic shelf", "Candidate zone (illustrative)"),
+    "it-adriatic": ("Italy · N Adriatic", "Candidate zone (illustrative)"),
+}
+
+TZ_PLAIN_EN = {
+    "挪威": "Norway",
+    "瑞典": "Sweden",
+    "芬兰": "Finland",
+    "丹麦": "Denmark",
+    "德国": "Germany",
+    "波兰": "Poland",
+    "英国": "United Kingdom",
+    "法国": "France",
+    "乌克兰": "Ukraine",
+    "北海": "North Sea",
+    "波罗的海": "Baltic Sea",
+}
+
+TZ_COUNTRY_EN = {
+    "丹麦": "Denmark",
+    "荷兰": "Netherlands",
+    "德国": "Germany",
+    "挪威": "Norway",
+    "英国": "United Kingdom",
+    "波兰": "Poland",
+    "拉脱维亚": "Latvia",
+    "法国": "France",
+    "意大利": "Italy",
+    "爱尔兰/英国": "Ireland / UK",
+}
+
+TZ_STATUS_EN = {
+    "2025 完成": "Completed 2025",
+    "2025–26": "2025–26",
+    "2026–28": "Planned 2026–28",
+    "2027–28": "Planned 2027–28",
+    "2027–29": "Planned 2027–29",
+    "欧洲扩展候选": "Europe candidate (illustrative)",
+    "全球扩展候选": "Global candidate (illustrative)",
+}
+
+CEE_CALLOUT_EN = {
+    "basin-dnieper": ("Dnieper–Donets Basin", "Ukraine's main oil & gas province"),
+    "field-poltava": ("Poltava–Kharkiv gas fields", "Eastern gas upside & 3D exploration"),
+    "block-ugv": ("UGV 3D block", "Poltava 3D seismic programme"),
+    "ugs-west": ("West Ukraine UGS cluster", "Key European storage hub"),
+    "basin-carpathian": ("Carpathian foredeep", "Foreland thrust-belt exploration"),
+    "basin-transylvania": ("Transylvanian Basin", "Gas fields and underground storage"),
+    "basin-pannonian": ("Pannonian Basin", "Mature oil & gas and storage"),
+    "basin-vienna": ("Vienna Basin", "Central European oil, gas & storage hub"),
+    "basin-moesian": ("Moesian Platform", "Southern onshore exploration belt"),
+    "block-ina": ("INA SAVA / DRAVA 3D", "Croatia onshore licence blocks"),
+    "block-cancambria": ("CanCambria 3D block", "Hungary licence block"),
+    "block-romgaz": ("OMV / Romgaz southern belt", "Romania onshore 3D"),
+}
+
+CEE_PLAIN_EN = {
+    "波兰": "Poland",
+    "乌克兰": "Ukraine",
+    "斯洛伐克": "Slovakia",
+    "匈牙利": "Hungary",
+    "奥地利": "Austria",
+    "罗马尼亚": "Romania",
+    "克罗地亚": "Croatia",
+    "保加利亚": "Bulgaria",
+    "黑海": "Black Sea",
+    "摩尔多瓦": "Moldova",
+}
+
+CEE_POINT_EN = {
+    "波尔塔瓦—哈尔科夫气田群": ("Poltava–Kharkiv gas fields", "Eastern Ukraine main gas fields (indicative)"),
+    "潘诺尼亚油田群": ("Pannonian oil fields", "Pannonian Basin oil & gas fields (indicative)"),
+    "特兰西瓦尼亚气田": ("Transylvanian gas field", "Romanian gas province (indicative)"),
+    "普洛耶什蒂油气区": ("Ploiești oil & gas district", "Traditional Romanian oil district (indicative)"),
+    "斯拉沃尼亚油气区": ("Slavonia oil & gas district", "Croatian Sava–Drava oil & gas area (indicative)"),
+    "西乌克兰地下储气库群": ("West Ukraine UGS cluster", "West Ukraine underground storage cluster (indicative)"),
+    "鲍姆加滕枢纽储气库": ("Baumgarten storage hub", "Eastern Austrian storage hub (indicative)"),
+    "匈牙利储气库": ("Hungary UGS", "Hungarian underground gas storage (indicative)"),
+    "克罗地亚储气库": ("Croatia UGS", "Croatian underground gas storage (indicative)"),
+    "罗马尼亚储气库": ("Romania UGS", "Romanian underground gas storage (indicative)"),
+    "乌克兰东部储气库": ("East Ukraine UGS", "East Ukraine underground gas storage (indicative)"),
+    "INA SAVA / DRAVA 陆上 3D": ("INA SAVA / DRAVA onshore 3D", "Croatia Sava–Drava new blocks (indicative)"),
+    "CanCambria 3D 区块": ("CanCambria 3D block", "Hungary licence block 3D acquisition (indicative)"),
+    "OMV / Romgaz 南部陆上勘探带": ("OMV / Romgaz southern belt", "Romania southern onshore 3D (indicative)"),
+    "Romgaz 多区块勘探": ("Romgaz multi-block exploration", "Romania multi-block exploration plan (indicative)"),
+    "Naftogaz 西部 3D 区块": ("Naftogaz western 3D block", "West Ukraine 3D seismic programme (indicative)"),
+    "UGV 波尔塔瓦 3D 区块": ("UGV Poltava 3D block", "Poltava 3D seismic block (indicative)"),
+}
+
+
+def _load_fc(path):
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def _save_fc(path, fc):
+    path.write_text(json.dumps(fc, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+
+
+def apply_english_fields():
+    path = OUT_DIR / "geothermal-sites.geojson"
+    fc = _load_fc(path)
+    for f in fc["features"]:
+        p = f["properties"]
+        p["summary_en"] = GEO_SUMMARY_EN.get(p.get("id"), p.get("summary", ""))
+    _save_fc(path, fc)
+
+    path = OUT_DIR / "geothermal-labels.geojson"
+    fc = _load_fc(path)
+    for f in fc["features"]:
+        p = f["properties"]
+        if p.get("leader"):
+            key = str(p.get("id", "")).replace("callout-", "")
+            en = GEO_CALLOUT_EN.get(key)
+            p["text_en"], p["sub_en"] = en if en else (p.get("text", ""), p.get("sub", ""))
+        else:
+            p["text_en"] = GEO_PLAIN_EN.get(p.get("text"), p.get("text", ""))
+            p["sub_en"] = ""
+    _save_fc(path, fc)
+
+    path = OUT_DIR / "tz-projects-europe.geojson"
+    fc = _load_fc(path)
+    for f in fc["features"]:
+        p = f["properties"]
+        p["country_en"] = TZ_COUNTRY_EN.get(p.get("country"), p.get("country", ""))
+        p["status_label_en"] = TZ_STATUS_EN.get(p.get("status_label"), p.get("status_label", ""))
+        if not p.get("name_en"):
+            p["name_en"] = p.get("name", "")
+    _save_fc(path, fc)
+
+    path = OUT_DIR / "tz-labels-europe.geojson"
+    fc = _load_fc(path)
+    for f in fc["features"]:
+        p = f["properties"]
+        if p.get("leader"):
+            key = str(p.get("id", "")).replace("callout-", "")
+            en = TZ_CALLOUT_EN.get(key)
+            p["text_en"], p["sub_en"] = en if en else (p.get("text", ""), p.get("sub", ""))
+        else:
+            p["text_en"] = TZ_PLAIN_EN.get(p.get("text"), p.get("text", ""))
+            p["sub_en"] = ""
+    _save_fc(path, fc)
+
+    path = OUT_DIR / "cee-labels.geojson"
+    fc = _load_fc(path)
+    for f in fc["features"]:
+        p = f["properties"]
+        if p.get("leader"):
+            key = str(p.get("id", "")).replace("callout-", "")
+            en = CEE_CALLOUT_EN.get(key)
+            p["text_en"], p["sub_en"] = en if en else (p.get("text", ""), p.get("sub", ""))
+        else:
+            p["text_en"] = CEE_PLAIN_EN.get(p.get("text"), p.get("text", ""))
+            p["sub_en"] = ""
+    _save_fc(path, fc)
+
+    path = OUT_DIR / "cee-points.geojson"
+    fc = _load_fc(path)
+    for f in fc["features"]:
+        p = f["properties"]
+        en = CEE_POINT_EN.get(p.get("name"))
+        if en:
+            p["name_en"], p["summary_en"] = en
+        else:
+            p.setdefault("name_en", p.get("name", ""))
+            p.setdefault("summary_en", p.get("summary", ""))
+    _save_fc(path, fc)
+
+    path = OUT_DIR / "cee-pipelines.geojson"
+    fc = _load_fc(path)
+    names = {
+        "corridor-main": "Ukraine–Slovakia–Austria trunk corridor",
+        "corridor-south": "Hungary–Croatia branch",
+    }
+    for f in fc["features"]:
+        p = f["properties"]
+        p["name_en"] = names.get(p.get("id"), p.get("name", ""))
+    _save_fc(path, fc)
+    print("[i18n] English fields applied to geothermal / TZ / CEE datasets")
+
+
+# --------------------------------------------------------------------------
+# stage: global TZ layer datasets (world basemap, bathymetry, shallow, projects)
+# --------------------------------------------------------------------------
+WORLD_BATHY_BOUNDS = (-180.0, -80.0, 180.0, 84.0)
+ETOPO_WORLD_NC_URL = (
+    "https://coastwatch.pfeg.noaa.gov/erddap/griddap/etopo180.nc"
+    "?altitude%5B(-80):12:(84)%5D%5B(-180):12:(180)%5D"
+)
+
+GLOBAL_TZ_CANDIDATES = [
+    ("us-gulf", "美国墨西哥湾沿岸", "US Gulf Coast", "美国", "United States", -94.0, 28.6, 2.0, 0.55, 0),
+    ("us-mid-atlantic", "美国中大西洋陆架", "US Mid-Atlantic shelf", "美国", "United States", -74.5, 39.0, 1.2, 0.45, -15),
+    ("ca-nova-scotia", "加拿大新斯科舍近岸", "Nova Scotia nearshore", "加拿大", "Canada", -62.5, 44.8, 1.0, 0.45, 10),
+    ("mx-campeche", "墨西哥坎佩切湾", "Bay of Campeche", "墨西哥", "Mexico", -92.5, 19.8, 1.4, 0.45, -5),
+    ("tt-paria", "特立尼达帕里亚湾", "Gulf of Paria", "特立尼达和多巴哥", "Trinidad & Tobago", -61.8, 10.2, 0.5, 0.3, 10),
+    ("br-amazon", "巴西北部近岸", "Northern Brazil shelf", "巴西", "Brazil", -48.0, 0.2, 1.7, 0.55, 5),
+    ("br-santos", "巴西桑托斯近岸", "Santos nearshore", "巴西", "Brazil", -46.0, -24.4, 1.1, 0.45, -20),
+    ("ar-bahia", "阿根廷布兰卡湾", "Bahía Blanca", "阿根廷", "Argentina", -62.2, -39.2, 0.9, 0.45, 5),
+    ("ng-niger", "尼日利亚尼日尔三角洲", "Niger Delta", "尼日利亚", "Nigeria", 6.0, 4.4, 1.2, 0.55, 0),
+    ("gh-takoradi", "加纳几内亚湾沿岸", "Ghana coast", "加纳", "Ghana", 0.2, 4.9, 0.6, 0.3, 5),
+    ("eg-nile", "埃及尼罗河三角洲", "Nile Delta", "埃及", "Egypt", 31.2, 31.5, 1.0, 0.5, 0),
+    ("ae-abudhabi", "阿联酋阿布扎比沿岸", "Abu Dhabi coast", "阿联酋", "UAE", 54.0, 24.4, 0.9, 0.4, -10),
+    ("sa-eastern", "沙特东部沿海", "Eastern Province coast", "沙特阿拉伯", "Saudi Arabia", 50.2, 26.8, 1.0, 0.4, -5),
+    ("in-gujarat", "印度古吉拉特沿海", "Gujarat coast", "印度", "India", 72.2, 21.2, 1.1, 0.5, 0),
+    ("bd-bengal", "孟加拉湾北部", "Northern Bay of Bengal", "孟加拉国", "Bangladesh", 89.8, 21.5, 1.2, 0.55, 0),
+    ("vn-mekong", "越南湄公河三角洲", "Mekong Delta", "越南", "Vietnam", 106.5, 9.6, 1.0, 0.5, 10),
+    ("cn-bohai", "中国渤海湾沿岸", "Bohai Bay", "中国", "China", 119.4, 38.6, 1.0, 0.45, 0),
+    ("cn-pearl", "中国珠江口", "Pearl River Estuary", "中国", "China", 113.6, 22.2, 0.7, 0.35, 0),
+    ("kr-west", "韩国西海岸", "West coast of Korea", "韩国", "South Korea", 126.3, 36.2, 0.6, 0.45, 15),
+    ("jp-seto", "日本濑户内海", "Seto Inland Sea", "日本", "Japan", 133.6, 34.2, 0.9, 0.35, 15),
+    ("id-sunda", "印尼巽他陆架", "Sunda Shelf", "印度尼西亚", "Indonesia", 108.5, -5.0, 1.8, 0.8, 0),
+    ("my-malacca", "马六甲海峡沿岸", "Malacca Strait", "马来西亚", "Malaysia", 102.8, 2.6, 1.0, 0.55, -30),
+    ("au-nw-shelf", "澳大利亚西北陆架", "North West Shelf", "澳大利亚", "Australia", 117.5, -19.4, 2.2, 0.7, 0),
+    ("au-bass", "澳大利亚巴斯海峡", "Bass Strait", "澳大利亚", "Australia", 147.0, -39.2, 1.1, 0.4, -10),
+    ("nz-cook", "新西兰库克海峡", "Cook Strait", "新西兰", "New Zealand", 174.4, -41.4, 0.6, 0.45, 20),
+    ("za-south", "南非南部陆架", "South Africa south coast", "南非", "South Africa", 22.5, -34.3, 1.3, 0.4, 0),
+    ("is-shelf", "冰岛西南近岸", "SW Iceland shelf", "冰岛", "Iceland", -22.5, 63.8, 1.0, 0.5, 0),
+]
+
+
+def stage_world():
+    ensure_dirs()
+    ne_path = download(NE_COUNTRIES_URL, CACHE_DIR / "ne_50m_admin_0_countries.geojson")
+    raw = json.loads(ne_path.read_text(encoding="utf-8"))
+    import shapely
+    from shapely.geometry import shape
+
+    feats = []
+    for f in raw["features"]:
+        props = f.get("properties") or {}
+        if props.get("ADMIN") in ("Antarctica",):
+            continue
+        geom = f.get("geometry")
+        if not geom:
+            continue
+        try:
+            shp = shape(geom)
+            if not shp.is_valid:
+                shp = shp.buffer(0)
+            simplified = shp.simplify(0.03, preserve_topology=True)
+            iso = props.get("ISO_A3")
+            if not iso or iso == "-99":
+                iso = props.get("ADM0_A3") or props.get("SOV_A3") or ""
+            feats.append(
+                feature(
+                    simplified,
+                    {
+                        "name": props.get("ADMIN") or props.get("NAME") or "",
+                        "name_zh": props.get("NAME_ZH") or props.get("NAME") or "",
+                        "iso_a3": iso,
+                    },
+                    iso or None,
+                )
+            )
+        except Exception as exc:  # pragma: no cover
+            print(f"[skip world] {props.get('ADMIN')}: {exc}")
+    write_geojson(OUT_DIR / "countries-50m-world.geojson", feats)
+
+    lines = []
+    for lon in range(-180, 181, 30):
+        lines.append(feature(LineString([(lon, -80), (lon, 84)]), {"axis": "meridian", "value": lon}, f"meridian-{lon}"))
+    for lat in (-60, -30, 0, 30, 60):
+        lines.append(feature(LineString([(-180, lat), (180, lat)]), {"axis": "parallel", "value": lat}, f"parallel-{lat}"))
+    write_geojson(OUT_DIR / "graticule-30deg-world.geojson", lines)
+
+    nc_path = download(ETOPO_WORLD_NC_URL, CACHE_DIR / "etopo1-world-02deg.nc")
+    nc = netcdf_file(str(nc_path), "r", mmap=False)
+    lat = np.asarray(nc.variables["latitude"].data, dtype=np.float64)
+    lon = np.asarray(nc.variables["longitude"].data, dtype=np.float64)
+    alt = np.asarray(nc.variables["altitude"].data, dtype=np.float64)
+    nc.close()
+    render_bathymetry(lat, lon, alt, OUT_DIR / "bathymetry-world.webp")
+
+    mask = (alt < 0) & (alt >= -5)
+    factor = 3
+    ny = mask.shape[0] // factor
+    nx = mask.shape[1] // factor
+    m = mask[: ny * factor, : nx * factor].reshape(ny, factor, nx, factor).any(axis=(1, 3))
+    ys, xs = np.nonzero(m)
+    d = (lat[1] - lat[0]) * factor
+    c_lat = lat[: ny * factor].reshape(ny, factor).mean(axis=1)
+    c_lon = lon[: nx * factor].reshape(nx, factor).mean(axis=1)
+    boxes = shapely.box(c_lon[xs] - d / 2, c_lat[ys] - d / 2, c_lon[xs] + d / 2, c_lat[ys] + d / 2)
+    merged = shapely.coverage_union_all(boxes)
+    # Round and merge neighbouring cells so the global overview reads as
+    # soft coastal shallow patches instead of a pixel grid.
+    merged = merged.buffer(0.35, join_style="round", resolution=2).buffer(-0.35, join_style="round", resolution=2)
+    parts = list(merged.geoms) if hasattr(merged, "geoms") else [merged]
+    shallow = []
+    for i, part in enumerate(parts):
+        sp = part.simplify(0.09, preserve_topology=True)
+        if sp.is_empty or sp.area < 0.1:
+            continue
+        shallow.append(feature(sp, {"zone": "shallow_0_5m", "depthClass": "0–5 m", "resolution": "0.6° overview"}, f"shallow-{i}"))
+    write_geojson(OUT_DIR / "shallow-0-5m-world.geojson", shallow)
+
+    eu = _load_fc(OUT_DIR / "tz-projects-europe.geojson")
+    extra = []
+    for cid, zh, en, czh, cen, cx, cy, rx, ry, rot in GLOBAL_TZ_CANDIDATES:
+        geom = ellipse(cx, cy, rx, ry, rot, wobble=0.06, seed=100 + len(extra))
+        extra.append(
+            feature(
+                geom,
+                {
+                    "id": cid,
+                    "name": zh,
+                    "name_zh": zh,
+                    "name_en": en,
+                    "country": czh,
+                    "country_en": cen,
+                    "status": "candidate",
+                    "status_label": "全球扩展候选",
+                    "status_label_en": "Global candidate (illustrative)",
+                    "category": "candidate",
+                },
+                cid,
+            )
+        )
+    world_projects = {"type": "FeatureCollection", "features": eu["features"] + extra}
+    _save_fc(OUT_DIR / "world-tz-projects.geojson", world_projects)
+    print(f"[write] {OUT_DIR / 'world-tz-projects.geojson'} ({len(world_projects['features'])} features)")
 
 
 # --------------------------------------------------------------------------
@@ -918,7 +1294,7 @@ def registry_definitions():
         "accessedAt": ACCESSED_AT,
     }
     etopo_source = {
-        "title": "NOAA ETOPO1 1 arc-minute relief — Europe subset (33–65°N, 14°W–42°E)",
+        "title": "NOAA ETOPO1 relief subsets — Europe 1′ (33–65°N, 14°W–42°E) and world 0.2° (80°S–84°N)",
         "publisher": "NOAA National Centers for Environmental Information",
         "url": "https://coastwatch.pfeg.noaa.gov/erddap/griddap/etopo180",
         "accessedAt": ACCESSED_AT,
@@ -1165,6 +1541,86 @@ def registry_definitions():
             CURATED_LICENSE,
             ["labels", "cee", "ukraine", "illustrative"],
         ),
+        geojson_entry(
+            "world-countries-50m",
+            "Natural Earth 1:50m countries — world",
+            "Global country polygons simplified for offline basemaps and thematic overlays; carries Chinese and English names.",
+            "countries-50m-world.geojson",
+            ["Polygon", "MultiPolygon"],
+            {
+                "name": {"type": "string", "description": "English administrative name"},
+                "name_zh": {"type": "string", "description": "Chinese name"},
+                "iso_a3": {"type": "string"},
+            },
+            ne_source,
+            NE_LICENSE,
+            ["basemap", "world", "natural-earth", "global"],
+            ["Generalised 1:50m geometry; simplified tolerance 0.03°; Antarctica omitted."],
+        ),
+        geojson_entry(
+            "world-graticule-30deg",
+            "World 30° graticule lines",
+            "Meridian (30°) and parallel (30°) grid over the world basemap extent; reusable cartographic lines layer.",
+            "graticule-30deg-world.geojson",
+            ["LineString"],
+            {"axis": {"type": "string"}, "value": {"type": "number"}},
+            {
+                "title": "Map Atlas generated world graticule",
+                "publisher": "Storytelling Map / Map Atlas",
+                "url": "https://github.com/liuh886/storytelling-map/tree/main/atlas-data/scripts/prepare_europe_atlas.py",
+                "accessedAt": ACCESSED_AT,
+            },
+            CURATED_LICENSE,
+            ["graticule", "world", "global", "reusable"],
+        ),
+        raster_entry(
+            "world-bathymetry",
+            "World bathymetry raster (ETOPO1 0.2°, sqrt-depth ramp)",
+            "Global offline ocean-depth raster rendered from a 0.2° ETOPO1 subset; ocean only (land transparent), ready to overlay on any world map.",
+            "bathymetry-world.webp",
+            list(WORLD_BATHY_BOUNDS),
+            [-5556, 0],
+            "m",
+            etopo_source,
+            ETOPO_LICENSE,
+            ["raster", "bathymetry", "world", "tz", "global"],
+            ["0.2° (~22 km) overview grid; display ramp illustrative; not for navigation or engineering siting."],
+        ),
+        geojson_entry(
+            "world-shallow-0-5m",
+            "World 0–5 m shallow-water zones (0.6° overview from ETOPO1)",
+            "Global shallow-water belt for the worldwide TZ layer: 0.2° ETOPO1 0–5 m cells aggregated to 0.6° blocks for legible world-scale overlay.",
+            "shallow-0-5m-world.geojson",
+            ["Polygon", "MultiPolygon"],
+            {"zone": {"type": "string"}, "depthClass": {"type": "string"}, "resolution": {"type": "string"}},
+            etopo_source,
+            ETOPO_LICENSE,
+            ["bathymetry", "shallow", "world", "tz", "global"],
+            ["World overview aggregation (0.6°); use the Europe detailed layer for close-up. Not for navigation or engineering siting."],
+        ),
+        geojson_entry(
+            "world-tz-projects",
+            "World TZ project polygons (Denmark sites + Europe & global illustrative candidates)",
+            "Worldwide TZ layer data: Denmark TZ/CCS project sites (completed/planned, approximate) plus illustrative candidate zones across Europe and other regions.",
+            "world-tz-projects.geojson",
+            ["Polygon", "MultiPolygon"],
+            {
+                "id": {"type": "string"},
+                "name": {"type": "string"},
+                "name_zh": {"type": "string"},
+                "name_en": {"type": "string"},
+                "country": {"type": "string"},
+                "country_en": {"type": "string"},
+                "status": {"type": "string"},
+                "status_label": {"type": "string"},
+                "status_label_en": {"type": "string"},
+                "category": {"type": "string"},
+            },
+            CURATED_SOURCE,
+            CURATED_LICENSE,
+            ["tz", "ccs", "world", "global", "shallow-water", "illustrative"],
+            ["Denmark polygons are approximate illustrative shapes; all other zones are candidate areas only, not granted licences or confirmed projects."],
+        ),
     ]
 
 
@@ -1196,12 +1652,12 @@ def main():
     ap.add_argument(
         "stages",
         nargs="+",
-        help="any of: basemap, bathymetry, heatflow, vectors, registry, all",
+        help="any of: basemap, bathymetry, heatflow, vectors, world, registry, all",
     )
     args = ap.parse_args()
     stages = set(args.stages)
     if "all" in stages:
-        stages = {"basemap", "bathymetry", "heatflow", "vectors", "registry"}
+        stages = {"basemap", "bathymetry", "heatflow", "vectors", "world", "registry"}
     if "basemap" in stages:
         stage_basemap()
     if "bathymetry" in stages:
@@ -1210,6 +1666,8 @@ def main():
         stage_heatflow()
     if "vectors" in stages:
         stage_vectors()
+    if "world" in stages:
+        stage_world()
     if "registry" in stages:
         stage_registry()
 
