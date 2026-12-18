@@ -1,0 +1,234 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://storytelling-map.local/schemas/map.spec-0.1.schema.json",
+  "title": "Map Atlas map.spec v0.1",
+  "description": "Declarative specification for one map: datasets, layers, view, annotations and outputs. Rendering and export consume this file; new maps should not require editing engine code.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["specVersion", "id", "title", "view", "layers", "annotations", "outputs"],
+  "properties": {
+    "specVersion": {
+      "const": "0.1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{1,62}$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "subtitle": {
+      "type": "string",
+      "maxLength": 240
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 2000
+    },
+    "tags": {
+      "type": "array",
+      "items": { "type": "string", "maxLength": 40 },
+      "uniqueItems": true,
+      "maxItems": 20
+    },
+    "theme": {
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": ["silk", "ocean-dark", "ocean-light", "neutral"]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["preset"],
+          "properties": {
+            "preset": { "type": "string", "enum": ["silk", "ocean-dark", "ocean-light", "neutral"] },
+            "overrides": { "type": "object" }
+          }
+        }
+      ],
+      "default": "neutral"
+    },
+    "view": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["center", "zoom"],
+      "properties": {
+        "center": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": { "type": "number" },
+          "description": "[longitude, latitude] in EPSG:4326"
+        },
+        "zoom": { "type": "number", "minimum": 0, "maximum": 22 },
+        "minZoom": { "type": "number", "minimum": 0, "maximum": 22 },
+        "maxZoom": { "type": "number", "minimum": 0, "maximum": 22 },
+        "projection": { "type": "string", "enum": ["mercator", "globe"] },
+        "bounds": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "items": { "type": "number" },
+          "description": "[west, south, east, north]"
+        },
+        "pitch": { "type": "number", "minimum": 0, "maximum": 85 },
+        "bearing": { "type": "number", "minimum": -180, "maximum": 180 }
+      }
+    },
+    "basemap": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode"],
+      "properties": {
+        "mode": { "type": "string", "enum": ["none", "pmtiles", "local-style"] },
+        "dataset": { "type": "string", "description": "Dataset id with format pmtiles (required when mode=pmtiles)" },
+        "stylePath": { "type": "string", "description": "Repository-relative local style JSON (mode=local-style)" },
+        "theme": { "type": "string", "enum": ["light", "dark"] },
+        "showAttribution": { "type": "boolean", "default": true }
+      }
+    },
+    "layers": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "recipe", "data"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{0,62}$"
+          },
+          "recipe": {
+            "type": "string",
+            "minLength": 1
+          },
+          "title": { "type": "string", "maxLength": 120 },
+          "description": { "type": "string", "maxLength": 1000 },
+          "data": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["dataset"],
+            "properties": {
+              "dataset": { "type": "string", "minLength": 1 },
+              "filter": { "type": "object" },
+              "transform": { "type": "string" }
+            }
+          },
+          "params": { "type": "object" },
+          "legend": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "title": { "type": "string" },
+              "visible": { "type": "boolean" },
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["label"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "label": { "type": "string" },
+                    "color": { "type": "string" },
+                    "shape": { "type": "string" }
+                  }
+                }
+              }
+            }
+          },
+          "tooltip": {
+            "type": "array",
+            "items": { "type": "string" },
+            "uniqueItems": true
+          },
+          "visible": { "type": "boolean", "default": true },
+          "layout": { "type": "object" }
+        }
+      }
+    },
+    "legend": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "position": { "type": "string", "enum": ["bottom-left", "bottom-right", "top-left", "top-right"] },
+        "title": { "type": "string" },
+        "showNoData": { "type": "boolean", "default": true }
+      }
+    },
+    "annotations": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source"],
+      "properties": {
+        "source": { "type": "string", "minLength": 1, "maxLength": 1200 },
+        "asOf": { "type": "string", "maxLength": 120 },
+        "notes": {
+          "type": "array",
+          "items": { "type": "string", "maxLength": 500 },
+          "maxItems": 12
+        },
+        "disclaimer": { "type": "string", "maxLength": 300 }
+      }
+    },
+    "outputs": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "web": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "enabled": { "type": "boolean", "default": true },
+            "outDir": { "type": "string" },
+            "title": { "type": "string", "maxLength": 120 }
+          }
+        },
+        "png": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "enabled": { "type": "boolean", "default": false },
+            "width": { "type": "integer", "minimum": 320, "maximum": 7680 },
+            "height": { "type": "integer", "minimum": 180, "maximum": 4320 },
+            "filename": { "type": "string", "maxLength": 120 },
+            "deviceScaleFactor": { "type": "number", "minimum": 1, "maximum": 3, "default": 1 }
+          }
+        },
+        "office": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "enabled": { "type": "boolean", "default": false },
+            "width": { "type": "integer", "minimum": 320, "maximum": 7680 },
+            "height": { "type": "integer", "minimum": 180, "maximum": 4320 },
+            "filename": { "type": "string", "maxLength": 120 }
+          }
+        }
+      }
+    },
+    "qa": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "screenshotViewports": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["width", "height"],
+            "additionalProperties": false,
+            "properties": {
+              "width": { "type": "integer", "minimum": 240, "maximum": 7680 },
+              "height": { "type": "integer", "minimum": 240, "maximum": 4320 }
+            }
+          }
+        },
+        "requireNoExternalRequests": { "type": "boolean", "default": true },
+        "requireDataFields": { "type": "boolean", "default": true }
+      }
+    }
+  }
+}

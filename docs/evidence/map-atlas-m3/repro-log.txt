@@ -1,0 +1,64 @@
+Map Atlas M3 blank-directory reproduction — 2026-12-18
+Blank project dir: C:/Users/ZOZN109/AppData/Local/Temp/atlas-skill-repro-20261218
+Output dir: C:/Users/ZOZN109/AppData/Local/Temp/atlas-skill-repro-out-20261218
+Repository: D:/Documents/GitHub/storytelling-map
+Template: me-market-225-pilot
+
+=== $ step: atlas init . --template me-market-225-pilot
+INITIALIZED C:\Users\ZOZN109\AppData\Local\Temp\atlas-skill-repro-20261218
+  template: me-market-225-pilot (me-market-225-pilot)
+  spec: C:\Users\ZOZN109\AppData\Local\Temp\atlas-skill-repro-20261218\map.spec.json
+exit=0
+
+=== $ step: atlas validate map.spec.json
+PASS C:\Users\ZOZN109\AppData\Local\Temp\atlas-skill-repro-20261218\map.spec.json
+  id: me-market-225-pilot — 中东区域市场示意 · 卡塔尔与海湾
+  layers: 2 · recipes: choropleth, bubble-cluster
+  datasets: me-region-protomaps, me-market-225, me-market-225-points
+  outputs: web, png
+exit=0
+
+=== $ step: atlas build map.spec.json --out C:/Users/ZOZN109/AppData/Local/Temp/atlas-skill-repro-out-20261218
+BUILT me-market-225-pilot
+  web: C:\Users\ZOZN109\AppData\Local\Temp\atlas-skill-repro-out-20261218\me-market-225-pilot\web\index.html
+  basemap: pmtiles · theme: neutral · outputs: web, png
+  layer resource-market-score (choropleth): {"features":11,"numeric":10,"missing":1,"min":5.6,"max":83.3,"thresholds":[38.9,61.1,72.2],"classCounts":[4,3,1,2]}
+  layer country-anchor-bubbles (bubble-cluster): {"features":11,"plotted":10,"missingValue":1,"missingCoord":0,"min":3456.79,"max":71439.15}
+exit=0
+
+=== $ step: atlas export map.spec.json --out C:/Users/ZOZN109/AppData/Local/Temp/atlas-skill-repro-out-20261218
+EXPORTED me-market-225-pilot
+  png: C:\Users\ZOZN109\AppData\Local\Temp\atlas-skill-repro-out-20261218\me-market-225-pilot\exports\me-market-225-pilot.png (1920x1080)
+exit=0
+
+=== $ step: atlas qa map.spec.json --out C:/Users/ZOZN109/AppData/Local/Temp/atlas-skill-repro-out-20261218
+PASS  build completed — C:\Users\ZOZN109\AppData\Local\Temp\atlas-skill-repro-out-20261218\me-market-225-pilot\web
+PASS  index.html exists
+PASS  data/map.json exists
+PASS  1440x900: HTTP 200
+PASS  1440x900: map ready
+PASS  1440x900: title matches spec — 中东区域市场示意 · 卡塔尔与海湾 vs 中东区域市场示意 · 卡塔尔与海湾
+PASS  1440x900: source annotation visible — 来源：World Bank World Development Indicators：人均 GDP（NY.GDP.PCAP.CD，2023）、GDP（NY.GD
+PASS  1440x900: legend rendered — 8 DOM items / 8 planned
+PASS  1440x900: no page errors
+PASS  1440x900: no console errors
+PASS  1440x900: no external requests
+PASS  1440x900: no horizontal overflow — overflow=0
+PASS  1440x900: links and anchors valid — 2 anchor(s)
+PASS  1440x900: info panels fit without clipping — ["atlas-legend:307/307@558-868","atlas-source-card:311/311@556-868"]
+PASS  1440x900: screenshot saved — {"path":"C:\\Users\\ZOZN109\\AppData\\Local\\Temp\\atlas-skill-repro-out-20261218\\me-market-225-pilot\\qa\\me-market-225-pilot-1440x900.png","size":{"width":1440,"height":900}}
+PASS  390x844: HTTP 200
+PASS  390x844: map ready
+PASS  390x844: title matches spec — 中东区域市场示意 · 卡塔尔与海湾 vs 中东区域市场示意 · 卡塔尔与海湾
+PASS  390x844: source annotation visible — 来源：World Bank World Development Indicators：人均 GDP（NY.GDP.PCAP.CD，2023）、GDP（NY.GD
+PASS  390x844: legend rendered — 8 DOM items / 8 planned
+PASS  390x844: no page errors
+PASS  390x844: no console errors
+PASS  390x844: no external requests
+PASS  390x844: no horizontal overflow — overflow=0
+PASS  390x844: links and anchors valid — 2 anchor(s)
+PASS  390x844: info panels fit without clipping — ["atlas-legend:203/203@436-642","atlas-source-card:183/183@648-832"]
+PASS  390x844: screenshot saved — {"path":"C:\\Users\\ZOZN109\\AppData\\Local\\Temp\\atlas-skill-repro-out-20261218\\me-market-225-pilot\\qa\\me-market-225-pilot-390x844.png","size":{"width":390,"height":844}}
+QA PASS me-market-225-pilot · 27/27 checks · report: C:\Users\ZOZN109\AppData\Local\Temp\atlas-skill-repro-out-20261218\me-market-225-pilot\qa\me-market-225-pilot-qa-report.json
+exit=0
+

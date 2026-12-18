@@ -24,3 +24,9 @@ __pycache__/
 .DS_Store
 Thumbs.db
 *.log
+
+# Map Atlas platform
+/atlas-engine/node_modules/
+/atlas-engine/.cache/
+/atlas-data/.cache/
+/atlas-output/

@@ -45,7 +45,12 @@ coastal-cities/            沿海城市地图页面与 coast.geojson
 shared/                    沿海地图与 map_helpers 共用底层（MapLibre 栈）
 tools/                     活舆图真实地形 / OSM / 画像资产的可复现抓取与校验管线
 scripts/                   崇祯篇发布打包与 Atlas V2 校验脚本
-docs/                      项目交接、Atlas V2 规范、合并说明等文档
+docs/                      项目交接、Atlas V2 规范、合并说明、Map Atlas 架构等文档
+atlas-data/                地图基础设施：数据集登记与本地缓存（registry.json + datasets/）
+atlas-recipes/             地图基础设施：参数化配方契约（choropleth、bubble-cluster）
+atlas-engine/              地图基础设施：map.spec schema / 校验器 / 渲染引擎（MapLibre+deck.gl）/ 构建导出 QA CLI / 测试
+skills/map-atlas/          Map Atlas Agent Skill（SKILL.md + references/ + 启动器）
+tasks/map-atlas/           Map Atlas PM 执行看板与基线证据
 ```
 
 ### 共享与隔离
@@ -54,6 +59,21 @@ docs/                      项目交接、Atlas V2 规范、合并说明等文�
 - 崇祯篇发布构建仍输出到根目录 `dist/`（gitignored）；活舆图的构建输出是 `living-atlas/dist/`（gitignored）并同步一份发布副本到 `living-atlas/index.html`（入库），两者互不覆盖。
 - 活舆图源码资源位于 `living-atlas/src/assets/`，由根目录 `tools/` 管线生成与校验；冻结旧版 `act-1/assets/` 保持提交原样，不被脚本改写。
 - 时间线组织与版本关系见 [`docs/V5_INTEGRATION.md`](docs/V5_INTEGRATION.md)。
+
+### 地图基础设施 · Map Atlas（建设中）
+
+按 [`Storytelling_Map.PRD`](file:///D:/Documents/zhihaol/100_Project/Storytelling_Map.PRD.md) 的新定位，本仓库同时承载**配置驱动的地图基础设施 + Agent Skill**：`atlas-data/` 登记并本地缓存公开数据集，`atlas-recipes/` 沉淀参数化渲染配方，`atlas-engine/` 用 `map.spec.json` 驱动校验、离线静态页构建、1920×1080 PNG 导出与 QA。现有 `living-atlas`、`chongzhen`、`coastal-cities` 保持为案例与特例，不改写冻结叙事。
+
+- 当前进度：M0–M4 全部完成 ✅（M0 基线、M1 骨架、M2 试点两图、M3 Skill 与空白目录复现、M4 OceanHub 周报 PNG/PPTX + 交互地图组件接管 + 225 离线手册插图）。进展与证据见 [`tasks/map-atlas/README.md`](tasks/map-atlas/README.md) 与 [`docs/evidence/map-atlas-m4/README.md`](docs/evidence/map-atlas-m4/README.md)。
+- M2 证据与复现命令见 [`docs/evidence/map-atlas-m2/README.md`](docs/evidence/map-atlas-m2/README.md)；M3 复现与失败路径见 [`docs/evidence/map-atlas-m3/README.md`](docs/evidence/map-atlas-m3/README.md)；M4 接入证据见 [`docs/evidence/map-atlas-m4/README.md`](docs/evidence/map-atlas-m4/README.md)。
+- 架构、契约与已决技术决策见 [`docs/MAP_ATLAS_ARCHITECTURE.md`](docs/MAP_ATLAS_ARCHITECTURE.md)。
+
+```bash
+npm install --prefix atlas-engine
+node atlas-engine/bin/atlas.mjs validate atlas-engine/specs/examples/countries-population.spec.json
+node atlas-engine/bin/atlas.mjs export atlas-engine/specs/pilots/oceanhub-opportunity-pilot.spec.json --out atlas-output
+npm test --prefix atlas-engine
+```
 
 ## 本地运行
 

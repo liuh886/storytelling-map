@@ -1,0 +1,20 @@
+{
+  "specVersion": "0.1",
+  "id": "invalid-missing-dataset",
+  "title": "失败样例：引用不存在的数据集",
+  "view": { "center": [10, 25], "zoom": 1.6 },
+  "basemap": { "mode": "none" },
+  "layers": [
+    {
+      "id": "population",
+      "recipe": "choropleth",
+      "data": { "dataset": "does-not-exist" },
+      "params": {
+        "valueField": "POP_EST",
+        "scale": { "type": "quantile", "classes": 5, "scheme": "mineral-green" }
+      }
+    }
+  ],
+  "annotations": { "source": "示例" },
+  "outputs": { "web": { "enabled": true } }
+}

@@ -1,0 +1,51 @@
+{
+  "id": "bubble-cluster",
+  "version": "0.1",
+  "status": "available",
+  "title": "点聚类 Bubble / Cluster",
+  "description": "Draw point records as proportional bubbles with optional clustering. Accepts point geometries or lat/lon properties; records without coordinates cannot be plotted as points.",
+  "geometryTypes": ["Point", "MultiPoint"],
+  "paramsSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["valueField"],
+    "properties": {
+      "valueField": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Numeric property used for bubble size; features without it are not sized silently"
+      },
+      "latField": {
+        "type": "string",
+        "description": "Latitude property; optional when the dataset has Point geometry"
+      },
+      "lonField": {
+        "type": "string",
+        "description": "Longitude property; optional when the dataset has Point geometry"
+      },
+      "labelField": { "type": "string", "minLength": 1 },
+      "groupField": { "type": "string", "minLength": 1 },
+      "colorField": { "type": "string", "minLength": 1 },
+      "color": { "type": "string", "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$" },
+      "opacity": { "type": "number", "minimum": 0, "maximum": 1 },
+      "radiusScale": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "min": { "type": "number", "minimum": 1, "maximum": 80 },
+          "max": { "type": "number", "minimum": 1, "maximum": 120 },
+          "mode": { "type": "string", "enum": ["sqrt", "linear"] }
+        }
+      },
+      "cluster": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "enabled": { "type": "boolean" },
+          "radius": { "type": "number", "minimum": 8, "maximum": 120 },
+          "maxZoom": { "type": "number", "minimum": 0, "maximum": 22 }
+        }
+      }
+    }
+  }
+}

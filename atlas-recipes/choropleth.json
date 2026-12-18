@@ -1,0 +1,67 @@
+{
+  "id": "choropleth",
+  "version": "0.1",
+  "status": "available",
+  "title": "分级着色 Choropleth",
+  "description": "Fill polygon features by a numeric or categorical property. Values and classes are computed from the referenced dataset so the web page and exported images share one legend.",
+  "geometryTypes": ["Polygon", "MultiPolygon"],
+  "paramsSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["valueField", "scale"],
+    "properties": {
+      "valueField": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Feature property used for fill"
+      },
+      "labelField": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Feature property used for labels/tooltips"
+      },
+      "scale": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["type", "classes", "scheme"],
+            "properties": {
+              "type": { "type": "string", "enum": ["quantile", "equal"] },
+              "classes": { "type": "integer", "minimum": 2, "maximum": 9 },
+              "scheme": {
+                "type": "string",
+                "enum": ["mineral-green", "mineral-blue", "gold-ink", "ocean-stage", "warm-sand"]
+              },
+              "noDataColor": { "type": "string", "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$" },
+              "opacity": { "type": "number", "minimum": 0, "maximum": 1 }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["type", "thresholds", "colors"],
+            "properties": {
+              "type": { "const": "threshold" },
+              "thresholds": {
+                "type": "array",
+                "minItems": 1,
+                "items": { "type": "number" }
+              },
+              "colors": {
+                "type": "array",
+                "minItems": 2,
+                "items": { "type": "string", "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$" }
+              },
+              "noDataColor": { "type": "string", "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$" },
+              "opacity": { "type": "number", "minimum": 0, "maximum": 1 }
+            }
+          }
+        ]
+      },
+      "opacity": { "type": "number", "minimum": 0, "maximum": 1 },
+      "strokeColor": { "type": "string", "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$" },
+      "strokeWidth": { "type": "number", "minimum": 0, "maximum": 8 }
+    }
+  }
+}

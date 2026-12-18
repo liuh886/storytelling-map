@@ -1,0 +1,20 @@
+{
+  "specVersion": "0.1",
+  "id": "invalid-missing-field",
+  "title": "失败样例：编码字段不存在",
+  "view": { "center": [10, 25], "zoom": 1.6 },
+  "basemap": { "mode": "none" },
+  "layers": [
+    {
+      "id": "population",
+      "recipe": "choropleth",
+      "data": { "dataset": "ne-110m-countries" },
+      "params": {
+        "valueField": "NOT_A_FIELD",
+        "scale": { "type": "quantile", "classes": 5, "scheme": "mineral-green" }
+      }
+    }
+  ],
+  "annotations": { "source": "示例" },
+  "outputs": { "web": { "enabled": true } }
+}

@@ -1,0 +1,89 @@
+# Map Atlas CLI reference
+
+Entry points:
+
+- Installed/repo wrapper: `node skills/map-atlas/scripts/atlas.mjs <command> ...`
+- Direct engine CLI: `node atlas-engine/bin/atlas.mjs <command> ...`
+- Launcher resolves repo root from `MAP_ATLAS_ROOT` or `skills/map-atlas/scripts` location.
+
+Global options (where supported): `--json`, `--root <repo>`, `--data-root <dir>`,
+`--recipes-root <dir>`, `--out <dir>`, `--help`, `-h`.
+
+## `atlas init <dir> [--template <name>] [--force]`
+
+Creates `<dir>/map.spec.json` and a short README with the commands. Refuses a
+non-empty directory unless `--force`. Templates: `starter`,
+`countries-population-demo`, `oceanhub-opportunity-pilot`,
+`me-market-225-pilot` (aliases also include their spec ids).
+
+Templates are the same specs used by tests/pilots; the generated project has no
+copied engine code and references datasets by id through `atlas-data/registry.json`.
+
+## `atlas add-data <file> --id <id> --title <title> --publisher <name> --source-url <url> --license <name> --license-url <url> --attribution <text> [options]`
+
+Copies a local dataset into `atlas-data/datasets/<id>/`, computes size + sha256
+and upserts the registry entry, then validates the resulting registry.
+
+Additional options: `--version <v>` (default accessed date), `--accessed-at
+YYYY-MM-DD` (default today), `--crs` (default `EPSG:4326`), `--format
+geojson|pmtiles` (default `geojson`), `--feature-id-field <field>`,
+`--description <text>`, `--redistributable true|false` (default `false`),
+`--force` (replace an existing id). For `pmtiles`, `--geometry-types
+Point,Polygon,...` is required and fields/geometry detection is skipped.
+
+GeoJSON input must be a non-empty `FeatureCollection` with supported geometry
+types; field names and inferred types are auto-registered. Duplicate ids fail
+without `--force`.
+
+## `atlas validate <spec.json> [--json]`
+
+Layers checked:
+
+1. `map.spec.json` against `atlas-engine/schemas/map.spec.schema.json`.
+2. Registry schema, referenced dataset file existence, `sizeBytes`, sha256,
+   GeoJSON structure/geometry types.
+3. Recipe exists in `atlas-recipes/`, params match `paramsSchema`, geometry is
+   compatible, threshold colors count, etc.
+4. Referenced fields (`valueField`, `labelField`, `tooltip`, lat/lon fields)
+   exist in actual feature properties; outputs/views semantics.
+
+Exit 0 pass, 1 validation error. `--json` prints the full result object.
+
+## `atlas build <spec.json> [--out <dir>]`
+
+Builds `atlas-output/<spec-id>/web/` (or `<out>/<spec-id>/web/`):
+
+- `index.html`, `assets/engine.js`, `assets/engine.css`,
+  `assets/maplibre-gl-worker.mjs`, `data/map.json`, optional
+  `data/basemap.pmtiles`.
+- Computes class breaks, bubble radius, legend and stats once in Node for both
+  web and PNG.
+
+## `atlas export <spec.json> [--out dir] [--width N] [--height N] [--filename name]`
+
+Builds (unless reused internally) and renders the same page in headless local
+Chrome via Playwright, writing PNG to `<out>/<spec-id>/exports/<filename>`
+(default filename `${specId}.png`, default dimensions from `outputs.png`).
+
+## `atlas qa <spec.json> [--out dir]`
+
+Builds and loads the page at `qa.screenshotViewports` (default 1440×900 and
+390×844), writes screenshots and `<spec-id>-qa-report.json` under
+`<out>/<spec-id>/qa/`. Checks: HTTP 200, map ready, title, source annotation,
+legend DOM count vs build plan, no page/console errors, no external requests,
+no horizontal overflow, link/anchor validity, info panels fit viewport without
+internal clipping/scroll clipping.
+
+## `atlas list-templates | list-datasets | list-recipes [--json]`
+
+Discovery commands used by agents before writing a spec. `list-datasets`
+prints `id format geometryTypes title`.
+
+## Local serving
+
+```bash
+python -m http.server 8000 --directory atlas-output/<spec-id>/web
+```
+
+The engine build is fully static and local; PMTiles uses HTTP Range requests
+(the CLI QA/export static server implements Range 206).

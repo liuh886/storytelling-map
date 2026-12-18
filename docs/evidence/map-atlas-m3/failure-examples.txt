@@ -1,0 +1,46 @@
+Map Atlas M3 failure-path evidence — 2026-12-18
+All commands run from repository root.
+
+$ node atlas-engine/bin/atlas.mjs validate atlas-engine/specs/invalid/bad-recipe-params.spec.json
+FAIL D:\Documents\GitHub\storytelling-map\atlas-engine\specs\invalid\bad-recipe-params.spec.json
+  [RECIPE_PARAMS_INVALID] layers[0].params.scale.classes — must be <= 9
+  [RECIPE_PARAMS_INVALID] layers[0].params.scale — must have required property 'thresholds' (missing: thresholds)
+  [RECIPE_PARAMS_INVALID] layers[0].params.scale — must have required property 'colors' (missing: colors)
+  [RECIPE_PARAMS_INVALID] layers[0].params.scale — must NOT have additional properties (unexpected: classes)
+  [RECIPE_PARAMS_INVALID] layers[0].params.scale — must NOT have additional properties (unexpected: scheme)
+  [RECIPE_PARAMS_INVALID] layers[0].params.scale.type — must be equal to constant
+  [RECIPE_PARAMS_INVALID] layers[0].params.scale — must match exactly one schema in oneOf
+exit=1
+
+$ node atlas-engine/bin/atlas.mjs validate atlas-engine/specs/invalid/missing-dataset.spec.json
+FAIL D:\Documents\GitHub\storytelling-map\atlas-engine\specs\invalid\missing-dataset.spec.json
+  [DATASET_NOT_FOUND] layers[0].data.dataset — dataset "does-not-exist" is not registered in atlas-data/registry.json
+exit=1
+
+$ node atlas-engine/bin/atlas.mjs validate atlas-engine/specs/invalid/missing-field.spec.json
+FAIL D:\Documents\GitHub\storytelling-map\atlas-engine\specs\invalid\missing-field.spec.json
+  [DATASET_FIELD_MISSING] layers[0].params.valueField — valueField "NOT_A_FIELD" is not present in dataset "ne-110m-countries" properties
+exit=1
+
+$ node atlas-engine/bin/atlas.mjs validate atlas-engine/specs/invalid/missing-title.spec.json
+FAIL D:\Documents\GitHub\storytelling-map\atlas-engine\specs\invalid\missing-title.spec.json
+  [SPEC_SCHEMA_ERROR] (root) — must have required property 'title' (missing: title)
+exit=1
+
+$ node atlas-engine/bin/atlas.mjs validate atlas-engine/specs/invalid/unknown-recipe.spec.json
+FAIL D:\Documents\GitHub\storytelling-map\atlas-engine\specs\invalid\unknown-recipe.spec.json
+  [RECIPE_NOT_FOUND] layers[0].recipe — recipe "pie-chart" is not defined in atlas-recipes/
+exit=1
+
+$ node atlas-engine/bin/atlas.mjs init <non-empty-dir>
+error: target directory is not empty: D:\Documents\GitHub\storytelling-map\atlas-output\tmp-nonempty-check (use --force to overwrite)
+exit=2
+
+$ node atlas-engine/bin/atlas.mjs init <dir> --template does-not-exist
+error: unknown template "does-not-exist". Available: countries-population, countries-population-demo, me-market-225-pilot, oceanhub-opportunity-pilot, starter
+exit=2
+
+$ node atlas-engine/bin/atlas.mjs add-data <file> --id missing-required-options
+error: add-data missing required option(s): --title, --publisher, --source-url, --license, --license-url, --attribution
+exit=2
+

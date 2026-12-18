@@ -1,0 +1,163 @@
+{
+  "ok": true,
+  "specId": "me-market-225-pilot",
+  "viewports": [
+    {
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "checks": [
+    {
+      "name": "build completed",
+      "pass": true,
+      "detail": "D:\\Documents\\GitHub\\storytelling-map\\atlas-output\\me-market-225-pilot\\web"
+    },
+    {
+      "name": "index.html exists",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "data/map.json exists",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "1440x900: HTTP 200",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "1440x900: map ready",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "1440x900: title matches spec",
+      "pass": true,
+      "detail": "中东区域市场示意 · 卡塔尔与海湾 vs 中东区域市场示意 · 卡塔尔与海湾"
+    },
+    {
+      "name": "1440x900: source annotation visible",
+      "pass": true,
+      "detail": "来源：World Bank World Development Indicators：人均 GDP（NY.GDP.PCAP.CD，2023）、GDP（NY.GD"
+    },
+    {
+      "name": "1440x900: legend rendered",
+      "pass": true,
+      "detail": "8 DOM items / 8 planned"
+    },
+    {
+      "name": "1440x900: no page errors",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "1440x900: no console errors",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "1440x900: no external requests",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "1440x900: no horizontal overflow",
+      "pass": true,
+      "detail": "overflow=0"
+    },
+    {
+      "name": "1440x900: links and anchors valid",
+      "pass": true,
+      "detail": "2 anchor(s)"
+    },
+    {
+      "name": "1440x900: info panels fit without clipping",
+      "pass": true,
+      "detail": "[\"atlas-legend:307/307@558-868\",\"atlas-source-card:311/311@556-868\"]"
+    },
+    {
+      "name": "1440x900: screenshot saved",
+      "pass": true,
+      "detail": "{\"path\":\"D:\\\\Documents\\\\GitHub\\\\storytelling-map\\\\atlas-output\\\\me-market-225-pilot\\\\qa\\\\me-market-225-pilot-1440x900.png\",\"size\":{\"width\":1440,\"height\":900}}"
+    },
+    {
+      "name": "1440x900: state",
+      "pass": true,
+      "detail": "{\"specId\":\"me-market-225-pilot\",\"layers\":[{\"id\":\"resource-market-score\",\"recipe\":\"choropleth\",\"stats\":{\"features\":11,\"numeric\":10,\"missing\":1,\"min\":5.6,\"max\":83.3,\"thresholds\":[38.9,61.1,72.2],\"classCounts\":[4,3,1,2]}},{\"id\":\"country-anchor-bubbles\",\"recipe\":\"bubble-cluster\",\"stats\":{\"features\":11,\"plotted\":10,\"missingValue\":1,\"missingCoord\":0,\"min\":3456.79,\"max\":71439.15}}],\"externalRequests\":[],\"pageErrors\":[],\"consoleErrors\":[]}"
+    },
+    {
+      "name": "390x844: HTTP 200",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "390x844: map ready",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "390x844: title matches spec",
+      "pass": true,
+      "detail": "中东区域市场示意 · 卡塔尔与海湾 vs 中东区域市场示意 · 卡塔尔与海湾"
+    },
+    {
+      "name": "390x844: source annotation visible",
+      "pass": true,
+      "detail": "来源：World Bank World Development Indicators：人均 GDP（NY.GDP.PCAP.CD，2023）、GDP（NY.GD"
+    },
+    {
+      "name": "390x844: legend rendered",
+      "pass": true,
+      "detail": "8 DOM items / 8 planned"
+    },
+    {
+      "name": "390x844: no page errors",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "390x844: no console errors",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "390x844: no external requests",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "390x844: no horizontal overflow",
+      "pass": true,
+      "detail": "overflow=0"
+    },
+    {
+      "name": "390x844: links and anchors valid",
+      "pass": true,
+      "detail": "2 anchor(s)"
+    },
+    {
+      "name": "390x844: info panels fit without clipping",
+      "pass": true,
+      "detail": "[\"atlas-legend:203/203@436-642\",\"atlas-source-card:183/183@648-832\"]"
+    },
+    {
+      "name": "390x844: screenshot saved",
+      "pass": true,
+      "detail": "{\"path\":\"D:\\\\Documents\\\\GitHub\\\\storytelling-map\\\\atlas-output\\\\me-market-225-pilot\\\\qa\\\\me-market-225-pilot-390x844.png\",\"size\":{\"width\":390,\"height\":844}}"
+    },
+    {
+      "name": "390x844: state",
+      "pass": true,
+      "detail": "{\"specId\":\"me-market-225-pilot\",\"layers\":[{\"id\":\"resource-market-score\",\"recipe\":\"choropleth\",\"stats\":{\"features\":11,\"numeric\":10,\"missing\":1,\"min\":5.6,\"max\":83.3,\"thresholds\":[38.9,61.1,72.2],\"classCounts\":[4,3,1,2]}},{\"id\":\"country-anchor-bubbles\",\"recipe\":\"bubble-cluster\",\"stats\":{\"features\":11,\"plotted\":10,\"missingValue\":1,\"missingCoord\":0,\"min\":3456.79,\"max\":71439.15}}],\"externalRequests\":[],\"pageErrors\":[],\"consoleErrors\":[]}"
+    }
+  ],
+  "failed": [],
+  "generatedAt": "2026-12-18T11:07:46.385Z"
+}

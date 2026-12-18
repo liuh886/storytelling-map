@@ -1,0 +1,121 @@
+{
+  "specVersion": "0.1",
+  "id": "oceanhub-opportunity-pilot",
+  "title": "全球海洋业务机会分布 · 公开样例",
+  "subtitle": "OceanHub 公开样例种子 · 29 国 · 25 个坐标点（非真实招标）",
+  "description": "Map Atlas 试点 A：OceanHub 风格国家机会图。国家按在跟机会数分级着色，机会点按估算金额绘制气泡并按当前缩放聚类。数据为 OceanHub 仓库公开样例种子（isSample=true），不是真实招标或已验证市场情报。",
+  "tags": ["pilot-a", "oceanhub", "sample", "choropleth", "bubble-cluster"],
+  "theme": "ocean-dark",
+  "view": {
+    "center": [15, 18],
+    "zoom": 1.35,
+    "minZoom": 1,
+    "maxZoom": 7,
+    "projection": "mercator"
+  },
+  "basemap": {
+    "mode": "none",
+    "showAttribution": true
+  },
+  "layers": [
+    {
+      "id": "country-open-opportunities",
+      "recipe": "choropleth",
+      "title": "国家在跟机会数",
+      "description": "按 OceanHub 样例种子中生命周期为 watch / identified / tender / bidding / submitted 的机会数着色。",
+      "data": {
+        "dataset": "oceanhub-pilot-countries"
+      },
+      "params": {
+        "valueField": "openOpportunityCount",
+        "labelField": "nameZh",
+        "scale": {
+          "type": "threshold",
+          "thresholds": [0, 1],
+          "colors": ["#1d3348", "#1f6f92", "#38bdf8"],
+          "noDataColor": "#26384a",
+          "opacity": 0.88
+        },
+        "strokeColor": "#0b1a2a",
+        "strokeWidth": 0.6
+      },
+      "tooltip": [
+        "nameZh",
+        "marketStage",
+        "opportunityCount",
+        "openOpportunityCount",
+        "closingSoonCount",
+        "valueUsdEstMillions"
+      ],
+      "visible": true,
+      "legend": {
+        "title": "在跟机会数（国家）"
+      }
+    },
+    {
+      "id": "opportunity-points",
+      "recipe": "bubble-cluster",
+      "title": "机会点气泡",
+      "description": "仅包含公开种子中具有坐标的机会点；气泡大小按 valueUsdEst 估算金额，缺少估算金额的记录不参与气泡绘制。",
+      "data": {
+        "dataset": "oceanhub-pilot-opportunities"
+      },
+      "params": {
+        "valueField": "valueUsdEst",
+        "labelField": "title",
+        "color": "#f59e0b",
+        "opacity": 0.86,
+        "radiusScale": {
+          "min": 5,
+          "max": 24,
+          "mode": "sqrt"
+        },
+        "cluster": {
+          "enabled": true,
+          "radius": 48,
+          "maxZoom": 4
+        }
+      },
+      "tooltip": ["title", "countryCode", "businessCategory", "lifecycle", "valueUsdEst"],
+      "visible": true,
+      "legend": {
+        "title": "机会点气泡（估算金额 USD）"
+      }
+    }
+  ],
+  "legend": {
+    "position": "bottom-left",
+    "title": "图例",
+    "showNoData": true
+  },
+  "annotations": {
+    "source": "OceanHub 公开样例种子（isSample=true，非真实招标）· github.com/liuh886/OceanHub；国家边界：Natural Earth 1:110m Admin 0 Countries（Public Domain）。",
+    "asOf": "OceanHub 样例快照 2026-12-04；Natural Earth 2026-12-18 本地缓存",
+    "notes": [
+      "29 个国家全部匹配到 Natural Earth 几何；25 个具有坐标的机会点中，23 个具备估算金额并用于气泡大小。",
+      "3 条仅知国家的机会点未编造坐标，保留在国家统计中；closingSoonCount 按固定快照时钟 2026-12-04 计算。",
+      "来源与许可见 atlas-data/README.md；示例仅用于产品评审，不构成投标或市场判断。"
+    ],
+    "disclaimer": "公开样例数据 · 非真实招标"
+  },
+  "outputs": {
+    "web": {
+      "enabled": true,
+      "title": "OceanHub 风格国家机会图（公开样例）"
+    },
+    "png": {
+      "enabled": true,
+      "width": 1920,
+      "height": 1080,
+      "filename": "oceanhub-opportunity-pilot.png"
+    }
+  },
+  "qa": {
+    "screenshotViewports": [
+      { "width": 1440, "height": 900 },
+      { "width": 390, "height": 844 }
+    ],
+    "requireNoExternalRequests": true,
+    "requireDataFields": true
+  }
+}

@@ -1,0 +1,85 @@
+# atlas-data — 数据集契约与本地缓存
+
+`atlas-data/registry.json` 是 Map Atlas 的唯一数据集登记表；所有 `map.spec.json` 只能引用这里登记过的 `dataset id`。数据文件本地缓存，构建产物不依赖在线瓦片或外部 API。
+
+## 当前已登记数据集
+
+| id | 格式 / 几何 | 来源 / 许可 | 本地文件 | 口径与注意事项 |
+| --- | --- | --- | --- | --- |
+| `ne-110m-countries` | GeoJSON FeatureCollection / Polygon, MultiPolygon | Natural Earth 1:110m Admin 0 Countries（Public Domain） | `atlas-data/datasets/natural-earth-110m/countries.geojson` | 1:110m 简化边界；`POP_EST`、`GDP_MD` 为 Natural Earth 估算值。 |
+| `oceanhub-pilot-countries` | GeoJSON FeatureCollection / Polygon, MultiPolygon | OceanHub 公开样例种子（`isSample=true`）+ Natural Earth 1:110m 几何（Public Domain） | `atlas-data/datasets/oceanhub-pilot/oceanhub-pilot-countries.geojson` | 29 个种子国家全部按 ISO alpha-2 匹配到几何（0 未匹配；挪威经 `ISO_A2_EH` 匹配）。字段含 `opportunityCount`、`openOpportunityCount`、`closingSoonCount`、`valueUsdEstMillions` 等数值；仅公开样例数据，非真实招标。 |
+| `oceanhub-pilot-opportunities` | GeoJSON FeatureCollection / Point | OceanHub 公开样例种子（`isSample=true`） | `atlas-data/datasets/oceanhub-pilot/oceanhub-pilot-opportunities.geojson` | 28 条机会中 25 条有坐标（exact 5 / approx 20）；3 条 `locationConfidence=country` 且 lat/lon 为 null 的记录（`OH-OPP-2026-0005`、`OH-OPP-2026-0012`、`OH-OPP-2026-0022`）已排除、未编造坐标；坐标均为公开样例数据。 |
+| `me-market-225` | GeoJSON FeatureCollection / Polygon, MultiPolygon | World Bank WDI 公开指标（CC BY 4.0）+ Natural Earth 1:50m 国界（Public Domain） | `atlas-data/datasets/me-market-225/me-market-225.geojson` | 中东 11 国（含卡塔尔、巴林）：`gdp_per_capita_usd_2023`、`gdp_usd_2023`、`population_2023`、`oil_rents_pct_gdp_2020` 及明确标注的示意分数 `illustrative_resource_market_score`。也门缺失指标保留为 null，未编造。 |
+| `me-market-225-points` | GeoJSON FeatureCollection / Point | World Bank WDI（CC BY 4.0）+ Natural Earth 1:50m 标注点（Public Domain） | `atlas-data/datasets/me-market-225/me-market-225-points.geojson` | 11 国各 1 个点，坐标为 Natural Earth `LABEL_X/LABEL_Y` 标注锚点（非首都、非项目点、非精确设施）；`is_qatar_anchor=true` 仅卡塔尔；指标字段与 `me-market-225` 一致。 |
+| `me-region-protomaps` | PMTiles（MVT，EPSG:3857）/ 全部几何类型 | Protomaps Basemap v4.15.2 每日构建 20261217（ODbL Produced Work，OpenStreetMap 署名；BSD-3-Clause 样式） | `atlas-data/datasets/pmtiles/me-region-protomaps-20261217-z8.pmtiles` | 区域离线底图裁片：bbox `24,11,65,40`、z0–8，约 15.8 MB；运行时无需外部瓦片请求；必须保留 “© OpenStreetMap contributors · Protomaps Basemap (protomaps.com)” 署名。 |
+
+## 数据来源、许可与可追溯性摘要
+
+当前登记表覆盖 4 类来源：
+
+- **Natural Earth**（Public Domain）：`ne-110m-countries`（1:110m）以及 `me-market-225` / `me-market-225-points` 使用的 1:50m 国界与标注点（`ne_50m_admin_0_countries.geojson`，2026-12-18 获取）。
+- **World Bank World Development Indicators**（CC BY 4.0，`datacatalog.worldbank.org/public-licenses`）：`me-market-225` 与 `me-market-225-points` 的指标数据。通过官方 CSV 下载端点获取（`https://api.worldbank.org/v2/en/indicator/<CODE>?downloadformat=csv`），快照 Last Updated Date 为 **2026-12-16**，获取日期 **2026-12-18**。指标：`NY.GDP.PCAP.CD`、`NY.GDP.MKTP.CD`、`SP.POP.TOTL`、`NY.GDP.PETR.RT.ZS`。
+- **Protomaps / OpenStreetMap**（ODbL Produced Work，OpenStreetMap 署名）：`me-region-protomaps`，由 `https://build.protomaps.com/20261217.pmtiles` 使用 `go-pmtiles v1.31.2` 的 `extract` 裁切；PMTiles 元数据保留 OpenStreetMap 署名。
+- **OceanHub 公开样例种子**（项目自有样例数据，`isSample=true`、`visibility=public`）：`oceanhub-pilot-countries`、`oceanhub-pilot-opportunities`，来自 `https://github.com/liuh886/OceanHub/blob/main/src/data/opportunity-map/seed.ts`。抽取前已校验 29 国、28 条机会及其他记录全部 `visibility=public`，且 28 条机会全部 `isSample=true`。OceanHub 仓库无独立 LICENSE 文件，`redistributable=true` 仅在项目内/公开仓库语境下按公开样例数据使用；对外再分发前请确认许可。
+
+## 试点数据口径说明
+
+### OceanHub 试点（pilot A）
+
+- **数据性质**：公开样例数据（`isSample=true`），不是真实招标、报价或已验证市场情报；无编造招标 URL。
+- **派生指标定义**：
+  - `opportunityCount`：该国家全部种子机会数（总和 28）。
+  - `openOpportunityCount`：`lifecycle` 属于 `watch / identified / tender / bidding / submitted`（与 OceanHub active pipeline 一致，排除 `awarded / closed / cancelled`）。
+  - `closingSoonCount`：按 OceanHub 的 14 天规则（仅 `tender / bidding` 且 `0 < deadlineAt - now <= 14 天`），在固定参考时钟 `2026-12-04T00:00:00Z`（种子最新 `updatedAt` 日期）计算；当前结果为 CN=2、NL=1。实时视图应按当前时钟重算。
+  - `knownValueUsd` / `valueUsdEstMillions`：仅汇总非空 `valueUsdEst`（`valueKnownCount` 为参与汇总的记录数）；总已知值约 425.55M USD（样例估算）。
+  - `marketStageRank`：种子 `marketStage` 的有序编码（none=0, watch=1, emerging=2, active=3, core=4），仅用于分级着色，不代表观测指标。
+- **点数据**：25 个点几何为 `[lon, lat]`；`displayStatus` 在快照时钟下按同一 14 天规则重新推导（3 条变为 `closing_soon`）；`valueUsdEst` 缺失时为 null。坐标来源全部为 OceanHub 种子 `lat/lon`（`locationConfidence` 为 exact/approx），未对 `country` 级记录编造坐标。
+
+### 225 中东区域市场示意（pilot B）
+
+- **指标年份**：GDP 与人口使用 **2023**；石油租金使用 **2020**（WDI 快照中多数国家 2021 有值，但科威特 2021 缺失，2020 覆盖 10/11 国，故选用 2020 并如实以年份命名）。也门缺 2023 GDP/人均 GDP 与 2020 石油租金，字段保留为 `null`，未插值或编造。
+- **示意分数**：`illustrative_resource_market_score` 为 **示意（illustrative）** 字段，不是官方指数或投资建议。算法：在同时具备 `gdp_per_capita_usd_2023` 与 `oil_rents_pct_gdp_2020` 的国家中，分别计算百分位排名（0–100），再等权平均；缺任一输入时为 null（也门）。每个要素同时带 `illustrative_score_note` 字符串说明。
+- **几何**：Natural Earth 1:50m Admin 0 Countries（含巴林；1:110m 中无巴林）。边界为 Natural Earth 简化示意，非权威边界。
+- **点数据**：`me-market-225-points` 仅使用 Natural Earth 1:50m 的 `LABEL_X/LABEL_Y` 作为国家标注锚点，不代表首都或项目位置；用于点/气泡图层与卡塔尔高亮（`is_qatar_anchor`）。
+
+### 离线 PMTiles 底图
+
+- **已获取**：`atlas-data/datasets/pmtiles/me-region-protomaps-20261217-z8.pmtiles`（16,547,313 bytes，约 15.8 MB，低于 30 MB 目标）。
+- **来源与版本**：`https://build.protomaps.com/20261217.pmtiles` 的区域裁片，PMTiles 元数据为 Protomaps Basemap **v4.15.2**，`planetiler:osm:osmosisreplicationtime = 2026-12-17T04:00:00Z`。
+- **裁切方式**：`go-pmtiles v1.31.2`（GitHub release `protomaps/go-pmtiles`）`extract --bbox="24,11,65,40" --maxzoom=8`；PMTiles 校验显示 bounds `(24,11)-(65,40)`、minzoom 0、maxzoom 8、958 tile entries、MVT。
+- **许可与署名**：Protomaps 文档说明底图以 Open Database License（ODbL）Produced Work 分发、要求 OpenStreetMap 署名；本地文件元数据保留 `© OpenStreetMap`。页面与文档须显示署名：`© OpenStreetMap contributors · Protomaps Basemap (protomaps.com)`。样式/引擎为 BSD-3-Clause。
+- **回退方案**：无需启用。若未来无法使用 PMTiles，引擎可回退到 `basemap.mode = "local-style"`（使用本地 Natural Earth 国界几何 + 本地样式，无外部请求）；本次未创建任何伪造 PMTiles。
+
+## 登记字段说明
+
+每条登记必须包含：
+
+- `id`（kebab-case 唯一键）
+- `title` / `description`
+- `format`: `geojson` | `topojson` | `pmtiles` | `csv`
+- `path`: 相对仓库根目录的本地路径（如 `atlas-data/datasets/...`）
+- `crs`: 坐标系（GeoJSON 为 `EPSG:4326`；PMTiles 为 `EPSG:3857`）
+- `geometryTypes`: 实际几何类型列表
+- `fields`: 供校验器检查字段是否存在；至少列出 spec 会用到的列
+- `source`: `title`、`publisher`、`url`、`accessedAt`（可选 `publishedAt`）
+- `license`: `name`、`url`、`attribution`、`redistributable`（可选 `notes`）
+- `version`: 数据快照、发布版本或抓取日期
+- `checksum`（推荐）：`{ "algorithm": "sha256", "value": "..." }`
+- `sizeBytes`（推荐）
+- `caveats`（可选）：精度、估算值、口径说明
+- `tags`（可选）
+
+`atlas validate` 会检查登记表 schema、引用数据存在性、大小与 sha256、GeoJSON 结构、几何类型与配方兼容性、以及 spec 引用字段在真实属性中的存在性。
+
+## 新增数据流程
+
+1. 将公开数据放入 `atlas-data/datasets/<name>/`，记录 `source.url` 与 `source.accessedAt`。
+2. 计算 `sha256` 与 `sizeBytes` 并写入 `registry.json`。
+3. 只登记公开数据或经确认脱敏的数据；业务盘原件、NDA、报价与内部未公开内容不得进入本目录。
+4. 运行 `node atlas-engine/bin/atlas.mjs validate <spec>` 与 `node atlas-engine/bin/atlas.mjs list-datasets` 验证引用。
+
+## 后续可补充的公开数据源（按需）
+
+- Natural Earth populated places / 其他专题矢量；World Bank Boundaries。
+- GEBCO / ETOPO 公开栅格（仅在需要 OFM/等值线配方时按需缓存子集）。
+- 如需更广区域的离线底图，可按同样方式用 `go-pmtiles extract` 从 Protomaps 每日构建裁切并登记。

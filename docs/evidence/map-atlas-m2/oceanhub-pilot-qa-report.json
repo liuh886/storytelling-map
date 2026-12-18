@@ -1,0 +1,163 @@
+{
+  "ok": true,
+  "specId": "oceanhub-opportunity-pilot",
+  "viewports": [
+    {
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "checks": [
+    {
+      "name": "build completed",
+      "pass": true,
+      "detail": "D:\\Documents\\GitHub\\storytelling-map\\atlas-output\\oceanhub-opportunity-pilot\\web"
+    },
+    {
+      "name": "index.html exists",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "data/map.json exists",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "1440x900: HTTP 200",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "1440x900: map ready",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "1440x900: title matches spec",
+      "pass": true,
+      "detail": "全球海洋业务机会分布 · 公开样例 vs 全球海洋业务机会分布 · 公开样例"
+    },
+    {
+      "name": "1440x900: source annotation visible",
+      "pass": true,
+      "detail": "来源：OceanHub 公开样例种子（isSample=true，非真实招标）· github.com/liuh886/OceanHub；国家边界：Natura"
+    },
+    {
+      "name": "1440x900: legend rendered",
+      "pass": true,
+      "detail": "6 DOM items / 6 planned"
+    },
+    {
+      "name": "1440x900: no page errors",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "1440x900: no console errors",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "1440x900: no external requests",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "1440x900: no horizontal overflow",
+      "pass": true,
+      "detail": "overflow=0"
+    },
+    {
+      "name": "1440x900: links and anchors valid",
+      "pass": true,
+      "detail": "1 anchor(s)"
+    },
+    {
+      "name": "1440x900: info panels fit without clipping",
+      "pass": true,
+      "detail": "[\"atlas-legend:265/265@600-868\",\"atlas-source-card:208/208@659-868\"]"
+    },
+    {
+      "name": "1440x900: screenshot saved",
+      "pass": true,
+      "detail": "{\"path\":\"D:\\\\Documents\\\\GitHub\\\\storytelling-map\\\\atlas-output\\\\oceanhub-opportunity-pilot\\\\qa\\\\oceanhub-opportunity-pilot-1440x900.png\",\"size\":{\"width\":1440,\"height\":900}}"
+    },
+    {
+      "name": "1440x900: state",
+      "pass": true,
+      "detail": "{\"specId\":\"oceanhub-opportunity-pilot\",\"layers\":[{\"id\":\"country-open-opportunities\",\"recipe\":\"choropleth\",\"stats\":{\"features\":29,\"numeric\":29,\"missing\":0,\"min\":0,\"max\":3,\"thresholds\":[0,1],\"classCounts\":[9,19,1]}},{\"id\":\"opportunity-points\",\"recipe\":\"bubble-cluster\",\"stats\":{\"features\":25,\"plotted\":23,\"missingValue\":2,\"missingCoord\":0,\"min\":600000,\"max\":60000000}}],\"externalRequests\":[],\"pageErrors\":[],\"consoleErrors\":[]}"
+    },
+    {
+      "name": "390x844: HTTP 200",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "390x844: map ready",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "390x844: title matches spec",
+      "pass": true,
+      "detail": "全球海洋业务机会分布 · 公开样例 vs 全球海洋业务机会分布 · 公开样例"
+    },
+    {
+      "name": "390x844: source annotation visible",
+      "pass": true,
+      "detail": "来源：OceanHub 公开样例种子（isSample=true，非真实招标）· github.com/liuh886/OceanHub；国家边界：Natura"
+    },
+    {
+      "name": "390x844: legend rendered",
+      "pass": true,
+      "detail": "6 DOM items / 6 planned"
+    },
+    {
+      "name": "390x844: no page errors",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "390x844: no console errors",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "390x844: no external requests",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "390x844: no horizontal overflow",
+      "pass": true,
+      "detail": "overflow=0"
+    },
+    {
+      "name": "390x844: links and anchors valid",
+      "pass": true,
+      "detail": "1 anchor(s)"
+    },
+    {
+      "name": "390x844: info panels fit without clipping",
+      "pass": true,
+      "detail": "[\"atlas-legend:178/178@511-691\",\"atlas-source-card:134/134@697-832\"]"
+    },
+    {
+      "name": "390x844: screenshot saved",
+      "pass": true,
+      "detail": "{\"path\":\"D:\\\\Documents\\\\GitHub\\\\storytelling-map\\\\atlas-output\\\\oceanhub-opportunity-pilot\\\\qa\\\\oceanhub-opportunity-pilot-390x844.png\",\"size\":{\"width\":390,\"height\":844}}"
+    },
+    {
+      "name": "390x844: state",
+      "pass": true,
+      "detail": "{\"specId\":\"oceanhub-opportunity-pilot\",\"layers\":[{\"id\":\"country-open-opportunities\",\"recipe\":\"choropleth\",\"stats\":{\"features\":29,\"numeric\":29,\"missing\":0,\"min\":0,\"max\":3,\"thresholds\":[0,1],\"classCounts\":[9,19,1]}},{\"id\":\"opportunity-points\",\"recipe\":\"bubble-cluster\",\"stats\":{\"features\":25,\"plotted\":23,\"missingValue\":2,\"missingCoord\":0,\"min\":600000,\"max\":60000000}}],\"externalRequests\":[],\"pageErrors\":[],\"consoleErrors\":[]}"
+    }
+  ],
+  "failed": [],
+  "generatedAt": "2026-12-18T11:07:32.051Z"
+}

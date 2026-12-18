@@ -1,0 +1,17 @@
+{
+  "specVersion": "0.1",
+  "id": "invalid-unknown-recipe",
+  "title": "失败样例：未知 recipe",
+  "view": { "center": [10, 25], "zoom": 1.6 },
+  "basemap": { "mode": "none" },
+  "layers": [
+    {
+      "id": "population",
+      "recipe": "pie-chart",
+      "data": { "dataset": "ne-110m-countries" },
+      "params": {}
+    }
+  ],
+  "annotations": { "source": "示例" },
+  "outputs": { "web": { "enabled": true } }
+}

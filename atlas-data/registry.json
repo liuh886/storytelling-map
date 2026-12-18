@@ -1,0 +1,330 @@
+{
+  "registryVersion": "0.1",
+  "datasets": [
+    {
+      "id": "ne-110m-countries",
+      "title": "Natural Earth 1:110m Admin 0 Countries",
+      "description": "Global country polygons and reference attributes from Natural Earth 1:110m cultural vectors. Cached locally for offline map builds.",
+      "format": "geojson",
+      "path": "atlas-data/datasets/natural-earth-110m/countries.geojson",
+      "crs": "EPSG:4326",
+      "geometryTypes": ["Polygon", "MultiPolygon"],
+      "featureIdField": "ISO_A3",
+      "fields": {
+        "ADMIN": { "type": "string", "description": "Country name (English, administrative)" },
+        "NAME": { "type": "string", "description": "Short country name" },
+        "NAME_ZH": { "type": "string", "description": "Chinese country name when supplied by Natural Earth" },
+        "ISO_A2": { "type": "string" },
+        "ISO_A3": { "type": "string" },
+        "CONTINENT": { "type": "string" },
+        "POP_EST": { "type": "number", "description": "Natural Earth population estimate" },
+        "GDP_MD": { "type": "number", "unit": "million USD", "description": "Natural Earth GDP estimate" }
+      },
+      "source": {
+        "title": "Natural Earth 1:110m Cultural Vectors — Admin 0 Countries",
+        "publisher": "Natural Earth",
+        "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_110m_admin_0_countries.geojson",
+        "accessedAt": "2026-12-18"
+      },
+      "license": {
+        "name": "Public Domain",
+        "url": "https://www.naturalearthdata.com/about/terms-of-use/",
+        "attribution": "Made with Natural Earth. Free vector and raster map data @ naturalearthdata.com.",
+        "redistributable": true
+      },
+      "version": "2026-12-18",
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "6866c877d39cba9c357620878839b336d569f8c662d3cfab4cb1dbe2d39c977f"
+      },
+      "sizeBytes": 838726,
+      "caveats": [
+        "1:110m generalization; small islands and boundary disputes are simplified.",
+        "POP_EST and GDP_MD are Natural Earth estimates, not official statistics."
+      ],
+      "tags": ["reference", "countries", "global", "natural-earth"]
+    },
+    {
+      "id": "oceanhub-pilot-countries",
+      "title": "OceanHub 公开种子国家机会图（Natural Earth 1:110m 国界）",
+      "description": "Country-level OceanHub public sample seed (isSample=true) joined to Natural Earth 1:110m country polygons via ISO alpha-2 code. Carries seed market profile fields and derived numeric opportunity metrics for the OceanHub-style choropleth pilot A.",
+      "format": "geojson",
+      "path": "atlas-data/datasets/oceanhub-pilot/oceanhub-pilot-countries.geojson",
+      "crs": "EPSG:4326",
+      "geometryTypes": ["Polygon", "MultiPolygon"],
+      "featureIdField": "countryCode",
+      "fields": {
+        "countryCode": { "type": "string", "description": "ISO 3166-1 alpha-2 code from OceanHub public sample seed; unique feature id" },
+        "iso3": { "type": "string", "description": "ISO 3166-1 alpha-3 code taken from Natural Earth ISO_A3_EH / ADM0_A3" },
+        "isoNumeric": { "type": "string", "description": "ISO 3166-1 numeric code from OceanHub seed (zero-padded string)" },
+        "nameZh": { "type": "string", "description": "Chinese country name from OceanHub seed" },
+        "nameEn": { "type": "string", "description": "English country name from OceanHub seed" },
+        "neAdmin": { "type": "string", "description": "Natural Earth ADMIN name for the matched geometry" },
+        "continent": { "type": "string", "description": "Natural Earth CONTINENT field" },
+        "region": { "type": "string", "description": "OceanHub seed region label (Chinese)" },
+        "subregion": { "type": "string", "description": "OceanHub seed subregion label (Chinese)" },
+        "marketStage": { "type": "string", "description": "OceanHub seed market stage: core / active / emerging / watch / none" },
+        "marketStageRank": { "type": "integer", "description": "Ordinal encoding of seed marketStage (none=0, watch=1, emerging=2, active=3, core=4); illustrative ordering only" },
+        "summaryZh": { "type": "string", "description": "OceanHub seed Chinese market summary text (sample content)" },
+        "centroidLat": { "type": "number", "unit": "degrees", "description": "Seed centroid latitude (sample coordinate; not used for polygon geometry)" },
+        "centroidLon": { "type": "number", "unit": "degrees", "description": "Seed centroid longitude (sample coordinate; not used for polygon geometry)" },
+        "opportunityCount": { "type": "integer", "description": "Count of OceanHub sample opportunities assigned to this country" },
+        "openOpportunityCount": { "type": "integer", "description": "Count with lifecycle in watch/identified/tender/bidding/submitted (OceanHub active pipeline; excludes awarded/closed/cancelled)" },
+        "closingSoonCount": { "type": "integer", "description": "Count with OceanHub 14-day closing_soon rule (tender/bidding only) evaluated at fixed snapshot clock 2026-12-04T00:00:00Z" },
+        "valueKnownCount": { "type": "integer", "description": "Count of sample opportunities with a non-null valueUsdEst" },
+        "knownValueUsd": { "type": "number", "unit": "USD", "description": "Sum of non-null valueUsdEst sample estimates for this country" },
+        "valueUsdEstMillions": { "type": "number", "unit": "million USD", "description": "knownValueUsd divided by 1,000,000; suitable for choropleth fill" },
+        "statsAsOf": { "type": "string", "description": "Fixed reference clock used for deadline-derived closingSoonCount" },
+        "isSample": { "type": "boolean", "description": "Always true: all records come from the OceanHub public sample seed" },
+        "visibility": { "type": "string", "description": "Always public" }
+      },
+      "source": {
+        "title": "OceanHub Opportunity Map public sample seed (isSample=true) + Natural Earth 1:110m Admin 0 Countries",
+        "publisher": "OceanHub project (liuh886/OceanHub) / Natural Earth",
+        "url": "https://github.com/liuh886/OceanHub/blob/main/src/data/opportunity-map/seed.ts",
+        "accessedAt": "2026-12-18"
+      },
+      "license": {
+        "name": "OceanHub project sample data (public seed) + Natural Earth Public Domain",
+        "url": "https://www.naturalearthdata.com/about/terms-of-use/",
+        "attribution": "OceanHub public sample seed (isSample=true) github.com/liuh886/OceanHub; Made with Natural Earth.",
+        "redistributable": true,
+        "notes": "Project-authored public sample seed (no third-party data, no invented URLs). OceanHub repo has no standalone LICENSE file, so confirm before external redistribution. Polygon geometry is Natural Earth Public Domain."
+      },
+      "version": "oceanhub-seed-snapshot-2026-12-04",
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "cf668d6607b4dcc7b974cbde6a130a6e41e6329577fb3988de69b48c3b4642a5"
+      },
+      "sizeBytes": 75047,
+      "caveats": [
+        "Public sample data only (isSample=true, visibility=public) from OceanHub seed; not real tenders or verified market intelligence.",
+        "All 29 OceanHub seed countries matched Natural Earth 1:110m geometry (0 unmatched); Norway joined via ISO_A2_EH because NE ISO_A2 is -99.",
+        "closingSoonCount uses OceanHub's 14-day rule (tender/bidding only) at fixed snapshot clock 2026-12-04T00:00:00Z; recompute for live views.",
+        "openOpportunityCount = lifecycle in watch/identified/tender/bidding/submitted (matches OceanHub active pipeline); awarded/closed/cancelled excluded.",
+        "knownValueUsd sums only non-null valueUsdEst sample estimates; valueKnownCount reports how many records contributed.",
+        "marketStageRank is an ordinal label encoding of the sample seed marketStage, not an observed metric.",
+        "1:110m generalization simplifies small islands and borders; small states may be omitted from Natural Earth 1:110m."
+      ],
+      "tags": ["oceanhub", "sample", "pilot-a", "countries", "choropleth", "natural-earth"]
+    },
+    {
+      "id": "oceanhub-pilot-opportunities",
+      "title": "OceanHub 公开种子机会点（含坐标的公开样例）",
+      "description": "Point dataset of OceanHub public sample opportunities with coordinates taken from the seed lat/lon (locationConfidence exact/approx). Only records with finite coordinates are included; country-confidence records with null lat/lon are excluded rather than fabricated.",
+      "format": "geojson",
+      "path": "atlas-data/datasets/oceanhub-pilot/oceanhub-pilot-opportunities.geojson",
+      "crs": "EPSG:4326",
+      "geometryTypes": ["Point"],
+      "featureIdField": "publicRef",
+      "fields": {
+        "publicRef": { "type": "string", "description": "Public reference from OceanHub seed, e.g. OH-OPP-2026-0001; unique feature id" },
+        "opportunityId": { "type": "string", "description": "OceanHub seed opportunity id" },
+        "recordType": { "type": "string", "description": "Seed record type: tender / pre_tender / lead / framework / award" },
+        "title": { "type": "string", "description": "Sample opportunity title (Chinese)" },
+        "summary": { "type": "string", "description": "Sample opportunity summary (Chinese)" },
+        "countryCode": { "type": "string", "description": "ISO 3166-1 alpha-2 country code from seed" },
+        "offshoreArea": { "type": "string", "description": "Seed offshore area label" },
+        "lat": { "type": "number", "unit": "degrees", "description": "Seed latitude used for Point geometry" },
+        "lon": { "type": "number", "unit": "degrees", "description": "Seed longitude used for Point geometry" },
+        "locationConfidence": { "type": "string", "description": "Seed location confidence: exact or approx (country-confidence records excluded)" },
+        "locationNote": { "type": "string", "description": "Seed note on how the sample coordinate was approximated, when present" },
+        "businessCategory": { "type": "string", "description": "Seed business category, e.g. seismic / wind / ccus / offshore_eng / pipeline_cable" },
+        "sizeTier": { "type": "string", "description": "Seed size tier: S / M / L / XL" },
+        "sizeSource": { "type": "string", "description": "Seed size source: published / estimated / unknown" },
+        "valueUsdEst": { "type": "number", "unit": "USD", "description": "Seed USD value estimate; null when not disclosed" },
+        "valueCurrency": { "type": "string", "description": "Original seed currency for valueAmount, when present" },
+        "lifecycle": { "type": "string", "description": "Seed lifecycle: watch / identified / tender / bidding / submitted / awarded / closed / cancelled" },
+        "displayStatus": { "type": "string", "description": "Status re-derived at snapshot clock with OceanHub 14-day closing_soon rule (may be closing_soon)" },
+        "deadlineAt": { "type": "string", "description": "Seed ISO deadline timestamp, or null" },
+        "clientName": { "type": "string", "description": "Client/owner name from sample seed" },
+        "parseConfidence": { "type": "number", "description": "Seed parse confidence score (sample metadata)" },
+        "reviewStatus": { "type": "string", "description": "Seed review status: reviewed or auto" },
+        "updatedAt": { "type": "string", "description": "Seed ISO update timestamp" },
+        "statusAsOf": { "type": "string", "description": "Fixed reference clock for displayStatus derivation" },
+        "isSample": { "type": "boolean", "description": "Always true: public sample data" },
+        "visibility": { "type": "string", "description": "Always public" }
+      },
+      "source": {
+        "title": "OceanHub Opportunity Map public sample seed (isSample=true)",
+        "publisher": "OceanHub project (liuh886/OceanHub)",
+        "url": "https://github.com/liuh886/OceanHub/blob/main/src/data/opportunity-map/seed.ts",
+        "accessedAt": "2026-12-18"
+      },
+      "license": {
+        "name": "OceanHub project sample data (public seed, isSample=true)",
+        "url": "https://github.com/liuh886/OceanHub",
+        "attribution": "OceanHub public sample seed (isSample=true) github.com/liuh886/OceanHub",
+        "redistributable": true,
+        "notes": "Project-authored public sample seed marked isSample=true and visibility=public; no third-party or internal data. OceanHub repo has no standalone LICENSE file, so confirm before external redistribution."
+      },
+      "version": "oceanhub-seed-snapshot-2026-12-04",
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "5fbd3b690f6854e09a7c5c435e20b0bc7d32ddbf62062c06182a765ca1d5777d"
+      },
+      "sizeBytes": 21982,
+      "caveats": [
+        "Coordinates are public sample data from OceanHub seed lat/lon (locationConfidence exact=5, approx=20); illustrative locations, not verified project sites.",
+        "3 country-confidence records (OH-OPP-2026-0005, OH-OPP-2026-0012, OH-OPP-2026-0022) have null lat/lon and are excluded; no coordinates were fabricated.",
+        "All 28 OceanHub seed opportunities are isSample=true and visibility=public; 25 have coordinates and appear here; not real tenders.",
+        "displayStatus is re-derived at snapshot clock 2026-12-04T00:00:00Z with OceanHub's 14-day rule (3 tender/bidding records become closing_soon).",
+        "valueUsdEst is null where the sample seed does not disclose a value; valueCurrency keeps the seed's original currency while valueUsdEst is its USD estimate."
+      ],
+      "tags": ["oceanhub", "sample", "pilot-a", "opportunities", "points", "bubble-cluster"]
+    },
+    {
+      "id": "me-market-225",
+      "title": "225 中东区域市场示意（World Bank WDI + Natural Earth 1:50m）",
+      "description": "Middle East regional market illustration (11 countries including Qatar) joining Natural Earth 1:50m country polygons to World Bank WDI public indicators: GDP per capita 2023, GDP 2023, population 2023 and oil rents % GDP 2020, plus an explicitly labelled illustrative score.",
+      "format": "geojson",
+      "path": "atlas-data/datasets/me-market-225/me-market-225.geojson",
+      "crs": "EPSG:4326",
+      "geometryTypes": ["Polygon", "MultiPolygon"],
+      "featureIdField": "iso3",
+      "fields": {
+        "iso3": { "type": "string", "description": "ISO 3166-1 alpha-3 country code from World Bank WDI; unique feature id" },
+        "iso2": { "type": "string", "description": "ISO 3166-1 alpha-2 country code" },
+        "isoNumeric": { "type": "string", "description": "ISO 3166-1 numeric code from Natural Earth" },
+        "name_en": { "type": "string", "description": "Country name (English) from Natural Earth ADMIN" },
+        "name_zh": { "type": "string", "description": "Country name (Chinese) from Natural Earth NAME_ZH" },
+        "gdp_per_capita_usd_2023": { "type": "number", "unit": "current USD", "description": "World Bank WDI NY.GDP.PCAP.CD, GDP per capita (current US$), year 2023; null where not reported" },
+        "gdp_usd_2023": { "type": "number", "unit": "current USD", "description": "World Bank WDI NY.GDP.MKTP.CD, GDP (current US$), year 2023; null where not reported" },
+        "population_2023": { "type": "integer", "unit": "persons", "description": "World Bank WDI SP.POP.TOTL, total population, year 2023" },
+        "oil_rents_pct_gdp_2020": { "type": "number", "unit": "% of GDP", "description": "World Bank WDI NY.GDP.PETR.RT.ZS, oil rents (% of GDP), year 2020; null where not reported" },
+        "illustrative_resource_market_score": { "type": "number", "description": "ILLUSTRATIVE ONLY (0-100): equal-weight percentile blend of gdp_per_capita_usd_2023 and oil_rents_pct_gdp_2020; null where an input is missing" },
+        "illustrative_score_note": { "type": "string", "description": "Plain-language disclaimer that the score is illustrative and not an official index" },
+        "wb_income_group": { "type": "string", "description": "World Bank income group from WDI country metadata" },
+        "wb_region": { "type": "string", "description": "World Bank region from WDI country metadata" },
+        "source": { "type": "string", "description": "Indicator and geometry provenance string recorded per feature" },
+        "asof": { "type": "string", "description": "World Bank WDI snapshot Last Updated Date (2026-12-16)" },
+        "indicator_years": { "type": "string", "description": "Reference years used for each indicator family" }
+      },
+      "source": {
+        "title": "World Bank World Development Indicators (GDP per capita, GDP, population, oil rents) + Natural Earth 1:50m Admin 0 Countries",
+        "publisher": "World Bank (WDI) / Natural Earth",
+        "url": "https://api.worldbank.org/v2/en/indicator/NY.GDP.PCAP.CD?downloadformat=csv",
+        "accessedAt": "2026-12-18",
+        "publishedAt": "2026-12-16"
+      },
+      "license": {
+        "name": "CC BY 4.0 (World Bank Open Data) + Natural Earth Public Domain",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "World Development Indicators, World Bank (CC BY 4.0); Made with Natural Earth. Modifications: joined indicators to NE 1:50m geometry, rounded values, added illustrative score.",
+        "redistributable": true,
+        "notes": "World Bank Open Data default license CC BY 4.0 (datacatalog.worldbank.org/public-licenses); Natural Earth Public Domain. Geometry from Natural Earth 1:50m Admin 0 Countries."
+      },
+      "version": "WDI-snapshot-2026-12-16+NE50m",
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "9838f05e9a106acc250eeab5f19f7dac9397b6b609f100dbf9ec7912b0f057a9"
+      },
+      "sizeBytes": 60569,
+      "caveats": [
+        "Public indicators from World Bank WDI snapshot updated 2026-12-16 (accessed 2026-12-18); values rounded for display. Not official 225 judgments.",
+        "Oil rents: WDI latest year is 2021 for most countries, but 2020 is used for coverage (10/11, Kuwait included); Yemen missing after 2018 -> null.",
+        "Yemen has no WDI GDP per capita / GDP for 2023 or oil rents 2020 in this snapshot -> null fields, not fabricated.",
+        "illustrative_resource_market_score is ILLUSTRATIVE ONLY: equal-weight percentile blend of GDP per capita 2023 and oil rents 2020 among countries with both; not an official index.",
+        "Geometry from Natural Earth 1:50m Admin 0 Countries (Public Domain), downloaded 2026-12-18; includes Bahrain, which is absent from NE 1:110m.",
+        "Country boundaries and names follow Natural Earth; disputed borders are simplified and not authoritative."
+      ],
+      "tags": ["225", "middle-east", "qatar", "market", "choropleth", "world-bank", "natural-earth", "illustrative"]
+    },
+    {
+      "id": "me-market-225-points",
+      "title": "225 中东区域市场锚点（Natural Earth 标注点 + World Bank WDI）",
+      "description": "Small public point dataset of 11 Middle East countries (including Qatar) using Natural Earth 1:50m label anchor points (LABEL_X/LABEL_Y) joined to the same World Bank WDI indicator fields as me-market-225. Anchor points are cartographic label positions, not project sites or capitals.",
+      "format": "geojson",
+      "path": "atlas-data/datasets/me-market-225/me-market-225-points.geojson",
+      "crs": "EPSG:4326",
+      "geometryTypes": ["Point"],
+      "featureIdField": "iso3",
+      "fields": {
+        "iso3": { "type": "string", "description": "ISO 3166-1 alpha-3 country code; unique feature id" },
+        "iso2": { "type": "string", "description": "ISO 3166-1 alpha-2 country code" },
+        "name_en": { "type": "string", "description": "Country name (English) from Natural Earth ADMIN" },
+        "name_zh": { "type": "string", "description": "Country name (Chinese) from Natural Earth NAME_ZH" },
+        "anchor_type": { "type": "string", "description": "Always natural-earth-label-point: cartographic label anchor, not a project site" },
+        "lat": { "type": "number", "unit": "degrees", "description": "Natural Earth LABEL_Y latitude used for Point geometry" },
+        "lon": { "type": "number", "unit": "degrees", "description": "Natural Earth LABEL_X longitude used for Point geometry" },
+        "is_qatar_anchor": { "type": "boolean", "description": "True only for Qatar (QAT) for optional highlighting" },
+        "gdp_per_capita_usd_2023": { "type": "number", "unit": "current USD", "description": "World Bank WDI NY.GDP.PCAP.CD, GDP per capita (current US$), year 2023; null where not reported" },
+        "gdp_usd_2023": { "type": "number", "unit": "current USD", "description": "World Bank WDI NY.GDP.MKTP.CD, GDP (current US$), year 2023; null where not reported" },
+        "population_2023": { "type": "integer", "unit": "persons", "description": "World Bank WDI SP.POP.TOTL, total population, year 2023" },
+        "oil_rents_pct_gdp_2020": { "type": "number", "unit": "% of GDP", "description": "World Bank WDI NY.GDP.PETR.RT.ZS, oil rents (% of GDP), year 2020; null where not reported" },
+        "illustrative_resource_market_score": { "type": "number", "description": "ILLUSTRATIVE ONLY (0-100): equal-weight percentile blend of gdp_per_capita_usd_2023 and oil_rents_pct_gdp_2020; null where an input is missing" },
+        "illustrative_score_note": { "type": "string", "description": "Plain-language disclaimer that the score is illustrative and not an official index" },
+        "wb_income_group": { "type": "string", "description": "World Bank income group from WDI country metadata" },
+        "wb_region": { "type": "string", "description": "World Bank region from WDI country metadata" },
+        "source": { "type": "string", "description": "Indicator and geometry provenance string recorded per feature" },
+        "asof": { "type": "string", "description": "World Bank WDI snapshot Last Updated Date (2026-12-16)" },
+        "indicator_years": { "type": "string", "description": "Reference years used for each indicator family" }
+      },
+      "source": {
+        "title": "World Bank WDI (same indicators as me-market-225) + Natural Earth 1:50m label anchor points",
+        "publisher": "World Bank (WDI) / Natural Earth",
+        "url": "https://api.worldbank.org/v2/en/indicator/NY.GDP.PCAP.CD?downloadformat=csv",
+        "accessedAt": "2026-12-18",
+        "publishedAt": "2026-12-16"
+      },
+      "license": {
+        "name": "CC BY 4.0 (World Bank Open Data) + Natural Earth Public Domain",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "World Development Indicators, World Bank (CC BY 4.0); Made with Natural Earth. Modifications: joined indicators to NE 1:50m label points, rounded values, added illustrative score.",
+        "redistributable": true,
+        "notes": "World Bank Open Data default license CC BY 4.0 (datacatalog.worldbank.org/public-licenses); Natural Earth Public Domain. Coordinates from Natural Earth 1:50m LABEL_X/LABEL_Y."
+      },
+      "version": "WDI-snapshot-2026-12-16+NE50m",
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "bda8df5484ff137614c80b3a56b496ed46cf9a45a7744f3f4dcf2d50e8b6e4b1"
+      },
+      "sizeBytes": 9627,
+      "caveats": [
+        "Point coordinates are Natural Earth 1:50m LABEL_X/LABEL_Y cartographic label anchors, not capitals, project sites or exact facilities.",
+        "One point per country (11); is_qatar_anchor=true for QAT only; all 11 countries incl. Bahrain are present.",
+        "Indicators from World Bank WDI snapshot 2026-12-16 (accessed 2026-12-18): GDP/population 2023, oil rents 2020; Yemen fields null where missing.",
+        "illustrative_resource_market_score is ILLUSTRATIVE ONLY (same formula as me-market-225): equal-weight percentile blend of GDP per capita 2023 and oil rents 2020; not official.",
+        "Public illustration dataset for the 225 regional market pilot; not an official 225 market assessment."
+      ],
+      "tags": ["225", "middle-east", "qatar", "points", "bubble-cluster", "world-bank", "natural-earth", "illustrative"]
+    },
+    {
+      "id": "me-region-protomaps",
+      "title": "Protomaps Basemap v4.15.2 — Middle East regional extract (20261217 build, z0–8)",
+      "description": "Offline regional vector basemap PMTiles extracted from the Protomaps public daily build 20261217 (planetiler/OSM replication 2026-12-17) for bbox 24,11,65,40 at maxzoom 8. Derived from OpenStreetMap and Natural Earth; used as a local PMTiles basemap so built maps make no external tile requests.",
+      "format": "pmtiles",
+      "path": "atlas-data/datasets/pmtiles/me-region-protomaps-20261217-z8.pmtiles",
+      "crs": "EPSG:3857",
+      "geometryTypes": ["Point", "MultiPoint", "LineString", "MultiLineString", "Polygon", "MultiPolygon"],
+      "source": {
+        "title": "Protomaps Basemap v4 daily build 20261217 — Middle East extract (bbox 24,11,65,40; z0–8)",
+        "publisher": "Protomaps (protomaps.com) / OpenStreetMap contributors",
+        "url": "https://build.protomaps.com/20261217.pmtiles",
+        "accessedAt": "2026-12-18",
+        "publishedAt": "2026-12-17"
+      },
+      "license": {
+        "name": "ODbL 1.0 Produced Work (OpenStreetMap data) / BSD-3-Clause (Protomaps)",
+        "url": "https://opendatacommons.org/licenses/odbl/1-0/",
+        "attribution": "© OpenStreetMap contributors · Protomaps Basemap (protomaps.com)",
+        "redistributable": true,
+        "notes": "Protomaps docs: basemap distributed as an Open Database License Produced Work (OpenStreetMap attribution required). Regional extract made with go-pmtiles v1.31.2; OpenStreetMap attribution is retained in PMTiles metadata."
+      },
+      "version": "Protomaps v4.15.2 build 20261217 (bbox 24,11,65,40; z0–8)",
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "677edfbedb420945966000efd9ac7a1614b2bfc85262e0f7033bebb347399d6c"
+      },
+      "sizeBytes": 16547313,
+      "caveats": [
+        "Regional extract (bbox 24,11,65,40; minzoom 0, maxzoom 8) of https://build.protomaps.com/20261217.pmtiles via go-pmtiles v1.31.2 extract.",
+        "Attribution required: © OpenStreetMap contributors · Protomaps Basemap (protomaps.com); PMTiles metadata retains OpenStreetMap attribution.",
+        "Daily build URLs change; version pinned to 20261217 (v4.15.2, OSM replication 2026-12-17) in local cache.",
+        "Vector tile CRS is Web Mercator (EPSG:3857); tiles are MapLibre/PMTiles-compatible MVT, z0–8. No external tile requests needed at runtime.",
+        "Data derived from OpenStreetMap (ODbL) and Natural Earth (Public Domain); check ODbL attribution/share-alike obligations before redistribution."
+      ],
+      "tags": ["basemap", "pmtiles", "protomaps", "openstreetmap", "offline", "middle-east"]
+    }
+  ]
+}

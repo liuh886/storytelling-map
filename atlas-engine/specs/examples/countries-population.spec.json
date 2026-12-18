@@ -1,0 +1,79 @@
+{
+  "specVersion": "0.1",
+  "id": "countries-population-demo",
+  "title": "世界人口估算示意",
+  "subtitle": "Natural Earth 1:110m · POP_EST",
+  "description": "用于验证 map.spec v0.1 与 atlas-data 数据契约的示例规格。数据为 Natural Earth 估算值，不是统计公报，也不构成发展水平判断。",
+  "tags": ["example", "natural-earth", "choropleth"],
+  "theme": "neutral",
+  "view": {
+    "center": [10, 25],
+    "zoom": 1.6,
+    "minZoom": 1,
+    "maxZoom": 6,
+    "projection": "mercator"
+  },
+  "basemap": {
+    "mode": "none",
+    "showAttribution": true
+  },
+  "layers": [
+    {
+      "id": "population",
+      "recipe": "choropleth",
+      "title": "人口估算",
+      "data": {
+        "dataset": "ne-110m-countries"
+      },
+      "params": {
+        "valueField": "POP_EST",
+        "labelField": "ADMIN",
+        "scale": {
+          "type": "quantile",
+          "classes": 5,
+          "scheme": "mineral-green",
+          "noDataColor": "#d8cdb2",
+          "opacity": 0.86
+        },
+        "strokeColor": "#f3efe6",
+        "strokeWidth": 0.5
+      },
+      "tooltip": ["ADMIN", "POP_EST", "CONTINENT"],
+      "visible": true,
+      "legend": {
+        "title": "人口估算（POP_EST）"
+      }
+    }
+  ],
+  "legend": {
+    "position": "bottom-left",
+    "title": "图例",
+    "showNoData": true
+  },
+  "annotations": {
+    "source": "Natural Earth 1:110m Admin 0 Countries（Public Domain）；POP_EST 为 Natural Earth 估算值。",
+    "asOf": "Natural Earth 2026-12-18 本地缓存快照",
+    "notes": ["示例规格，用于 v0.1 校验与后续试点骨架。"],
+    "disclaimer": "示例地图"
+  },
+  "outputs": {
+    "web": {
+      "enabled": true,
+      "title": "世界人口估算示意"
+    },
+    "png": {
+      "enabled": true,
+      "width": 1920,
+      "height": 1080,
+      "filename": "countries-population-demo.png"
+    }
+  },
+  "qa": {
+    "screenshotViewports": [
+      { "width": 1440, "height": 900 },
+      { "width": 390, "height": 844 }
+    ],
+    "requireNoExternalRequests": true,
+    "requireDataFields": true
+  }
+}
