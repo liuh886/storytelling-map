@@ -34,7 +34,23 @@ const s02={garrison:['liaoxi',99,[capital,jinzhou]],court:['liaoxi',64,[capital]
   supplies:['liaoxi',64,[ningyuan]],hunger:north,burden:north,compare:wide,recap:wide};
 const s03={mainland:shores,island:sea,supply:sea,command:sea,
   twoIslands:['two-islands',92,[pidao,meetingIsland]],outcome:bothIslands,recap:['mainland',139,[ningyuan,jinzhou,pidao,shuang]]};
-const rules={s01:open,s02,s03,s18:close};
+const zOld=['遵化','遵化 · 明','ming'];
+const zLost=['遵化','遵化 · 失守','neutral'];
+const bjAlarm=['北京','北京 · 戒严','ming'];
+const appointed=['宁远（今兴城）','宁远 · 辽西任地','ming'];
+const s04={intro:['alarm',94,[capital,zOld]],alarm:['alarm',94,[bjAlarm,zOld]],
+  loss:['alarm',94,[bjAlarm,zLost]],relief:['summoned',119,[bjAlarm,appointed]],
+  summoned:['summoned',55,[['北京','北京 · 第一次召见','ming']]],
+  second:['custody',55,[['北京','北京 · 第二次召见','ming']]],
+  custody:['custody',55,[['北京','北京 · 再召，下狱','ming']]],
+  recap:['custody',55,[['北京','北京 · 袁崇焕被拘','ming']]]};
+const s05={custody:['summons',57,[['北京','北京 · 袁崇焕仍被拘','ming']]],
+  continuity:['sentence',127,[capital,ningyuan,jinzhou]],
+  recovery:['summons',94,[capital,['遵化','遵化 · 明军收复','ming']]],
+  charges:['summons',57,[['北京','北京 · 袁案审讯','ming']]],
+  sentence:['sentence',127,[['北京','北京 · 袁崇焕被处死','ming'],ningyuan,jinzhou]],
+  'still-here':['still-here',63,[ningyuan,jinzhou]]};
+const rules={s01:open,s02,s03,s04,s05,s18:close};
 const proposals={
   emperor:['a'],prince:['b'],retained:['a','b'],compare:['a','b'],
   february:['a','b'],march:['a'],repeat:['b'],recap:['a','b']
@@ -46,16 +62,17 @@ export function lessonView(id,phase,available,jinzhouAnchor){
   const [beat,distance,cities]=rule;
   const base=available.get(beat)?.render;
   const lookup=id==='s18'?{'太原':'taiyuan'}:
-    id==='s02'?{'延安':'hunger'}:id==='s03'?{'皮岛（椵岛一带）':'island','双岛一带':'two-islands'}:{};
+    id==='s02'?{'延安':'hunger'}:id==='s03'?{'皮岛（椵岛一带）':'island','双岛一带':'two-islands'}:id==='s05'?{'遵化':'s04-alarm'}:{};
 
   if(!base)throw Error('Unbound classroom view');
   const guidedCities=cities.map(([name,label,side])=>{
     const src=(id==='s01'||id==='s02'&&phase==='garrison')&&name==='锦州'?(jinzhouAnchor?.name===name?jinzhouAnchor:null):
       (lookup[name]?available.get(lookup[name])?.render:base)?.places.find(p=>p.name===name);
     if(!src||!Number.isFinite(src.lon)||!Number.isFinite(src.lat))throw Error('Unbound classroom place '+name);
-    return {name,lon:src.lon,lat:src.lat,kind:'city',label,side,changed:false,approximate:name.includes('一带')||name==='延安',
+    return {name,lon:src.lon,lat:src.lat,kind:'city',label,side,changed:name==='遵化'&&(id==='s04'&&phase==='loss'||id==='s05'&&phase==='recovery'),approximate:name.includes('一带')||name==='延安',
       focused:(id==='s02'&&(phase==='supplies'&&name.startsWith('宁远')||phase==='hunger'&&name==='延安'))||
-        (id==='s03'&&(phase==='island'&&name.startsWith('皮岛')||phase==='outcome'&&name.startsWith('双岛')))};
+        (id==='s03'&&(phase==='island'&&name.startsWith('皮岛')||phase==='outcome'&&name.startsWith('双岛')))||
+        (id==='s04'&&(phase==='alarm'&&name==='北京'||phase==='loss'&&name==='遵化'))};
   });
   const center=guidedCities.reduce(([x,y],c)=>[x+c.lon/guidedCities.length,y+c.lat/guidedCities.length],[0,0]);
   const guidedDate=id==='s01'?({
@@ -64,7 +81,9 @@ export function lessonView(id,phase,available,jinzhouAnchor){
      accession:'1627 年｜农历八月',court:'1627 年｜农历十一月',
      era:'1627 年 → 1628 年',recap:'1627 年｜回看北京与关外',hook:'1628 年｜崇祯元年'
   })[phase]:id==='s02'?'1628 年｜崇祯元年':
-    id==='s03'?'1629 年｜崇祯二年夏':phase==='question'?'1644 年｜崇祯十七年':
+    id==='s03'?'1629 年｜崇祯二年夏':
+    id==='s04'?(['second','custody','recap'].includes(phase)?'崇祯二年｜农历十二月':'崇祯二年｜秋冬'):
+    id==='s05'?(phase==='recovery'?'1630 年｜崇祯三年农历五月':['sentence','still-here'].includes(phase)?'1630 年｜崇祯三年农历八月':'1630 年｜崇祯三年'):phase==='question'?'1644 年｜崇祯十七年':
     ['march','repeat','recap'].includes(phase)?'1644 年｜农历三月':'1644 年｜农历二月';
   return {render:{...base,beatId:phase,guidedDate,caption:'',places:[],guidedCities,routes:[],
     camera:{...base.camera,center},distance,claimIds:[]},visibleCards:[]};

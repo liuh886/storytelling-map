@@ -8,7 +8,7 @@ import {lessonPhases,lessonView,proposalCards} from './atlas-guided-lesson.js';
 const $=id=>document.getElementById(id);
 const stamp=ms=>Math.floor(ms/60000)+':'+String(Math.floor(ms/1000)%60).padStart(2,'0');
 export function mount({rail,session,compiled,story,evidence,windows,stage,reduced,show,restore}){
-  const chapters=new Set(['s01','s02','s03','s18','s07','s10','s14','s19']);
+  const chapters=new Set(['s01','s02','s03','s04','s05','s18','s07','s10','s14','s19']);
   if(window.storymapOfflineHas)for(const id of chapters){
     if(!window.storymapOfflineHas('assets/guided/'+id+'.json'))chapters.delete(id);
   }
@@ -79,6 +79,11 @@ export function mount({rail,session,compiled,story,evidence,windows,stage,reduce
       const v=reader.seek(i);
       if((phaseOrder[id]||v.visibleCards.length)&&!v.render.captionWithheld)available.set(beat.id,v);
     });
+    if(id==='s05'){
+      reader.select('s04');
+      const alarm=reader.seek(0);
+      if(!alarm.render.captionWithheld&&alarm.render.places.some(p=>p.name==='遵化'))available.set('s04-alarm',alarm);
+    }
     reader.destroy();
     if(phaseOrder[id]){
       let cursor=-1;

@@ -4,7 +4,7 @@ const fs=require('node:fs');
 const timeline=require('../atlas-film-timeline.js');
 const moduleSource=fs.readFileSync(require('node:path').join(__dirname,'../atlas-guided-lesson.js'));
 const lesson=import('data:text/javascript;base64,'+moduleSource.toString('base64'));
-const geo={北京:[116.4,39.9],山海关:[119.7,40], '宁远（今兴城）':[120.72,40.62], 沈阳:[123.45,41.8], 太原:[112.5,37.8], 锦州:[121.127,41.09], 延安:[109.5,36.6], '皮岛（椵岛一带）':[124.6,39.6], '双岛一带':[121.2,38.8]};
+const geo={北京:[116.4,39.9],遵化:[117.965,40.192],山海关:[119.7,40], '宁远（今兴城）':[120.72,40.62], 沈阳:[123.45,41.8], 太原:[112.5,37.8], 锦州:[121.127,41.09], 延安:[109.5,36.6], '皮岛（椵岛一带）':[124.6,39.6], '双岛一带':[121.2,38.8]};
 function entry(...names){
   return {render:{places:names.map(name=>({name,lon:geo[name][0],lat:geo[name][1]})),camera:{zoom:8},claimIds:['external']},visibleCards:[{claimId:'external'}]};
 }
@@ -69,7 +69,32 @@ test('The first island is a retained base; only the later scene introduces the e
   assert.equal(v('recap').guidedCities.find(c=>c.name.startsWith('皮岛')).side,'ming');
   assert.deepEqual(v('recap').routes,[]);
 });
-for(const id of ['s01','s02','s03','s18'])test(id+' score preserves named boundaries both ways',async()=>{
+test('Beijing alert precedes Zunhua falling; both audiences remain in Beijing',async()=>{
+  const {lessonView,lessonPhases}=await lesson;
+  const views=new Map([['alarm',entry('北京','遵化')],['summoned',entry('北京','宁远（今兴城）')],['custody',entry('北京')]]);
+  const v=p=>lessonView('s04',p,views).render;
+  assert(!v('intro').guidedCities[0].label.includes('戒严'));
+  assert(v('alarm').guidedCities[0].label.includes('戒严'));
+  assert(!v('alarm').guidedCities[1].label.includes('失守'));
+  assert(v('loss').guidedCities[1].label.includes('失守'));
+  assert.equal(v('loss').guidedCities[0].side,'ming');
+  assert.deepEqual(v('relief').guidedCities.map(c=>c.name),['北京','宁远（今兴城）']);
+  assert.match(v('summoned').guidedCities[0].label,/第一次召见/);
+  assert.match(v('custody').guidedCities[0].label,/再召，下狱/);
+  for(const p of lessonPhases.s04){assert.deepEqual(v(p).routes,[]); assert.deepEqual(v(p).claimIds,[]);}
+});
+test("Yuan’s case ends over separate windows without changing the Liaoxi cities",async()=>{
+  const {lessonView,lessonPhases}=await lesson;
+  const views=new Map([['summons',entry('北京')],['sentence',entry('北京','宁远（今兴城）','锦州')],['still-here',entry('宁远（今兴城）','锦州')],['s04-alarm',entry('遵化')]]);
+  const v=p=>lessonView('s05',p,views).render;
+  assert(![...lessonPhases.s05.slice(0,3)].some(p=>v(p).guidedCities.some(c=>c.label.includes('处死'))));
+  assert.match(v('sentence').guidedCities[0].label,/被处死/);
+  assert.match(v('recovery').guidedCities[1].label,/明军收复/);
+  assert(!v('charges').guidedCities.some(c=>c.name==='遵化'));
+  assert.deepEqual(v('still-here').guidedCities.map(c=>c.label),['宁远 · 明','锦州 · 明']);
+  for(const p of lessonPhases.s05){assert(v(p).guidedCities.every(c=>c.side==='ming'&&(c.changed===(p==='recovery'&&c.name==='遵化')))); assert.deepEqual(v(p).routes,[]); assert.deepEqual(v(p).claimIds,[]);}
+});
+for(const id of ['s01','s02','s03','s04','s05','s18'])test(id+' score preserves named boundaries both ways',async()=>{
   const score=require('../assets/guided/'+id+'.json');
   const {lessonPhases}=await lesson;
   const t=timeline.create(score);
