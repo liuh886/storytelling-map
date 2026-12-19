@@ -48,7 +48,8 @@ code or layer definitions:
    `{ "zh": "...", "en": "..." }`; data-driven labels use base fields plus
    optional `_en` fields (`text`/`text_en`, `summary`/`summary_en`, …) so one
    built map switches language at runtime without rebuilding.
-4. Cross-map overlay example:
+4. Base layer packages use `@land` / `@boundary` / `@muted` token references resolved from the active `style` in `atlas-styles/registry.json`; see `atlas-styles/README.md`.
+5. Cross-map overlay example:
 
 ```json
 {

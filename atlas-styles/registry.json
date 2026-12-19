@@ -1,0 +1,260 @@
+{
+  "registryVersion": "0.1",
+  "styles": [
+    {
+      "id": "silk",
+      "title": {
+        "zh": "绢本",
+        "en": "Silk"
+      },
+      "description": {
+        "zh": "以活舆图 v5 的绢本青绿配色抽象出的 2D 主题：暖绢底、墨色文字、金赭强调、石绿陆地。",
+        "en": "A 2D theme abstracted from the Act 1 living-atlas silk/mineral-green palette: warm silk ground, ink text, gold accent, mineral-green land."
+      },
+      "kind": "map",
+      "extends": "silk",
+      "theme": {},
+      "basemap": {
+        "mode": "none",
+        "showAttribution": true
+      },
+      "tags": [
+        "theme",
+        "historical",
+        "paper"
+      ]
+    },
+    {
+      "id": "neutral",
+      "title": {
+        "zh": "素笺",
+        "en": "Neutral Editorial"
+      },
+      "description": {
+        "zh": "中性编辑风：暖灰纸面、白卡片、青绿强调；适合 225_Strategy 风格的研究与统计图。",
+        "en": "Neutral editorial style: warm-grey paper, white cards, teal accent; suited to 225_Strategy research and statistical maps."
+      },
+      "kind": "map",
+      "extends": "neutral",
+      "theme": {},
+      "basemap": {
+        "mode": "none",
+        "showAttribution": true
+      },
+      "tags": [
+        "theme",
+        "editorial",
+        "research"
+      ]
+    },
+    {
+      "id": "ocean-dark",
+      "title": {
+        "zh": "墨海",
+        "en": "Ocean Dark"
+      },
+      "description": {
+        "zh": "OceanHub 深色产品风：深海军蓝底、青色高亮与深色卡片；用于深色组件和机会图。",
+        "en": "OceanHub dark product style: deep navy ground, cyan highlight and dark cards; for dark components and opportunity maps."
+      },
+      "kind": "map",
+      "extends": "ocean-dark",
+      "theme": {},
+      "basemap": {
+        "mode": "none",
+        "showAttribution": true
+      },
+      "tags": [
+        "theme",
+        "oceanhub",
+        "product",
+        "dark"
+      ]
+    },
+    {
+      "id": "ocean-light",
+      "title": {
+        "zh": "冰海",
+        "en": "Ocean Light"
+      },
+      "description": {
+        "zh": "OceanHub 浅色产品风：冰蓝浅底、白卡片、青绿强调；适合浅色工作台。",
+        "en": "OceanHub light product style: ice-blue ground, white cards, teal accent; for light workspaces."
+      },
+      "kind": "map",
+      "extends": "ocean-light",
+      "theme": {},
+      "basemap": {
+        "mode": "none",
+        "showAttribution": true
+      },
+      "tags": [
+        "theme",
+        "oceanhub",
+        "product",
+        "light"
+      ]
+    },
+    {
+      "id": "atlas-warm",
+      "title": {
+        "zh": "图志 · 暖纸",
+        "en": "Atlas Warm"
+      },
+      "description": {
+        "zh": "报告型图志风（暖）：暖白纸卡、石板墨字、石青强调、浅青海面与暖纸陆地；适合供热流、盆地、产业走廊等报告地图。",
+        "en": "Warm report-atlas style: warm-white cards, slate ink, shiqing accent, pale-blue sea and warm-paper land; for heat-flow, basin and corridor report maps."
+      },
+      "kind": "map",
+      "extends": "silk",
+      "theme": {
+        "bg": "#f4f0e6",
+        "surface": "#fffdf7",
+        "surfaceAlt": "#f2ecdd",
+        "ink": "#22313a",
+        "muted": "#5c686e",
+        "line": "#d3c9b5",
+        "accent": "#1f6f8a",
+        "accentText": "#175a72",
+        "sea": "#d9e7ee",
+        "land": "#f2ede1",
+        "landuse": "#e7ecdf",
+        "street": "#d0c8b4",
+        "boundary": "#8a9ca6",
+        "noData": "#ddd5c3"
+      },
+      "basemap": {
+        "mode": "none",
+        "showAttribution": true
+      },
+      "tags": [
+        "theme",
+        "atlas",
+        "report",
+        "warm"
+      ]
+    },
+    {
+      "id": "atlas-coast",
+      "title": {
+        "zh": "图志 · 浅滩",
+        "en": "Atlas Coast"
+      },
+      "description": {
+        "zh": "报告型图志风（冷）：与暖纸同排版，纸面偏冷、海面冰蓝、青绿强调；适合水深、TZ、近岸与海洋专题。",
+        "en": "Cool report-atlas style: same layout as Atlas Warm with cooler paper, ice-blue sea and teal accent; for bathymetry, TZ, coastal and marine topics."
+      },
+      "kind": "map",
+      "extends": "silk",
+      "theme": {
+        "bg": "#edf3f4",
+        "surface": "#fffdf8",
+        "surfaceAlt": "#eaf1f2",
+        "ink": "#1f303a",
+        "muted": "#586770",
+        "line": "#cdd8db",
+        "accent": "#1f6f8a",
+        "accentText": "#175a72",
+        "sea": "#dcebf1",
+        "land": "#f2ede1",
+        "landuse": "#e7ece2",
+        "street": "#d0c9b8",
+        "boundary": "#8b9ea6",
+        "noData": "#d9d6c8"
+      },
+      "basemap": {
+        "mode": "none",
+        "showAttribution": true
+      },
+      "tags": [
+        "theme",
+        "atlas",
+        "report",
+        "coast",
+        "marine"
+      ]
+    },
+    {
+      "id": "silk-stage",
+      "title": {
+        "zh": "绢本 · 立体舞台",
+        "en": "Silk Stage"
+      },
+      "description": {
+        "zh": "第一幕活舆图 v5 的 3D 满屏舞台风格：真实 DEM 地形、绢本青绿着色、金/朱砂记号、透明 HUD 与印章。属于 living-atlas 叙事引擎，不是 Map Atlas 2D 预设。",
+        "en": "The full-bleed 3D stage style of Act 1 living-atlas v5: real DEM relief, silk/mineral-green shaders, gold/vermilion marks, transparent HUD and seal. Owned by the living-atlas narrative engine, not a Map Atlas 2D preset."
+      },
+      "kind": "stage",
+      "renderer": "living-atlas",
+      "tokens": {
+        "silk": "#f3efe6",
+        "silkDeep": "#eae2cf",
+        "silkHigh": "#fbf8f1",
+        "ink": "#2b2417",
+        "ink2": "#5c5340",
+        "ink3": "#776a52",
+        "gold": "#a5761a",
+        "goldLight": "#c9962e",
+        "vermilion": "#a33327",
+        "seal": "#b23a2b",
+        "shilv": "#4f7d5c",
+        "shiqing": "#2f5f7a",
+        "zheshi": "#9a5a2f",
+        "plain": "#e6d8bd",
+        "hill": "#b7c6a4",
+        "mountain": "#7c9d84",
+        "high": "#4e7a77",
+        "summit": "#305f74",
+        "waterCool": "#e6edef",
+        "ridge": "#f4eddd"
+      },
+      "tags": [
+        "stage",
+        "living-atlas",
+        "silk",
+        "mineral-green"
+      ]
+    },
+    {
+      "id": "silk-slip",
+      "title": {
+        "zh": "绢本 · 纸签沙盘",
+        "en": "Silk Slip"
+      },
+      "description": {
+        "zh": "崇祯篇历史沙盘风格：沿用同一绢本青绿调色板与立体地形，标记与面板改为纸签卡片、红印与轻量 HUD。属于 chongzhen 叙事引擎。",
+        "en": "The Chongzhen historical sand-table style: same silk/mineral-green palette and 3D relief with paper-slip markers, seal-red accents and a light HUD. Owned by the chongzhen narrative engine."
+      },
+      "kind": "stage",
+      "renderer": "chongzhen",
+      "tokens": {
+        "silk": "#f3efe6",
+        "silkDeep": "#eae2cf",
+        "silkHigh": "#fbf8f1",
+        "ink": "#2b2417",
+        "ink2": "#5c5340",
+        "ink3": "#776a52",
+        "gold": "#a5761a",
+        "goldLight": "#c9962e",
+        "vermilion": "#a33327",
+        "seal": "#b23a2b",
+        "shilv": "#4f7d5c",
+        "shiqing": "#2f5f7a",
+        "zheshi": "#9a5a2f",
+        "plain": "#e6d8bd",
+        "hill": "#b7c6a4",
+        "mountain": "#7c9d84",
+        "high": "#4e7a77",
+        "summit": "#305f74",
+        "waterCool": "#e6edef",
+        "ridge": "#f4eddd"
+      },
+      "tags": [
+        "stage",
+        "chongzhen",
+        "silk",
+        "paper-slip"
+      ]
+    }
+  ]
+}

@@ -1,8 +1,9 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { DATA_ROOT, LAYERS_ROOT, MAP_SPEC_SCHEMA_PATH, RECIPES_ROOT, REPO_ROOT } from '../paths.mjs';
+import { DATA_ROOT, LAYERS_ROOT, MAP_SPEC_SCHEMA_PATH, RECIPES_ROOT, REPO_ROOT, STYLES_ROOT } from '../paths.mjs';
 import { resolveSpecLayers } from '../layers.mjs';
+import { collectTokenRefs, loadStyles, normalizeTokenName, resolveSpecTheme, tokenMap } from '../styles.mjs';
 import { loadRegistry, resolveDatasetPath } from '../data/registry.mjs';
 import { loadRecipes } from '../recipes.mjs';
 import { ajvErrorsToItems, createAjv, pointerToPath, readJsonFile } from './ajv.mjs';
@@ -305,6 +306,11 @@ export function validateSpecFile(specPath, opts = {}) {
     : opts.root
       ? path.join(root, 'atlas-layers')
       : LAYERS_ROOT;
+  const stylesRoot = opts.stylesRoot
+    ? path.resolve(opts.stylesRoot)
+    : opts.root && fs.existsSync(path.join(root, 'atlas-styles', 'registry.json'))
+      ? path.join(root, 'atlas-styles')
+      : STYLES_ROOT;
 
   const errors = [];
   const warnings = [];
@@ -366,6 +372,11 @@ export function validateSpecFile(specPath, opts = {}) {
   errors.push(...registryResult.errors);
   const recipesResult = loadRecipes({ recipesRoot });
   errors.push(...recipesResult.errors);
+  const stylesResult = loadStyles({ stylesRoot });
+  errors.push(...stylesResult.errors);
+  const resolvedTheme = resolveSpecTheme(spec, stylesResult);
+  errors.push(...resolvedTheme.errors);
+  const tokens = resolvedTheme.tokens || {};
 
   const layerResult = resolveSpecLayers(spec, { layersRoot });
   errors.push(...layerResult.errors);
@@ -409,7 +420,7 @@ export function validateSpecFile(specPath, opts = {}) {
   }
 
   /* ----------------------------- basemap -------------------------------- */
-  const basemap = spec.basemap;
+  const basemap = spec.basemap || (resolvedTheme.style && resolvedTheme.style.basemap);
   if (basemap) {
     if (basemap.mode === 'pmtiles') {
       if (!basemap.dataset) {
@@ -473,6 +484,18 @@ export function validateSpecFile(specPath, opts = {}) {
       errors.push({ code: 'LAYER_ID_DUPLICATE', path: `${base}.id`, message: `duplicate layer id "${layer.id}"` });
     } else {
       layerIds.add(layer.id);
+    }
+
+    const tokenIndex = tokenMap(tokens);
+    for (const ref of collectTokenRefs(layer.params || {}, `${base}.params`)) {
+      const key = normalizeTokenName(ref.token.slice(1));
+      if (!tokenIndex.has(key)) {
+        errors.push({
+          code: 'STYLE_TOKEN_UNKNOWN',
+          path: ref.path,
+          message: `unknown style token "${ref.token}" in style "${resolvedTheme.name || 'default'}"`,
+        });
+      }
     }
 
     const recipe = recipes.get(layer.recipe);
@@ -558,6 +581,7 @@ export function validateSpecFile(specPath, opts = {}) {
   result.summary = {
     specId: spec.id,
     title: defaultTitle || '',
+    style: resolvedTheme.name || 'neutral',
     layers: layers.length,
     datasets: referencedDatasetIds,
     recipes: [...new Set(referencedRecipes)],

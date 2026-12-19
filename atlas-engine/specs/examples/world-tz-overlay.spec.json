@@ -30,7 +30,6 @@
     "layer-overlay",
     "example"
   ],
-  "theme": "silk",
   "view": {
     "center": [
       8,
@@ -126,5 +125,6 @@
     ],
     "requireNoExternalRequests": true,
     "requireDataFields": true
-  }
+  },
+  "style": "silk"
 }

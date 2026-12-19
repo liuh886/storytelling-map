@@ -44,3 +44,6 @@
 
 
 Reusable layer packages live in `atlas-layers/registry.json` and are resolved by `src/layers.mjs` before validation/build. Bilingual runtime (`i18n`, `_en` field fallback, language switch, `?lang=`) lives in `src/engine/browser/main.js`; add `i18n` and layer packages for every new map.
+
+
+Named styles live in `atlas-styles/registry.json` and are resolved by `src/styles.mjs` (`loadStyles`, `resolveSpecTheme`, `resolveParamTokens`) before validation/build; base-layer packages use `@token` references so one package recolours across styles. `style` takes precedence over legacy `theme`.

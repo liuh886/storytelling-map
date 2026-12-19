@@ -19,7 +19,8 @@ Common layer fields (`map.spec.json`):
 - `legend`: `{ "title"?, "visible"?, "items"?: [{ "label", "color", "shape"?: "square"|"circle"|"triangle"|"diamond"|"ring"|"line", "size"?, "stroke"?, "dash"? }] }`
   — explicit `legend.items` overrides auto legend for `polygons`/`lines`/`symbols`/`raster`; use `"legend": { "visible": false }` to omit a section (basemap, graticule, labels).
 - `tooltip`: array of property names or `{ "field", "label" }` objects shown on hover (MapLibre layers).
-- `params`: recipe-specific (below).
+- `params`: recipe-specific (below). Any colour value may be a hex string or a style token reference such as `"@land"` / `"@boundary"` / `"@muted"` resolved by the build from the active `style` (see `styles.md`).
+- `style`: named style from `atlas-styles/registry.json` (string or `{preset, overrides}`); takes precedence over `theme`.
 - Layer order in `layers[]` = MapLibre draw order; DOM `labels` always render on top.
 
 ## `choropleth`

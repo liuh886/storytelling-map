@@ -1,0 +1,165 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://storytelling-map.local/schemas/style-registry-0.1.schema.json",
+  "title": "Map Atlas style registry v0.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "registryVersion",
+    "styles"
+  ],
+  "$defs": {
+    "localeText": {
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      ]
+    }
+  },
+  "properties": {
+    "registryVersion": {
+      "const": "0.1"
+    },
+    "styles": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "title"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{1,62}$"
+          },
+          "title": {
+            "$ref": "#/$defs/localeText"
+          },
+          "description": {
+            "$ref": "#/$defs/localeText"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "map",
+              "stage"
+            ]
+          },
+          "extends": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{1,62}$",
+            "description": "Built-in theme preset or another map style id to inherit tokens from"
+          },
+          "theme": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Token overrides on top of extends base"
+          },
+          "basemap": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "mode"
+            ],
+            "properties": {
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "none",
+                  "pmtiles",
+                  "local-style"
+                ]
+              },
+              "theme": {
+                "type": "string",
+                "enum": [
+                  "light",
+                  "dark"
+                ]
+              },
+              "showAttribution": {
+                "type": "boolean"
+              }
+            }
+          },
+          "renderer": {
+            "type": "string",
+            "enum": [
+              "living-atlas",
+              "chongzhen"
+            ],
+            "description": "Stage styles only: owning narrative engine"
+          },
+          "tokens": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Stage styles only: reference palette tokens"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 40
+            },
+            "uniqueItems": true
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "stage"
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            },
+            "then": {
+              "required": [
+                "renderer",
+                "tokens"
+              ]
+            }
+          },
+          {
+            "if": {
+              "not": {
+                "properties": {
+                  "kind": {
+                    "const": "stage"
+                  }
+                },
+                "required": [
+                  "kind"
+                ]
+              }
+            },
+            "then": {
+              "required": [
+                "theme"
+              ]
+            }
+          }
+        ]
+      }
+    }
+  }
+}

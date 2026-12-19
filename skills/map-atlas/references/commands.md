@@ -42,7 +42,7 @@ without `--force`.
 Layers checked:
 
 1. `map.spec.json` against `atlas-engine/schemas/map.spec.schema.json` (including required `i18n` with zh/en locales).
-1b. Resolve `use` layer references against `atlas-layers/registry.json` (`--layers-root <dir>`).
+1b. Resolve `style` against `atlas-styles/registry.json` (`--styles-root <dir>`) or fall back to legacy `theme`; resolve `use` layer references against `atlas-layers/registry.json` (`--layers-root <dir>`).
 2. Registry schema, referenced dataset file existence, `sizeBytes`, sha256,
    GeoJSON structure/geometry types.
 3. Recipe exists in `atlas-recipes/`, params match `paramsSchema`, geometry is
@@ -80,12 +80,15 @@ requests, no horizontal overflow, link/anchor validity, info panels fit viewport
 without clipping, and **bilingual zh/en switch works** (29 checks for 2
 viewports; 16 for a single-viewport spec).
 
-## `atlas list-templates | list-datasets | list-recipes | list-layers [--json]`
+## `atlas list-templates | list-datasets | list-recipes | list-layers | list-styles [--json]`
 
 Discovery commands used by agents before writing a spec. `list-datasets`
 prints `id format geometryTypes title`. `list-layers` prints
 `id recipe dataset scope toggleable title` for reusable packages in
 `atlas-layers/registry.json` (`--layers-root <dir>` selects another root).
+`list-styles` prints `id kind renderer title` for named styles in
+`atlas-styles/registry.json` (`--styles-root <dir>`); map styles resolve tokens
+from `extends` built-in themes/styles.
 
 ## Local serving
 

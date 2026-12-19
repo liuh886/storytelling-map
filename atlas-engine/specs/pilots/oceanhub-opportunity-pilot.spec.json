@@ -20,7 +20,6 @@
     "choropleth",
     "bubble-cluster"
   ],
-  "theme": "ocean-dark",
   "view": {
     "center": [
       15,
@@ -117,5 +116,6 @@
       "zh": "中",
       "en": "EN"
     }
-  }
+  },
+  "style": "ocean-dark"
 }

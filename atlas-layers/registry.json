@@ -16,9 +16,9 @@
         "dataset": "europe-countries-50m"
       },
       "params": {
-        "fillColor": "#f1ece1",
+        "fillColor": "@land",
         "fillOpacity": 0,
-        "strokeColor": "#718591",
+        "strokeColor": "@boundary",
         "strokeWidth": 0.8,
         "strokeOpacity": 0.72
       },
@@ -47,9 +47,9 @@
         "dataset": "europe-countries-50m"
       },
       "params": {
-        "fillColor": "#f2ede1",
+        "fillColor": "@land",
         "fillOpacity": 0.97,
-        "strokeColor": "#83959e",
+        "strokeColor": "@boundary",
         "strokeWidth": 0.6,
         "strokeOpacity": 0.55
       },
@@ -78,9 +78,9 @@
         "dataset": "world-countries-50m"
       },
       "params": {
-        "fillColor": "#f2ede1",
+        "fillColor": "@land",
         "fillOpacity": 0.97,
-        "strokeColor": "#83959e",
+        "strokeColor": "@boundary",
         "strokeWidth": 0.5,
         "strokeOpacity": 0.52
       },
@@ -110,9 +110,9 @@
         "dataset": "europe-graticule-2deg"
       },
       "params": {
-        "color": "#6f8592",
+        "color": "@muted",
         "width": 0.5,
-        "opacity": 0.2,
+        "opacity": 0.24,
         "dash": [
           2,
           3
@@ -143,9 +143,9 @@
         "dataset": "world-graticule-30deg"
       },
       "params": {
-        "color": "#6f8592",
+        "color": "@muted",
         "width": 0.5,
-        "opacity": 0.2,
+        "opacity": 0.24,
         "dash": [
           2,
           3

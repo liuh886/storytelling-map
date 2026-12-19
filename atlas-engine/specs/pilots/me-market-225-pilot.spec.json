@@ -21,7 +21,6 @@
     "choropleth",
     "illustrative"
   ],
-  "theme": "neutral",
   "view": {
     "center": [
       47.5,
@@ -120,5 +119,6 @@
       "zh": "中",
       "en": "EN"
     }
-  }
+  },
+  "style": "neutral"
 }

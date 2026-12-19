@@ -17,7 +17,7 @@
     "properties": {
       "color": {
         "type": "string",
-        "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$"
+        "pattern": "^(@[a-zA-Z][a-zA-Z0-9_-]{0,31}|#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}))$"
       },
       "shape": {
         "type": "string",
@@ -36,7 +36,7 @@
       },
       "strokeColor": {
         "type": "string",
-        "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$"
+        "pattern": "^(@[a-zA-Z][a-zA-Z0-9_-]{0,31}|#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}))$"
       },
       "strokeWidth": {
         "type": "number",
@@ -60,7 +60,7 @@
           "properties": {
             "color": {
               "type": "string",
-              "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$"
+              "pattern": "^(@[a-zA-Z][a-zA-Z0-9_-]{0,31}|#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}))$"
             },
             "label": {
               "oneOf": [
@@ -84,7 +84,7 @@
             },
             "strokeColor": {
               "type": "string",
-              "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$"
+              "pattern": "^(@[a-zA-Z][a-zA-Z0-9_-]{0,31}|#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}))$"
             },
             "strokeWidth": {
               "type": "number",
@@ -127,7 +127,7 @@
             },
             "labelColor": {
               "type": "string",
-              "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$"
+              "pattern": "^(@[a-zA-Z][a-zA-Z0-9_-]{0,31}|#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}))$"
             }
           }
         },

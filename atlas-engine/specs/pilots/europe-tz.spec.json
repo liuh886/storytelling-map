@@ -21,25 +21,6 @@
     "shallow-water",
     "public-data"
   ],
-  "theme": {
-    "preset": "silk",
-    "overrides": {
-      "bg": "#edf3f4",
-      "surface": "#fffdf8",
-      "surfaceAlt": "#eaf1f2",
-      "ink": "#1f303a",
-      "muted": "#586770",
-      "line": "#cdd8db",
-      "accent": "#1f6f8a",
-      "accentText": "#175a72",
-      "sea": "#dcebf1",
-      "land": "#f2ede1",
-      "landuse": "#e7ece2",
-      "street": "#d0c9b8",
-      "boundary": "#8b9ea6",
-      "noData": "#d9d6c8"
-    }
-  },
   "view": {
     "center": [
       10.5,
@@ -66,16 +47,7 @@
     },
     {
       "use": "europe-graticule",
-      "id": "graticule",
-      "params": {
-        "color": "#4e6c7c",
-        "width": 0.5,
-        "opacity": 0.16,
-        "dash": [
-          2,
-          3
-        ]
-      }
+      "id": "graticule"
     },
     {
       "use": "tz-shallow-europe",
@@ -152,5 +124,6 @@
       "zh": "中",
       "en": "EN"
     }
-  }
+  },
+  "style": "atlas-coast"
 }

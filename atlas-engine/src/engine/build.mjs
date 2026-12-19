@@ -5,8 +5,9 @@ import esbuild from 'esbuild';
 import { validateSpecFile } from '../spec/validator.mjs';
 import { loadRegistry, resolveDatasetPath } from '../data/registry.mjs';
 import { readJsonFile } from '../spec/ajv.mjs';
-import { DATA_ROOT, LAYERS_ROOT, REPO_ROOT } from '../paths.mjs';
+import { DATA_ROOT, LAYERS_ROOT, REPO_ROOT, STYLES_ROOT } from '../paths.mjs';
 import { resolveSpecLayers } from '../layers.mjs';
+import { loadStyles, resolveParamTokens, resolveSpecTheme, tokenMap } from '../styles.mjs';
 import { resolveTheme, themeCssVariables } from './themes.mjs';
 import { prepareChoropleth } from './recipes/choropleth.mjs';
 import { prepareBubbleCluster } from './recipes/bubble-cluster.mjs';
@@ -124,7 +125,12 @@ function prepareBasemap({ spec, registry, root, webDir, theme }) {
  */
 export async function buildSpec(specPath, opts = {}) {
   const layersRoot = opts.layersRoot ? path.resolve(opts.layersRoot) : opts.root ? path.join(path.resolve(opts.root), 'atlas-layers') : LAYERS_ROOT;
-  const validation = validateSpecFile(specPath, { ...opts, layersRoot });
+  const stylesRoot = opts.stylesRoot
+    ? path.resolve(opts.stylesRoot)
+    : opts.root && fs.existsSync(path.join(path.resolve(opts.root), 'atlas-styles', 'registry.json'))
+      ? path.join(path.resolve(opts.root), 'atlas-styles')
+      : STYLES_ROOT;
+  const validation = validateSpecFile(specPath, { ...opts, layersRoot, stylesRoot });
   if (!validation.ok) {
     const error = new Error(`spec validation failed:\n${validation.errors.map((e) => `[${e.code}] ${e.path}: ${e.message}`).join('\n')}`);
     error.code = 'SPEC_INVALID';
@@ -140,14 +146,19 @@ export async function buildSpec(specPath, opts = {}) {
   const registryResult = loadRegistry({ dataRoot });
   if (!registryResult.ok) throw new Error(registryResult.errors.map((e) => e.message).join('; '));
   const registry = registryResult.byId;
-  const theme = resolveTheme(spec.theme || 'neutral');
+  const stylesResult = loadStyles({ stylesRoot });
+  const resolvedTheme = resolveSpecTheme(rawSpec, stylesResult);
+  if (resolvedTheme.errors.length) throw new Error(resolvedTheme.errors.map((e) => e.message).join('; '));
+  const styleTokens = tokenMap(resolvedTheme.tokens);
+  const theme = { ...resolvedTheme.tokens, name: resolvedTheme.name };
+  const effectiveBasemap = rawSpec.basemap || (resolvedTheme.style && resolvedTheme.style.basemap) || { mode: 'none' };
   const outRoot = opts.outRoot ? path.resolve(opts.outRoot) : path.join(REPO_ROOT, 'atlas-output');
   const webDir = path.join(outRoot, spec.id, 'web');
   fs.rmSync(webDir, { recursive: true, force: true });
   fs.mkdirSync(path.join(webDir, 'data'), { recursive: true });
   fs.mkdirSync(path.join(webDir, 'assets'), { recursive: true });
 
-  const basemapPayload = prepareBasemap({ spec, registry, root, webDir, theme });
+  const basemapPayload = prepareBasemap({ spec: { ...spec, basemap: effectiveBasemap }, registry, root, webDir, theme });
   const layersPayload = [];
   const sourceEntries = new Map();
   if (basemapPayload.datasetId) {
@@ -172,7 +183,7 @@ export async function buildSpec(specPath, opts = {}) {
     const entry = registry.get(layer.data.dataset);
     if (!entry) throw new Error(`dataset "${layer.data.dataset}" not found`);
     sourceEntries.set(entry.id, entry);
-    const params = layer.params || {};
+    const params = resolveParamTokens(layer.params || {}, styleTokens);
     const common = {
       id: layer.id,
       recipe: layer.recipe,
@@ -308,10 +319,11 @@ export async function buildSpec(specPath, opts = {}) {
       subtitle: spec.subtitle || '',
       description: spec.description || '',
       tags: spec.tags || [],
-      theme: spec.theme || 'neutral',
+      theme: resolvedTheme.name,
+      style: rawSpec.style,
       i18n: spec.i18n,
       view: spec.view,
-      basemap: spec.basemap || { mode: 'none' },
+      basemap: effectiveBasemap,
       legend: spec.legend || {},
       annotations: spec.annotations,
       outputs: spec.outputs,

@@ -20,7 +20,7 @@ location (`skills/map-atlas/scripts` → repo root), and forwards to
 
 - Build a new thematic map from public/local data by stacking composable layers:
   choropleth, proportional bubbles, polygon/line overlays, categorical symbols,
-  offline georeferenced rasters (heat flow, bathymetry), leader callouts & labels; bilingual zh/en switching and reusable layer packages are required defaults for every map.
+  offline georeferenced rasters (heat flow, bathymetry), leader callouts & labels; bilingual zh/en switching, reusable layer packages and named styles (`atlas-styles`) are required defaults for every map.
 - Produce a static interactive web page and a same-source 1920×1080 PNG for a
   report / weekly update / handbook illustration.
 - Register a new dataset with source, license, version, attribution and
@@ -81,7 +81,7 @@ If you copy the spec elsewhere, set `--root <repo>` or `MAP_ATLAS_ROOT`.
 | `qa <spec> [--out dir]` | Build + load at configured viewports, screenshot, assert offline/fields/legend/panel fit |
 | `init <dir> [--template name] [--force]` | Create a map project with `map.spec.json` from a built-in spec template |
 | `add-data <file> --id ...` | Copy a local GeoJSON / PMTiles / raster PNG (`--format raster --bounds w,s,e,n`) into `atlas-data/datasets/<id>/`, checksum and register |
-| `list-templates` / `list-datasets` / `list-recipes` / `list-layers` | Discover templates, datasets, recipes and reusable layer packages (`atlas-layers/registry.json`) |
+| `list-templates` / `list-datasets` / `list-recipes` / `list-layers` / `list-styles` | Discover templates, datasets, recipes, reusable layer packages (`atlas-layers/registry.json`) and named styles (`atlas-styles/registry.json`) |
 
 Exit codes: `0` success · `1` validation/build/export/QA failure · `2` usage
 error. All failures print structured `[CODE] path — message` diagnostics; see
@@ -96,7 +96,12 @@ error. All failures print structured `[CODE] path — message` diagnostics; see
    core data layer must also exist as a named package in `atlas-layers/registry.json`
    so other maps can overlay it with `{ "use": "<package-id>" }` (see
    `atlas-layers/README.md`; global TZ packages `tz-bathymetry-world`,
-   `tz-shallow-world`, `tz-projects-world` cover the whole world). Add engine
+   `tz-shallow-world`, `tz-projects-world` cover the whole world). Choose a
+   named style with `"style": "<id>"` (`silk`, `neutral`, `ocean-dark`,
+   `ocean-light`, `atlas-warm`, `atlas-coast`; see
+   `skills/map-atlas/references/styles.md`) and bind base-layer colours with
+   `@land` / `@boundary` / `@muted` token references instead of hard-coded hex
+   so the same package recolours across styles. Add engine
    capability only when a recipe or schema truly lacks it (new recipe =
    `atlas-recipes/*.json` contract + `src/engine/recipes/*.mjs` + validator +
    tests + docs).
@@ -127,6 +132,7 @@ error. All failures print structured `[CODE] path — message` diagnostics; see
 - [`references/data-sources.md`](references/data-sources.md) — registry contract, `add-data`, licenses, PMTiles, public sources.
 - [`references/engine-routing.md`](references/engine-routing.md) — MapLibre/deck.gl stack, version locks, case boundaries.
 - [`references/recipes.md`](references/recipes.md) — all 7 recipes (`choropleth`, `bubble-cluster`, `polygons`, `lines`, `symbols`, `raster`, `labels`), layer stacking, localization conventions, legend/tooltip/toggle rules, and `atlas-layers/` package references.
+- [`references/styles.md`](references/styles.md) — named map/stage styles in `atlas-styles/registry.json`, `style` selection and `@token` references.
 - [`references/outputs-and-qa.md`](references/outputs-and-qa.md) — web/PNG output layout, QA checks, baseline regression.
 - [`references/error-codes.md`](references/error-codes.md) — failure codes and reproducible failure examples.
 
@@ -135,12 +141,12 @@ error. All failures print structured `[CODE] path — message` diagnostics; see
 Run and report actual output, not a summary:
 
 ```bash
-npm test --prefix atlas-engine          # 25 unit tests
+npm test --prefix atlas-engine          # 29 unit tests
 node atlas-engine/bin/atlas.mjs validate <spec>
 node atlas-engine/bin/atlas.mjs qa <spec> --out atlas-output
 ```
 
 Acceptance evidence for a map: spec + registry/dataset entries + reusable
-`atlas-layers` packages for core layers, build output path, exported PNG
+`atlas-layers` packages for core layers + named `style`, build output path, exported PNG
 dimensions, QA report (0 failures incl. bilingual switch, 0 external requests),
 and any known caveats/disclaimers visible in the rendered page.

@@ -63,3 +63,11 @@ done
 - **可复用图层包**：`atlas-layers/registry.json` 共 **25** 个图层包（含核心专题层、底图、旧试点核心层、全球 TZ 层）；spec 以 `{"use":"<id>"}` 引用，支持 `id/params/data/legend/tooltip` 覆盖；新增 CLI `atlas list-layers`；跨地图叠加测试（geothermal + TZ + CEE 同图）通过。
 - **TZ 全球图层能力**：`atlas-data/scripts/prepare_europe_atlas.py world` 生成 `world-countries-50m`、`world-graticule-30deg`、`world-bathymetry.webp`（ETOPO1 0.2°，160 KB）、`world-shallow-0-5m`（0.6° 聚合圆角，683 面）、`world-tz-projects`（44 面）；对应图层包 `tz-bathymetry-world`、`tz-shallow-world`、`tz-projects-world`，`specs/examples/world-tz-overlay.spec.json` 验证世界范围叠加；原有欧洲 TZ 地图标题与内容保持不变。
 - **QA/测试**：`npm test --prefix atlas-engine` **25/25**；三张欧洲地图与旧两张试点 QA 均 **29/29**（新增双语切换检查），`world-tz-overlay` QA **16/16**；所有 `*-qa-report.json` 与预览图已在本地重新生成（本目录旧报告已同步为最新版本）。
+
+
+## 2026-12-19 追加二：命名风格与 token 复用
+
+- **`atlas-styles/registry.json`**：命名并固化 6 个 Map Atlas 2D 风格（`silk` 绢本、`neutral` 素笺、`ocean-dark` 墨海、`ocean-light` 冰海、`atlas-warm` 图志·暖纸、`atlas-coast` 图志·浅滩）+ 2 个叙事舞台目录条目（`silk-stage` 活舆图立体舞台、`silk-slip` 崇祯纸签沙盘，仅目录不可用于 2D spec）；支持 `extends` 继承与 `{preset, overrides}`。
+- **规格迁移**：三张欧洲图分别改用 `style: "atlas-warm"`（地热、CEE）与 `style: "atlas-coast"`（TZ）；旧两张试点、世界示例与 starter 也迁移到对应 `style`；`theme` 字段保留兼容。
+- **token 引用**：基础图层包（欧洲/世界陆地、国界、经纬网）改为 `@land`、`@boundary`、`@muted` 等 token，构建时从当前风格解析；验证器报告 `STYLE_TOKEN_UNKNOWN`，同一底图包在 ocean-dark / neutral 等风格下自动换色（测试覆盖）。
+- **CLI/Skill**：新增 `atlas list-styles`、`--styles-root`、`skills/map-atlas/references/styles.md`、`atlas-styles/README.md`；单元测试 **29/29**；三张欧洲图 QA 各 **29/29**、世界 TZ 示例 **16/16**。

@@ -46,6 +46,7 @@ docs/                      项目交接、Atlas V2 规范、合并说明、Map A
 atlas-data/                地图基础设施：数据集登记与本地缓存（registry.json + datasets/）
 atlas-recipes/             地图基础设施：参数化配方契约（choropleth、bubble-cluster、polygons、lines、symbols、raster、labels）
 atlas-layers/              可复用图层包注册表（25 个图层包：核心专题层、全球 TZ 层、底图）
+atlas-styles/              命名底图风格注册表（6 个 Map Atlas 风格 + 2 个叙事舞台目录条目）
 atlas-engine/              地图基础设施：map.spec schema / 校验器 / 渲染引擎（MapLibre+deck.gl）/ 构建导出 QA CLI / 测试
 atlas-pilots/              Map Atlas 上线图集：两张试点交互地图（OceanHub 机会 / 中东市场）+ 能力说明页
 skills/map-atlas/          Map Atlas Agent Skill（SKILL.md + references/ + 启动器）
@@ -133,7 +134,7 @@ node scripts/check-atlas-player-gate.cjs
 - 活舆图行军升级（2026-12-18）：密集墨色人形方阵（全景 3 排 → 近景 5 排，24–48 人）、行进步态起伏与错步、前导 / 殿后副旗、加宽淡墨拖尾与从全景起可见的扬尘。
 - 崇祯篇统一到第一幕绢本青绿风格：新增 `chongzhen/assets/relief-silk.jpg` 重映射地形、V5 token 全站换肤、地图标签与图集页面同色系；全部功能保持不变。
 - 活舆图 QA：74/74 通过（1600×1000、1440×900、390×844、844×390 截图矩阵）；交互联测 36/36 通过。
-- Map Atlas（2026-12-19）：25 项单元测试通过；欧洲三张地图 QA 各 29/29（含中英文切换）、全球 TZ 叠加示例 QA 16/16。
+- Map Atlas（2026-12-19）：29 项单元测试通过；欧洲三张地图 QA 各 29/29（含中英文切换）、全球 TZ 叠加示例 QA 16/16；风格注册表与 token 引用已落地。
 - 崇祯篇：53 项单元测试通过，`compile.cjs --check` 通过，浏览器冒烟通过（WebGL / 2D / 20 幕 / 45 人 / 移动端）。
 - Map Atlas 上线：`atlas-pilots/` 两张试点地图可从门户「图集」进入；OceanHub `main` 已合并 M4 报告与交互地图接管。
 - 尚未验收（仍需真人确认）：活舆图与崇祯篇的真实浏览器质感 / 讲述者试讲、真人静音理解、中端真机性能、活舆图剩余路线图项（时间拖拽连续变形、近景城池体量、墨笔树、第二幕另见崇祯篇）。

@@ -21,25 +21,6 @@
     "symbols",
     "illustrative"
   ],
-  "theme": {
-    "preset": "silk",
-    "overrides": {
-      "bg": "#f4f0e6",
-      "surface": "#fffdf7",
-      "surfaceAlt": "#f2ecdd",
-      "ink": "#223039",
-      "muted": "#5c686e",
-      "line": "#d3c9b5",
-      "accent": "#2f5f7a",
-      "accentText": "#244c62",
-      "sea": "#dbe7ed",
-      "land": "#f4efe3",
-      "landuse": "#e7ecdf",
-      "street": "#d0c8b4",
-      "boundary": "#8b9ba4",
-      "noData": "#ddd5c3"
-    }
-  },
   "view": {
     "center": [
       25.5,
@@ -58,27 +39,11 @@
   "layers": [
     {
       "use": "europe-countries-land",
-      "id": "countries",
-      "params": {
-        "fillColor": "#f4efe3",
-        "fillOpacity": 0.98,
-        "strokeColor": "#8a9aa3",
-        "strokeWidth": 0.7,
-        "strokeOpacity": 0.6
-      }
+      "id": "countries"
     },
     {
       "use": "europe-graticule",
-      "id": "graticule",
-      "params": {
-        "color": "#6f8592",
-        "width": 0.5,
-        "opacity": 0.2,
-        "dash": [
-          2,
-          3
-        ]
-      }
+      "id": "graticule"
     },
     {
       "use": "cee-basins",
@@ -159,5 +124,6 @@
       "zh": "中",
       "en": "EN"
     }
-  }
+  },
+  "style": "atlas-warm"
 }

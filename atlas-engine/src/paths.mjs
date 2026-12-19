@@ -8,6 +8,7 @@ export const SCHEMAS_ROOT = path.resolve(ENGINE_ROOT, 'schemas');
 export const DATA_ROOT = path.resolve(REPO_ROOT, 'atlas-data');
 export const RECIPES_ROOT = path.resolve(REPO_ROOT, 'atlas-recipes');
 export const LAYERS_ROOT = path.resolve(REPO_ROOT, 'atlas-layers');
+export const STYLES_ROOT = path.resolve(REPO_ROOT, 'atlas-styles');
 
 export const MAP_SPEC_SCHEMA_PATH = path.join(SCHEMAS_ROOT, 'map.spec.schema.json');
 export const DATASET_REGISTRY_SCHEMA_PATH = path.join(SCHEMAS_ROOT, 'dataset-registry.schema.json');

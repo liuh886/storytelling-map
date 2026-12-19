@@ -18,7 +18,6 @@
     "natural-earth",
     "choropleth"
   ],
-  "theme": "neutral",
   "view": {
     "center": [
       10,
@@ -103,5 +102,6 @@
       "zh": "中",
       "en": "EN"
     }
-  }
+  },
+  "style": "neutral"
 }

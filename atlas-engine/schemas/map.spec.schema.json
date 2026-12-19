@@ -41,6 +41,31 @@
       "uniqueItems": true,
       "maxItems": 20
     },
+    "style": {
+      "oneOf": [
+        {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]{1,62}$"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "preset"
+          ],
+          "properties": {
+            "preset": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9-]{1,62}$"
+            },
+            "overrides": {
+              "type": "object"
+            }
+          }
+        }
+      ],
+      "description": "Named reusable style from atlas-styles/registry.json (string or {preset, overrides}); takes precedence over theme"
+    },
     "theme": {
       "oneOf": [
         {

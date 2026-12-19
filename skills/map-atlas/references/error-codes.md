@@ -102,3 +102,14 @@ content under the `max-height: 46vh` budget, and use `legend.position:
 | `LAYER_PACKAGE_NOT_FOUND` | `layers[i].use` id missing from `atlas-layers/registry.json` | Run `atlas list-layers`; check spelling or `--layers-root` |
 | `LAYERS_REGISTRY_MISSING` / `LAYERS_SCHEMA_ERROR` / `LAYER_PACKAGE_ID_DUPLICATE` | registry file missing, malformed or duplicate package id | Fix `atlas-layers/registry.json` |
 | `RECIPE_PARAMS_INVALID` (localized labels) | Category/tooltip label or tooltip field uses an invalid object | Use string or `{ "zh": "...", "en": "..." }`; field objects map locale → property name |
+
+
+## Style & token codes (2026-12-19)
+
+| Code | Cause | Fix |
+| --- | --- | --- |
+| `STYLE_NOT_FOUND` | `spec.style` preset id missing from `atlas-styles/registry.json` | Run `atlas list-styles`; check id or `--styles-root` |
+| `STYLE_NOT_RENDERABLE` | `spec.style` refers to a `kind: "stage"` catalogue entry (e.g. `silk-stage`, `silk-slip`) | Use a map style (`silk`, `neutral`, `ocean-dark`, `ocean-light`, `atlas-warm`, `atlas-coast`) |
+| `STYLE_TOKEN_UNKNOWN` | Layer params reference `@token` not present in the active style tokens | Use a token from `bg/surface/surfaceAlt/ink/muted/line/accent/accentText/sea/land/landuse/street/boundary/noData` or define it in `style.overrides` |
+| `STYLES_REGISTRY_MISSING` / `STYLES_SCHEMA_ERROR` / `STYLE_ID_DUPLICATE` | style registry missing, malformed or duplicate id | Fix `atlas-styles/registry.json` |
+| `STYLE_EXTENDS_UNKNOWN` / `STYLE_EXTENDS_CYCLE` / `STYLE_THEME_INCOMPLETE` | bad `extends` chain or missing required theme tokens | Extend a built-in theme or map style; provide all required tokens |

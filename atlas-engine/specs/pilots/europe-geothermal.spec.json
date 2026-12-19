@@ -21,25 +21,6 @@
     "labels",
     "public-data"
   ],
-  "theme": {
-    "preset": "silk",
-    "overrides": {
-      "bg": "#f4f0e6",
-      "surface": "#fffdf7",
-      "surfaceAlt": "#f2ecdd",
-      "ink": "#22313a",
-      "muted": "#5c686e",
-      "line": "#d3c9b5",
-      "accent": "#1f6f8a",
-      "accentText": "#175a72",
-      "sea": "#d9e7ee",
-      "land": "#f1ece1",
-      "landuse": "#e5ebdf",
-      "street": "#cfc5b1",
-      "boundary": "#8fa1ab",
-      "noData": "#ddd5c3"
-    }
-  },
   "view": {
     "center": [
       10.0,
@@ -66,16 +47,7 @@
     },
     {
       "use": "europe-graticule",
-      "id": "graticule",
-      "params": {
-        "color": "#6f8592",
-        "width": 0.55,
-        "opacity": 0.22,
-        "dash": [
-          2,
-          3
-        ]
-      }
+      "id": "graticule"
     },
     {
       "use": "geothermal-basins",
@@ -152,5 +124,6 @@
       "zh": "中",
       "en": "EN"
     }
-  }
+  },
+  "style": "atlas-warm"
 }
