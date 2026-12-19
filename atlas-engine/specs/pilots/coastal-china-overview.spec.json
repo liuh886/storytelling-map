@@ -1,0 +1,150 @@
+{
+  "specVersion": "0.1",
+  "id": "coastal-china-overview",
+  "i18n": {
+    "default": "zh",
+    "locales": [
+      "zh",
+      "en"
+    ],
+    "labels": {
+      "zh": "中",
+      "en": "EN"
+    }
+  },
+  "title": {
+    "zh": "中国沿海城市图集 · 经济海岸",
+    "en": "Coastal China Atlas · Economy"
+  },
+  "subtitle": {
+    "zh": "54 座沿海城市 · GDP 版图、人口联系与区域中心",
+    "en": "54 coastal cities · GDP landscape, migration links and regional hubs"
+  },
+  "description": {
+    "zh": "以中国沿海 54 座城市为主题素材：ETOPO1 海底地形栅格 + 省级边界 + GDP 分级着色 + 弧线化人口流入走廊 + 行政层级符号 + 引线标注，全部由命名风格、图层包与配方声明式叠加。",
+    "en": "A 54-city coastal China showcase stacking ETOPO1 bathymetry, provincial boundaries, GDP choropleth, curved migration-inflow corridors, administrative-hub symbols and leader callouts — composed declaratively from named styles and reusable layer packages."
+  },
+  "tags": [
+    "showcase",
+    "coastal-china",
+    "economy",
+    "choropleth",
+    "flows",
+    "bilingual"
+  ],
+  "style": "atlas-coast",
+  "view": {
+    "center": [
+      115.5,
+      30.0
+    ],
+    "zoom": 4.25,
+    "minZoom": 3.2,
+    "maxZoom": 9,
+    "bounds": [
+      88.9,
+      14.6,
+      142.1,
+      43.3
+    ]
+  },
+  "basemap": {
+    "mode": "none",
+    "showAttribution": true
+  },
+  "layers": [
+    {
+      "use": "coastal-china-bathymetry",
+      "id": "bathymetry"
+    },
+    {
+      "use": "world-countries-land",
+      "id": "neighbors"
+    },
+    {
+      "use": "china-provinces-base",
+      "id": "provinces"
+    },
+    {
+      "use": "coastal-china-graticule",
+      "id": "graticule"
+    },
+    {
+      "use": "coastal-china-city-economy",
+      "id": "economy"
+    },
+    {
+      "use": "coastal-china-flows",
+      "id": "flows"
+    },
+    {
+      "use": "coastal-china-hubs",
+      "id": "hubs"
+    },
+    {
+      "use": "coastal-china-base-labels",
+      "id": "base-labels"
+    },
+    {
+      "use": "coastal-china-economy-callouts",
+      "id": "callouts"
+    }
+  ],
+  "legend": {
+    "position": "bottom-left",
+    "title": {
+      "zh": "图例",
+      "en": "Legend"
+    },
+    "showNoData": true
+  },
+  "annotations": {
+    "source": {
+      "zh": "城市统计、人口趋势与方言归属沿用 coastal-cities 专题公开资料汇编（2025 年统计公报/年鉴口径）；国界/省界：Natural Earth 1:50m；海底地形：NOAA ETOPO1（公共领域）",
+      "en": "City statistics, population trends and dialect groups follow the existing coastal-cities public topic dataset (2025 statistical bulletins/yearbooks); borders: Natural Earth 1:50m; bathymetry: NOAA ETOPO1 (public domain)."
+    },
+    "asOf": {
+      "zh": "数据整理 2026-12-19 · Map Atlas 图集示例",
+      "en": "Data compiled 2026-12-19 · Map Atlas atlas showcase"
+    },
+    "notes": [
+      {
+        "zh": "“常住人口增减趋势”“年龄结构”为原专题数据中的研判分级，非普查数值；“主要人口流入走廊”为示意联系，不代表精确 OD 流量。",
+        "en": "Population trend and age structure are graded judgements from the original topic dataset, not census values; migration corridors are illustrative, not precise OD flows."
+      },
+      {
+        "zh": "城市边界为原专题简化几何；数据图表由同一份 map.spec.json 与图层包生成，离线运行、不请求外部瓦片。",
+        "en": "City boundaries are simplified geometry from the original topic; maps come from one map.spec.json plus reusable layer packages, running offline with no external tiles."
+      }
+    ],
+    "disclaimer": {
+      "zh": "示例图集 · 非官方统计发布",
+      "en": "Showcase atlas · not an official statistical release"
+    }
+  },
+  "outputs": {
+    "web": {
+      "enabled": true
+    },
+    "png": {
+      "enabled": true,
+      "width": 1920,
+      "height": 1080,
+      "filename": "coastal-china-overview.png"
+    }
+  },
+  "qa": {
+    "screenshotViewports": [
+      {
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "width": 390,
+        "height": 844
+      }
+    ],
+    "requireNoExternalRequests": true,
+    "requireDataFields": true
+  }
+}

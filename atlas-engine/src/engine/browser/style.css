@@ -92,7 +92,7 @@ html, body {
   flex: 0 1 290px;
   width: 290px;
   max-width: 42vw;
-  max-height: 46vh;
+  max-height: 54vh;
   overflow-y: auto;
   padding: 14px 16px 14px;
   background: var(--atlas-surface);

@@ -1,0 +1,173 @@
+{
+  "ok": true,
+  "specId": "coastal-china-culture",
+  "viewports": [
+    {
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "checks": [
+    {
+      "name": "build completed",
+      "pass": true,
+      "detail": "D:\\Documents\\GitHub\\storytelling-map\\atlas-output\\coastal-china-culture\\web"
+    },
+    {
+      "name": "index.html exists",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "data/map.json exists",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "1440x900: HTTP 200",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "1440x900: map ready",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "1440x900: title matches spec",
+      "pass": true,
+      "detail": "中国沿海城市图集 · 语言人文 vs 中国沿海城市图集 · 语言人文"
+    },
+    {
+      "name": "1440x900: source annotation visible",
+      "pass": true,
+      "detail": "来源：城市统计、人口趋势与方言归属沿用 coastal-cities 专题公开资料汇编（2025 年统计公报/年鉴口径）；国界/省界：Natural Earth"
+    },
+    {
+      "name": "1440x900: legend rendered",
+      "pass": true,
+      "detail": "15 DOM items / 15 planned"
+    },
+    {
+      "name": "1440x900: no page errors",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "1440x900: no console errors",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "1440x900: no external requests",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "1440x900: no horizontal overflow",
+      "pass": true,
+      "detail": "overflow=0"
+    },
+    {
+      "name": "1440x900: links and anchors valid",
+      "pass": true,
+      "detail": "5 anchor(s)"
+    },
+    {
+      "name": "1440x900: info panels fit without clipping",
+      "pass": true,
+      "detail": "[\"atlas-legend:448/448@417-868\",\"atlas-source-card:207/207@660-868\"]"
+    },
+    {
+      "name": "1440x900: bilingual zh/en switch works",
+      "pass": true,
+      "detail": "{\"ok\":true,\"initial\":\"zh\",\"zhTitle\":\"中国沿海城市图集 · 语言人文\",\"enTitle\":\"Coastal China Atlas · Culture\",\"lang\":\"en\",\"buttons\":2}"
+    },
+    {
+      "name": "1440x900: screenshot saved",
+      "pass": true,
+      "detail": "{\"path\":\"D:\\\\Documents\\\\GitHub\\\\storytelling-map\\\\atlas-output\\\\coastal-china-culture\\\\qa\\\\coastal-china-culture-1440x900.png\",\"size\":{\"width\":1440,\"height\":900}}"
+    },
+    {
+      "name": "1440x900: state",
+      "pass": true,
+      "detail": "{\"specId\":\"coastal-china-culture\",\"layers\":[{\"id\":\"bathymetry\",\"recipe\":\"raster\",\"stats\":{\"format\":\"raster\",\"bounds\":[75,5,155,50],\"valueRange\":[-7000,0],\"unit\":\"m\"}},{\"id\":\"neighbors\",\"recipe\":\"polygons\",\"stats\":{\"features\":241,\"groups\":1,\"missingCategory\":0}},{\"id\":\"provinces\",\"recipe\":\"polygons\",\"stats\":{\"features\":29,\"groups\":1,\"missingCategory\":0}},{\"id\":\"graticule\",\"recipe\":\"lines\",\"stats\":{\"features\":30,\"groups\":1}},{\"id\":\"language\",\"recipe\":\"polygons\",\"stats\":{\"features\":54,\"groups\":12,\"missingCategory\":0}},{\"id\":\"hubs\",\"recipe\":\"symbols\",\"stats\":{\"features\":11,\"groups\":3,\"shapes\":[\"circle\",\"diamond\",\"square\"]}},{\"id\":\"base-labels\",\"recipe\":\"labels\",\"stats\":{\"features\":12,\"labels\":12,\"skipped\":0}},{\"id\":\"callouts\",\"recipe\":\"labels\",\"stats\":{\"features\":12,\"labels\":12,\"skipped\":0}}],\"externalRequests\":[],\"pageErrors\":[],\"consoleErrors\":[]}"
+    },
+    {
+      "name": "390x844: HTTP 200",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "390x844: map ready",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "390x844: title matches spec",
+      "pass": true,
+      "detail": "中国沿海城市图集 · 语言人文 vs 中国沿海城市图集 · 语言人文"
+    },
+    {
+      "name": "390x844: source annotation visible",
+      "pass": true,
+      "detail": "来源：城市统计、人口趋势与方言归属沿用 coastal-cities 专题公开资料汇编（2025 年统计公报/年鉴口径）；国界/省界：Natural Earth"
+    },
+    {
+      "name": "390x844: legend rendered",
+      "pass": true,
+      "detail": "15 DOM items / 15 planned"
+    },
+    {
+      "name": "390x844: no page errors",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "390x844: no console errors",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "390x844: no external requests",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "390x844: no horizontal overflow",
+      "pass": true,
+      "detail": "overflow=0"
+    },
+    {
+      "name": "390x844: links and anchors valid",
+      "pass": true,
+      "detail": "5 anchor(s)"
+    },
+    {
+      "name": "390x844: info panels fit without clipping",
+      "pass": true,
+      "detail": "[\"atlas-legend:318/318@383-704\",\"atlas-source-card:122/122@710-832\"]"
+    },
+    {
+      "name": "390x844: bilingual zh/en switch works",
+      "pass": true,
+      "detail": "{\"ok\":true,\"initial\":\"zh\",\"zhTitle\":\"中国沿海城市图集 · 语言人文\",\"enTitle\":\"Coastal China Atlas · Culture\",\"lang\":\"en\",\"buttons\":2}"
+    },
+    {
+      "name": "390x844: screenshot saved",
+      "pass": true,
+      "detail": "{\"path\":\"D:\\\\Documents\\\\GitHub\\\\storytelling-map\\\\atlas-output\\\\coastal-china-culture\\\\qa\\\\coastal-china-culture-390x844.png\",\"size\":{\"width\":390,\"height\":844}}"
+    },
+    {
+      "name": "390x844: state",
+      "pass": true,
+      "detail": "{\"specId\":\"coastal-china-culture\",\"layers\":[{\"id\":\"bathymetry\",\"recipe\":\"raster\",\"stats\":{\"format\":\"raster\",\"bounds\":[75,5,155,50],\"valueRange\":[-7000,0],\"unit\":\"m\"}},{\"id\":\"neighbors\",\"recipe\":\"polygons\",\"stats\":{\"features\":241,\"groups\":1,\"missingCategory\":0}},{\"id\":\"provinces\",\"recipe\":\"polygons\",\"stats\":{\"features\":29,\"groups\":1,\"missingCategory\":0}},{\"id\":\"graticule\",\"recipe\":\"lines\",\"stats\":{\"features\":30,\"groups\":1}},{\"id\":\"language\",\"recipe\":\"polygons\",\"stats\":{\"features\":54,\"groups\":12,\"missingCategory\":0}},{\"id\":\"hubs\",\"recipe\":\"symbols\",\"stats\":{\"features\":11,\"groups\":3,\"shapes\":[\"circle\",\"diamond\",\"square\"]}},{\"id\":\"base-labels\",\"recipe\":\"labels\",\"stats\":{\"features\":12,\"labels\":12,\"skipped\":0}},{\"id\":\"callouts\",\"recipe\":\"labels\",\"stats\":{\"features\":12,\"labels\":12,\"skipped\":0}}],\"externalRequests\":[],\"pageErrors\":[],\"consoleErrors\":[]}"
+    }
+  ],
+  "failed": [],
+  "generatedAt": "2026-12-19T06:49:50.012Z"
+}

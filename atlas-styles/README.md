@@ -33,7 +33,7 @@ non-renderable stage styles (`STYLE_NOT_RENDERABLE`).
 | `ocean-dark` | 墨海 | Ocean Dark | built-in `ocean-dark` | Deep navy ground, cyan highlight, dark cards | OceanHub opportunity pilot |
 | `ocean-light` | 冰海 | Ocean Light | built-in `ocean-light` | Ice-blue ground, white cards, teal accent | OceanHub light workspace |
 | `atlas-warm` | 图志 · 暖纸 | Atlas Warm | `silk` + overrides | Warm-white cards, slate ink, shiqing accent, pale-blue sea, warm-paper land | Europe geothermal, CEE/Ukraine |
-| `atlas-coast` | 图志 · 浅滩 | Atlas Coast | `silk` + overrides | Same editorial layout, cooler paper/sea for water topics | Europe TZ |
+| `atlas-coast` | 图志 · 浅滩 | Atlas Coast | `silk` + overrides | Same editorial layout, cooler paper/sea for water topics | Europe TZ; Coastal China Atlas (3 plates + editorial shell) |
 
 ### Narrative stage styles (`kind: "stage"`, catalogue only)
 
@@ -85,6 +85,8 @@ style instead of hard-coding hex values:
 
 1. Pick a style (`atlas list-styles`) — e.g. `atlas-warm` for reports,
    `atlas-coast` for bathymetry/TZ, `ocean-dark`/`ocean-light` for OceanHub.
+   The Coastal China Atlas shell (`coastal-cities/atlas/index.html`) mirrors the
+   `atlas-coast` palette so iframe plates and page chrome read as one atlas.
 2. Pick reusable layer packages (`atlas list-layers`) and stack them with
    `{"use": "<package-id>"}`; base layer packages already follow the style.
 3. Optional per-map token overrides only when a topic needs an accent accent

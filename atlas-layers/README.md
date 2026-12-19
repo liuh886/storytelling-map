@@ -37,6 +37,7 @@ code or layer definitions:
 | **TZ world (global)** | `tz-bathymetry-world`, `tz-shallow-world`, `tz-projects-world` | Global ETOPO1 0.2° bathymetry, 0.6° aggregated 0–5 m shallow belt and 44 worldwide project/candidate polygons — ready to overlay on any world map (`specs/examples/world-tz-overlay.spec.json`) |
 | CEE / Ukraine (core layers) | `cee-basins`, `cee-pipelines`, `cee-points`, `cee-labels` | Basins, trunk corridors, fields/UGS/3D block symbols, callouts |
 | Legacy pilots (core layers) | `oceanhub-opportunity-countries`, `oceanhub-opportunity-points`, `me-market-score`, `me-market-anchors` | Kept reusable for new OceanHub/225-style maps |
+| Coastal China showcase | `coastal-china-bathymetry`, `china-provinces-base`, `coastal-china-graticule`, `coastal-china-city-economy`, `coastal-china-city-trend`, `coastal-china-city-language`, `coastal-china-population-bubbles`, `coastal-china-hubs`, `coastal-china-flows`, `coastal-china-base-labels`, `coastal-china-economy-callouts`, `coastal-china-people-callouts`, `coastal-china-culture-callouts` | 13 packages from one 54-city coastal dataset; stacked in three plates (`coastal-china-overview` / `-people` / `-culture`); `china-provinces-base` and `coastal-china-graticule` are token-bound (`@land`/`@boundary`/`@muted`) for reuse under any style |
 | Demo | `world-population-choropleth` | Natural Earth 1:110m population choropleth example layer |
 
 ## Composition rules
@@ -62,5 +63,8 @@ code or layer definitions:
 ```
 
 `specs/examples/world-tz-overlay.spec.json` demonstrates the global TZ packages;
-the three Europe pilots reference packages for every layer; the older A/B pilots
-reference their core layer packages too.
+the three Europe pilots and the three Coastal China plates reference packages for
+every layer; the older A/B pilots reference their core layer packages too.
+The Coastal China packages are a worked example of one dataset feeding several
+plates — see `skills/map-atlas/references/showcase-coastal-china.md` and
+`coastal-cities/atlas/index.html`.

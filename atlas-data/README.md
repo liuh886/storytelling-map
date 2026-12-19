@@ -100,6 +100,27 @@ python atlas-data/scripts/prepare_europe_atlas.py world registry   # 世界底�
 
 注意：盆地、项目多边形、管线与点位是用于示范「图层可叠加」方法的**简化示意几何**，不是官方许可边界、资产坐标或投资依据；栅格表面也不是官方 IHFC 热流图。所有 `source` / `license` / `caveats` 随登记表一起保存。之后新增区域时，可复用同一套 `raster` / `polygons` / `lines` / `symbols` / `labels` 配方，只需新增数据准备步骤与 `map.spec.json`。
 
+## 中国沿海城市图集图层（2026-12-19）
+
+`atlas-data/scripts/prepare_coastal_china.py` 从旧 `coastal-cities` 专题抽取 54 市数据（`extract_legacy_coastal_data.mjs` 负责在 Node `vm` 中读取内联数据），再准备双语图层。缓存放在 gitignored 的 `atlas-data/.cache/coastal-china/`，产物写入 `atlas-data/datasets/coastal-china/`，`registry` 阶段刷新 `registry.json` 的 sha256 / size：
+
+```bash
+python atlas-data/scripts/prepare_coastal_china.py all      # vectors + base + bathymetry + registry
+python atlas-data/scripts/prepare_coastal_china.py vectors  # 只重算城市/流线/标注 GeoJSON
+```
+
+| 数据集 | 格式 / 几何 | 说明 |
+| --- | --- | --- |
+| `coastal-china-cities` / `coastal-china-points` | GeoJSON 面（54）/ 点（54） | 城市简化几何与质心，含 GDP、人口、增速、趋势、年龄结构、方言、代表企业/人物等中英文字段与派生字段（人均 GDP、密度、片区） |
+| `coastal-china-flows` | GeoJSON 线（18） | 二次贝塞尔弧线化人口流入走廊（示意联系，`strong`/`moderate` 两档，非精确 OD 流量） |
+| `coastal-china-base-labels` | GeoJSON 点（12） | 片区与海域名称（环渤海、长三角、海峡西岸、粤港澳、北部湾、海南自贸港、渤海/黄海/东海/台湾海峡/南海/太平洋） |
+| `coastal-china-economy-labels` / `-people-labels` / `-culture-labels` | GeoJSON 点（9 / 9 / 12） | 引线标注：GDP、人口、年龄与方言代表城市；标签位置由 1440×900 设计像素反算为经纬度 |
+| `china-provinces-50m` | GeoJSON 面（29） | Natural Earth 1:50m 中国省级边界，供 token 绑定底图图层 |
+| `china-coast-graticule-2deg` | GeoJSON 线（30） | 2° 经纬网 |
+| `china-coast-bathymetry` | raster WebP（`bounds: 75,5,155,50`） | NOAA ETOPO1 0.05° 中国近海与西太平洋水深，海洋着色、陆地透明（约 95 KB） |
+
+说明：统计与方言数据沿用原沿海专题的公开资料汇编（2025 年统计公报/年鉴口径）；趋势与年龄结构是原专题研判分级，并非普查数值；省级边界与海底地形为公共领域数据。三张图版与图层包说明见 `skills/map-atlas/references/showcase-coastal-china.md`。
+
 ## 新增数据流程
 
 1. 将公开数据放入 `atlas-data/datasets/<name>/`，记录 `source.url` 与 `source.accessedAt`。

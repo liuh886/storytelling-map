@@ -1718,6 +1718,747 @@
         "algorithm": "sha256",
         "value": "283791ce57fbf2f2e538f970d9e0f17463cb42126df7b0fd0b69b9c3398e71d6"
       }
+    },
+    {
+      "id": "coastal-china-cities",
+      "title": "China coastal cities — polygons with 2025 statistics",
+      "description": "54 coastal prefecture-level city polygons (existing coastal-cities boundaries) joined to population, GDP, industry, dialect group, population trend, age structure, coastal region and hub role, with `_en` fields for bilingual switching.",
+      "format": "geojson",
+      "path": "atlas-data/datasets/coastal-china/coastal-cities-china.geojson",
+      "crs": "EPSG:4326",
+      "geometryTypes": [
+        "Polygon",
+        "MultiPolygon"
+      ],
+      "fields": {
+        "name": {
+          "type": "string"
+        },
+        "name_en": {
+          "type": "string"
+        },
+        "province": {
+          "type": "string"
+        },
+        "province_en": {
+          "type": "string"
+        },
+        "region": {
+          "type": "string"
+        },
+        "region_en": {
+          "type": "string"
+        },
+        "lat": {
+          "type": "number"
+        },
+        "lon": {
+          "type": "number"
+        },
+        "population_wan": {
+          "type": "number",
+          "unit": "10k people"
+        },
+        "area_km2": {
+          "type": "number",
+          "unit": "km²"
+        },
+        "gdp_yi": {
+          "type": "number",
+          "unit": "100 million CNY"
+        },
+        "gdp_growth_pct": {
+          "type": "number",
+          "unit": "%"
+        },
+        "primary_pct": {
+          "type": "number",
+          "unit": "%"
+        },
+        "secondary_pct": {
+          "type": "number",
+          "unit": "%"
+        },
+        "tertiary_pct": {
+          "type": "number",
+          "unit": "%"
+        },
+        "gdp_per_capita_wan": {
+          "type": "number",
+          "unit": "10k CNY/person"
+        },
+        "density_per_km2": {
+          "type": "number",
+          "unit": "people/km²"
+        },
+        "language": {
+          "type": "string"
+        },
+        "language_group": {
+          "type": "string"
+        },
+        "language_group_en": {
+          "type": "string"
+        },
+        "trend": {
+          "type": "string"
+        },
+        "trend_en": {
+          "type": "string"
+        },
+        "age_structure": {
+          "type": "string"
+        },
+        "age_structure_en": {
+          "type": "string"
+        },
+        "city_role": {
+          "type": "string"
+        },
+        "city_role_zh": {
+          "type": "string"
+        },
+        "city_role_en": {
+          "type": "string"
+        },
+        "is_hub": {
+          "type": "boolean"
+        }
+      },
+      "source": {
+        "title": "中国沿海城市专题公开资料汇编（coastal-cities 既有数据集）",
+        "publisher": "Storytelling Map / coastal-cities",
+        "url": "https://github.com/liuh886/storytelling-map/tree/main/coastal-cities",
+        "accessedAt": "2026-12-19"
+      },
+      "license": {
+        "name": "Project public dataset (existing coastal-cities page)",
+        "url": "https://github.com/liuh886/storytelling-map/tree/main/coastal-cities",
+        "attribution": "中国沿海城市专题 · Storytelling Map",
+        "redistributable": true,
+        "notes": "沿用仓库既有沿海城市专题公开页面汇编的 2025 年统计公报/年鉴数据；趋势与年龄结构为研判分级，非普查数值。"
+      },
+      "version": "2026-12-19",
+      "tags": [
+        "coastal-china",
+        "cities",
+        "polygons",
+        "showcase"
+      ],
+      "caveats": [
+        "Trend and age structure are graded judgements from the legacy topic dataset, not census values; city boundaries are simplified illustrative cartography."
+      ],
+      "sizeBytes": 191009,
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "b148b1b1caf61ac858880ca5f41fc650f34665524c442554e2cdc4f6612bdb0e"
+      }
+    },
+    {
+      "id": "coastal-china-points",
+      "title": "China coastal cities — point anchors with statistics",
+      "description": "54 city centre points carrying the same enriched statistics; used for population bubbles, hub symbols and callout anchors.",
+      "format": "geojson",
+      "path": "atlas-data/datasets/coastal-china/coastal-cities-points.geojson",
+      "crs": "EPSG:4326",
+      "geometryTypes": [
+        "Point"
+      ],
+      "fields": {
+        "name": {
+          "type": "string"
+        },
+        "name_en": {
+          "type": "string"
+        },
+        "province": {
+          "type": "string"
+        },
+        "province_en": {
+          "type": "string"
+        },
+        "region": {
+          "type": "string"
+        },
+        "region_en": {
+          "type": "string"
+        },
+        "lat": {
+          "type": "number"
+        },
+        "lon": {
+          "type": "number"
+        },
+        "population_wan": {
+          "type": "number",
+          "unit": "10k people"
+        },
+        "area_km2": {
+          "type": "number",
+          "unit": "km²"
+        },
+        "gdp_yi": {
+          "type": "number",
+          "unit": "100 million CNY"
+        },
+        "gdp_growth_pct": {
+          "type": "number",
+          "unit": "%"
+        },
+        "primary_pct": {
+          "type": "number",
+          "unit": "%"
+        },
+        "secondary_pct": {
+          "type": "number",
+          "unit": "%"
+        },
+        "tertiary_pct": {
+          "type": "number",
+          "unit": "%"
+        },
+        "gdp_per_capita_wan": {
+          "type": "number",
+          "unit": "10k CNY/person"
+        },
+        "density_per_km2": {
+          "type": "number",
+          "unit": "people/km²"
+        },
+        "language": {
+          "type": "string"
+        },
+        "language_group": {
+          "type": "string"
+        },
+        "language_group_en": {
+          "type": "string"
+        },
+        "trend": {
+          "type": "string"
+        },
+        "trend_en": {
+          "type": "string"
+        },
+        "age_structure": {
+          "type": "string"
+        },
+        "age_structure_en": {
+          "type": "string"
+        },
+        "city_role": {
+          "type": "string"
+        },
+        "city_role_zh": {
+          "type": "string"
+        },
+        "city_role_en": {
+          "type": "string"
+        },
+        "is_hub": {
+          "type": "boolean"
+        }
+      },
+      "source": {
+        "title": "中国沿海城市专题公开资料汇编（coastal-cities 既有数据集）",
+        "publisher": "Storytelling Map / coastal-cities",
+        "url": "https://github.com/liuh886/storytelling-map/tree/main/coastal-cities",
+        "accessedAt": "2026-12-19"
+      },
+      "license": {
+        "name": "Project public dataset (existing coastal-cities page)",
+        "url": "https://github.com/liuh886/storytelling-map/tree/main/coastal-cities",
+        "attribution": "中国沿海城市专题 · Storytelling Map",
+        "redistributable": true,
+        "notes": "沿用仓库既有沿海城市专题公开页面汇编的 2025 年统计公报/年鉴数据；趋势与年龄结构为研判分级，非普查数值。"
+      },
+      "version": "2026-12-19",
+      "tags": [
+        "coastal-china",
+        "cities",
+        "points",
+        "showcase"
+      ],
+      "sizeBytes": 44532,
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "67411ed952739fd6dd3f1561f7fc73ee79834c30c44ce9823cab355b0734ba56"
+      }
+    },
+    {
+      "id": "coastal-china-flows",
+      "title": "China coastal cities — illustrative migration corridors (curved arcs)",
+      "description": "18 curved flow lines from the legacy FLOWS table (origin lon/lat → coastal destination city, weight 1–3) densified as quadratic Bezier LineStrings.",
+      "format": "geojson",
+      "path": "atlas-data/datasets/coastal-china/coastal-china-flows.geojson",
+      "crs": "EPSG:4326",
+      "geometryTypes": [
+        "LineString"
+      ],
+      "fields": {
+        "id": {
+          "type": "string"
+        },
+        "weight": {
+          "type": "number"
+        },
+        "strength": {
+          "type": "string"
+        },
+        "strength_zh": {
+          "type": "string"
+        },
+        "strength_en": {
+          "type": "string"
+        },
+        "target": {
+          "type": "string"
+        },
+        "target_en": {
+          "type": "string"
+        }
+      },
+      "source": {
+        "title": "中国沿海城市专题公开资料汇编（coastal-cities 既有数据集）",
+        "publisher": "Storytelling Map / coastal-cities",
+        "url": "https://github.com/liuh886/storytelling-map/tree/main/coastal-cities",
+        "accessedAt": "2026-12-19"
+      },
+      "license": {
+        "name": "Project public dataset (existing coastal-cities page)",
+        "url": "https://github.com/liuh886/storytelling-map/tree/main/coastal-cities",
+        "attribution": "中国沿海城市专题 · Storytelling Map",
+        "redistributable": true,
+        "notes": "沿用仓库既有沿海城市专题公开页面汇编的 2025 年统计公报/年鉴数据；趋势与年龄结构为研判分级，非普查数值。"
+      },
+      "version": "2026-12-19",
+      "tags": [
+        "coastal-china",
+        "flows",
+        "lines",
+        "showcase"
+      ],
+      "caveats": [
+        "Illustrative migration-inflow corridors from the legacy topic page, not OD survey data."
+      ],
+      "sizeBytes": 13511,
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "e6059a2b64f0cd058a64d93525420b315b93110db0427ab114cb20d4ec9bf573"
+      }
+    },
+    {
+      "id": "coastal-china-base-labels",
+      "title": "China coastal cities — region and sea labels",
+      "description": "Plain-text labels for the six coastal regions and adjacent seas, authored in pixel space for the fixed atlas view and stored as lon/lat.",
+      "format": "geojson",
+      "path": "atlas-data/datasets/coastal-china/coastal-china-base-labels.geojson",
+      "crs": "EPSG:4326",
+      "geometryTypes": [
+        "Point"
+      ],
+      "fields": {
+        "id": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        },
+        "text_en": {
+          "type": "string"
+        },
+        "sub": {
+          "type": "string"
+        },
+        "sub_en": {
+          "type": "string"
+        },
+        "tone": {
+          "type": "string"
+        },
+        "size": {
+          "type": "string"
+        },
+        "leader": {
+          "type": "boolean"
+        },
+        "label_lon": {
+          "type": "number"
+        },
+        "label_lat": {
+          "type": "number"
+        }
+      },
+      "source": {
+        "title": "中国沿海城市专题公开资料汇编（coastal-cities 既有数据集）",
+        "publisher": "Storytelling Map / coastal-cities",
+        "url": "https://github.com/liuh886/storytelling-map/tree/main/coastal-cities",
+        "accessedAt": "2026-12-19"
+      },
+      "license": {
+        "name": "Project public dataset (existing coastal-cities page)",
+        "url": "https://github.com/liuh886/storytelling-map/tree/main/coastal-cities",
+        "attribution": "中国沿海城市专题 · Storytelling Map",
+        "redistributable": true,
+        "notes": "沿用仓库既有沿海城市专题公开页面汇编的 2025 年统计公报/年鉴数据；趋势与年龄结构为研判分级，非普查数值。"
+      },
+      "version": "2026-12-19",
+      "tags": [
+        "coastal-china",
+        "labels",
+        "base"
+      ],
+      "sizeBytes": 3255,
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "3adc435da6a846af8f31172c154a6d3654bffb9a648aaa22d8e17e2e272d3400"
+      }
+    },
+    {
+      "id": "coastal-china-economy-labels",
+      "title": "China coastal cities — economy callouts",
+      "description": "Leader callouts for nine leading coastal cities with GDP and growth text in Chinese and English.",
+      "format": "geojson",
+      "path": "atlas-data/datasets/coastal-china/coastal-china-economy-labels.geojson",
+      "crs": "EPSG:4326",
+      "geometryTypes": [
+        "Point"
+      ],
+      "fields": {
+        "id": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        },
+        "text_en": {
+          "type": "string"
+        },
+        "sub": {
+          "type": "string"
+        },
+        "sub_en": {
+          "type": "string"
+        },
+        "tone": {
+          "type": "string"
+        },
+        "size": {
+          "type": "string"
+        },
+        "leader": {
+          "type": "boolean"
+        },
+        "label_lon": {
+          "type": "number"
+        },
+        "label_lat": {
+          "type": "number"
+        }
+      },
+      "source": {
+        "title": "中国沿海城市专题公开资料汇编（coastal-cities 既有数据集）",
+        "publisher": "Storytelling Map / coastal-cities",
+        "url": "https://github.com/liuh886/storytelling-map/tree/main/coastal-cities",
+        "accessedAt": "2026-12-19"
+      },
+      "license": {
+        "name": "Project public dataset (existing coastal-cities page)",
+        "url": "https://github.com/liuh886/storytelling-map/tree/main/coastal-cities",
+        "attribution": "中国沿海城市专题 · Storytelling Map",
+        "redistributable": true,
+        "notes": "沿用仓库既有沿海城市专题公开页面汇编的 2025 年统计公报/年鉴数据；趋势与年龄结构为研判分级，非普查数值。"
+      },
+      "version": "2026-12-19",
+      "tags": [
+        "coastal-china",
+        "labels",
+        "economy"
+      ],
+      "sizeBytes": 3010,
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "989ad2bd7f896dfdb0dfc26541c3e6a5e34855f9ff36dddeb37ec9b6d5100ae0"
+      }
+    },
+    {
+      "id": "coastal-china-people-labels",
+      "title": "China coastal cities — population callouts",
+      "description": "Leader callouts for inflow, ageing and shrinking coastal cities with population, trend and age structure.",
+      "format": "geojson",
+      "path": "atlas-data/datasets/coastal-china/coastal-china-people-labels.geojson",
+      "crs": "EPSG:4326",
+      "geometryTypes": [
+        "Point"
+      ],
+      "fields": {
+        "id": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        },
+        "text_en": {
+          "type": "string"
+        },
+        "sub": {
+          "type": "string"
+        },
+        "sub_en": {
+          "type": "string"
+        },
+        "tone": {
+          "type": "string"
+        },
+        "size": {
+          "type": "string"
+        },
+        "leader": {
+          "type": "boolean"
+        },
+        "label_lon": {
+          "type": "number"
+        },
+        "label_lat": {
+          "type": "number"
+        }
+      },
+      "source": {
+        "title": "中国沿海城市专题公开资料汇编（coastal-cities 既有数据集）",
+        "publisher": "Storytelling Map / coastal-cities",
+        "url": "https://github.com/liuh886/storytelling-map/tree/main/coastal-cities",
+        "accessedAt": "2026-12-19"
+      },
+      "license": {
+        "name": "Project public dataset (existing coastal-cities page)",
+        "url": "https://github.com/liuh886/storytelling-map/tree/main/coastal-cities",
+        "attribution": "中国沿海城市专题 · Storytelling Map",
+        "redistributable": true,
+        "notes": "沿用仓库既有沿海城市专题公开页面汇编的 2025 年统计公报/年鉴数据；趋势与年龄结构为研判分级，非普查数值。"
+      },
+      "version": "2026-12-19",
+      "tags": [
+        "coastal-china",
+        "labels",
+        "people"
+      ],
+      "sizeBytes": 3148,
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "76833736e339a2f188c05456cb1f716f58fc1f91e37eae28d96b762a7e7ced25"
+      }
+    },
+    {
+      "id": "coastal-china-culture-labels",
+      "title": "China coastal cities — dialect callouts",
+      "description": "Leader callouts anchoring the twelve Chinese dialect groups along the coast.",
+      "format": "geojson",
+      "path": "atlas-data/datasets/coastal-china/coastal-china-culture-labels.geojson",
+      "crs": "EPSG:4326",
+      "geometryTypes": [
+        "Point"
+      ],
+      "fields": {
+        "id": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        },
+        "text_en": {
+          "type": "string"
+        },
+        "sub": {
+          "type": "string"
+        },
+        "sub_en": {
+          "type": "string"
+        },
+        "tone": {
+          "type": "string"
+        },
+        "size": {
+          "type": "string"
+        },
+        "leader": {
+          "type": "boolean"
+        },
+        "label_lon": {
+          "type": "number"
+        },
+        "label_lat": {
+          "type": "number"
+        }
+      },
+      "source": {
+        "title": "中国沿海城市专题公开资料汇编（coastal-cities 既有数据集）",
+        "publisher": "Storytelling Map / coastal-cities",
+        "url": "https://github.com/liuh886/storytelling-map/tree/main/coastal-cities",
+        "accessedAt": "2026-12-19"
+      },
+      "license": {
+        "name": "Project public dataset (existing coastal-cities page)",
+        "url": "https://github.com/liuh886/storytelling-map/tree/main/coastal-cities",
+        "attribution": "中国沿海城市专题 · Storytelling Map",
+        "redistributable": true,
+        "notes": "沿用仓库既有沿海城市专题公开页面汇编的 2025 年统计公报/年鉴数据；趋势与年龄结构为研判分级，非普查数值。"
+      },
+      "version": "2026-12-19",
+      "tags": [
+        "coastal-china",
+        "labels",
+        "culture"
+      ],
+      "sizeBytes": 3732,
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "d9c654ae6787facd5ed4f0ba5bd1ba9bbc325cb7e97f975283ef9fec9b16d64a"
+      }
+    },
+    {
+      "id": "china-provinces-50m",
+      "title": "Natural Earth 1:50m China provinces — coastal clip",
+      "description": "Provincial-level boundaries of China clipped to the atlas extent (103–130°E, 14–44°N), simplified for offline basemaps.",
+      "format": "geojson",
+      "path": "atlas-data/datasets/coastal-china/china-provinces-50m.geojson",
+      "crs": "EPSG:4326",
+      "geometryTypes": [
+        "Polygon",
+        "MultiPolygon"
+      ],
+      "fields": {
+        "name": {
+          "type": "string"
+        },
+        "name_zh": {
+          "type": "string"
+        },
+        "name_en": {
+          "type": "string"
+        },
+        "iso_3166_2": {
+          "type": "string"
+        }
+      },
+      "source": {
+        "title": "Natural Earth 1:50m Admin 1 states/provinces (China clip)",
+        "publisher": "Natural Earth",
+        "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_admin_1_states_provinces_lakes.geojson",
+        "accessedAt": "2026-12-19"
+      },
+      "license": {
+        "name": "Public Domain",
+        "url": "https://www.naturalearthdata.com/about/terms-of-use/",
+        "attribution": "Natural Earth",
+        "redistributable": true
+      },
+      "version": "2026-12-19",
+      "tags": [
+        "basemap",
+        "china",
+        "provinces",
+        "natural-earth"
+      ],
+      "caveats": [
+        "Generalised 1:50m geometry; simplified tolerance 0.015°."
+      ],
+      "sizeBytes": 101018,
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "e7ceb4d5b800adb56435a9c9574d7558f7407cab5b1178c3f6bec63114a3668a"
+      }
+    },
+    {
+      "id": "china-coast-graticule-2deg",
+      "title": "China coast 2° graticule lines",
+      "description": "2° meridian/parallel grid for the coastal atlas extent; reusable cartographic line layer.",
+      "format": "geojson",
+      "path": "atlas-data/datasets/coastal-china/china-coast-graticule-2deg.geojson",
+      "crs": "EPSG:4326",
+      "geometryTypes": [
+        "LineString"
+      ],
+      "fields": {
+        "axis": {
+          "type": "string"
+        },
+        "value": {
+          "type": "number"
+        }
+      },
+      "source": {
+        "title": "Map Atlas generated graticule",
+        "publisher": "Storytelling Map / Map Atlas",
+        "url": "https://github.com/liuh886/storytelling-map/tree/main/atlas-data/scripts/prepare_coastal_china.py",
+        "accessedAt": "2026-12-19"
+      },
+      "license": {
+        "name": "CC0 1.0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": "Map Atlas Europe pilot (curated illustrative geometry)",
+        "redistributable": true,
+        "notes": "Simplified demonstrative geometry for a composable map layer; not an official licence boundary or investment map."
+      },
+      "version": "2026-12-19",
+      "tags": [
+        "graticule",
+        "china",
+        "coastal",
+        "reusable"
+      ],
+      "sizeBytes": 4779,
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "0aae7eb8772c4d7a06306ad42955c996b1440cee2dd03a94fe10231aa6d79f16"
+      }
+    },
+    {
+      "id": "china-coast-bathymetry",
+      "title": "China coast bathymetry raster (ETOPO1 0.05°, sqrt-depth ramp)",
+      "description": "Offline ocean-depth raster for the China coastal seas rendered from a 0.05° ETOPO1 subset; ocean only (land transparent), with hillshade and sqrt-depth ramp.",
+      "format": "raster",
+      "path": "atlas-data/datasets/coastal-china/bathymetry-china-coast.webp",
+      "crs": "EPSG:4326",
+      "geometryTypes": [],
+      "bounds": [
+        75.0,
+        5.0,
+        155.0,
+        50.0
+      ],
+      "valueRange": [
+        -7000,
+        0
+      ],
+      "unit": "m",
+      "source": {
+        "title": "NOAA ETOPO1 0.05° relief subset — China coast (75–155°E, 5–50°N)",
+        "publisher": "NOAA National Centers for Environmental Information",
+        "url": "https://coastwatch.pfeg.noaa.gov/erddap/griddap/etopo180",
+        "accessedAt": "2026-12-19"
+      },
+      "license": {
+        "name": "Public Domain (U.S. Government work)",
+        "url": "https://www.ngdc.noaa.gov/mgg/global/global.html",
+        "attribution": "NOAA National Centers for Environmental Information (ETOPO1)",
+        "redistributable": true
+      },
+      "version": "2026-12-19",
+      "tags": [
+        "raster",
+        "bathymetry",
+        "china",
+        "coastal",
+        "showcase"
+      ],
+      "caveats": [
+        "0.05° (~5.5 km) overview grid; display ramp illustrative, not for navigation or engineering siting."
+      ],
+      "sizeBytes": 95512,
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "63c4ffe2309d6072f375f9822a2b89ecb86f52d17589598d398da2f08d028b4e"
+      }
     }
   ]
 }

@@ -718,21 +718,23 @@
       </div>
       <article class="map-card">
         <div>
-          <p class="eyebrow">中国沿海城市地图 <span>经济 · 人口 · 语言</span></p>
+          <p class="eyebrow">中国沿海城市图集 <span>Map Atlas 炫技示例 · 中 / EN</span></p>
           <h3>从丹东到三亚的 54 座城</h3>
           <p>
-            覆盖沿海地级以上城市，切换经济 / 人口着色指标，查看人口、GDP、产业结构、最快与最慢子行业及代表企业、
-            优势与风险；另含 125 个大事记与 111 位有名人物。数据取自最新年鉴与 2025 年统计公报。
+            三张交互图版——经济海岸、人口流动、语言人文——由同一份城市数据与命名风格 <code>atlas-coast</code> 叠合而成：
+            真实 ETOPO1 海底地形、省级边界、分级着色、人口气泡、弧线流与引线标注，图例可开关图层、悬停读数、中英文一键切换。
+            另有保留完整档案面板的<a href="coastal-cities/index.html">城市档案版</a>。
           </p>
           <div class="actions">
-            <a class="btn" href="coastal-cities/index.html">打开沿海地图 →</a>
+            <a class="btn" href="coastal-cities/atlas/index.html">打开中国沿海城市图集 →</a>
+            <a class="btn-link" href="coastal-cities/index.html">城市档案版 · 数据面板</a>
           </div>
         </div>
         <div class="map-stats" aria-label="数据规模">
           <div><strong>54</strong><span>沿海城市</span></div>
-          <div><strong>3</strong><span>专题图层</span></div>
-          <div><strong>125</strong><span>大事记</span></div>
-          <div><strong>111</strong><span>人物</span></div>
+          <div><strong>3</strong><span>交互图版</span></div>
+          <div><strong>44.82</strong><span>万亿 GDP</span></div>
+          <div><strong>12</strong><span>方言区</span></div>
         </div>
       </article>
     </section>
@@ -740,27 +742,28 @@
     <section class="parallel" id="atlas" aria-labelledby="atlas-title">
       <div class="section-head">
         <h2 id="atlas-title">Map Atlas · 图集</h2>
-        <p>配置驱动地图 · 新能力已上线</p>
+        <p>配置驱动地图 · 图层可叠加 · 全部双语</p>
       </div>
       <article class="map-card">
         <div>
-          <p class="eyebrow">Map Atlas <span>声明式规格 · 本地底图 · 多端输出</span></p>
+          <p class="eyebrow">Map Atlas <span>命名风格 · 可复用图层包 · 多端输出</span></p>
           <h3>写一份规格，长成一张地图</h3>
           <p>
-            把做地图拆成可复用的配方：<code>map.spec.json</code> 声明数据、图层与配色，Map Atlas 统一校验、构建、渲染与 QA，
-            一份规格同时产出离线可用的交互网页、1920×1080 报告 PNG 与 Office 配图；也可通过 <code>map-atlas</code> 技能由 Agent 调用。
-            两张试点地图已经上线：OceanHub 全球机会分布与中东区域市场示意。
+            把做地图拆成可复用的配方：<code>map.spec.json</code> 声明数据、风格与图层，<code>atlas-layers</code> 图层包可跨地图叠加，
+            <code>atlas-styles</code> 命名风格统一底图与配色，并且每张图都强制中 / EN 双语。
+            一份规格同时产出离线可用的交互网页与 1920×1080 报告 PNG，也可通过 <code>map-atlas</code> 技能由 Agent 调用。
+            最新示例是中国沿海城市图集的三张图版；OceanHub 欧洲机会地图与全球 TZ 图层也已上线。
           </p>
           <div class="actions">
             <a class="btn" href="atlas-pilots/index.html">进入 Map Atlas 图集 →</a>
-            <a class="btn-link" href="atlas-pilots/oceanhub-opportunity/index.html">OceanHub 机会地图</a>
-            <a class="btn-link" href="atlas-pilots/me-market-225/index.html">中东市场示意</a>
+            <a class="btn-link" href="coastal-cities/atlas/index.html">中国沿海城市图集</a>
+            <a class="btn-link" href="https://liuh886.github.io/OceanHub/europe-atlas/">OceanHub 欧洲图集 ↗</a>
           </div>
         </div>
         <div class="map-stats" aria-label="Map Atlas 能力规模">
-          <div><strong>2</strong><span>上线试点</span></div>
-          <div><strong>2</strong><span>渲染配方</span></div>
-          <div><strong>3</strong><span>输出形态</span></div>
+          <div><strong>38</strong><span>图层包</span></div>
+          <div><strong>7</strong><span>渲染配方</span></div>
+          <div><strong>6</strong><span>命名风格</span></div>
           <div><strong>1</strong><span>统一 CLI</span></div>
         </div>
       </article>

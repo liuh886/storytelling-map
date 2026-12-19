@@ -1618,6 +1618,912 @@
         "choropleth",
         "reusable"
       ]
+    },
+    {
+      "id": "coastal-china-bathymetry",
+      "title": {
+        "zh": "中国近海海底地形",
+        "en": "China Coast Bathymetry"
+      },
+      "description": {
+        "zh": "NOAA ETOPO1 0.05° 中国近海与西太平洋水深离线栅格（海洋显示、陆地透明），叠在沿海专题底图上。",
+        "en": "Offline NOAA ETOPO1 0.05° bathymetry raster for China coastal seas and the western Pacific (ocean only, land transparent)."
+      },
+      "recipe": "raster",
+      "data": {
+        "dataset": "china-coast-bathymetry"
+      },
+      "params": {
+        "opacity": 0.96
+      },
+      "toggleable": true,
+      "legend": {
+        "title": {
+          "zh": "水深 (m)",
+          "en": "Depth (m)"
+        },
+        "items": [
+          {
+            "label": {
+              "zh": "浅于 50 m",
+              "en": "Shallower than 50 m"
+            },
+            "color": "#8fd0e2",
+            "shape": "square"
+          },
+          {
+            "label": {
+              "zh": "50 – 200 m",
+              "en": "50 – 200 m"
+            },
+            "color": "#3a8ec0",
+            "shape": "square"
+          },
+          {
+            "label": {
+              "zh": "深于 200 m",
+              "en": "Deeper than 200 m"
+            },
+            "color": "#1d4f86",
+            "shape": "square"
+          }
+        ]
+      },
+      "scope": "regional",
+      "tags": [
+        "coastal-china",
+        "bathymetry",
+        "raster",
+        "showcase"
+      ]
+    },
+    {
+      "id": "china-provinces-base",
+      "title": {
+        "zh": "省级行政边界",
+        "en": "Provincial boundaries"
+      },
+      "description": {
+        "zh": "Natural Earth 1:50m 中国省级边界，使用 @land / @boundary token 随风格换色。",
+        "en": "Natural Earth 1:50m China provincial boundaries, token-bound to @land / @boundary."
+      },
+      "recipe": "polygons",
+      "data": {
+        "dataset": "china-provinces-50m"
+      },
+      "params": {
+        "fillColor": "@land",
+        "fillOpacity": 0.98,
+        "strokeColor": "@boundary",
+        "strokeWidth": 0.6,
+        "strokeOpacity": 0.62
+      },
+      "legend": {
+        "visible": false
+      },
+      "tags": [
+        "basemap",
+        "china",
+        "provinces",
+        "reusable"
+      ]
+    },
+    {
+      "id": "coastal-china-graticule",
+      "title": {
+        "zh": "沿海经纬网",
+        "en": "Coastal graticule"
+      },
+      "description": {
+        "zh": "2° 经纬网线，使用 @muted token 绘制。",
+        "en": "2° graticule lines using the @muted style token."
+      },
+      "recipe": "lines",
+      "data": {
+        "dataset": "china-coast-graticule-2deg"
+      },
+      "params": {
+        "color": "@muted",
+        "width": 0.5,
+        "opacity": 0.2,
+        "dash": [
+          2,
+          3
+        ]
+      },
+      "legend": {
+        "visible": false
+      },
+      "tags": [
+        "graticule",
+        "china",
+        "coastal",
+        "reusable"
+      ]
+    },
+    {
+      "id": "coastal-china-city-economy",
+      "title": {
+        "zh": "城市经济版图",
+        "en": "City economic map"
+      },
+      "description": {
+        "zh": "54 座沿海城市按 2025 年 GDP 总量分为四档（分位数），使用 gold-ink 色阶；可叠加到其他沿海专题图层上。",
+        "en": "54 coastal cities classified into four GDP quantile classes using the gold-ink ramp; overlays other coastal thematic layers."
+      },
+      "recipe": "choropleth",
+      "data": {
+        "dataset": "coastal-china-cities"
+      },
+      "params": {
+        "valueField": "gdp_yi",
+        "labelField": "name",
+        "scale": {
+          "type": "quantile",
+          "classes": 4,
+          "scheme": "gold-ink",
+          "noDataColor": "@noData",
+          "opacity": 0.88
+        },
+        "strokeColor": "@surface",
+        "strokeWidth": 0.8
+      },
+      "toggleable": true,
+      "legend": {
+        "title": {
+          "zh": "城市 GDP 等级（亿元）",
+          "en": "City GDP class (100m CNY)"
+        }
+      },
+      "tooltip": [
+        {
+          "field": "name",
+          "label": {
+            "zh": "城市",
+            "en": "City"
+          }
+        },
+        {
+          "field": "province",
+          "label": {
+            "zh": "省份",
+            "en": "Province"
+          }
+        },
+        {
+          "field": "gdp_yi",
+          "label": {
+            "zh": "GDP（亿元）",
+            "en": "GDP (100m CNY)"
+          }
+        },
+        {
+          "field": "gdp_growth_pct",
+          "label": {
+            "zh": "增速（%）",
+            "en": "Growth (%)"
+          }
+        },
+        {
+          "field": "gdp_per_capita_wan",
+          "label": {
+            "zh": "人均 GDP（万元）",
+            "en": "GDP per capita (10k CNY)"
+          }
+        },
+        {
+          "field": "trend",
+          "label": {
+            "zh": "人口趋势",
+            "en": "Population trend"
+          }
+        }
+      ],
+      "scope": "regional",
+      "tags": [
+        "coastal-china",
+        "choropleth",
+        "economy",
+        "showcase",
+        "reusable"
+      ]
+    },
+    {
+      "id": "coastal-china-city-trend",
+      "title": {
+        "zh": "人口增减趋势",
+        "en": "Population trends"
+      },
+      "description": {
+        "zh": "按近五年常住人口增减研判分级为五类着色（非普查数值），适合叠加人口流动与老龄化图层。",
+        "en": "Five-class graded population trend (not census values) for overlay with migration and ageing layers."
+      },
+      "recipe": "polygons",
+      "data": {
+        "dataset": "coastal-china-cities"
+      },
+      "params": {
+        "categoryField": "trend",
+        "categories": {
+          "强流入": {
+            "label": {
+              "zh": "强流入",
+              "en": "Strong inflow"
+            },
+            "color": "#c1274d",
+            "fillOpacity": 0.84,
+            "strokeColor": "@surface",
+            "strokeWidth": 0.8
+          },
+          "流入": {
+            "label": {
+              "zh": "流入",
+              "en": "Inflow"
+            },
+            "color": "#e76f51",
+            "fillOpacity": 0.84,
+            "strokeColor": "@surface",
+            "strokeWidth": 0.8
+          },
+          "基本稳定": {
+            "label": {
+              "zh": "基本稳定",
+              "en": "Stable"
+            },
+            "color": "#e9c46a",
+            "fillOpacity": 0.86,
+            "strokeColor": "@surface",
+            "strokeWidth": 0.8
+          },
+          "缓慢减少": {
+            "label": {
+              "zh": "缓慢减少",
+              "en": "Slow decline"
+            },
+            "color": "#6baed6",
+            "fillOpacity": 0.84,
+            "strokeColor": "@surface",
+            "strokeWidth": 0.8
+          },
+          "明显减少": {
+            "label": {
+              "zh": "明显减少",
+              "en": "Marked decline"
+            },
+            "color": "#2f6690",
+            "fillOpacity": 0.84,
+            "strokeColor": "@surface",
+            "strokeWidth": 0.8
+          }
+        }
+      },
+      "toggleable": true,
+      "legend": {
+        "title": {
+          "zh": "常住人口增减趋势",
+          "en": "Resident population trend"
+        }
+      },
+      "tooltip": [
+        {
+          "field": "name",
+          "label": {
+            "zh": "城市",
+            "en": "City"
+          }
+        },
+        {
+          "field": "province",
+          "label": {
+            "zh": "省份",
+            "en": "Province"
+          }
+        },
+        {
+          "field": "population_wan",
+          "label": {
+            "zh": "常住人口（万人）",
+            "en": "Population (10k)"
+          }
+        },
+        {
+          "field": "trend",
+          "label": {
+            "zh": "增减趋势",
+            "en": "Trend"
+          }
+        },
+        {
+          "field": "age_structure",
+          "label": {
+            "zh": "年龄结构",
+            "en": "Age structure"
+          }
+        },
+        {
+          "field": "gdp_growth_pct",
+          "label": {
+            "zh": "GDP 增速（%）",
+            "en": "GDP growth (%)"
+          }
+        }
+      ],
+      "scope": "regional",
+      "tags": [
+        "coastal-china",
+        "polygons",
+        "population",
+        "showcase",
+        "reusable"
+      ]
+    },
+    {
+      "id": "coastal-china-city-language",
+      "title": {
+        "zh": "沿海汉语方言",
+        "en": "Coastal Chinese dialects"
+      },
+      "description": {
+        "zh": "按县级/市级语言归属归并为 12 个汉语方言区着色，沿海岸呈现语言地理的马赛克。",
+        "en": "54 coastal cities grouped into 12 Chinese dialect regions, revealing the linguistic mosaic along the coast."
+      },
+      "recipe": "polygons",
+      "data": {
+        "dataset": "coastal-china-cities"
+      },
+      "params": {
+        "categoryField": "language_group",
+        "categories": {
+          "东北官话": {
+            "label": {
+              "zh": "东北官话",
+              "en": "NE Mandarin"
+            },
+            "color": "#4e79a7",
+            "fillOpacity": 0.88,
+            "strokeColor": "@surface",
+            "strokeWidth": 0.8
+          },
+          "胶辽官话": {
+            "label": {
+              "zh": "胶辽官话",
+              "en": "Jiao-Liao Mandarin"
+            },
+            "color": "#76b7b2",
+            "fillOpacity": 0.88,
+            "strokeColor": "@surface",
+            "strokeWidth": 0.8
+          },
+          "冀鲁官话": {
+            "label": {
+              "zh": "冀鲁官话",
+              "en": "Ji-Lu Mandarin"
+            },
+            "color": "#59a14f",
+            "fillOpacity": 0.88,
+            "strokeColor": "@surface",
+            "strokeWidth": 0.8
+          },
+          "江淮官话": {
+            "label": {
+              "zh": "江淮官话",
+              "en": "Jianghuai Mandarin"
+            },
+            "color": "#d9a404",
+            "fillOpacity": 0.88,
+            "strokeColor": "@surface",
+            "strokeWidth": 0.8
+          },
+          "吴语": {
+            "label": {
+              "zh": "吴语",
+              "en": "Wu"
+            },
+            "color": "#f28e2b",
+            "fillOpacity": 0.88,
+            "strokeColor": "@surface",
+            "strokeWidth": 0.8
+          },
+          "闽东语": {
+            "label": {
+              "zh": "闽东语",
+              "en": "Eastern Min"
+            },
+            "color": "#2ca58d",
+            "fillOpacity": 0.88,
+            "strokeColor": "@surface",
+            "strokeWidth": 0.8
+          },
+          "莆仙语": {
+            "label": {
+              "zh": "莆仙语",
+              "en": "Puxian Min"
+            },
+            "color": "#8bc34a",
+            "fillOpacity": 0.88,
+            "strokeColor": "@surface",
+            "strokeWidth": 0.8
+          },
+          "闽南语": {
+            "label": {
+              "zh": "闽南语",
+              "en": "Southern Min"
+            },
+            "color": "#e15759",
+            "fillOpacity": 0.88,
+            "strokeColor": "@surface",
+            "strokeWidth": 0.8
+          },
+          "潮汕话": {
+            "label": {
+              "zh": "潮汕话",
+              "en": "Teochew"
+            },
+            "color": "#d64570",
+            "fillOpacity": 0.88,
+            "strokeColor": "@surface",
+            "strokeWidth": 0.8
+          },
+          "客家话": {
+            "label": {
+              "zh": "客家话",
+              "en": "Hakka"
+            },
+            "color": "#7e6ba8",
+            "fillOpacity": 0.88,
+            "strokeColor": "@surface",
+            "strokeWidth": 0.8
+          },
+          "粤语": {
+            "label": {
+              "zh": "粤语",
+              "en": "Cantonese"
+            },
+            "color": "#c0392b",
+            "fillOpacity": 0.88,
+            "strokeColor": "@surface",
+            "strokeWidth": 0.8
+          },
+          "海南话": {
+            "label": {
+              "zh": "海南话",
+              "en": "Hainanese"
+            },
+            "color": "#15917b",
+            "fillOpacity": 0.88,
+            "strokeColor": "@surface",
+            "strokeWidth": 0.8
+          }
+        }
+      },
+      "toggleable": true,
+      "legend": {
+        "title": {
+          "zh": "汉语方言区",
+          "en": "Chinese dialect groups"
+        }
+      },
+      "tooltip": [
+        {
+          "field": "name",
+          "label": {
+            "zh": "城市",
+            "en": "City"
+          }
+        },
+        {
+          "field": "province",
+          "label": {
+            "zh": "省份",
+            "en": "Province"
+          }
+        },
+        {
+          "field": "language",
+          "label": {
+            "zh": "地方语言",
+            "en": "Local speech"
+          }
+        },
+        {
+          "field": "population_wan",
+          "label": {
+            "zh": "常住人口（万人）",
+            "en": "Population (10k)"
+          }
+        }
+      ],
+      "scope": "regional",
+      "tags": [
+        "coastal-china",
+        "polygons",
+        "culture",
+        "language",
+        "showcase",
+        "reusable"
+      ]
+    },
+    {
+      "id": "coastal-china-population-bubbles",
+      "title": {
+        "zh": "人口规模气泡",
+        "en": "Population bubbles"
+      },
+      "description": {
+        "zh": "以 54 座城市常住人口（万人）成比例的气泡层，低缩放时聚合显示数量；可叠加在趋势或经济底图上。",
+        "en": "Proportional bubbles sized by resident population (10k) for 54 cities, clustering at low zoom; overlays trend or economic bases."
+      },
+      "recipe": "bubble-cluster",
+      "data": {
+        "dataset": "coastal-china-points"
+      },
+      "params": {
+        "valueField": "population_wan",
+        "labelField": "name",
+        "color": "#0f586b",
+        "opacity": 0.68,
+        "radiusScale": {
+          "min": 4,
+          "max": 22,
+          "mode": "sqrt"
+        },
+        "cluster": {
+          "enabled": true,
+          "radius": 32,
+          "maxZoom": 3.0
+        }
+      },
+      "toggleable": true,
+      "legend": {
+        "title": {
+          "zh": "常住人口（万人）",
+          "en": "Resident population (10k)"
+        }
+      },
+      "tooltip": [
+        {
+          "field": "name",
+          "label": {
+            "zh": "城市",
+            "en": "City"
+          }
+        },
+        {
+          "field": "population_wan",
+          "label": {
+            "zh": "常住人口（万人）",
+            "en": "Population (10k)"
+          }
+        },
+        {
+          "field": "trend",
+          "label": {
+            "zh": "增减趋势",
+            "en": "Trend"
+          }
+        }
+      ],
+      "scope": "regional",
+      "tags": [
+        "coastal-china",
+        "bubble-cluster",
+        "population",
+        "showcase",
+        "reusable"
+      ]
+    },
+    {
+      "id": "coastal-china-hubs",
+      "title": {
+        "zh": "区域中心城市",
+        "en": "Regional hub cities"
+      },
+      "description": {
+        "zh": "直辖市、省会城市与计划单列市三类行政/区域中心符号，白描边实心符号可叠加到任意区域图上。",
+        "en": "Categorical symbols for municipalities, provincial capitals and sub-provincial cities; overlays any regional map."
+      },
+      "recipe": "symbols",
+      "data": {
+        "dataset": "coastal-china-points",
+        "filter": {
+          "is_hub": true
+        }
+      },
+      "params": {
+        "categoryField": "city_role",
+        "categories": {
+          "municipality": {
+            "label": {
+              "zh": "直辖市",
+              "en": "Municipality"
+            },
+            "color": "#164b5c",
+            "shape": "circle",
+            "sizePx": 11,
+            "strokeColor": "#fffdf8",
+            "strokeWidth": 1.8
+          },
+          "capital": {
+            "label": {
+              "zh": "省会城市",
+              "en": "Provincial capital"
+            },
+            "color": "#a5761a",
+            "shape": "diamond",
+            "sizePx": 11,
+            "strokeColor": "#fffdf8",
+            "strokeWidth": 1.8
+          },
+          "plan_city": {
+            "label": {
+              "zh": "计划单列市",
+              "en": "Sub-provincial city"
+            },
+            "color": "#b23a2b",
+            "shape": "square",
+            "sizePx": 9,
+            "strokeColor": "#fffdf8",
+            "strokeWidth": 1.6
+          }
+        }
+      },
+      "toggleable": true,
+      "legend": {
+        "title": {
+          "zh": "区域中心城市（按行政层级）",
+          "en": "Regional hubs (by administrative tier)"
+        }
+      },
+      "tooltip": [
+        {
+          "field": "name",
+          "label": {
+            "zh": "城市",
+            "en": "City"
+          }
+        },
+        {
+          "field": "province",
+          "label": {
+            "zh": "省份",
+            "en": "Province"
+          }
+        },
+        {
+          "field": "city_role",
+          "label": {
+            "zh": "城市层级",
+            "en": "City tier"
+          }
+        },
+        {
+          "field": "gdp_yi",
+          "label": {
+            "zh": "GDP（亿元）",
+            "en": "GDP (100m CNY)"
+          }
+        },
+        {
+          "field": "population_wan",
+          "label": {
+            "zh": "常住人口（万人）",
+            "en": "Population (10k)"
+          }
+        }
+      ],
+      "scope": "regional",
+      "tags": [
+        "coastal-china",
+        "symbols",
+        "hubs",
+        "showcase",
+        "reusable"
+      ]
+    },
+    {
+      "id": "coastal-china-flows",
+      "title": {
+        "zh": "人口流入联系",
+        "en": "Migration inflows"
+      },
+      "description": {
+        "zh": "由弧线化的 18 条主要人口流入走廊组成（示意），按联系强度分两档线宽，可叠加在任意沿海/全国底图上。",
+        "en": "Eighteen curved migration-inflow corridors (illustrative) graded into two line weights; overlays any coastal or national base."
+      },
+      "recipe": "lines",
+      "data": {
+        "dataset": "coastal-china-flows"
+      },
+      "params": {
+        "categoryField": "strength",
+        "lineCap": "round",
+        "categories": {
+          "moderate": {
+            "label": {
+              "zh": "一般联系",
+              "en": "Moderate"
+            },
+            "color": "#0f586b",
+            "strokeWidth": 1.2,
+            "strokeOpacity": 0.42
+          },
+          "strong": {
+            "label": {
+              "zh": "较强联系",
+              "en": "Strong"
+            },
+            "color": "#0f586b",
+            "strokeWidth": 2.4,
+            "strokeOpacity": 0.68
+          }
+        }
+      },
+      "toggleable": true,
+      "legend": {
+        "title": {
+          "zh": "主要人口流入走廊（示意）",
+          "en": "Main migration corridors (illustrative)"
+        }
+      },
+      "tooltip": [
+        {
+          "field": "target_name",
+          "label": {
+            "zh": "流入目的地",
+            "en": "Destination"
+          }
+        },
+        {
+          "field": {
+            "zh": "strength_zh",
+            "en": "strength_en"
+          },
+          "label": {
+            "zh": "联系强度",
+            "en": "Strength"
+          }
+        }
+      ],
+      "scope": "regional",
+      "tags": [
+        "coastal-china",
+        "lines",
+        "flows",
+        "showcase",
+        "reusable"
+      ]
+    },
+    {
+      "id": "coastal-china-base-labels",
+      "title": {
+        "zh": "片区与海域标注",
+        "en": "Region & sea labels"
+      },
+      "description": {
+        "zh": "六大沿海片区与相邻海域的纯文字标注。",
+        "en": "Plain labels for six coastal regions and adjacent seas."
+      },
+      "recipe": "labels",
+      "data": {
+        "dataset": "coastal-china-base-labels"
+      },
+      "params": {
+        "textField": "text",
+        "subField": "sub",
+        "toneField": "tone",
+        "sizeField": "size",
+        "leaderField": "leader",
+        "labelLonField": "label_lon",
+        "labelLatField": "label_lat"
+      },
+      "legend": {
+        "visible": false
+      },
+      "scope": "regional",
+      "tags": [
+        "coastal-china",
+        "labels",
+        "base"
+      ]
+    },
+    {
+      "id": "coastal-china-economy-callouts",
+      "title": {
+        "zh": "经济城市引线标注",
+        "en": "Economy city callouts"
+      },
+      "description": {
+        "zh": "九座沿海经济龙头城市的 GDP 与增速引线标注框。",
+        "en": "Leader callouts for nine leading coastal cities with GDP and growth."
+      },
+      "recipe": "labels",
+      "data": {
+        "dataset": "coastal-china-economy-labels"
+      },
+      "params": {
+        "textField": "text",
+        "subField": "sub",
+        "toneField": "tone",
+        "sizeField": "size",
+        "leaderField": "leader",
+        "labelLonField": "label_lon",
+        "labelLatField": "label_lat"
+      },
+      "legend": {
+        "visible": false
+      },
+      "scope": "regional",
+      "tags": [
+        "coastal-china",
+        "labels",
+        "economy"
+      ]
+    },
+    {
+      "id": "coastal-china-people-callouts",
+      "title": {
+        "zh": "人口城市引线标注",
+        "en": "Population city callouts"
+      },
+      "description": {
+        "zh": "流入、老龄化与收缩沿海城市的代表性标注。",
+        "en": "Callouts for inflow, ageing and shrinking coastal cities."
+      },
+      "recipe": "labels",
+      "data": {
+        "dataset": "coastal-china-people-labels"
+      },
+      "params": {
+        "textField": "text",
+        "subField": "sub",
+        "toneField": "tone",
+        "sizeField": "size",
+        "leaderField": "leader",
+        "labelLonField": "label_lon",
+        "labelLatField": "label_lat"
+      },
+      "legend": {
+        "visible": false
+      },
+      "scope": "regional",
+      "tags": [
+        "coastal-china",
+        "labels",
+        "people"
+      ]
+    },
+    {
+      "id": "coastal-china-culture-callouts",
+      "title": {
+        "zh": "方言城市引线标注",
+        "en": "Dialect city callouts"
+      },
+      "description": {
+        "zh": "十二种汉语方言区的代表城市标注。",
+        "en": "Representative city callouts for the twelve Chinese dialect groups."
+      },
+      "recipe": "labels",
+      "data": {
+        "dataset": "coastal-china-culture-labels"
+      },
+      "params": {
+        "textField": "text",
+        "subField": "sub",
+        "toneField": "tone",
+        "sizeField": "size",
+        "leaderField": "leader",
+        "labelLonField": "label_lon",
+        "labelLatField": "label_lat"
+      },
+      "legend": {
+        "visible": false
+      },
+      "scope": "regional",
+      "tags": [
+        "coastal-china",
+        "labels",
+        "culture"
+      ]
     }
   ]
 }

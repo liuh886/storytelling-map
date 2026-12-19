@@ -1139,13 +1139,31 @@ async function boot() {
     if (ctx.hideTooltip) ctx.hideTooltip();
   }
 
+  function notifyParentLocale() {
+    if (window.parent && window.parent !== window) {
+      try {
+        window.parent.postMessage({ type: 'atlas-locale', locale: state.locale, specId: doc.spec.id }, '*');
+      } catch {
+        /* cross-origin embed without postMessage support: ignore */
+      }
+    }
+  }
+
   function setLocale(locale) {
     if (!state.locales.includes(locale) || locale === state.locale) return false;
     state.locale = locale;
     applyLocaleUi();
+    notifyParentLocale();
     return true;
   }
   window.__atlas.setLocale = setLocale;
+  window.addEventListener('message', (event) => {
+    if (window.parent === window || event.source !== window.parent) return;
+    const data = event.data;
+    if (data && data.type === 'atlas-set-locale' && typeof data.locale === 'string') {
+      setLocale(data.locale);
+    }
+  });
 
   if (state.locales.length > 1) {
     const titleCard = document.querySelector('.atlas-title-card');
@@ -1186,6 +1204,7 @@ async function boot() {
   await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
   document.documentElement.dataset.ready = 'true';
   window.__atlas.ready = true;
+  notifyParentLocale();
   window.dispatchEvent(new CustomEvent('atlas-ready'));
 }
 

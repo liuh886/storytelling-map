@@ -131,7 +131,9 @@ try {
     'living-atlas/index.html',
     'chongzhen/index.html',
     'chongzhen/roleplay.html',
+    'coastal-cities/atlas/index.html',
     'coastal-cities/index.html',
+    'atlas-pilots/index.html',
   ];
   const portalHrefs = await portal.evaluate(() =>
     Array.from(document.querySelectorAll('a[href]')).map((a) => a.getAttribute('href'))
@@ -145,8 +147,8 @@ try {
     Array.from(document.querySelectorAll('.actions .btn')).map((a) => a.getAttribute('href'))
   );
   check(
-    'portal primary CTAs point to living-atlas, chongzhen, coastal',
-    ['living-atlas/index.html', 'chongzhen/index.html', 'coastal-cities/index.html'].every((h) => homeLinks.includes(h)),
+    'portal primary CTAs point to living-atlas, chongzhen, coastal atlas, pilots',
+    ['living-atlas/index.html', 'chongzhen/index.html', 'coastal-cities/atlas/index.html', 'atlas-pilots/index.html'].every((h) => homeLinks.includes(h)),
     homeLinks.join(', ')
   );
 
