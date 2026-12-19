@@ -127,3 +127,46 @@ test('style errors are reported and base layers recolor with a different style',
   assert.equal(payload.layers[0].render.groups[0].color, '#12283d', 'same base package recolors to ocean-dark land token');
   assert.equal(payload.layers[0].render.groups[0].strokeColor, '#34526c');
 });
+
+test('styleSwitcher embeds all map styles and token-bound layer variants', async () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'atlas-style-switcher-'));
+  const spec = {
+    specVersion: '0.1',
+    id: 'style-switch-fixture',
+    i18n: { default: 'zh', locales: ['zh', 'en'] },
+    title: 'Style switch fixture',
+    style: 'atlas-coast',
+    styleSwitcher: true,
+    view: { center: [10, 50], zoom: 4 },
+    layers: [
+      {
+        id: 'land',
+        recipe: 'polygons',
+        data: { dataset: 'europe-countries-50m' },
+        params: { fillColor: '@land', fillOpacity: 1, strokeColor: '@boundary', strokeWidth: 0.6 },
+      },
+    ],
+    annotations: { source: 'fixture' },
+    outputs: { web: { enabled: true } },
+  };
+  const specPath = path.join(tmp, 'switch.spec.json');
+  writeJson(specPath, spec);
+  const validation = validateSpecFile(specPath, { root: REPO_ROOT });
+  assert.equal(validation.ok, true, JSON.stringify(validation.errors));
+  assert.equal(validation.summary.style, 'atlas-coast');
+
+  const built = await buildSpec(specPath, { outRoot: path.join(tmp, 'out') });
+  const payload = JSON.parse(fs.readFileSync(path.join(built.webDir, 'data/map.json'), 'utf8'));
+  assert.equal(payload.spec.styleSwitcher, true);
+  assert.equal(payload.theme.defaultStyle, 'atlas-coast');
+  assert.equal(payload.theme.options.length, 6);
+  assert.equal(payload.theme.options[0].id, 'atlas-coast', 'default showcase style is listed first');
+  for (const id of ['atlas-coast', 'atlas-warm', 'silk', 'neutral', 'ocean-dark', 'ocean-light']) {
+    assert.ok(payload.theme.options.some((option) => option.id === id), `missing option ${id}`);
+    assert.ok(payload.theme.options.find((option) => option.id === id).tokens.land, `missing tokens for ${id}`);
+  }
+  const variants = payload.layers[0].styleVariants;
+  assert.equal(variants['atlas-coast'].render.groups[0].color, '#f2ede1');
+  assert.equal(variants['ocean-dark'].render.groups[0].color, '#12283d');
+  assert.equal(variants['atlas-warm'].render.groups[0].strokeColor, '#8a9ca6');
+});

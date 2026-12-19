@@ -33,7 +33,7 @@ non-renderable stage styles (`STYLE_NOT_RENDERABLE`).
 | `ocean-dark` | 墨海 | Ocean Dark | built-in `ocean-dark` | Deep navy ground, cyan highlight, dark cards | OceanHub opportunity pilot |
 | `ocean-light` | 冰海 | Ocean Light | built-in `ocean-light` | Ice-blue ground, white cards, teal accent | OceanHub light workspace |
 | `atlas-warm` | 图志 · 暖纸 | Atlas Warm | `silk` + overrides | Warm-white cards, slate ink, shiqing accent, pale-blue sea, warm-paper land | Europe geothermal, CEE/Ukraine |
-| `atlas-coast` | 图志 · 浅滩 | Atlas Coast | `silk` + overrides | Same editorial layout, cooler paper/sea for water topics | Europe TZ; Coastal China Atlas (3 plates + editorial shell) |
+| `atlas-coast` | 图志 · 浅滩 | Atlas Coast | `silk` + overrides | Same editorial layout, cooler paper/sea for water topics | Europe TZ; Coastal China Atlas default style (3 plates + editorial shell) |
 
 ### Narrative stage styles (`kind: "stage"`, catalogue only)
 
@@ -80,6 +80,19 @@ style instead of hard-coding hex values:
   schemes) stay semantic/data-bound; styles change the paper, sea, borders, UI
   chrome and any explicitly token-bound layer param, not the meaning of a
   heat-flow colour ramp.
+
+## Runtime switching (`styleSwitcher`)
+
+Named styles are not only build-time: a spec with `"styleSwitcher": true`
+gets a style picker in the map title card. The build stores all six map styles
+in `payload.theme.options` (default first) and precomputes
+`layer.styleVariants[styleId]` for token-bound layers; the browser swaps CSS
+variables, base map paint, token-bound layer paints, legend and bubble overlay
+in place — no rebuild or reload. `?style=<id>` deep links work, and embedded
+maps bridge style changes with their host page through
+`atlas-style` / `atlas-set-style` postMessage events (mirroring the locale
+bridge). `atlas-coast` and `atlas-warm` are paired editorial styles; `silk`,
+`neutral`, `ocean-dark` and `ocean-light` remain available on the same data.
 
 ## Reuse recipe
 

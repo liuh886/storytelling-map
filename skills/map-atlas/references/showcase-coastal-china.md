@@ -52,6 +52,15 @@ recolours with the style. Match the editorial shell to the same tokens:
 accent, `#a5761a` gold, `#b23a2b` seal red. Reusing the style palette makes
 the iframe plates and the page read as one printed atlas.
 
+**Runtime switch:** each plate sets `"styleSwitcher": true`. The build embeds
+`theme.options` (six renderable styles, `atlas-coast` first) and precomputes
+`layer.styleVariants[styleId]` for layers with `@token` params (provinces,
+graticule, city economy/trend/language strokes, world land). The browser swaps
+CSS variables, `atlas-bg` / basemap paint, token-bound layer paints, legend
+and bubble outlines in place. `?style=` deep links and `atlas-style` /
+`atlas-set-style` postMessage events let the page's style deck and the map
+title-card pills stay in sync; switching never reloads the map.
+
 ### 3. Offline bathymetry raster
 
 Source: NOAA ETOPO1 1′ via ERDDAP, subsampled 0.05° for `75..155E, 5..50N`
@@ -118,28 +127,79 @@ CSS/JS, no external fonts or requests):
 - sticky masthead + 中/EN switch + back link;
 - editorial hero with seal stamp, big serif headline, lead, chips, framed
   plate preview and four key stats (locale-specific number/unit pairs);
-- plate viewer: accessible tabs (`role="tablist"`, arrow keys), dynamic reading
-  notes/layer-stack chips per plate, full-screen and PNG-download links, mobile
-  thumbnail fallback;
-- six region cards + top-10 GDP bar list + four findings cards;
+- plate viewer: accessible tabs (`role="tablist"`, arrow keys), a style deck
+  of six live style chips, dynamic reading notes/layer-stack chips per plate,
+  full-screen and PNG-download links, mobile thumbnail fallback (style deck is
+  hidden below 1280 px; the standalone map keeps its own title-card picker);
+- six region cards + **city dossier explorer** (see section 9) + top-10 GDP bar
+  list + four findings cards;
 - dark "方法与复用" band with pipeline, six technique cards and source links;
 - footer with full data caveats. `prefers-reduced-motion` disables reveal
   animation; a skip link and `:focus-visible` support keyboard use.
 
 ### 8. QA and evidence
 
-- Each spec: `atlas validate`, `build`, `export` (1920×1080), `qa` → 29/29.
-- Page interaction script checks: iframe locale initial + EN switch from page +
-  switch back from map title card, layer-toggle state, no console/page errors,
-  zero external requests, no horizontal overflow at 1440 and 390, mobile
-  fallback visibility, deep link `?lang=en`.
-- Portal/regression: `node living-atlas/qa/interactions.mjs` now requires the
-  coastal atlas and pilots links (40/40).
+- Each spec: `atlas validate`, `build`, `export` (1920×1080), `qa` → **31/31**
+  (the extra check clicks an alternative style button, asserts the theme attr
+  and CSS variables changed, then restores the default).
+- Unit test `styleSwitcher embeds all map styles and token-bound layer variants`
+  covers payload `theme.options` ordering and per-style render variants;
+  `npm test --prefix atlas-engine` → **30/30**.
+- Page verification (`atlas-output/coastal-atlas-work/verify_page_v2.mjs`, local
+  Chrome): page style chip → iframe `getStyle()` / theme / CSS vars; map
+  title-card pill → page chip + `?style=` URL sync; locale sync both ways;
+  deep link `?lang=en&city=汕头&dtab=milestones&style=ocean-dark`; dossier
+  search (city / figure), region filter, sort, prev/next, tab switch, detail
+  story expansion, EN relabel; 0 page/console errors, 0 external requests,
+  0 failed requests, no horizontal overflow at 1440 and 390.
+- Portal/regression: `node living-atlas/qa/interactions.mjs` requires the
+  coastal atlas and pilots links (40/40); `europe-tz` QA 29/29 and
+  `world-tz-overlay` QA 16/16 still pass after the engine changes.
+
+### 9. Preserve the rich source: city dossiers, not just map stats
+
+The legacy coastal topic carried much more than GDP / population / dialect:
+per-city industrial structure, fastest and slowest sub-industries with
+representative enterprises, a three-point moat, a risk note, 111 figures with
+stories and 125 milestones with stories. Rather than losing that in the
+redesign, the prep script builds `coastal-cities/atlas/data/dossiers.json`
+(54 cities, ~196 KB, compact JSON) in a `dossiers` stage from the same cached
+legacy data:
+
+- Keep narrative fields (`moat`, `risk`, industry metrics, figure/milestone
+  stories) in their original Chinese wording — do not paraphrase or invent
+  translations. Add English names/labels (`name_en`, `province_en`,
+  `region_en`, `language_en`, `trend_en`, `age_structure_en`, role labels)
+  and show an explicit "original Chinese narrative" note in EN mode.
+- Merge `EXTRA_MILES` into each city's milestones sorted by year and flag
+  important events; map `FIG_STORIES` / `STORIES` onto figures and milestones.
+- Derive display fields in the browser (tiers, per-capita, land-GDP density,
+  GDP/population/per-capita ranks) instead of duplicating them in JSON.
+- Render a self-contained two-pane explorer: search across city/province/
+  person/event names, region chips, sort select, 54-row list, prev/next along
+  the coast, four tabs (Overview / Population / Notable figures / Milestones),
+  native `<details>` accordions for stories, and deep links to the legacy
+  databook tab (`../index.html#c=…&t=…`). Sync `?city=` & `?dtab=` so a
+  dossier view is shareable. Keep `miles` as the internal tab id and accept
+  `milestones` as an alias.
+- Mobile: stack list above panel, keep the list scrollable (~220 px), and let
+  the tab bar scroll horizontally.
+
+### 10. Verification gotchas
+
+- When testing iframe tabs, match the frame by URL *and* wait for
+  `window.__atlas.ready`; the old frame may still report ready while the new
+  `src` loads.
+- After changing callout geometry run `prepare_coastal_china.py vectors` then
+  `registry`, rebuild, export and re-stage. Dossier JSON is regenerated with
+  `prepare_coastal_china.py dossiers`.
+- `stage_coastal_atlas.py` only replaces `assets/ plates/ exports/ thumbs/`;
+  it deliberately preserves the editorial `index.html` and `data/dossiers.json`.
 
 ## Reproduce
 
 ```bash
-python atlas-data/scripts/prepare_coastal_china.py all      # vectors + base + bathymetry + registry
+python atlas-data/scripts/prepare_coastal_china.py all      # vectors + base + bathymetry + dossiers + registry
 for s in coastal-china-overview coastal-china-people coastal-china-culture; do
   node atlas-engine/bin/atlas.mjs validate "atlas-engine/specs/pilots/$s.spec.json"
   node atlas-engine/bin/atlas.mjs build    "atlas-engine/specs/pilots/$s.spec.json" --out atlas-output
@@ -148,7 +208,8 @@ for s in coastal-china-overview coastal-china-people coastal-china-culture; do
 done
 ```
 
-Staging (`atlas-output` → `coastal-cities/atlas/`) copies `web/assets` once to
+Staging (`python atlas-data/scripts/stage_coastal_atlas.py`, `atlas-output` →
+`coastal-cities/atlas/`) copies `web/assets` once to
 `atlas/assets/`, each plate to `plates/<id>/` with asset paths rewritten from
 `./assets/` to `../../assets/`, exports PNGs, and generates 1200×675 JPEG
 thumbnails. Keep that staging step as a script (not hand edits) so rebuilt

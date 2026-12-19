@@ -41,6 +41,10 @@
       "uniqueItems": true,
       "maxItems": 20
     },
+    "styleSwitcher": {
+      "type": "boolean",
+      "description": "Expose a runtime map-style picker in the map title card (switches between renderable atlas-styles presets without rebuilding)"
+    },
     "style": {
       "oneOf": [
         {

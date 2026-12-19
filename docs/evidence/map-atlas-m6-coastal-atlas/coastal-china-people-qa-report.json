@@ -88,6 +88,11 @@
       "detail": "{\"ok\":true,\"initial\":\"zh\",\"zhTitle\":\"中国沿海城市图集 · 人口流动\",\"enTitle\":\"Coastal China Atlas · People\",\"lang\":\"en\",\"buttons\":2}"
     },
     {
+      "name": "1440x900: style switch works",
+      "pass": true,
+      "detail": "{\"ok\":true,\"initial\":\"atlas-coast\",\"target\":\"atlas-warm\",\"after\":\"atlas-warm\",\"themeAttr\":\"atlas-warm\",\"restored\":true,\"buttons\":6}"
+    },
+    {
       "name": "1440x900: screenshot saved",
       "pass": true,
       "detail": "{\"path\":\"D:\\\\Documents\\\\GitHub\\\\storytelling-map\\\\atlas-output\\\\coastal-china-people\\\\qa\\\\coastal-china-people-1440x900.png\",\"size\":{\"width\":1440,\"height\":900}}"
@@ -158,6 +163,11 @@
       "detail": "{\"ok\":true,\"initial\":\"zh\",\"zhTitle\":\"中国沿海城市图集 · 人口流动\",\"enTitle\":\"Coastal China Atlas · People\",\"lang\":\"en\",\"buttons\":2}"
     },
     {
+      "name": "390x844: style switch works",
+      "pass": true,
+      "detail": "{\"ok\":true,\"initial\":\"atlas-coast\",\"target\":\"atlas-warm\",\"after\":\"atlas-warm\",\"themeAttr\":\"atlas-warm\",\"restored\":true,\"buttons\":6}"
+    },
+    {
       "name": "390x844: screenshot saved",
       "pass": true,
       "detail": "{\"path\":\"D:\\\\Documents\\\\GitHub\\\\storytelling-map\\\\atlas-output\\\\coastal-china-people\\\\qa\\\\coastal-china-people-390x844.png\",\"size\":{\"width\":390,\"height\":844}}"
@@ -169,5 +179,5 @@
     }
   ],
   "failed": [],
-  "generatedAt": "2026-12-19T06:49:36.068Z"
+  "generatedAt": "2026-12-19T09:21:17.754Z"
 }

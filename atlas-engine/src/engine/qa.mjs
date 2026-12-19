@@ -190,6 +190,37 @@ export async function qaSpec(specPath, opts = {}) {
         return { ok: enOk, initial, zhTitle, enTitle, lang, buttons: buttons.length };
       });
       add(`${label}: bilingual zh/en switch works`, langCheck.ok, JSON.stringify(langCheck));
+      if (spec.styleSwitcher === true) {
+        const styleCheck = await page.evaluate(() => {
+          const buttons = Array.from(document.querySelectorAll('.atlas-style-btn'));
+          if (buttons.length < 2) return { ok: false, reason: `missing style buttons (${buttons.length})` };
+          const readVars = () =>
+            ['--atlas-bg', '--atlas-surface', '--atlas-accent', '--atlas-ink']
+              .map((name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim())
+              .join('|');
+          const initial = window.__atlas.getStyle();
+          const before = readVars();
+          const target = buttons.find((button) => button.dataset.styleId !== initial);
+          if (!target) return { ok: false, reason: 'no alternative style button', initial };
+          target.click();
+          const after = window.__atlas.getStyle();
+          const afterVars = readVars();
+          const themeAttr = document.documentElement.dataset.theme;
+          const back = buttons.find((button) => button.dataset.styleId === initial);
+          if (back) back.click();
+          const restored = window.__atlas.getStyle() === initial;
+          return {
+            ok: after === target.dataset.styleId && afterVars !== before && themeAttr === target.dataset.styleId && restored,
+            initial,
+            target: target.dataset.styleId,
+            after,
+            themeAttr,
+            restored,
+            buttons: buttons.length,
+          };
+        });
+        add(`${label}: style switch works`, styleCheck.ok, JSON.stringify(styleCheck));
+      }
       await page.waitForTimeout(180);
 
       const shotPath = path.join(qaDir, `${spec.id}-${label}.png`);

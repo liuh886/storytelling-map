@@ -32,6 +32,7 @@
     "bilingual"
   ],
   "style": "atlas-coast",
+  "styleSwitcher": true,
   "view": {
     "center": [
       115.5,

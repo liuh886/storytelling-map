@@ -212,6 +212,115 @@
   .foot-links{display:flex; flex-wrap:wrap; gap:6px 16px; font-size:12px; color:var(--ink-2)}
   .foot-note{font-size:11px; line-height:1.8; color:var(--muted); max-width:1000px}
 
+
+  /* ------------------------------------------------ style deck */
+  .style-deck{display:flex; align-items:center; flex-wrap:wrap; gap:7px; padding:10px 18px; border-bottom:1px solid var(--line); background:linear-gradient(180deg,#f8fbfa,#eef5f6)}
+  .style-deck-label{font:700 10px/1 var(--sans); letter-spacing:.14em; text-transform:uppercase; color:var(--muted); margin-right:3px; white-space:nowrap}
+  .style-chip{display:inline-flex; align-items:center; gap:6px; min-height:32px; padding:4px 11px; border:1px solid var(--line-strong); border-radius:2px; background:var(--paper); color:var(--ink-2); font:600 12px/1.3 var(--serif); letter-spacing:.03em; cursor:pointer; transition:background .16s, color .16s, border-color .16s}
+  .style-chip::before{content:""; width:8px; height:8px; border-radius:50%; background:var(--sw,var(--accent)); border:1px solid rgba(31,48,58,.18); flex:none}
+  .style-chip:hover{border-color:var(--accent); color:var(--ink); background:var(--paper-2)}
+  .style-chip[aria-pressed="true"]{background:var(--ink); border-color:var(--ink); color:var(--paper)}
+  .style-deck-note{margin-left:auto; font-size:11px; color:var(--muted); letter-spacing:.02em}
+
+  /* ------------------------------------------------ city dossiers */
+  .dossier-shell{display:grid; grid-template-columns:286px minmax(0,1fr); background:var(--paper); border:1px solid var(--line-strong); box-shadow:var(--shadow); border-radius:2px; overflow:hidden}
+  .dossier-side{border-right:1px solid var(--line); background:linear-gradient(180deg,#fffefa,#f4f8f8); display:flex; flex-direction:column; min-width:0}
+  .dossier-controls{padding:14px 14px 12px; border-bottom:1px solid var(--line); display:grid; gap:8px}
+  .dossier-search input{width:100%; min-height:40px; padding:8px 11px; border:1px solid var(--line-strong); border-radius:2px; background:#fff; color:var(--ink); font:13px/1.4 var(--sans)}
+  .dossier-search input::placeholder{color:#85969d}
+  .dossier-search input:focus{outline:2px solid var(--accent); outline-offset:-1px; border-color:var(--accent)}
+  .dossier-sort{width:100%; min-height:36px; padding:5px 8px; border:1px solid var(--line-strong); border-radius:2px; background:#fff; color:var(--ink); font:12px/1.3 var(--sans); cursor:pointer}
+  .dossier-regions{display:flex; flex-wrap:wrap; gap:4px}
+  .dossier-region-btn{min-height:30px; padding:3px 8px; border:1px solid var(--line); border-radius:2px; background:rgba(255,253,248,.72); color:var(--ink-2); font:600 11px/1.2 var(--sans); cursor:pointer; white-space:nowrap}
+  .dossier-region-btn:hover{border-color:var(--accent); color:var(--ink)}
+  .dossier-region-btn[aria-pressed="true"]{background:var(--accent); border-color:var(--accent); color:var(--paper)}
+  .dossier-region-btn small{opacity:.7; font:10px/1 var(--mono); margin-left:2px}
+  .dossier-count{font-size:11px; color:var(--muted); letter-spacing:.03em}
+  .dossier-list{overflow-y:auto; max-height:780px; scrollbar-width:thin}
+  .dossier-city{display:grid; grid-template-columns:minmax(0,1fr) auto; gap:2px 8px; width:100%; text-align:left; padding:9px 14px; border:0; border-top:1px solid rgba(205,216,219,.5); background:transparent; color:var(--ink); cursor:pointer}
+  .dossier-city:hover{background:rgba(217,234,240,.35)}
+  .dossier-city[aria-selected="true"]{background:var(--accent-wash); box-shadow:inset 3px 0 0 var(--accent)}
+  .dossier-city-name{font:700 14.5px/1.3 var(--serif); letter-spacing:.05em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .dossier-city-name small{font:500 10px/1 var(--sans); color:var(--muted); margin-left:5px; letter-spacing:.02em}
+  .dossier-city-meta{font-size:10.5px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .dossier-city-gdp{grid-row:1 / span 2; grid-column:2; align-self:center; text-align:right; font:700 11px/1.25 var(--mono); color:var(--ink-2); white-space:nowrap; font-variant-numeric:tabular-nums}
+  .dossier-city-gdp small{display:block; margin-top:2px; font:10px/1.2 var(--sans); font-weight:500; color:var(--muted)}
+  .dossier-panel{padding:20px 24px 24px; min-width:0; background:var(--paper)}
+  .dossier-head{display:flex; justify-content:space-between; align-items:flex-start; gap:12px 16px; flex-wrap:wrap}
+  .dossier-kicker{font:600 10.5px/1.5 var(--sans); color:var(--muted); letter-spacing:.07em}
+  .dossier-head h3{margin:4px 0 0; font-size:clamp(26px,2.7vw,36px); line-height:1.15; display:flex; align-items:baseline; gap:10px; flex-wrap:wrap}
+  .dossier-head h3 span{font-size:.48em; color:var(--muted); font-weight:600; letter-spacing:.02em}
+  .dossier-tags{display:flex; flex-wrap:wrap; gap:5px; margin-top:9px}
+  .dossier-tag{display:inline-flex; align-items:center; padding:2px 8px; border:1px solid var(--line); background:var(--paper-2); font-size:11px; line-height:1.5; color:var(--ink-2); border-radius:2px}
+  .dossier-tag.is-strong{color:var(--seal); border-color:#e0b9b2; background:#fbf0ec}
+  .dossier-tag.is-soft{color:var(--accent-2); border-color:#bcd5dd; background:#eef6f8}
+  .dossier-tag.is-gold{color:var(--gold-text); border-color:var(--gold-soft); background:#fbf6e8}
+  .dossier-nav{display:flex; flex-wrap:wrap; gap:6px; align-items:center}
+  .dossier-nav button, .dossier-nav a{display:inline-flex; align-items:center; justify-content:center; min-height:34px; padding:5px 9px; border:1px solid var(--line); border-radius:2px; background:transparent; color:var(--ink-2); font:600 11.5px/1.2 var(--sans); text-decoration:none; cursor:pointer; white-space:nowrap}
+  .dossier-nav button:hover:not(:disabled), .dossier-nav a:hover{background:var(--paper-2); border-color:var(--line-strong); color:var(--ink)}
+  .dossier-nav button:disabled{opacity:.38; cursor:default}
+  .dossier-nav a{color:var(--accent-2); border-color:#bcd5dd}
+  .dossier-tabs{display:flex; gap:3px; border-bottom:1px solid var(--line-strong); margin:14px 0 16px; overflow-x:auto; scrollbar-width:thin}
+  .dossier-tab{flex:none; min-height:38px; padding:8px 13px; border:1px solid transparent; border-bottom:0; border-radius:2px 2px 0 0; background:transparent; color:var(--muted); font:600 13px/1.3 var(--serif); letter-spacing:.04em; cursor:pointer; white-space:nowrap; position:relative; top:1px}
+  .dossier-tab:hover{color:var(--ink); background:rgba(255,253,248,.6)}
+  .dossier-tab[aria-selected="true"]{background:var(--paper-2); color:var(--ink); border-color:var(--line-strong); box-shadow:0 -2px 0 var(--accent) inset; font-weight:800}
+  .dossier-tab small{font:10px/1 var(--mono); color:var(--muted); margin-left:4px}
+  .dossier-stats{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); border-top:1px solid var(--line); border-left:1px solid var(--line); margin-bottom:6px}
+  .dossier-stat{padding:10px 12px; border-right:1px solid var(--line); border-bottom:1px solid var(--line); background:#fffefa; min-width:0}
+  .dossier-stat .k{font-size:10.5px; color:var(--muted); letter-spacing:.03em}
+  .dossier-stat .v{margin-top:2px; font:800 clamp(17px,1.7vw,22px)/1.2 var(--serif); color:var(--ink); font-variant-numeric:tabular-nums; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .dossier-stat .v small{font:500 10.5px/1 var(--sans); color:var(--muted); margin-left:3px}
+  .dossier-sec{display:flex; align-items:center; gap:8px; margin:16px 0 8px; font:700 11.5px/1.4 var(--sans); color:var(--muted); letter-spacing:.1em; text-transform:uppercase}
+  .dossier-sec::after{content:""; height:1px; flex:1; background:var(--line)}
+  .sector-bar{display:flex; height:26px; border:1px solid var(--line); overflow:hidden; background:var(--paper-2)}
+  .sector-bar div{display:flex; align-items:center; justify-content:center; color:#fff; font:700 10.5px/1 var(--sans); white-space:nowrap; overflow:hidden}
+  .sector-legend{display:flex; flex-wrap:wrap; gap:4px 14px; margin-top:6px; font-size:11px; color:var(--muted)}
+  .sector-legend i{display:inline-block; width:9px; height:9px; margin-right:4px; vertical-align:-1px}
+  .dossier-anchor{margin-top:10px; padding:8px 11px; border-left:3px solid var(--gold); background:#fbf6e8; font-size:12px; line-height:1.7; color:var(--ink-2)}
+  .dossier-rank-grid{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin-top:12px}
+  .dossier-rank{border:1px solid var(--line); background:var(--paper-2); padding:12px 13px; min-width:0}
+  .dossier-rank h4{margin:0 0 6px; font:700 12px/1.4 var(--sans); letter-spacing:.03em; display:flex; align-items:center; gap:5px}
+  .dossier-rank.up h4{color:#1b6a4a}
+  .dossier-rank.down h4{color:var(--seal)}
+  .dossier-rank ol{list-style:none; margin:0; padding:0; display:grid; gap:7px}
+  .dossier-rank li{display:grid; grid-template-columns:18px minmax(0,1fr); gap:6px; font-size:11.8px; line-height:1.55}
+  .dossier-rank .rk{width:17px; height:17px; border-radius:50%; background:var(--accent-wash); color:var(--accent-2); display:grid; place-items:center; font:700 9.5px/1 var(--mono); margin-top:2px}
+  .dossier-rank b{font-weight:700; color:var(--ink)}
+  .dossier-rank .metric{color:var(--ink-2)}
+  .dossier-rank .ent{display:block; color:var(--muted); font-size:11px}
+  .dossier-rank .ctx{margin:9px 0 0; padding-top:7px; border-top:1px dashed var(--line); font-size:10.8px; line-height:1.65; color:var(--muted)}
+  .dossier-rank .ctx b{color:var(--ink-2); font-weight:600}
+  .dossier-rank .rank-note{margin:8px 0 0; font-size:10.5px; line-height:1.6; color:var(--muted)}
+  .dossier-moat{list-style:none; counter-reset:m; margin:0; padding:0}
+  .dossier-moat li{counter-increment:m; position:relative; padding:8px 0 8px 34px; border-bottom:1px dashed var(--line); font-size:13px; line-height:1.78; color:var(--ink-2)}
+  .dossier-moat li::before{content:counter(m); position:absolute; left:0; top:8px; width:23px; height:23px; border-radius:50%; background:var(--accent-wash); color:var(--accent-2); display:grid; place-items:center; font:800 11px/1 var(--sans)}
+  .dossier-risk{border:1px solid #e5c2bc; background:#fbf0ec; padding:11px 13px; border-radius:2px; font-size:13px; line-height:1.82; color:var(--ink-2)}
+  .dossier-risk b{color:var(--seal)}
+  .dossier-kv{display:grid; grid-template-columns:118px minmax(0,1fr); margin:0; border-top:1px solid var(--line)}
+  .dossier-kv dt, .dossier-kv dd{margin:0; padding:9px 0; border-bottom:1px solid var(--line); font-size:13px; line-height:1.6}
+  .dossier-kv dt{color:var(--muted); font-size:12px}
+  .dossier-kv dd{font-weight:600; color:var(--ink)}
+  .dossier-hint{font-size:12px; line-height:1.75; color:var(--muted); margin-bottom:10px}
+  .dossier-figs, .dossier-miles{display:grid; gap:7px}
+  .dossier-fig, .dossier-mile{border:1px solid var(--line); background:#fffefa; border-radius:2px}
+  .dossier-fig summary, .dossier-mile summary{display:flex; gap:8px 10px; align-items:baseline; flex-wrap:wrap; padding:10px 12px; cursor:pointer; list-style:none; font-size:13px; line-height:1.5}
+  .dossier-fig summary::-webkit-details-marker, .dossier-mile summary::-webkit-details-marker{display:none}
+  .dossier-fig summary::before, .dossier-mile summary::before{content:"▸"; color:var(--gold); font-size:10px; transition:transform .15s}
+  .dossier-fig[open] summary::before, .dossier-mile[open] summary::before{transform:rotate(90deg)}
+  .dossier-fig summary b{font-family:var(--serif); font-size:14.5px; letter-spacing:.04em}
+  .dossier-fig .years{font:11px/1 var(--mono); color:var(--muted)}
+  .dossier-fig .sum{flex-basis:100%; padding-left:18px; color:var(--ink-2); font-size:12px}
+  .dossier-fig .story, .dossier-mile .story{padding:2px 14px 13px 27px; color:var(--ink-2); font-size:13px; line-height:1.88}
+  .dossier-mile summary b{font:700 12px/1 var(--mono); color:var(--accent-2); min-width:44px}
+  .dossier-mile .flag{font-size:10px; padding:1px 6px; border:1px solid var(--gold); color:var(--gold-text); background:#fbf6e8; border-radius:1px}
+  .dossier-mile .story{padding-left:73px}
+  .dossier-fig .story p, .dossier-mile .story p{margin:0 0 8px}
+  .dossier-fig .story p:last-child, .dossier-mile .story p:last-child{margin-bottom:0}
+  .dossier-origin{margin:0 0 10px; padding:6px 10px; border-left:3px solid var(--gold); background:#fbf6e8; font-size:11px; line-height:1.65; color:var(--ink-2)}
+  .dossier-foot{display:flex; justify-content:space-between; align-items:center; gap:8px 12px; flex-wrap:wrap; margin-top:16px; padding-top:12px; border-top:1px dashed var(--line); font-size:11.5px; color:var(--muted)}
+  .dossier-foot a{color:var(--accent-2); font-weight:600}
+  .dossier-empty{padding:28px 14px; text-align:center; color:var(--muted); font-size:13px; line-height:1.7}
+
   /* ------------------------------------------------ reveal */
   .js .reveal{opacity:0; transform:translateY(18px); transition:opacity .7s cubic-bezier(.22,.61,.21,1), transform .7s cubic-bezier(.22,.61,.21,1)}
   .js .reveal.in{opacity:1; transform:none}
@@ -223,10 +332,22 @@
     .region-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
     .craft-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
     .findings-grid{grid-template-columns:minmax(0,1fr)}
+    .dossier-shell{grid-template-columns:250px minmax(0,1fr)}
+    .dossier-rank-grid{grid-template-columns:minmax(0,1fr)}
+  }
+  @media (max-width:900px){
+    .dossier-shell{grid-template-columns:minmax(0,1fr)}
+    .dossier-side{border-right:0; border-bottom:1px solid var(--line)}
+    .dossier-list{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); max-height:236px}
+    .dossier-city{border-right:1px solid rgba(205,216,219,.5)}
+    .dossier-panel{padding:16px 16px 20px}
+    .dossier-head h3{font-size:26px}
+    .dossier-nav{width:100%; justify-content:space-between}
   }
   @media (max-width:1279px){
     .plate-frame iframe{display:none}
     .plate-mobile{display:block}
+    .style-deck{display:none}
   }
   @media (max-width:820px){
     .topnav{display:none}
@@ -252,6 +373,14 @@
     .craft-flow{font-size:10.5px}
     .btn,.lang-switch button,.plate-actions a,.craft-links a,.topnav a{min-height:44px}
     .lang-switch button{min-height:44px}
+    .dossier-list{grid-template-columns:minmax(0,1fr); max-height:220px}
+    .dossier-city{min-height:48px}
+    .dossier-region-btn,.dossier-tab,.dossier-nav button,.dossier-nav a{min-height:44px}
+    .dossier-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .dossier-rank-grid{grid-template-columns:minmax(0,1fr)}
+    .dossier-kv{grid-template-columns:100px minmax(0,1fr)}
+    .dossier-mile .story{padding-left:27px}
+    .dossier-fig summary, .dossier-mile summary{min-height:44px}
   }
   @media (prefers-reduced-motion:reduce){
     html{scroll-behavior:auto}
@@ -275,6 +404,7 @@
     <nav class="topnav" aria-label="页面导航">
       <a href="#plates"><span class="zh-only">图版</span><span class="en-only">Plates</span></a>
       <a href="#regions"><span class="zh-only">六区</span><span class="en-only">Regions</span></a>
+      <a href="#dossiers"><span class="zh-only">城市档案</span><span class="en-only">Dossiers</span></a>
       <a href="#findings"><span class="zh-only">读本</span><span class="en-only">Findings</span></a>
       <a href="#craft"><span class="zh-only">方法与复用</span><span class="en-only">Craft &amp; reuse</span></a>
     </nav>
@@ -298,13 +428,14 @@
             <span class="en-only">Fifty-four cities<br><em>on the Chinese coast</em></span>
           </h1>
           <p class="hero-lead">
-            <span class="zh-only">从鸭绿江口到三亚湾，54 座沿海城市串起 11 个省级行政区、6 大沿海片区。这里有三张由同一套数据、不同图层配方叠成的交互图版：<strong>经济海岸</strong>、<strong>人口流动</strong>与<strong>语言人文</strong>——每张图都可以切换图层、悬停读数、一键切换中英文。</span>
-            <span class="en-only">From the mouth of the Yalu River to Sanya Bay, 54 coastal cities link 11 provincial-level regions and six coastal zones. Three interactive plates recompose the same dataset with different layer recipes — <strong>Economy</strong>, <strong>People</strong> and <strong>Culture</strong> — each with switchable layers, hover details and live Chinese/English switching.</span>
+            <span class="zh-only">从鸭绿江口到三亚湾，54 座沿海城市串起 11 个省级行政区、6 大沿海片区。这里有三张由同一套数据、不同图层配方叠成的交互图版：<strong>经济海岸</strong>、<strong>人口流动</strong>与<strong>语言人文</strong>——每张图都可以开关图层、悬停读数、实时切换 6 种底图风格与中英文，并在下方查阅每座城市的完整产业、护城河、风险、人物与里程碑档案。</span>
+            <span class="en-only">From the mouth of the Yalu River to Sanya Bay, 54 coastal cities link 11 provincial-level regions and six coastal zones. Three interactive plates recompose the same dataset with different layer recipes — <strong>Economy</strong>, <strong>People</strong> and <strong>Culture</strong> — each with toggleable layers, hover details, six live map styles, ZH/EN switching, and a full city dossier covering industries, moat, risks, people and milestones below.</span>
           </p>
           <ul class="hero-chips" aria-label="特色">
             <li><span class="zh-only">公开统计汇编 · 非官方发布</span><span class="en-only">Public statistical compilation</span></li>
             <li><span class="zh-only">3 张交互图版</span><span class="en-only">3 interactive plates</span></li>
-            <li><span class="zh-only">7 种图层配方</span><span class="en-only">7 layer recipes</span></li>
+            <li><span class="zh-only">6 种可切换底图风格</span><span class="en-only">6 switchable map styles</span></li>
+            <li><span class="zh-only">54 城完整档案</span><span class="en-only">54 rich city dossiers</span></li>
             <li><span class="zh-only">中 / EN 切换</span><span class="en-only">ZH / EN switch</span></li>
             <li><span class="zh-only">离线可用 · 无外部瓦片</span><span class="en-only">Offline · no external tiles</span></li>
           </ul>
@@ -360,8 +491,8 @@
         </div>
         <div>
           <p>
-            <span class="zh-only">三张图版使用同一份城市数据集与命名风格 <code>atlas-coast</code>，通过不同图层包与配方重新组合。图例中的复选框可开关专题图层，悬停可查看城市详情，标题卡右上角可切换中英文；也可以全屏打开或下载 1920×1080 报告图。</span>
-            <span class="en-only">All three plates share one city dataset and the named style <code>atlas-coast</code>, recomposed through different layer packages and recipes. Use legend checkboxes to toggle layers, hover for details, switch ZH/EN in the title card, or open full screen / download the 1920×1080 report PNG.</span>
+            <span class="zh-only">三张图版使用同一份城市数据集与命名风格 <code>atlas-coast</code>，通过不同图层包与配方重新组合。图例中的复选框可开关专题图层，悬停可查看城市详情；<strong>下方风格条或地图标题卡内可实时切换 6 种底图风格</strong>，标题卡右上角可切换中英文；也可以全屏打开或下载 1920×1080 报告图。</span>
+            <span class="en-only">All three plates share one city dataset and the named style <code>atlas-coast</code>, recomposed through different layer packages and recipes. Use legend checkboxes to toggle layers, hover for details, <strong>switch between six map styles live from the style bar below or the map title card</strong>, switch ZH/EN in the title card, or open full screen / download the 1920×1080 report PNG.</span>
           </p>
         </div>
       </div>
@@ -389,6 +520,16 @@
             <a class="btn small black" id="plate-open" href="plates/coastal-china-overview/index.html?lang=zh" target="_blank" rel="noopener"><span class="zh-only">全屏打开</span><span class="en-only">Full screen</span> ↗</a>
             <a class="btn small ghost" id="plate-download" href="exports/coastal-china-overview.png" download><span class="zh-only">下载 PNG</span><span class="en-only">Download PNG</span> ↓</a>
           </div>
+        </div>
+        <div class="style-deck" role="group" aria-label="底图风格 / Map style">
+          <span class="style-deck-label"><span class="zh-only">底图风格</span><span class="en-only">Map style</span></span>
+          <button type="button" class="style-chip" data-style="atlas-coast" style="--sw:#1f6f8a" aria-pressed="true"><span class="zh-only">图志 · 浅滩</span><span class="en-only">Atlas Coast</span></button>
+          <button type="button" class="style-chip" data-style="atlas-warm" style="--sw:#a5761a" aria-pressed="false"><span class="zh-only">图志 · 暖纸</span><span class="en-only">Atlas Warm</span></button>
+          <button type="button" class="style-chip" data-style="silk" style="--sw:#b8954a" aria-pressed="false"><span class="zh-only">绢本</span><span class="en-only">Silk</span></button>
+          <button type="button" class="style-chip" data-style="neutral" style="--sw:#0f6f7a" aria-pressed="false"><span class="zh-only">素笺</span><span class="en-only">Neutral</span></button>
+          <button type="button" class="style-chip" data-style="ocean-dark" style="--sw:#38bdf8" aria-pressed="false"><span class="zh-only">墨海</span><span class="en-only">Ocean Dark</span></button>
+          <button type="button" class="style-chip" data-style="ocean-light" style="--sw:#087f8c" aria-pressed="false"><span class="zh-only">冰海</span><span class="en-only">Ocean Light</span></button>
+          <span class="style-deck-note"><span class="zh-only">点选即时重绘地图与图例</span><span class="en-only">Live restyle — map and legend recolour instantly</span></span>
         </div>
         <div class="plate-frame">
           <iframe id="plate-iframe" title="中国沿海城市图集交互地图" loading="lazy" src="plates/coastal-china-overview/index.html?lang=zh"></iframe>
@@ -483,6 +624,48 @@
     </div>
   </section>
 
+
+  <!-- ============================================ city dossiers -->
+  <section class="band reveal" id="dossiers" aria-labelledby="dossiers-title">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <p class="kicker"><span class="zh-only">城市档案 · City dossiers</span><span class="en-only">City dossiers · 城市档案</span></p>
+          <h2 id="dossiers-title"><span class="zh-only">五十四座城的完整底稿</span><span class="en-only">The full dossier of 54 cities</span></h2>
+        </div>
+        <div>
+          <p>
+            <span class="zh-only">这里完整保留原专题的丰富信息：每座城市的产业结构、增速最快与最慢的细分行业及代表企业、竞争优势护城河、最大风险，另有 <strong>111 位有名人物</strong>与 <strong>125 件发展里程碑</strong>（均附原始故事），可按片区筛选、按指标排序，或搜索城市、省份、人物与事件。原始叙述保留中文表述。</span>
+            <span class="en-only">The full richness of the original topic is preserved here: industrial structure, fastest and slowest sub-industries with representative enterprises, competitive moat, biggest risks, plus <strong>111 notable figures</strong> and <strong>125 milestones</strong> with original stories. Filter by region, sort by metric, or search cities, provinces, people and events. Narrative fields keep their original Chinese wording.</span>
+          </p>
+        </div>
+      </div>
+      <div class="dossier-shell" id="dossier-shell">
+        <aside class="dossier-side" aria-label="城市列表">
+          <div class="dossier-controls">
+            <div class="dossier-search">
+              <input id="dossier-search" type="search" autocomplete="off" placeholder="搜索城市、省份、人物或事件…" aria-label="搜索城市、省份、人物或事件">
+            </div>
+            <select id="dossier-sort" class="dossier-sort" aria-label="排序方式">
+              <option value="gdp">按 GDP 总量排序</option>
+              <option value="pop">按常住人口排序</option>
+              <option value="percap">按人均 GDP 排序</option>
+              <option value="growth">按 GDP 增速排序</option>
+              <option value="north">自北向南（海岸线顺序）</option>
+            </select>
+            <div class="dossier-regions" id="dossier-regions" role="group" aria-label="按片区筛选"></div>
+            <div class="dossier-count" id="dossier-count" aria-live="polite"></div>
+          </div>
+          <div class="dossier-list" id="dossier-list" role="listbox" aria-label="沿海城市"></div>
+        </aside>
+        <article class="dossier-panel" id="dossier-panel" aria-live="polite">
+          <p class="dossier-empty">城市档案载入中…</p>
+        </article>
+      </div>
+      <noscript><p style="margin-top:12px">完整城市档案需要启用 JavaScript；也可以直接打开 <a href="../index.html">沿海城市专题档案版</a>。</p></noscript>
+    </div>
+  </section>
+
   <!-- ============================================ findings -->
   <section class="band reveal" id="findings" aria-labelledby="findings-title">
     <div class="wrap">
@@ -552,16 +735,17 @@
         <span class="node"><b>coastal-cities</b> <span class="zh-only">数据源</span><span class="en-only">source data</span></span><span class="arrow">→</span>
         <span class="node"><b>prepare_coastal_china.py</b> <span class="zh-only">清洗 / 双语 / 弧线化</span><span class="en-only">clean · bilingual · arcs</span></span><span class="arrow">→</span>
         <span class="node"><b>atlas-data</b> <span class="zh-only">10 个数据集</span><span class="en-only">10 datasets</span></span><span class="arrow">→</span>
+        <span class="node"><b>dossiers.json</b> <span class="zh-only">54 城完整档案</span><span class="en-only">54 full dossiers</span></span><span class="arrow">→</span>
         <span class="node"><b>atlas-layers</b> <span class="zh-only">13 个沿海图层包</span><span class="en-only">13 coastal packages</span></span><span class="arrow">→</span>
-        <span class="node"><b>3 × map.spec.json</b> · style <code>atlas-coast</code></span><span class="arrow">→</span>
+        <span class="node"><b>3 × map.spec.json</b> · <code>atlas-coast</code> + <code>styleSwitcher</code></span><span class="arrow">→</span>
         <span class="node"><b><span class="zh-only">交互网页 + 1920×1080 PNG</span><span class="en-only">Interactive web + 1920×1080 PNG</span></b></span>
       </div>
 
       <div class="craft-cards">
         <article class="craft-card">
           <span class="no">01 · STYLE</span>
-          <h3><span class="zh-only">命名风格 + token</span><span class="en-only">Named style + tokens</span></h3>
-          <p><span class="zh-only">三张图共用 <code>atlas-styles</code> 中的 <code>atlas-coast</code>（图志·浅滩）。基础图层用 <code>@land</code>、<code>@boundary</code>、<code>@muted</code> 绑定 token，换风格即自动换色。</span><span class="en-only">All three plates use <code>atlas-coast</code> from <code>atlas-styles</code>. Base layers bind <code>@land</code>, <code>@boundary</code> and <code>@muted</code> tokens, recolouring automatically when the style changes.</span></p>
+          <h3><span class="zh-only">命名风格 + 运行时切换</span><span class="en-only">Named styles, switched live</span></h3>
+          <p><span class="zh-only">三张图默认使用 <code>atlas-coast</code>（图志·浅滩），基础图层用 <code>@land</code>、<code>@boundary</code>、<code>@muted</code> 绑定 token。规格声明 <code>"styleSwitcher": true</code> 后，构建期为 6 种风格预计算配色变体，运行时一键重绘底图、边界与面板，无需重建页面。</span><span class="en-only">Plates default to <code>atlas-coast</code> with <code>@land</code> / <code>@boundary</code> / <code>@muted</code> token-bound base layers. With <code>"styleSwitcher": true</code>, the build precomputes render variants for all six styles so runtime switching recolours layers, borders and panels instantly — no rebuild.</span></p>
         </article>
         <article class="craft-card">
           <span class="no">02 · LAYERS</span>
@@ -579,14 +763,14 @@
           <p><span class="zh-only">ETOPO1 0.05° 水深压成约 95 KB 的 WebP 栅格，叠加 Natural Earth 省界与本地 GeoJSON；不请求外部瓦片，不依赖商业底图密钥。</span><span class="en-only">A 0.05° ETOPO1 bathymetry subset compresses to a ~95 KB WebP raster, layered with Natural Earth provinces and local GeoJSON. No external tiles or commercial keys.</span></p>
         </article>
         <article class="craft-card">
-          <span class="no">05 · BILINGUAL</span>
-          <h3><span class="zh-only">中英文双语与 iframe 桥</span><span class="en-only">Bilingual + iframe bridge</span></h3>
-          <p><span class="zh-only">规格强制声明 <code>zh / en</code>，数据用 <code>_en</code> 字段回退；图版内标题卡可切换语言，本页通过 <code>postMessage</code> 与 iframe 双向同步，无需重载地图。</span><span class="en-only">Specs require <code>zh / en</code> with <code>_en</code> field fallbacks. Each plate switches language in its title card; this page syncs with the iframe via <code>postMessage</code> without reloading the map.</span></p>
+          <span class="no">05 · BRIDGE</span>
+          <h3><span class="zh-only">双语 + 风格的 iframe 桥</span><span class="en-only">Locale + style iframe bridge</span></h3>
+          <p><span class="zh-only">规格强制声明 <code>zh / en</code>，数据用 <code>_en</code> 字段回退。图版内标题卡可切换语言与风格，本页把选择经 <code>postMessage</code>（<code>atlas-set-locale</code> / <code>atlas-set-style</code>）下发，并接收图版回传同步按钮与深链，全程不重载页面；<code>?lang=en&style=ocean-dark</code> 可直接分享。</span><span class="en-only">Specs require <code>zh / en</code> with <code>_en</code> fallbacks. The map title card switches language and style; the page pushes both via <code>postMessage</code> (<code>atlas-set-locale</code> / <code>atlas-set-style</code>) and listens for reverse events to sync controls and deep links — no reload; <code>?lang=en&style=ocean-dark</code> is shareable.</span></p>
         </article>
         <article class="craft-card">
-          <span class="no">06 · OUTPUTS</span>
-          <h3><span class="zh-only">一稿多端</span><span class="en-only">One spec, many outputs</span></h3>
-          <p><span class="zh-only">每份 <code>map.spec.json</code> 同时产出离线交互页与 1920×1080 报告 PNG，并自动跑 QA（离线、图例、面板、双语切换）；图集页直接把三张图版嵌入、全屏或下载。</span><span class="en-only">Each <code>map.spec.json</code> builds an offline web page and a 1920×1080 PNG, with automated QA for offline behaviour, legends, panel fit and bilingual switching — embedded, full-screen or downloadable here.</span></p>
+          <span class="no">06 · NO DATA LOSS</span>
+          <h3><span class="zh-only">一稿多端，信息不打折</span><span class="en-only">Many outputs, no data loss</span></h3>
+          <p><span class="zh-only">每份 <code>map.spec.json</code> 同时产出离线交互页与 1920×1080 PNG，并自动跑 QA（离线、图例、面板、双语与风格切换）；原专题的 54 城完整档案——产业结构、代表企业、护城河、风险、111 位人物与 125 件里程碑故事——全部保留在图集页中，可搜索、筛选与逐条展开。</span><span class="en-only">Each <code>map.spec.json</code> builds an offline page and a 1920×1080 PNG with automated QA (offline, legends, panels, locale and style switching). The original 54-city dossier — industry mix, leading firms, moat, risks, 111 figures and 125 milestone stories — is preserved in full on this page with search, filters and expandable stories.</span></p>
         </article>
       </div>
 
@@ -612,8 +796,8 @@
       </div>
     </div>
     <p class="foot-note">
-      <span class="zh-only">数据说明：城市统计数据、人口趋势、年龄结构与方言归属沿用本仓库 coastal-cities 专题的公开资料汇编（2025 年统计公报 / 年鉴口径）；“常住人口增减趋势”“年龄结构”为研判分级，非普查数值；“主要人口流入走廊”为示意联系，不代表精确 OD 流量。地理数据：NOAA ETOPO1（公共领域）、Natural Earth 1:50m（公共领域）。地图全部由 Map Atlas 离线构建，仅作示例，非官方统计发布。</span>
-      <span class="en-only">Data note: city statistics, population trends, age structure and dialect groups follow the existing coastal-cities public topic dataset (2025 statistical bulletins / yearbooks). Population trend and age structure are graded judgements, not census values; migration corridors are illustrative, not precise OD flows. Geography: NOAA ETOPO1 (public domain), Natural Earth 1:50m (public domain). All maps are built offline with Map Atlas for demonstration only — not an official statistical release.</span>
+      <span class="zh-only">数据说明：城市统计数据、人口趋势、年龄结构、方言归属及城市档案（产业、代表企业、护城河、风险、人物与里程碑故事）沿用本仓库 coastal-cities 专题的公开资料汇编（2025 年统计公报 / 年鉴口径）；“常住人口增减趋势”“年龄结构”为研判分级，非普查数值；“主要人口流入走廊”为示意联系，不代表精确 OD 流量。城市档案的原始叙述保留中文表述。地理数据：NOAA ETOPO1（公共领域）、Natural Earth 1:50m（公共领域）。地图全部由 Map Atlas 离线构建，仅作示例，非官方统计发布。</span>
+      <span class="en-only">Data note: city statistics, population trends, age structure, dialect groups and the city dossiers (industries, representative firms, moat, risks, figures and milestone stories) follow the existing coastal-cities public topic dataset (2025 statistical bulletins / yearbooks). Population trend and age structure are graded judgements, not census values; migration corridors are illustrative, not precise OD flows. Narrative dossier fields keep the original Chinese wording. Geography: NOAA ETOPO1 (public domain), Natural Earth 1:50m (public domain). All maps are built offline with Map Atlas for demonstration only — not an official statistical release.</span>
     </p>
   </div>
 </footer>
@@ -731,11 +915,14 @@
     ['南通', 'Nantong', 1.28]
   ];
 
+  var STYLE_IDS = ['atlas-coast', 'atlas-warm', 'silk', 'neutral', 'ocean-dark', 'ocean-light'];
   var html = document.documentElement;
   var langButtons = Array.prototype.slice.call(document.querySelectorAll('[data-lang-btn]'));
+  var styleButtons = Array.prototype.slice.call(document.querySelectorAll('.style-chip'));
   var state = {
     lang: 'zh',
     plate: 'coastal-china-overview',
+    style: 'atlas-coast',
     iframeReady: false
   };
   var iframe = document.getElementById('plate-iframe');
@@ -751,6 +938,21 @@
       if (saved === 'en' || saved === 'zh') return saved;
     } catch (e) {}
     return 'zh';
+  }
+
+  function pickStyle() {
+    var params = new URLSearchParams(location.search);
+    var fromUrl = params.get('style');
+    if (STYLE_IDS.indexOf(fromUrl) > -1) return fromUrl;
+    try {
+      var saved = localStorage.getItem('coastal-atlas-style');
+      if (STYLE_IDS.indexOf(saved) > -1) return saved;
+    } catch (e) {}
+    return 'atlas-coast';
+  }
+
+  function plateQuery() {
+    return '?lang=' + state.lang + '&style=' + state.style;
   }
 
   function setLang(lang, opts) {
@@ -772,6 +974,7 @@
       } catch (e) {}
     }
     updatePlateLinks();
+    if (DOSSIER) renderDossierForLang();
     if (opts && opts.fromMap) return;
     if (iframe && iframe.contentWindow && state.iframeReady) {
       try { iframe.contentWindow.postMessage({ type: 'atlas-set-locale', locale: lang }, '*'); } catch (e) {}
@@ -780,12 +983,37 @@
     }
   }
 
+  function updateStyleButtons() {
+    styleButtons.forEach(function (b) {
+      b.setAttribute('aria-pressed', b.dataset.style === state.style ? 'true' : 'false');
+    });
+  }
+
+  function setStyle(styleId, opts) {
+    if (STYLE_IDS.indexOf(styleId) < 0) return;
+    var changed = state.style !== styleId;
+    state.style = styleId;
+    try { localStorage.setItem('coastal-atlas-style', styleId); } catch (e) {}
+    updateStyleButtons();
+    updatePlateLinks();
+    if (changed) {
+      try {
+        var u = new URL(location.href);
+        if (styleId === 'atlas-coast') u.searchParams.delete('style'); else u.searchParams.set('style', styleId);
+        history.replaceState(null, '', u.toString());
+      } catch (e) {}
+    }
+    if (opts && opts.fromMap) return;
+    if (iframe && iframe.contentWindow && state.iframeReady) {
+      try { iframe.contentWindow.postMessage({ type: 'atlas-set-style', styleId: styleId }, '*'); } catch (e) {}
+    }
+  }
+
   function updatePlateLinks() {
     var p = PLATES[state.plate];
     var open = document.getElementById('plate-open');
     var mobile = document.getElementById('plate-mobile-link');
-    var q = state.lang === 'en' ? '?lang=en' : '?lang=zh';
-    var href = 'plates/' + state.plate + '/index.html' + q;
+    var href = 'plates/' + state.plate + '/index.html' + plateQuery();
     if (open) open.href = href;
     if (mobile) mobile.href = href;
     var dl = document.getElementById('plate-download');
@@ -839,7 +1067,7 @@
     if (activeTab && panel) panel.setAttribute('aria-labelledby', activeTab.id);
     renderPlateDetails(id);
     if (iframe) {
-      var nextSrc = 'plates/' + id + '/index.html?lang=' + state.lang;
+      var nextSrc = 'plates/' + id + '/index.html' + plateQuery();
       var current = iframe.getAttribute('src') || '';
       if (forceReload || current !== nextSrc) {
         state.iframeReady = false;
@@ -851,21 +1079,53 @@
   if (iframe) {
     iframe.addEventListener('load', function () {
       state.iframeReady = true;
-      try { iframe.contentWindow.postMessage({ type: 'atlas-set-locale', locale: state.lang }, '*'); } catch (e) {}
+      try {
+        iframe.contentWindow.postMessage({ type: 'atlas-set-locale', locale: state.lang }, '*');
+        iframe.contentWindow.postMessage({ type: 'atlas-set-style', styleId: state.style }, '*');
+      } catch (e) {}
     });
   }
 
   window.addEventListener('message', function (event) {
     if (event.origin && event.origin !== window.location.origin) return;
     var data = event.data;
-    if (data && data.type === 'atlas-locale' && (data.locale === 'zh' || data.locale === 'en')) {
+    if (!data) return;
+    if (data.type === 'atlas-ready') {
+      state.iframeReady = true;
+      if (iframe && iframe.contentWindow) {
+        try {
+          iframe.contentWindow.postMessage({ type: 'atlas-set-locale', locale: state.lang }, '*');
+          iframe.contentWindow.postMessage({ type: 'atlas-set-style', styleId: state.style }, '*');
+        } catch (e) {}
+      }
+      return;
+    }
+    if (data.type === 'atlas-locale' && (data.locale === 'zh' || data.locale === 'en')) {
       setLang(data.locale, { fromMap: true });
       renderPlateDetails(state.plate);
+      return;
+    }
+    if (data.type === 'atlas-style' && STYLE_IDS.indexOf(data.styleId) > -1) {
+      if (state.style !== data.styleId) {
+        state.style = data.styleId;
+        try { localStorage.setItem('coastal-atlas-style', data.styleId); } catch (e) {}
+        try {
+          var su = new URL(location.href);
+          if (data.styleId === 'atlas-coast') su.searchParams.delete('style'); else su.searchParams.set('style', data.styleId);
+          history.replaceState(null, '', su.toString());
+        } catch (e) {}
+      }
+      updateStyleButtons();
+      updatePlateLinks();
     }
   });
 
   langButtons.forEach(function (button) {
     button.addEventListener('click', function () { setLang(button.dataset.langBtn); renderPlateDetails(state.plate); });
+  });
+
+  styleButtons.forEach(function (button) {
+    button.addEventListener('click', function () { setStyle(button.dataset.style); });
   });
 
   tabs.forEach(function (tab, index) {
@@ -916,6 +1176,395 @@
     });
   }
 
+  /* ---------------------------------------------------------- city dossiers */
+  var DOSSIER = null;
+  var DOSSIER_TABS = ['overview', 'pop', 'figures', 'miles'];
+  var SORT_LABELS = {
+    gdp: ['按 GDP 总量排序', 'Sort by GDP'],
+    pop: ['按常住人口排序', 'Sort by population'],
+    percap: ['按人均 GDP 排序', 'Sort by GDP per capita'],
+    growth: ['按 GDP 增速排序', 'Sort by GDP growth'],
+    north: ['自北向南（海岸线顺序）', 'North → south (coast order)']
+  };
+  var dossierState = { cityIdx: 20, tab: 'overview', region: 'all', sort: 'gdp', query: '' };
+  var dossierHaystackCache = {};
+
+  function escHtml(value) {
+    return String(value == null ? '' : value)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function dossierT(zh, en) { return state.lang === 'en' ? en : zh; }
+  function fmtInt(n) { return Math.round(Number(n) || 0).toLocaleString('en-US'); }
+  function mainCityName(c) { return state.lang === 'en' ? c.name_en : c.name; }
+  function altCityName(c) { return state.lang === 'en' ? c.name : c.name_en; }
+  function provinceName(c) { return state.lang === 'en' ? c.province_en : c.province; }
+  function regionName(c) { return state.lang === 'en' ? c.region_en : c.region; }
+
+  function tierOf(gdp) {
+    if (gdp >= 50000) return dossierT('五万亿级', '¥5tn+');
+    if (gdp >= 30000) return dossierT('三万亿级', '¥3tn+');
+    if (gdp >= 10000) return dossierT('万亿城市', '¥1tn+ city');
+    if (gdp >= 5000) return dossierT('五千亿级', '¥500bn+');
+    if (gdp >= 3000) return dossierT('三千亿级', '¥300bn+');
+    if (gdp >= 1500) return dossierT('千亿级', '¥150bn+');
+    return dossierT('千亿以下', '< ¥150bn');
+  }
+  function gdpParts(gdp) {
+    if (gdp >= 10000) {
+      return {
+        zh: { num: (gdp / 10000).toFixed(2), unit: '万亿元' },
+        en: { num: (gdp / 10000).toFixed(2), unit: 'tn CNY' },
+        compactZh: (gdp / 10000).toFixed(2) + ' 万亿',
+        compactEn: '¥' + (gdp / 10000).toFixed(2) + 'tn'
+      };
+    }
+    return {
+      zh: { num: fmtInt(gdp), unit: '亿元' },
+      en: { num: (gdp / 10).toFixed(1), unit: 'bn CNY' },
+      compactZh: fmtInt(gdp) + ' 亿',
+      compactEn: '¥' + (gdp / 10).toFixed(0) + 'bn'
+    };
+  }
+  function popCompact(pop) { return dossierT(fmtInt(pop) + ' 万', (pop / 100).toFixed(1) + 'M'); }
+  function trendLabel(c) { return state.lang === 'en' ? c.trend_en : c.trend; }
+  function ageLabel(c) { return state.lang === 'en' ? c.age_structure_en : c.age_structure; }
+  function languageLabel(c) { return state.lang === 'en' ? c.language_group_en + ' · ' + c.language : c.language; }
+  function originNote() {
+    if (state.lang !== 'en') return '';
+    return '<p class="dossier-origin">产业指标、护城河、风险与人物/里程碑故事保留原始中文表述；统计标签与分类已译为英文。 · Narrative fields below keep the original Chinese wording; labels are translated.</p>';
+  }
+  function storyHtml(text) {
+    return String(text || '').split(/\n\n+/).filter(function (part) { return part.trim(); })
+      .map(function (part) { return '<p>' + escHtml(part) + '</p>'; }).join('');
+  }
+  function dossierHaystack(c) {
+    if (dossierHaystackCache[c.idx]) return dossierHaystackCache[c.idx];
+    var parts = [c.name, c.name_en, c.province, c.province_en, c.region, c.region_en, c.language, c.language_group, c.language_group_en, c.trend, c.trend_en, c.age_structure, c.age_structure_en, c.role.zh, c.role.en];
+    c.figures.forEach(function (f) { parts.push(f.name, f.summary); });
+    c.milestones.forEach(function (m) { parts.push(m.year, m.event); });
+    dossierHaystackCache[c.idx] = parts.join(' ').toLowerCase();
+    return dossierHaystackCache[c.idx];
+  }
+  function dossierVisibleCities() {
+    if (!DOSSIER) return [];
+    var q = dossierState.query.trim().toLowerCase();
+    var list = DOSSIER.cities.filter(function (c) {
+      if (dossierState.region !== 'all' && c.region !== dossierState.region) return false;
+      if (q && dossierHaystack(c).indexOf(q) < 0) return false;
+      return true;
+    });
+    var sort = dossierState.sort;
+    list.sort(function (a, b) {
+      if (sort === 'pop') return b.population_wan - a.population_wan || a.idx - b.idx;
+      if (sort === 'percap') return b.gdp_per_capita_wan - a.gdp_per_capita_wan || a.idx - b.idx;
+      if (sort === 'growth') return b.gdp_growth_pct - a.gdp_growth_pct || a.idx - b.idx;
+      if (sort === 'north') return a.idx - b.idx;
+      return b.gdp_yi - a.gdp_yi || a.idx - b.idx;
+    });
+    return list;
+  }
+
+  function renderDossierRegions() {
+    var host = document.getElementById('dossier-regions');
+    if (!host || !DOSSIER) return;
+    var counts = {};
+    DOSSIER.cities.forEach(function (c) { counts[c.region] = (counts[c.region] || 0) + 1; });
+    var buttons = [{ key: 'all', zh: '全部', en: 'All', count: DOSSIER.cities.length }];
+    DOSSIER.regions.forEach(function (r) { buttons.push({ key: r.zh, zh: r.zh, en: r.en, count: counts[r.zh] || 0 }); });
+    host.innerHTML = buttons.map(function (b) {
+      return '<button type="button" class="dossier-region-btn" data-region="' + escHtml(b.key) + '" aria-pressed="' + (dossierState.region === b.key ? 'true' : 'false') + '">' + escHtml(dossierT(b.zh, b.en)) + ' <small>' + b.count + '</small></button>';
+    }).join('');
+    host.querySelectorAll('[data-region]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        dossierState.region = btn.dataset.region;
+        renderDossierRegions();
+        renderDossierList();
+        renderDossierPanel();
+        syncDossierUrl();
+      });
+    });
+  }
+
+  function renderDossierControlsLocale() {
+    var search = document.getElementById('dossier-search');
+    if (search) {
+      search.placeholder = dossierT('搜索城市、省份、人物或事件…', 'Search city, province, figure or event…');
+      search.setAttribute('aria-label', dossierT('搜索城市、省份、人物或事件', 'Search city, province, figure or event'));
+    }
+    var select = document.getElementById('dossier-sort');
+    if (select) {
+      select.setAttribute('aria-label', dossierT('排序方式', 'Sort cities'));
+      Array.prototype.forEach.call(select.options, function (option) {
+        var labels = SORT_LABELS[option.value];
+        if (labels) option.textContent = dossierT(labels[0], labels[1]);
+      });
+      select.value = dossierState.sort;
+    }
+  }
+
+  function markDossierCitySelection() {
+    Array.prototype.forEach.call(document.querySelectorAll('.dossier-city'), function (btn) {
+      btn.setAttribute('aria-selected', Number(btn.dataset.city) === dossierState.cityIdx ? 'true' : 'false');
+    });
+  }
+
+  function renderDossierList() {
+    if (!DOSSIER) return;
+    var host = document.getElementById('dossier-list');
+    var countEl = document.getElementById('dossier-count');
+    if (!host) return;
+    var list = dossierVisibleCities();
+    if (countEl) countEl.textContent = dossierT('显示 ' + list.length + ' / ' + DOSSIER.cities.length + ' 座城市', 'Showing ' + list.length + ' of ' + DOSSIER.cities.length + ' cities');
+    if (!list.length) {
+      host.innerHTML = '<div class="dossier-empty">' + dossierT('没有匹配的沿海城市，换个关键词或片区试试。', 'No coastal city matches — try another keyword or region.') + '</div>';
+      return;
+    }
+    if (!list.some(function (c) { return c.idx === dossierState.cityIdx; })) dossierState.cityIdx = list[0].idx;
+    host.innerHTML = list.map(function (c) {
+      var g = gdpParts(c.gdp_yi);
+      var active = c.idx === dossierState.cityIdx;
+      return '<button type="button" class="dossier-city" role="option" aria-selected="' + active + '" data-city="' + c.idx + '">' +
+        '<span class="dossier-city-name">' + escHtml(mainCityName(c)) + '<small>' + escHtml(altCityName(c)) + '</small></span>' +
+        '<span class="dossier-city-meta">' + escHtml(provinceName(c)) + ' · ' + escHtml(regionName(c)) + ' · ' + escHtml(trendLabel(c)) + '</span>' +
+        '<span class="dossier-city-gdp">' + escHtml(dossierT(g.compactZh, g.compactEn)) + '<small>' + escHtml(popCompact(c.population_wan)) + '</small></span>' +
+        '</button>';
+    }).join('');
+    host.querySelectorAll('[data-city]').forEach(function (btn) {
+      btn.addEventListener('click', function () { selectDossierCity(Number(btn.dataset.city)); });
+    });
+  }
+
+  function syncDossierUrl() {
+    if (!DOSSIER) return;
+    try {
+      var u = new URL(location.href);
+      var c = DOSSIER.cities[dossierState.cityIdx];
+      if (c) u.searchParams.set('city', c.name);
+      if (dossierState.tab !== 'overview') u.searchParams.set('dtab', dossierState.tab); else u.searchParams.delete('dtab');
+      history.replaceState(null, '', u.toString());
+    } catch (e) {}
+  }
+
+  function selectDossierCity(idx) {
+    if (!DOSSIER || !DOSSIER.cities.some(function (c) { return c.idx === idx; })) return;
+    dossierState.cityIdx = idx;
+    markDossierCitySelection();
+    renderDossierPanel();
+    syncDossierUrl();
+  }
+
+  function dossierStat(label, valueHtml, unit) {
+    return '<div class="dossier-stat"><div class="k">' + escHtml(label) + '</div><div class="v">' + valueHtml + (unit ? '<small>' + escHtml(unit) + '</small>' : '') + '</div></div>';
+  }
+
+  function dossierRankCard(kind, items, context) {
+    var noun = kind === 'up' ? dossierT('增速最快', 'Fastest-growing') : dossierT('增速最慢 / 衰退最快', 'Slowest / fastest-declining');
+    var title;
+    if (items.length >= 3) {
+      title = (kind === 'up' ? '▲ ' : '▼ ') + noun + ' Top ' + Math.min(items.length, 5) + dossierT(' · 公开披露条目', ' · disclosed segments');
+    } else {
+      title = (kind === 'up' ? '▲ ' : '▼ ') + noun + dossierT(' · 已披露 ' + items.length + ' 项', ' · ' + items.length + ' disclosed');
+    }
+    var listHtml = items.map(function (it, i) {
+      var company = it.company === '—' ? dossierT('公开披露未点名', 'not named in disclosure') : it.company;
+      return '<li><span class="rk">' + (i + 1) + '</span><div><b>' + escHtml(it.name) + '</b> <span class="metric">' + escHtml(it.metric) + '</span><span class="ent">' + dossierT('代表性企业（项目）：', 'Representative firm(s): ') + escHtml(company) + '</span></div></li>';
+    }).join('');
+    var note = items.length < 3
+      ? dossierT('公开披露不足 3 个可比细分行业（统计公报通常只点名增长较快的行业），仅列已披露条目，不凑数。', 'Fewer than 3 comparable disclosed segments (bulletins usually name only faster-growing industries); only disclosed items are listed.')
+      : dossierT('按已公开披露条目排序，口径不同者已在条目中标注。', 'Ordered by disclosed items; differing bases are noted in each entry.');
+    var ctxHtml = context && context.name
+      ? '<p class="ctx"><b>' + dossierT('规模与口径背景：', 'Scale & base context: ') + '</b>' + escHtml(context.name) + '——' + escHtml(context.metric) + '（' + dossierT('代表：', 'Representative: ') + escHtml(context.company || '—') + '）</p>'
+      : '';
+    return '<div class="dossier-rank ' + kind + '"><h4>' + escHtml(title) + '</h4><ol>' + listHtml + '</ol><p class="rank-note">' + note + '</p>' + ctxHtml + '</div>';
+  }
+
+  function renderDossierPanel() {
+    var host = document.getElementById('dossier-panel');
+    if (!host || !DOSSIER) return;
+    var visible = dossierVisibleCities();
+    if (!visible.length) {
+      host.innerHTML = '<p class="dossier-empty">' + dossierT('没有匹配的沿海城市，换个关键词、片区或排序条件试试。', 'No coastal city matches — try another keyword, region or sort.') + '</p>';
+      return;
+    }
+    if (!visible.some(function (c) { return c.idx === dossierState.cityIdx; })) dossierState.cityIdx = visible[0].idx;
+    var c = DOSSIER.cities[dossierState.cityIdx];
+    var isEn = state.lang === 'en';
+    var prev = DOSSIER.cities[c.idx - 1];
+    var nextCity = DOSSIER.cities[c.idx + 1];
+    var tabs = [
+      ['overview', dossierT('属性', 'Overview'), ''],
+      ['pop', dossierT('人口', 'Population'), ''],
+      ['figures', dossierT('有名人物', 'Notable figures'), c.figures.length],
+      ['miles', dossierT('里程碑', 'Milestones'), c.milestones.length]
+    ];
+    var byGdp = DOSSIER.cities.slice().sort(function (a, b) { return b.gdp_yi - a.gdp_yi; });
+    var byPop = DOSSIER.cities.slice().sort(function (a, b) { return b.population_wan - a.population_wan; });
+    var byPercap = DOSSIER.cities.slice().sort(function (a, b) { return b.gdp_per_capita_wan - a.gdp_per_capita_wan; });
+    var gdpRank = byGdp.findIndex(function (x) { return x.idx === c.idx; }) + 1;
+    var popRank = byPop.findIndex(function (x) { return x.idx === c.idx; }) + 1;
+    var percapRank = byPercap.findIndex(function (x) { return x.idx === c.idx; }) + 1;
+    var g = gdpParts(c.gdp_yi);
+
+    var html = '';
+    html += '<div class="dossier-head"><div>' +
+      '<p class="dossier-kicker">' + escHtml(dossierT('自北向南 ' + (c.idx + 1) + ' / ' + DOSSIER.cities.length, 'North → south ' + (c.idx + 1) + ' / ' + DOSSIER.cities.length)) + ' · ' + escHtml(provinceName(c)) + ' · ' + escHtml(regionName(c)) + '</p>' +
+      '<h3>' + escHtml(mainCityName(c)) + ' <span>' + escHtml(altCityName(c)) + '</span></h3>' +
+      '<div class="dossier-tags">' +
+      '<span class="dossier-tag is-gold">' + escHtml(tierOf(c.gdp_yi)) + '</span>' +
+      '<span class="dossier-tag">' + escHtml(isEn ? c.role.en : c.role.zh) + '</span>' +
+      '<span class="dossier-tag">' + escHtml(languageLabel(c)) + '</span>' +
+      '<span class="dossier-tag' + ((c.trend === '强流入' || c.trend === '流入') ? ' is-strong' : '') + '">' + escHtml(trendLabel(c)) + '</span>' +
+      '<span class="dossier-tag' + ((c.age_structure === '深度老龄化倾向' || c.age_structure === '偏老') ? ' is-strong' : '') + '">' + escHtml(ageLabel(c)) + '</span>' +
+      (c.approx ? '<span class="dossier-tag is-soft">' + dossierT('GDP 约数', 'GDP approx.') + '</span>' : '') +
+      '</div></div>' +
+      '<div class="dossier-nav">' +
+      '<button type="button" data-dnav="-1"' + (prev ? '' : ' disabled') + '>← ' + escHtml(prev ? mainCityName(prev) : dossierT('已是最北', 'Northernmost')) + '</button>' +
+      '<a href="../index.html#c=' + encodeURIComponent(c.name) + '&l=econ&m=gdp&pm=trend&t=' + dossierState.tab + '" target="_blank" rel="noopener">' + dossierT('档案版 ↗', 'Databook ↗') + '</a>' +
+      '<button type="button" data-dnav="1"' + (nextCity ? '' : ' disabled') + '>' + escHtml(nextCity ? mainCityName(nextCity) : dossierT('已是最南', 'Southernmost')) + ' →</button>' +
+      '</div></div>';
+
+    html += '<div class="dossier-tabs" role="tablist" aria-label="' + dossierT('城市档案分页', 'City dossier tabs') + '">' + tabs.map(function (t) {
+      var active = dossierState.tab === t[0];
+      return '<button type="button" class="dossier-tab" role="tab" aria-selected="' + active + '" data-dtab="' + t[0] + '">' + escHtml(t[1]) + (t[2] !== '' ? '<small>' + t[2] + '</small>' : '') + '</button>';
+    }).join('') + '</div>';
+
+    if (dossierState.tab === 'overview') {
+      var landGdp = c.gdp_yi / c.area_km2;
+      html += '<div class="dossier-stats">' +
+        dossierStat(dossierT('常住人口', 'Resident population'), isEn ? escHtml((c.population_wan / 100).toFixed(2)) : escHtml(fmtInt(c.population_wan)), isEn ? 'M' : '万') +
+        dossierStat(dossierT('陆域面积', 'Land area'), escHtml(fmtInt(c.area_km2)), 'km²') +
+        dossierStat(dossierT('GDP（2025）', 'GDP (2025)') + (c.approx ? dossierT(' · 约数', ' · approx.') : ''), (c.approx ? (isEn ? '~' : '约 ') : '') + escHtml(isEn ? g.en.num : g.zh.num), isEn ? g.en.unit : g.zh.unit) +
+        dossierStat(dossierT('GDP 增速', 'GDP growth'), (c.gdp_growth_pct >= 0 ? '+' : '') + c.gdp_growth_pct.toFixed(1), '%') +
+        dossierStat(dossierT('人均 GDP', 'GDP per capita'), isEn ? '¥' + Math.round(c.gdp_per_capita_wan * 10) + 'k' : escHtml(c.gdp_per_capita_wan.toFixed(1)), isEn ? '' : '万元') +
+        dossierStat(dossierT('地均 GDP', 'GDP per km²'), isEn ? escHtml((landGdp * 0.1).toFixed(1)) : escHtml(landGdp < 1 ? landGdp.toFixed(2) : landGdp.toFixed(1)), isEn ? 'bn CNY/km²' : '亿元/km²') +
+        '</div>';
+      html += '<div class="dossier-sec">' + dossierT('产业结构（三次产业占比）', 'Industrial structure (primary / secondary / tertiary)') + '</div>';
+      var sum = c.sectors.reduce(function (a, b) { return a + b; }, 0) || 100;
+      var widths = c.sectors.map(function (v) { return (v / sum * 100).toFixed(1); });
+      var secColors = ['#4f7d5c', '#a5761a', '#1f6f8a'];
+      var secNames = [dossierT('一产', 'Primary'), dossierT('二产', 'Secondary'), dossierT('三产', 'Tertiary')];
+      html += '<div class="sector-bar" role="img" aria-label="' + escHtml(dossierT('三次产业结构：' + c.sectors.join(' / ') + '%', 'Industry mix: ' + c.sectors.join(' / ') + '%')) + '">' +
+        c.sectors.map(function (v, i) {
+          return '<div style="width:' + widths[i] + '%;background:' + secColors[i] + '">' + (v >= 8 ? v + '%' : '') + '</div>';
+        }).join('') + '</div>';
+      html += '<div class="sector-legend">' + c.sectors.map(function (v, i) {
+        return '<span><i style="background:' + secColors[i] + '"></i>' + escHtml(secNames[i]) + ' ' + v + '%</span>';
+      }).join('') + '</div>';
+      if (c.anchor_note) html += '<p class="dossier-anchor"><b>' + dossierT('规模与口径说明：', 'Statistical note: ') + '</b>' + escHtml(c.anchor_note) + '</p>';
+      html += originNote();
+      html += '<div class="dossier-rank-grid">' +
+        dossierRankCard('up', c.fastest, c.context) +
+        dossierRankCard('down', c.slowest, c.context_slow) +
+        '</div>';
+      html += '<div class="dossier-sec">' + dossierT('竞争优势护城河（三句话）', 'Competitive moat (three sentences)') + '</div>';
+      var moatPoints = String(c.moat || '').split('。').filter(function (part) { return part.trim(); });
+      html += '<ol class="dossier-moat">' + moatPoints.map(function (part) { return '<li>' + escHtml(part) + '。</li>'; }).join('') + '</ol>';
+      html += '<div class="dossier-sec">' + dossierT('最大的风险（三句话）', 'Biggest risks') + '</div>';
+      html += '<div class="dossier-risk"><b>⚠ </b>' + escHtml(c.risk) + '</div>';
+    } else if (dossierState.tab === 'pop') {
+      html += '<dl class="dossier-kv">' +
+        '<dt>' + dossierT('常住人口', 'Resident population') + '</dt><dd>' + escHtml(isEn ? (c.population_wan / 100).toFixed(2) + 'M' : fmtInt(c.population_wan) + ' 万人') + '</dd>' +
+        '<dt>' + dossierT('人口密度', 'Population density') + '</dt><dd>' + escHtml(fmtInt(c.density_per_km2) + dossierT(' 人/km²', ' people/km²')) + '</dd>' +
+        '<dt>' + dossierT('增长趋势', 'Growth trend') + '</dt><dd>' + escHtml(trendLabel(c)) + '</dd>' +
+        '<dt>' + dossierT('年龄结构', 'Age structure') + '</dt><dd>' + escHtml(ageLabel(c)) + '</dd>' +
+        '<dt>' + dossierT('语言 / 方言', 'Language / dialect') + '</dt><dd>' + escHtml(languageLabel(c)) + '</dd>' +
+        '<dt>' + dossierT('所属片区', 'Coastal region') + '</dt><dd>' + escHtml(regionName(c)) + ' · ' + escHtml(provinceName(c)) + '</dd>' +
+        '<dt>' + dossierT('行政层级', 'Administrative role') + '</dt><dd>' + escHtml(isEn ? c.role.en : c.role.zh) + '</dd>' +
+        '<dt>' + dossierT('沿海排序', 'Coastal ranks') + '</dt><dd>' + escHtml(dossierT('GDP 第 ' + gdpRank + ' · 人口 第 ' + popRank + ' · 人均 第 ' + percapRank + '（共 54 城）', 'GDP #' + gdpRank + ' · Population #' + popRank + ' · Per capita #' + percapRank + ' of 54')) + '</dd>' +
+        '<dt>' + dossierT('地理坐标', 'Coordinates') + '</dt><dd>' + c.lat.toFixed(2) + '°N, ' + c.lon.toFixed(2) + '°E</dd>' +
+        '</dl>';
+      html += '<p class="dossier-hint" style="margin-top:12px">' + dossierT('人口增减趋势与年龄结构为原专题依据近五年常住人口变化的研判分级，并非普查数值；2025 年全国人口减少 339 万，仅广东、浙江、海南、上海等 7 个省级单位人口增长，增量高度集中于大湾区与长三角；东北与北方普通地级市普遍收缩、老龄化加深。', 'Population trend and age structure are graded judgements based on five-year resident-population change in the original topic, not census values. In 2025 China lost 3.39M people; only seven provincial units — including Guangdong, Zhejiang, Hainan and Shanghai — grew, concentrated in the Greater Bay and Yangtze Delta, while prefecture-level cities in the northeast and north generally shrank and aged.') + '</p>';
+      html += '<p class="dossier-hint">' + dossierT('切换上方「人口流动」图版可查看 54 城趋势着色、人口气泡与流入走廊。', 'Switch to the People plate above for trend colours, population bubbles and migration corridors.') + '</p>';
+    } else if (dossierState.tab === 'figures') {
+      html += '<p class="dossier-hint">' + dossierT('共 ' + c.figures.length + ' 位与这座城市相关的有名人物；点击任意人物展开完整故事。人物不限于历史人物，也包括近现代与当代名人。', c.figures.length + ' notable figures associated with ' + c.name_en + '; click any figure to read the full story.') + '</p>';
+      html += originNote();
+      html += '<div class="dossier-figs">' + c.figures.map(function (f) {
+        return '<details class="dossier-fig"><summary><b>' + escHtml(f.name) + '</b><span class="years">' + escHtml(f.years) + '</span><span class="sum">' + escHtml(f.summary) + '</span></summary><div class="story">' + storyHtml(f.story) + '</div></details>';
+      }).join('') + '</div>';
+    } else {
+      html += '<p class="dossier-hint">' + dossierT('共 ' + c.milestones.length + ' 件发展里程碑，按年代排序；点击任意事件展开背后的故事，标「重要事件」者为改变城市命运的转折点。', c.milestones.length + ' milestones in chronological order; click any event to read the story. Items flagged “Key event” mark turning points.') + '</p>';
+      html += originNote();
+      html += '<div class="dossier-miles">' + c.milestones.map(function (m) {
+        return '<details class="dossier-mile"><summary><b>' + escHtml(m.year) + '</b><span>' + escHtml(m.event) + '</span>' + (m.important ? '<span class="flag">' + dossierT('重要事件', 'Key event') + '</span>' : '') + '</summary><div class="story">' + storyHtml(m.story) + '</div></details>';
+      }).join('') + '</div>';
+    }
+
+    html += '<div class="dossier-foot"><span>' + dossierT('数据整理自 coastal-cities 专题公开资料（2025 年统计公报 / 年鉴口径）· 趋势与年龄为研判分级', 'Compiled from the public coastal-cities topic (2025 bulletins / yearbooks) · trend and age are graded judgements') + '</span>' +
+      '<a href="../index.html#c=' + encodeURIComponent(c.name) + '&l=econ&m=gdp&pm=trend&t=' + dossierState.tab + '" target="_blank" rel="noopener">' + dossierT('在原始档案版中打开 →', 'Open in the original databook →') + '</a></div>';
+
+    host.innerHTML = html;
+
+    var tabButtons = Array.prototype.slice.call(host.querySelectorAll('.dossier-tab'));
+    tabButtons.forEach(function (btn, index) {
+      btn.addEventListener('click', function () {
+        dossierState.tab = btn.dataset.dtab;
+        renderDossierPanel();
+        syncDossierUrl();
+      });
+      btn.addEventListener('keydown', function (event) {
+        if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+        event.preventDefault();
+        var nextTab = tabButtons[(index + (event.key === 'ArrowRight' ? 1 : -1) + tabButtons.length) % tabButtons.length];
+        if (!nextTab) return;
+        dossierState.tab = nextTab.dataset.dtab;
+        renderDossierPanel();
+        var focusBtn = host.querySelector('.dossier-tab[data-dtab="' + dossierState.tab + '"]');
+        if (focusBtn) focusBtn.focus();
+      });
+    });
+    host.querySelectorAll('[data-dnav]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var target = c.idx + Number(btn.dataset.dnav);
+        if (DOSSIER.cities[target]) selectDossierCity(target);
+      });
+    });
+  }
+
+  function renderDossierForLang() {
+    if (!DOSSIER) return;
+    renderDossierRegions();
+    renderDossierControlsLocale();
+    renderDossierList();
+    renderDossierPanel();
+  }
+
+  function loadDossiers() {
+    fetch('data/dossiers.json', { cache: 'no-store' })
+      .then(function (res) { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); })
+      .then(function (data) {
+        DOSSIER = data;
+        var params = new URLSearchParams(location.search);
+        var wanted = params.get('city');
+        var ci = data.cities.findIndex(function (c) { return c.name === wanted || c.name_en === wanted; });
+        if (ci > -1) dossierState.cityIdx = data.cities[ci].idx;
+        var dt = params.get('dtab');
+        if (dt === 'milestones') dt = 'miles';
+        if (DOSSIER_TABS.indexOf(dt) > -1) dossierState.tab = dt;
+        renderDossierControlsLocale();
+        var search = document.getElementById('dossier-search');
+        if (search) {
+          search.addEventListener('input', function () {
+            dossierState.query = search.value;
+            renderDossierList();
+            renderDossierPanel();
+          });
+        }
+        var select = document.getElementById('dossier-sort');
+        if (select) {
+          select.addEventListener('change', function () {
+            dossierState.sort = select.value;
+            renderDossierList();
+            renderDossierPanel();
+          });
+        }
+        renderDossierForLang();
+      })
+      .catch(function () {
+        var host = document.getElementById('dossier-panel');
+        if (host) host.innerHTML = '<p class="dossier-empty">城市档案载入失败。<a href="../index.html">打开原始沿海城市专题 →</a></p>';
+      });
+  }
+
   // Reveal on scroll
   var reveals = Array.prototype.slice.call(document.querySelectorAll('.reveal'));
   if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -930,8 +1579,11 @@
   }
 
   // init
+  state.style = pickStyle();
+  updateStyleButtons();
   setLang(pickLang());
   loadPlate('coastal-china-overview', false);
+  loadDossiers();
 })();
 </script>
 </body>

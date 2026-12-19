@@ -14,7 +14,7 @@ Outputs under `atlas-data/datasets/coastal-china/`; cache under
 `atlas-data/.cache/coastal-china/`. Re-run stages independently:
 
     python atlas-data/scripts/prepare_coastal_china.py all
-    python atlas-data/scripts/prepare_coastal_china.py vectors base bathymetry registry
+    python atlas-data/scripts/prepare_coastal_china.py vectors base bathymetry dossiers registry
 """
 
 from __future__ import annotations
@@ -497,6 +497,146 @@ def raster_entry(did, title, description, path, bounds, value_range, unit, sourc
     return entry
 
 
+def stage_dossiers():
+    """Build the rich city dossier data for the editorial atlas page.
+
+    Preserves the original legacy dossier content (stats, industries and
+    representative enterprises, moat, risk, 111 figures with stories and 125
+    milestones with stories) while adding English labels / names where the
+    source has them. Narrative prose stays in its original Chinese wording.
+    """
+    legacy = _load_legacy()
+    cities = legacy["CITIES"]
+    ind_map = legacy["IND"]
+    rank_map = legacy["RANK"]
+    stories_map = legacy["STORIES"]
+    extra_map = legacy["EXTRA_MILES"]
+    fig_stories = legacy["FIG_STORIES"]
+    anchors = legacy["ANCHOR"]
+    approx_names = {"秦皇岛", "沧州", "北海", "钦州"}
+
+    def role_of(name):
+        if name in MUNICIPALITIES:
+            return "municipality"
+        if name in CAPITALS:
+            return "capital"
+        if name in PLAN_CITIES:
+            return "plan_city"
+        return "other"
+
+    out_cities = []
+    total_figures = 0
+    total_milestones = 0
+    for idx, c in enumerate(cities):
+        (name, province, lat, lon, pop_wan, area, gdp, growth, sectors, language, trend, age,
+         moat, risk, people, milestones) = c[:16]
+        region_zh, region_en = REGION_BY_PROVINCE[province]
+        group = lang_group(language)
+        role = role_of(name)
+        role_zh, role_en = ROLE_LABEL[role]
+        rank = rank_map.get(name) or [[], []]
+
+        def rank_items(items):
+            return [
+                {"name": it[0], "metric": it[1], "company": it[2]}
+                for it in (items or [])
+            ]
+
+        ind = ind_map.get(name) or ["", "", "", "", "", ""]
+        figures = []
+        for f in people or []:
+            fname, years, summary = f[0], f[1], f[2]
+            story = fig_stories.get(f"{name}|{fname}") or summary
+            figures.append({"name": fname, "years": years, "summary": summary, "story": story})
+
+        city_stories = stories_map.get(name) or {}
+        merged_miles = []
+        for m in milestones or []:
+            merged_miles.append({
+                "year": str(m[0]),
+                "event": m[1],
+                "story": city_stories.get(m[0], ""),
+                "important": False,
+            })
+        for m in extra_map.get(name) or []:
+            merged_miles.append({
+                "year": str(m[0]),
+                "event": m[1],
+                "story": m[2] if len(m) > 2 else "",
+                "important": bool(m[3]) if len(m) > 3 else False,
+            })
+        def year_key(m):
+            digits = "".join(ch for ch in str(m["year"])[:4] if ch.isdigit())
+            return int(digits) if digits else 0
+        merged_miles.sort(key=year_key)
+
+        total_figures += len(figures)
+        total_milestones += len(merged_miles)
+        out_cities.append({
+            "idx": idx,
+            "name": name,
+            "name_en": CITY_EN[name],
+            "province": province,
+            "province_en": PROVINCE_EN[province],
+            "region": region_zh,
+            "region_en": region_en,
+            "lat": lat,
+            "lon": lon,
+            "population_wan": pop_wan,
+            "area_km2": area,
+            "gdp_yi": gdp,
+            "gdp_growth_pct": growth,
+            "approx": name in approx_names,
+            "sectors": sectors,
+            "gdp_per_capita_wan": round(gdp / pop_wan, 1),
+            "density_per_km2": round(pop_wan * 10000 / area),
+            "language": language,
+            "language_en": LANG_GROUP_EN[group],
+            "language_group": group,
+            "language_group_en": LANG_GROUP_EN[group],
+            "trend": trend,
+            "trend_en": TREND_EN[trend],
+            "age_structure": age,
+            "age_structure_en": AGE_EN[age],
+            "role": {"key": role, "zh": role_zh, "en": role_en},
+            "anchor_note": anchors.get(name),
+            "moat": moat,
+            "risk": risk,
+            "fastest": rank_items(rank[0]),
+            "slowest": rank_items(rank[1]),
+            "context": {"name": ind[0], "metric": ind[1], "company": ind[2]},
+            "context_slow": {"name": ind[3], "metric": ind[4], "company": ind[5]},
+            "figures": figures,
+            "milestones": merged_miles,
+        })
+
+    regions = []
+    for prov in ["辽宁", "河北", "天津", "山东", "江苏", "上海", "浙江", "福建", "广东", "广西", "海南"]:
+        r = REGION_BY_PROVINCE[prov]
+        if not any(x["zh"] == r[0] for x in regions):
+            regions.append({"zh": r[0], "en": r[1], "provinces": []})
+    for reg in regions:
+        provs = [prov for prov in PROVINCE_EN if REGION_BY_PROVINCE[prov][1] == reg["en"]]
+        reg["provinces"] = [{"zh": pv, "en": PROVINCE_EN[pv]} for pv in provs]
+
+    payload = {
+        "generated": "2026-12-19",
+        "counts": {
+            "cities": len(out_cities),
+            "figures": total_figures,
+            "milestones": total_milestones,
+            "provinces": len(PROVINCE_EN),
+            "regions": len(regions),
+        },
+        "regions": regions,
+        "cities": out_cities,
+    }
+    target = REPO_ROOT / "coastal-cities" / "atlas" / "data" / "dossiers.json"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8", newline="\n")
+    print(f"[dossiers] {len(out_cities)} cities, {total_figures} figures, {total_milestones} milestones -> {target} ({target.stat().st_size // 1024} KB)")
+
+
 def registry_definitions():
     coastal_source = {
         "title": "中国沿海城市专题公开资料汇编（coastal-cities 既有数据集）",
@@ -665,17 +805,19 @@ def stage_registry():
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("stages", nargs="+", help="any of: vectors, base, bathymetry, registry, all")
+    ap.add_argument("stages", nargs="+", help="any of: vectors, base, bathymetry, dossiers, registry, all")
     args = ap.parse_args()
     stages = set(args.stages)
     if "all" in stages:
-        stages = {"vectors", "base", "bathymetry", "registry"}
+        stages = {"vectors", "base", "bathymetry", "dossiers", "registry"}
     if "vectors" in stages:
         stage_vectors()
     if "base" in stages:
         stage_base()
     if "bathymetry" in stages:
         stage_bathymetry()
+    if "dossiers" in stages:
+        stage_dossiers()
     if "registry" in stages:
         stage_registry()
 

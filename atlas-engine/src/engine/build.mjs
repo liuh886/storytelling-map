@@ -7,7 +7,7 @@ import { loadRegistry, resolveDatasetPath } from '../data/registry.mjs';
 import { readJsonFile } from '../spec/ajv.mjs';
 import { DATA_ROOT, LAYERS_ROOT, REPO_ROOT, STYLES_ROOT } from '../paths.mjs';
 import { resolveSpecLayers } from '../layers.mjs';
-import { loadStyles, resolveParamTokens, resolveSpecTheme, tokenMap } from '../styles.mjs';
+import { collectTokenRefs, loadStyles, resolveParamTokens, resolveSpecTheme, tokenMap } from '../styles.mjs';
 import { resolveTheme, themeCssVariables } from './themes.mjs';
 import { prepareChoropleth } from './recipes/choropleth.mjs';
 import { prepareBubbleCluster } from './recipes/bubble-cluster.mjs';
@@ -151,6 +151,23 @@ export async function buildSpec(specPath, opts = {}) {
   if (resolvedTheme.errors.length) throw new Error(resolvedTheme.errors.map((e) => e.message).join('; '));
   const styleTokens = tokenMap(resolvedTheme.tokens);
   const theme = { ...resolvedTheme.tokens, name: resolvedTheme.name };
+  const styleOptions = [];
+  for (const style of stylesResult.styles || []) {
+    if (style.kind !== 'map') continue;
+    const tokens = style.id === resolvedTheme.name ? { ...resolvedTheme.tokens } : { ...style.tokens };
+    styleOptions.push({
+      id: style.id,
+      title: style.title || style.id,
+      description: style.description || '',
+      tokens,
+    });
+  }
+  const styleDisplayOrder = ['atlas-coast', 'atlas-warm', 'silk', 'neutral', 'ocean-dark', 'ocean-light'];
+  styleOptions.sort((a, b) => {
+    const ia = styleDisplayOrder.indexOf(a.id);
+    const ib = styleDisplayOrder.indexOf(b.id);
+    return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
+  });
   const effectiveBasemap = rawSpec.basemap || (resolvedTheme.style && resolvedTheme.style.basemap) || { mode: 'none' };
   const outRoot = opts.outRoot ? path.resolve(opts.outRoot) : path.join(REPO_ROOT, 'atlas-output');
   const webDir = path.join(outRoot, spec.id, 'web');
@@ -177,6 +194,54 @@ export async function buildSpec(specPath, opts = {}) {
       title: layer.legend?.title || plan.title || layer.title || layer.id,
       items: allowManual && manualItems ? manualItems : plan.items || [],
     };
+  }
+
+  /* Runtime style switcher support: precompute render/legend variants for every
+   * renderable style when a layer binds params to @tokens. The browser can then
+   * recolour existing MapLibre layers without rebuilding the bundle. */
+  function computeStyleVariants(layer, recipe, dataset, layerTitle, allowManual) {
+    if (!styleOptions.length || collectTokenRefs(layer.params || {}).length === 0) return null;
+    const variants = {};
+    for (const option of styleOptions) {
+      let plan;
+      try {
+        const optionParams = resolveParamTokens(layer.params || {}, tokenMap(option.tokens));
+        const optionTheme = { ...option.tokens, name: option.id };
+        if (recipe === 'choropleth') {
+          plan = prepareChoropleth({ dataset, params: optionParams, theme: optionTheme, layerTitle });
+        } else if (recipe === 'bubble-cluster') {
+          plan = prepareBubbleCluster({ dataset, params: optionParams, theme: optionTheme, layerTitle });
+        } else if (recipe === 'polygons') {
+          plan = preparePolygons({ dataset, params: optionParams, theme: optionTheme, layerTitle });
+        } else if (recipe === 'lines') {
+          plan = prepareLines({ dataset, params: optionParams, theme: optionTheme, layerTitle });
+        } else if (recipe === 'symbols') {
+          plan = prepareSymbols({ dataset, params: optionParams, theme: optionTheme, layerTitle });
+        } else {
+          continue;
+        }
+      } catch {
+        continue;
+      }
+      if (recipe === 'choropleth') {
+        variants[option.id] = {
+          render: { opacity: plan.opacity, strokeColor: plan.strokeColor, strokeWidth: plan.strokeWidth },
+          layerLegend: resolveLegend(plan.legend, layer, false),
+          noDataColor: plan.legend.noDataColor,
+        };
+      } else if (recipe === 'bubble-cluster') {
+        variants[option.id] = {
+          render: plan.render,
+          layerLegend: resolveLegend(plan.legend, layer, false),
+        };
+      } else {
+        variants[option.id] = {
+          render: plan.render,
+          layerLegend: resolveLegend(plan.legend, layer, allowManual),
+        };
+      }
+    }
+    return Object.keys(variants).length ? variants : null;
   }
 
   for (const layer of spec.layers) {
@@ -245,7 +310,7 @@ export async function buildSpec(specPath, opts = {}) {
 
     if (layer.recipe === 'choropleth') {
       const plan = prepareChoropleth({ dataset, params, theme, layerTitle });
-      layersPayload.push({
+      const payloadLayer = {
         ...common,
         data: plan.features,
         layerLegend: resolveLegend(plan.legend, layer, false),
@@ -255,10 +320,13 @@ export async function buildSpec(specPath, opts = {}) {
           strokeWidth: plan.strokeWidth,
         },
         stats: plan.stats,
-      });
+      };
+      const variants = computeStyleVariants(layer, 'choropleth', dataset, layerTitle, false);
+      if (variants) payloadLayer.styleVariants = variants;
+      layersPayload.push(payloadLayer);
     } else if (layer.recipe === 'bubble-cluster') {
       const plan = prepareBubbleCluster({ dataset, params, theme, layerTitle });
-      layersPayload.push({
+      const payloadLayer = {
         ...common,
         data: { points: plan.points },
         layerLegend: resolveLegend(plan.legend, layer, false),
@@ -268,34 +336,46 @@ export async function buildSpec(specPath, opts = {}) {
           cluster: plan.cluster,
         },
         stats: plan.stats,
-      });
+      };
+      const variants = computeStyleVariants(layer, 'bubble-cluster', dataset, layerTitle, false);
+      if (variants) payloadLayer.styleVariants = variants;
+      layersPayload.push(payloadLayer);
     } else if (layer.recipe === 'polygons') {
       const plan = preparePolygons({ dataset, params, theme, layerTitle });
-      layersPayload.push({
+      const payloadLayer = {
         ...common,
         data: plan.features,
         layerLegend: resolveLegend(plan.legend, layer),
         render: plan.render,
         stats: plan.stats,
-      });
+      };
+      const variants = computeStyleVariants(layer, 'polygons', dataset, layerTitle, true);
+      if (variants) payloadLayer.styleVariants = variants;
+      layersPayload.push(payloadLayer);
     } else if (layer.recipe === 'lines') {
       const plan = prepareLines({ dataset, params, theme, layerTitle });
-      layersPayload.push({
+      const payloadLayer = {
         ...common,
         data: plan.features,
         layerLegend: resolveLegend(plan.legend, layer),
         render: plan.render,
         stats: plan.stats,
-      });
+      };
+      const variants = computeStyleVariants(layer, 'lines', dataset, layerTitle, true);
+      if (variants) payloadLayer.styleVariants = variants;
+      layersPayload.push(payloadLayer);
     } else if (layer.recipe === 'symbols') {
       const plan = prepareSymbols({ dataset, params, theme, layerTitle });
-      layersPayload.push({
+      const payloadLayer = {
         ...common,
         data: plan.features,
         layerLegend: resolveLegend(plan.legend, layer),
         render: plan.render,
         stats: plan.stats,
-      });
+      };
+      const variants = computeStyleVariants(layer, 'symbols', dataset, layerTitle, true);
+      if (variants) payloadLayer.styleVariants = variants;
+      layersPayload.push(payloadLayer);
     } else if (layer.recipe === 'labels') {
       const plan = prepareLabels({ dataset, params });
       layersPayload.push({
@@ -321,6 +401,7 @@ export async function buildSpec(specPath, opts = {}) {
       tags: spec.tags || [],
       theme: resolvedTheme.name,
       style: rawSpec.style,
+      styleSwitcher: rawSpec.styleSwitcher === true,
       i18n: spec.i18n,
       view: spec.view,
       basemap: effectiveBasemap,
@@ -328,7 +409,7 @@ export async function buildSpec(specPath, opts = {}) {
       annotations: spec.annotations,
       outputs: spec.outputs,
     },
-    theme: { name: theme.name, tokens: theme },
+    theme: { name: theme.name, tokens: theme, defaultStyle: resolvedTheme.name, options: styleOptions },
     basemap: basemapPayload,
     layers: layersPayload,
     sources: [...sourceEntries.values()].map((entry) => ({

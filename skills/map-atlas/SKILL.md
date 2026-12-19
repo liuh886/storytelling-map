@@ -101,7 +101,10 @@ error. All failures print structured `[CODE] path — message` diagnostics; see
    `ocean-light`, `atlas-warm`, `atlas-coast`; see
    `skills/map-atlas/references/styles.md`) and bind base-layer colours with
    `@land` / `@boundary` / `@muted` token references instead of hard-coded hex
-   so the same package recolours across styles. Add engine
+   so the same package recolours across styles. Add `"styleSwitcher": true`
+   when the map should expose a runtime style picker (title-card pills,
+   `?style=<id>`, `setStyle()`, iframe `atlas-set-style` bridge); builds
+   precompute render variants for token-bound layers. Add engine
    capability only when a recipe or schema truly lacks it (new recipe =
    `atlas-recipes/*.json` contract + `src/engine/recipes/*.mjs` + validator +
    tests + docs).
@@ -133,7 +136,7 @@ error. All failures print structured `[CODE] path — message` diagnostics; see
 - [`references/engine-routing.md`](references/engine-routing.md) — MapLibre/deck.gl stack, version locks, case boundaries.
 - [`references/recipes.md`](references/recipes.md) — all 7 recipes (`choropleth`, `bubble-cluster`, `polygons`, `lines`, `symbols`, `raster`, `labels`), layer stacking, localization conventions, legend/tooltip/toggle rules, and `atlas-layers/` package references.
 - [`references/styles.md`](references/styles.md) — named map/stage styles in `atlas-styles/registry.json`, `style` selection and `@token` references.
-- [`references/showcase-coastal-china.md`](references/showcase-coastal-china.md) — full showcase recipe (Coastal China Atlas): one dataset → many layer packages, bathymetry raster, pixel-authored callout conversion, curved flows, iframe locale bridge and QA checklist.
+- [`references/showcase-coastal-china.md`](references/showcase-coastal-china.md) — full showcase recipe (Coastal China Atlas): one dataset → many layer packages, runtime style switching, bathymetry raster, pixel-authored callout conversion, curved flows, iframe locale/style bridge, rich city dossiers and QA checklist.
 - [`references/outputs-and-qa.md`](references/outputs-and-qa.md) — web/PNG output layout, QA checks, baseline regression.
 - [`references/error-codes.md`](references/error-codes.md) — failure codes and reproducible failure examples.
 
@@ -142,7 +145,7 @@ error. All failures print structured `[CODE] path — message` diagnostics; see
 Run and report actual output, not a summary:
 
 ```bash
-npm test --prefix atlas-engine          # 29 unit tests
+npm test --prefix atlas-engine          # 30 unit tests
 node atlas-engine/bin/atlas.mjs validate <spec>
 node atlas-engine/bin/atlas.mjs qa <spec> --out atlas-output
 ```

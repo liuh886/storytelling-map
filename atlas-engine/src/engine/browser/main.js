@@ -32,6 +32,8 @@ const UI_TEXT = {
     toggleLayer: (title) => `显示或隐藏图层：${title}`,
     langGroup: '语言 / Language',
     language: (code) => (code === 'zh' ? '中文' : code === 'en' ? 'English' : code),
+    styleGroup: '底图风格',
+    styleLabel: '底图风格',
     colon: '：',
   },
   en: {
@@ -43,6 +45,8 @@ const UI_TEXT = {
     toggleLayer: (title) => `Show or hide layer: ${title}`,
     langGroup: 'Language',
     language: (code) => (code === 'zh' ? '中文' : code === 'en' ? 'English' : code),
+    styleGroup: 'Map style',
+    styleLabel: 'Map style',
     colon: ': ',
   },
 };
@@ -97,6 +101,7 @@ function applyTheme(tokens) {
   for (const [key, cssVar] of Object.entries(map)) {
     if (tokens[key]) el.style.setProperty(cssVar, tokens[key]);
   }
+  if (tokens.accentText) el.style.setProperty('--atlas-sea-label', tokens.accentText);
 }
 
 function hexToRgb(hex, alpha = 255) {
@@ -582,13 +587,15 @@ function addChoroplethLayers(map, layer, ctx) {
 
 /* ------------------------------------------------------------ bubble */
 
-function createBubbleController(map, layer, tokens) {
+function createBubbleController(map, layer, getTokens) {
   const points = layer.data.points || [];
   const clusterConfig = layer.render.cluster || { enabled: false, radius: 46, maxZoom: 6 };
-  const color = layer.render.color || tokens.accent;
   const opacity = layer.render.opacity ?? 0.82;
+  const pointColorOf = (point) => point.color || layer.render.color || getTokens().accent;
 
   function computeClusters() {
+    const tokens = getTokens();
+    const color = layer.render.color || tokens.accent;
     const zoom = map.getZoom();
     const clusterOn = clusterConfig.enabled && zoom <= clusterConfig.maxZoom;
     if (!clusterOn) {
@@ -599,7 +606,7 @@ function createBubbleController(map, layer, tokens) {
         radiusPx: point.radiusPx,
         label: point.label,
         items: [point],
-        fillColor: hexToRgb(point.color || color, Math.round(opacity * 255)),
+        fillColor: hexToRgb(pointColorOf(point), Math.round(opacity * 255)),
       }));
     }
     const projected = points.map((point) => {
@@ -639,14 +646,14 @@ function createBubbleController(map, layer, tokens) {
         items: group.map((item) => item.point),
         fillColor:
           count === 1
-            ? hexToRgb(color, Math.round(opacity * 255))
+            ? hexToRgb(pointColorOf(group[0].point), Math.round(opacity * 255))
             : hexToRgb(tokens.accent, Math.min(255, Math.round(opacity * 280))),
       });
     }
     return clusters;
   }
 
-  return { layer, color, opacity, labelElements: new Map(), clusters: [], computeClusters };
+  return { layer, opacity, labelElements: new Map(), clusters: [], computeClusters };
 }
 
 function updateClusterLabels(controller, labelsHost, map, visible) {
@@ -928,15 +935,21 @@ async function boot() {
   const i18n = doc.spec.i18n || {};
   const locales = Array.isArray(i18n.locales) && i18n.locales.length ? [...i18n.locales] : ['zh'];
   const defaultLocale = locales.includes(i18n.default) ? i18n.default : locales[0];
-  const requestedLang = new URLSearchParams(window.location.search).get('lang');
+  const searchParams = new URLSearchParams(window.location.search);
+  const requestedLang = searchParams.get('lang');
   const initialLocale = requestedLang && locales.includes(requestedLang) ? requestedLang : defaultLocale;
+  const styleOptions = Array.isArray(doc.theme?.options) ? doc.theme.options : [];
+  const defaultStyleId = doc.theme?.defaultStyle || doc.theme?.name || (styleOptions[0] && styleOptions[0].id) || 'neutral';
+  const requestedStyle = searchParams.get('style');
   const state = {
     visibility: {},
     locale: initialLocale,
     defaultLocale,
     locales,
     localeLabels: i18n.labels || {},
+    style: defaultStyleId,
   };
+  let activeTokens = { ...(doc.theme?.tokens || {}) };
   for (const layer of doc.layers) state.visibility[layer.id] = layer.visible !== false;
   window.__atlas = {
     ready: false,
@@ -948,9 +961,13 @@ async function boot() {
     setLocale: null,
     getLocale: () => state.locale,
     getLocales: () => [...state.locales],
+    setStyle: null,
+    getStyle: () => state.style,
+    getStyles: () => styleOptions.map((option) => ({ id: option.id, title: option.title })),
   };
   applyTheme(doc.theme.tokens);
-  document.documentElement.dataset.theme = doc.theme.name || 'neutral';
+  document.documentElement.dataset.theme = state.style;
+  document.documentElement.dataset.style = state.style;
   const appEl = byId('atlas-app');
   if (appEl) appEl.dataset.legendPosition = doc.spec.legend?.position || 'bottom-left';
 
@@ -1035,7 +1052,7 @@ async function boot() {
     else if (layer.recipe === 'raster') addRasterLayer(map, layer, ctx);
     else if (layer.recipe === 'labels') continue;
     else if (layer.recipe === 'bubble-cluster') {
-      ctx.bubbleControllers.push(createBubbleController(map, layer, doc.theme.tokens));
+      ctx.bubbleControllers.push(createBubbleController(map, layer, () => activeTokens));
     }
   }
 
@@ -1073,7 +1090,7 @@ async function boot() {
             getPosition: (d) => d.position,
             getRadius: (d) => d.radiusPx,
             getFillColor: (d) => d.fillColor,
-            getLineColor: hexToRgb(doc.theme.tokens.surface, 235),
+            getLineColor: hexToRgb(activeTokens.surface, 235),
             lineWidthMinPixels: 1.2,
             radiusMinPixels: 4,
             radiusMaxPixels: 96,
@@ -1122,7 +1139,142 @@ async function boot() {
   window.__atlas.setLayerVisibility = setLayerVisibility;
 
   const langButtons = [];
+  const styleButtons = [];
   let langSwitch = null;
+  let styleSwitchEl = null;
+  let styleLabelEl = null;
+
+  function updateStyleButtons() {
+    for (const button of styleButtons) {
+      const option = styleOptions.find((item) => item.id === button.dataset.styleId);
+      const active = button.dataset.styleId === state.style;
+      button.setAttribute('aria-pressed', active ? 'true' : 'false');
+      if (option) {
+        button.textContent = localize(option.title, state.locale, defaultLocale) || option.id;
+        const description = localize(option.description, state.locale, defaultLocale);
+        if (description) button.title = description;
+      }
+    }
+    if (styleSwitchEl) styleSwitchEl.setAttribute('aria-label', uiText(state.locale, 'styleGroup'));
+    if (styleLabelEl) styleLabelEl.textContent = uiText(state.locale, 'styleLabel');
+  }
+
+  function notifyParentStyle() {
+    if (window.parent && window.parent !== window) {
+      try {
+        window.parent.postMessage({ type: 'atlas-style', styleId: state.style, specId: doc.spec.id }, '*');
+      } catch {
+        /* ignore */
+      }
+    }
+  }
+
+  function notifyParentReady() {
+    if (window.parent && window.parent !== window) {
+      try {
+        window.parent.postMessage({ type: 'atlas-ready', locale: state.locale, styleId: state.style, specId: doc.spec.id }, '*');
+      } catch {
+        /* ignore */
+      }
+    }
+  }
+
+  function setStyle(styleId, opts = {}) {
+    const option = styleOptions.find((item) => item.id === styleId);
+    if (!option) return false;
+    const changed = state.style !== styleId;
+    state.style = styleId;
+    activeTokens = { ...option.tokens, name: styleId };
+    doc.theme.tokens = activeTokens;
+    doc.theme.name = styleId;
+    applyTheme(activeTokens);
+    document.documentElement.dataset.theme = styleId;
+    document.documentElement.dataset.style = styleId;
+
+    if (map.getLayer('atlas-bg')) map.setPaintProperty('atlas-bg', 'background-color', activeTokens.sea);
+    if (doc.basemap?.mode === 'pmtiles') {
+      const basemapPaints = [
+        ['atlas-earth', 'fill-color', activeTokens.land],
+        ['atlas-landuse', 'fill-color', activeTokens.landuse],
+        ['atlas-water', 'fill-color', activeTokens.sea],
+        ['atlas-boundaries', 'line-color', activeTokens.boundary],
+        ['atlas-roads', 'line-color', activeTokens.street],
+      ];
+      for (const [id, prop, value] of basemapPaints) {
+        if (value && map.getLayer(id)) map.setPaintProperty(id, prop, value);
+      }
+    }
+
+    for (const layer of doc.layers) {
+      const variant = layer.styleVariants && layer.styleVariants[styleId];
+      if (!variant) continue;
+      layer.render = variant.render;
+      if (variant.layerLegend) layer.layerLegend = variant.layerLegend;
+      if (layer.recipe === 'polygons') {
+        (layer.render.groups || []).forEach((group, gi) => {
+          const fillId = `atlas-fill-${layer.id}-${gi}`;
+          const outlineId = `atlas-outline-${layer.id}-${gi}`;
+          if (map.getLayer(fillId)) {
+            map.setPaintProperty(fillId, 'fill-color', group.color);
+            map.setPaintProperty(fillId, 'fill-opacity', group.fillOpacity);
+          }
+          if (map.getLayer(outlineId)) {
+            map.setPaintProperty(outlineId, 'line-color', group.strokeColor);
+            map.setPaintProperty(outlineId, 'line-width', group.strokeWidth);
+            map.setPaintProperty(outlineId, 'line-opacity', group.strokeOpacity);
+          }
+        });
+      } else if (layer.recipe === 'lines') {
+        (layer.render.groups || []).forEach((group, gi) => {
+          const lineId = `atlas-line-${layer.id}-${gi}`;
+          if (!map.getLayer(lineId)) return;
+          map.setPaintProperty(lineId, 'line-color', group.color);
+          map.setPaintProperty(lineId, 'line-width', group.width);
+          map.setPaintProperty(lineId, 'line-opacity', group.opacity);
+        });
+      } else if (layer.recipe === 'symbols') {
+        (layer.render.groups || []).forEach((group, gi) => {
+          const iconKey = `atlas-icon-${layer.id}-${gi}`;
+          if (map.hasImage(iconKey)) map.removeImage(iconKey);
+          ensureShapeImage(map, iconKey, group);
+          const symbolId = `atlas-symbol-${layer.id}-${gi}`;
+          if (map.getLayer(symbolId)) map.setPaintProperty(symbolId, 'icon-opacity', group.opacity ?? 1);
+        });
+        map.triggerRepaint();
+      } else if (layer.recipe === 'choropleth') {
+        const outlineId = `atlas-outline-${layer.id}`;
+        if (map.getLayer(outlineId)) {
+          map.setPaintProperty(outlineId, 'line-color', layer.render.strokeColor);
+          map.setPaintProperty(outlineId, 'line-width', layer.render.strokeWidth);
+          map.setPaintProperty(outlineId, 'line-opacity', 0.85);
+        }
+        if (variant.noDataColor && layer.data?.features) {
+          let changedFeatures = false;
+          for (const feature of layer.data.features) {
+            const props = feature?.properties;
+            if (props && props.__atlas_class === -1 && props.__atlas_color !== variant.noDataColor) {
+              props.__atlas_color = variant.noDataColor;
+              changedFeatures = true;
+            }
+          }
+          const source = map.getSource(`atlas-src-${layer.id}`);
+          if (changedFeatures && source && typeof source.setData === 'function') source.setData(layer.data);
+        }
+      }
+    }
+
+    renderLegend(doc, setLayerVisibility, state.locale, state.defaultLocale);
+    for (const layer of doc.layers) {
+      if (state.visibility[layer.id] === false) updateLegendState(layer.id, false);
+    }
+    if (refreshBubbles) refreshBubbles();
+    if (ctx.updateLabels) ctx.updateLabels();
+    if (ctx.hideTooltip) ctx.hideTooltip();
+    updateStyleButtons();
+    if (changed && !opts.silent) notifyParentStyle();
+    return true;
+  }
+  window.__atlas.setStyle = setStyle;
 
   function applyLocaleUi() {
     renderText(doc, state.locale, state.defaultLocale);
@@ -1135,6 +1287,7 @@ async function boot() {
       button.setAttribute('aria-pressed', active ? 'true' : 'false');
     }
     if (langSwitch) langSwitch.setAttribute('aria-label', uiText(state.locale, 'langGroup'));
+    updateStyleButtons();
     if (ctx.updateLabels) ctx.updateLabels();
     if (ctx.hideTooltip) ctx.hideTooltip();
   }
@@ -1162,6 +1315,8 @@ async function boot() {
     const data = event.data;
     if (data && data.type === 'atlas-set-locale' && typeof data.locale === 'string') {
       setLocale(data.locale);
+    } else if (data && data.type === 'atlas-set-style' && typeof data.styleId === 'string') {
+      setStyle(data.styleId);
     }
   });
 
@@ -1189,6 +1344,32 @@ async function boot() {
     }
   }
 
+  if (doc.spec.styleSwitcher === true && styleOptions.length > 1) {
+    const titleCard = document.querySelector('.atlas-title-card');
+    if (titleCard) {
+      styleSwitchEl = document.createElement('div');
+      styleSwitchEl.className = 'atlas-style-switch';
+      styleSwitchEl.setAttribute('role', 'group');
+      styleLabelEl = document.createElement('span');
+      styleLabelEl.className = 'atlas-style-label';
+      styleSwitchEl.appendChild(styleLabelEl);
+      for (const option of styleOptions) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'atlas-style-btn';
+        button.dataset.styleId = option.id;
+        button.addEventListener('click', () => setStyle(option.id));
+        styleButtons.push(button);
+        styleSwitchEl.appendChild(button);
+      }
+      titleCard.appendChild(styleSwitchEl);
+    }
+  }
+
+  if (styleOptions.length > 1 && requestedStyle && requestedStyle !== state.style && styleOptions.some((option) => option.id === requestedStyle)) {
+    setStyle(requestedStyle, { silent: true });
+  }
+
   applyLocaleUi();
 
   const attributionNote = doc.basemap?.attribution || '';
@@ -1205,6 +1386,8 @@ async function boot() {
   document.documentElement.dataset.ready = 'true';
   window.__atlas.ready = true;
   notifyParentLocale();
+  notifyParentStyle();
+  notifyParentReady();
   window.dispatchEvent(new CustomEvent('atlas-ready'));
 }
 

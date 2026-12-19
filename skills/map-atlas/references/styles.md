@@ -51,3 +51,20 @@ by the build from the active style:
   remain data-bound; styles do not rewrite a heat-flow or bathymetry ramp.
 - Other recipes accept `@token` wherever a hex colour is allowed (schema
   patterns allow `#hex` or `@token`), so future layer packages can opt in.
+
+## Runtime style switching (`styleSwitcher`)
+
+Add `"styleSwitcher": true` to a spec to expose a live style picker inside the
+map title card. The build embeds every renderable map style in
+`payload.theme.options` (default style first) and precomputes
+`layer.styleVariants[styleId]` for layers whose params contain `@token`
+references (polygon fills/strokes, line colours, choropleth strokes, symbol
+colours, bubble bases). At runtime the engine swaps CSS variables, base map
+paint, token-bound layer paints, the legend and any bubble overlay without
+rebuilding or reloading.
+
+- Deep link: `?style=ocean-dark` opens a built map in that style; `?lang=en&style=atlas-warm` combines with language switching.
+- API: `window.__atlas.getStyle()`, `getStyles()`, `setStyle(id)`.
+- Iframe bridge: the map posts `{ type: "atlas-style", styleId, specId }` to its parent and accepts `{ type: "atlas-set-style", styleId }` from the parent (alongside the existing locale messages).
+- Data-driven colours (choropleth classes, category fills, raster ramps) stay data-bound; the style changes paper/sea/land, token-bound borders/strokes, chrome and UI surfaces.
+- Specs without `styleSwitcher: true` render exactly as before (no picker UI), though `?style=` and `setStyle()` still work when the styles registry is available.

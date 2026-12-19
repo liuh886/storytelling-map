@@ -105,8 +105,9 @@ python atlas-data/scripts/prepare_europe_atlas.py world registry   # 世界底�
 `atlas-data/scripts/prepare_coastal_china.py` 从旧 `coastal-cities` 专题抽取 54 市数据（`extract_legacy_coastal_data.mjs` 负责在 Node `vm` 中读取内联数据），再准备双语图层。缓存放在 gitignored 的 `atlas-data/.cache/coastal-china/`，产物写入 `atlas-data/datasets/coastal-china/`，`registry` 阶段刷新 `registry.json` 的 sha256 / size：
 
 ```bash
-python atlas-data/scripts/prepare_coastal_china.py all      # vectors + base + bathymetry + registry
+python atlas-data/scripts/prepare_coastal_china.py all      # vectors + base + bathymetry + dossiers + registry
 python atlas-data/scripts/prepare_coastal_china.py vectors  # 只重算城市/流线/标注 GeoJSON
+python atlas-data/scripts/prepare_coastal_china.py dossiers  # 重算图集页城市档案 data/dossiers.json
 ```
 
 | 数据集 | 格式 / 几何 | 说明 |
@@ -119,7 +120,9 @@ python atlas-data/scripts/prepare_coastal_china.py vectors  # 只重算城市/�
 | `china-coast-graticule-2deg` | GeoJSON 线（30） | 2° 经纬网 |
 | `china-coast-bathymetry` | raster WebP（`bounds: 75,5,155,50`） | NOAA ETOPO1 0.05° 中国近海与西太平洋水深，海洋着色、陆地透明（约 95 KB） |
 
-说明：统计与方言数据沿用原沿海专题的公开资料汇编（2025 年统计公报/年鉴口径）；趋势与年龄结构是原专题研判分级，并非普查数值；省级边界与海底地形为公共领域数据。三张图版与图层包说明见 `skills/map-atlas/references/showcase-coastal-china.md`。
+另由 `dossiers` 阶段生成 `coastal-cities/atlas/data/dossiers.json`（约 196 KB，非 atlas 注册数据集）：保留原专题 54 城完整档案——产业结构、增速最快/最慢细分行业与代表企业、护城河、风险、111 位人物与 125 件里程碑（含故事原文）及英文名称/标签字段；供图集页城市档案浏览器使用。
+
+说明：统计与方言数据沿用原沿海专题的公开资料汇编（2025 年统计公报/年鉴口径）；趋势与年龄结构是原专题研判分级，并非普查数值；省级边界与海底地形为公共领域数据；城市档案的叙述文本保留原始中文。三张图版、图层包与档案说明见 `skills/map-atlas/references/showcase-coastal-china.md`。
 
 ## 新增数据流程
 
