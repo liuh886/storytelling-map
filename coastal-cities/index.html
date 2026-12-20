@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <link rel="icon" href="data:,">
-<title>中国沿海城市地图</title>
+<title>中国沿海城市 · 城市档案版（归档）</title>
 <link rel="preconnect" href="https://external.xx.fbcdn.net" crossorigin>
 <link rel="preload" href="../shared/hatch-maps.js" as="script">
 <link rel="preload" href="../shared/map_helpers.js" as="script">
@@ -24,6 +24,9 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 @keyframes spin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.mapload .spin{animation:none}}
 .wrap{max-width:1440px;margin:0 auto;padding:14px 16px 32px}
+.archive-note{position:sticky;top:0;z-index:60;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:0 0 12px;padding:9px 13px;border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:10px;background:var(--panel);box-shadow:var(--shadow);color:var(--mut);font-size:13px;line-height:1.65}
+.archive-note a{color:var(--accent-ink);font-weight:700}
+.archive-note .tag{display:inline-block;padding:1px 7px;border:1px solid var(--line-strong);border-radius:999px;font-size:11px;font-weight:700;color:var(--ink);background:var(--panel2)}
 .topbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:2px 2px 14px}
 .topbar .scope{color:var(--mut);font-size:13px;margin-right:auto;letter-spacing:.02em}
 .seg{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px;box-shadow:var(--shadow)}
@@ -142,6 +145,7 @@ h4.sec{color:var(--ink);margin:20px 0 9px;font-size:16px}
 </head>
 <body>
 <div class="wrap">
+ <div class="archive-note" role="note"><span class="tag">归档 · 城市档案版</span><span>这是旧版完整数据面板，保留原有交互与外部资料链接；新版图集示例（三张交互图版、6 种底图风格、完整城市档案）：<a href="atlas/index.html">打开中国沿海城市图集 →</a></span></div>
  <div class="topbar">
   <span class="scope">大陆沿海地级及以上城市 54 座 · 点击地图上的城市或下方城市名查看属性面板</span>
   <div class="seg" role="group" aria-label="地图图层">

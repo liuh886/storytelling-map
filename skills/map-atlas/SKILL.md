@@ -137,6 +137,7 @@ error. All failures print structured `[CODE] path — message` diagnostics; see
 - [`references/recipes.md`](references/recipes.md) — all 7 recipes (`choropleth`, `bubble-cluster`, `polygons`, `lines`, `symbols`, `raster`, `labels`), layer stacking, localization conventions, legend/tooltip/toggle rules, and `atlas-layers/` package references.
 - [`references/styles.md`](references/styles.md) — named map/stage styles in `atlas-styles/registry.json`, `style` selection and `@token` references.
 - [`references/showcase-coastal-china.md`](references/showcase-coastal-china.md) — full showcase recipe (Coastal China Atlas): one dataset → many layer packages, runtime style switching, bathymetry raster, pixel-authored callout conversion, curved flows, iframe locale/style bridge, rich city dossiers and QA checklist.
+- [`templates/showcase-atlas.html`](templates/showcase-atlas.html) + [`templates/README.md`](templates/README.md) — minimal reusable Showcase shell (plate tabs, style deck, iframe embed, locale/style bridge, mobile fallback); copy and replace PLATES/STYLES.
 - [`references/outputs-and-qa.md`](references/outputs-and-qa.md) — web/PNG output layout, QA checks, baseline regression.
 - [`references/error-codes.md`](references/error-codes.md) — failure codes and reproducible failure examples.
 

@@ -27,7 +27,7 @@ code or layer definitions:
   `atlas-layers/registry.json`; missing ids raise `LAYER_PACKAGE_NOT_FOUND`.
 - Discover packages with `node atlas-engine/bin/atlas.mjs list-layers [--json]`.
 
-## Packages (2026-12-19)
+## Packages (v1.0 · 38 packages, 2026-12-20)
 
 | Scope | Packages | Notes |
 | --- | --- | --- |
@@ -39,6 +39,21 @@ code or layer definitions:
 | Legacy pilots (core layers) | `oceanhub-opportunity-countries`, `oceanhub-opportunity-points`, `me-market-score`, `me-market-anchors` | Kept reusable for new OceanHub/225-style maps |
 | Coastal China showcase | `coastal-china-bathymetry`, `china-provinces-base`, `coastal-china-graticule`, `coastal-china-city-economy`, `coastal-china-city-trend`, `coastal-china-city-language`, `coastal-china-population-bubbles`, `coastal-china-hubs`, `coastal-china-flows`, `coastal-china-base-labels`, `coastal-china-economy-callouts`, `coastal-china-people-callouts`, `coastal-china-culture-callouts` | 13 packages from one 54-city coastal dataset; stacked in three plates (`coastal-china-overview` / `-people` / `-culture`); `china-provinces-base` and `coastal-china-graticule` are token-bound (`@land`/`@boundary`/`@muted`) for reuse under any style |
 | Demo | `world-population-choropleth` | Natural Earth 1:110m population choropleth example layer |
+
+## 分组速查（38 个包）
+
+| 分组 | 数量 | 代表包 / 适用场景 |
+| --- | --- | --- |
+| 通用基底层 | 5 | `europe-countries-land/outline`、`world-countries-land`、`europe-graticule`、`world-graticule`；使用 `@land`/`@boundary`/`@muted`，随风格换色 |
+| 地热专题核心层 | 4 | `geothermal-heatflow`、`geothermal-basins`、`geothermal-sites`、`geothermal-labels` |
+| TZ 欧洲精细层 | 4 | `tz-bathymetry-europe`、`tz-shallow-europe`、`tz-projects-europe`、`tz-labels-europe` |
+| TZ 全球层 | 3 | `tz-bathymetry-world`、`tz-shallow-world`、`tz-projects-world`（可叠到任意世界地图） |
+| 中东欧 / 乌克兰核心层 | 4 | `cee-basins`、`cee-pipelines`、`cee-points`、`cee-labels` |
+| 沿海城市展示层 | 13 | 3 图版交叉复用：`china-provinces-base`、`coastal-china-graticule`、`coastal-china-bathymetry`、`coastal-china-city-economy`、`coastal-china-city-trend`、`coastal-china-city-language`、`coastal-china-population-bubbles`、`coastal-china-hubs`、`coastal-china-flows`、`coastal-china-base-labels`、`coastal-china-economy/people/culture-callouts` |
+| 早期试点核心层 | 4 | `oceanhub-opportunity-countries`、`oceanhub-opportunity-points`、`me-market-score`、`me-market-anchors`（归档，回归保留） |
+| 示例 | 1 | `world-population-choropleth`（入门/单测示例） |
+
+**选择路径**：先选底图包，再按专题叠加 `raster → polygons → lines → symbols → labels`；跨区域复用前先用 `atlas list-layers --json` 查 `scope`/`tags`，新包必须登记 `{zh,en}` 文案并在 `atlas-layers/README.md` 归组。v1.0 冻结包数量，不再新增展示性包。
 
 ## Composition rules
 

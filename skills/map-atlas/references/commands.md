@@ -62,7 +62,9 @@ Builds `atlas-output/<spec-id>/web/` (or `<out>/<spec-id>/web/`):
   (`data/<layer-id>.webp|png|jpg`). `use` layer references are resolved before
   writing `map.json`; localized values stay as locale maps for live switching.
 - Computes class breaks, bubble radius, legend and stats once in Node for both
-  web and PNG.
+  web and PNG. `theme.options` embeds every renderable style and any layer
+  whose params contain `@token` references gets `styleVariants[styleId]` for
+  runtime style switching (no rebuild).
 
 ## `atlas export <spec.json> [--out dir] [--width N] [--height N] [--filename name]`
 
@@ -78,7 +80,9 @@ Builds and loads the page at `qa.screenshotViewports` (default 1440×900 and
 annotation, legend DOM count vs build plan, no page/console errors, no external
 requests, no horizontal overflow, link/anchor validity, info panels fit viewport
 without clipping, and **bilingual zh/en switch works** (29 checks for 2
-viewports; 16 for a single-viewport spec).
+viewports; 16 for a single-viewport spec). Specs with `styleSwitcher: true` add
+`style switch works` per viewport (31 checks for 2 viewports, e.g. the three
+Coastal China plates).
 
 ## `atlas list-templates | list-datasets | list-recipes | list-layers | list-styles [--json]`
 
@@ -98,3 +102,11 @@ python -m http.server 8000 --directory atlas-output/<spec-id>/web
 
 The engine build is fully static and local; PMTiles uses HTTP Range requests
 (the CLI QA/export static server implements Range 206).
+
+
+## Release gate
+
+```bash
+node scripts/verify-release.mjs        # engine tests + golden QA + interactions + data/link audit
+node scripts/verify-release.mjs --quick  # tests + manifest/data/link audit only
+```

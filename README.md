@@ -12,11 +12,11 @@
 - **《崇祯篇》**（`chongzhen/`）：1627 年登基到 1644 年北京易手，20 幕、54 拍导演稿、45 位支线人物；带史料证据层、2D / 3D 同一导演时钟与全篇战役存档；第 19 幕可进入《两京一纸书》角色推演，推演不写回史实。
 - 第一幕收在 1627 年崇祯即位，崇祯篇从同一年接续；统一门户 `index.html` 按这条时间线组织两个入口。
 
-## 第二张地图
+## 中国沿海城市图集（旗舰 Showcase）
 
-中国沿海城市地图（`coastal-cities/`）：从丹东到三亚的 54 个沿海地级以上城市，经济 / 人口 / 语言三层，属性面板含人口、GDP、产业结构、最快与最慢子行业及代表企业、优势与风险，另有 125 个大事记与 111 位有名人物。2026-12-10 由独立页面并入本仓库，与第一幕、崇祯篇平行，不属于幕次叙事。
+从丹东到三亚的 54 个沿海地级以上城市，覆盖经济 / 人口 / 语言三层，含人口、GDP、产业结构、最快与最慢子行业及代表企业、护城河、风险，以及 125 个大事记与 111 位有名人物。旧页面于 2026-12-10 并入本仓库；v1.0 起旧版 `coastal-cities/index.html` 保留为 **城市档案版（归档）**。
 
-2026-12-19 新增 **中国沿海城市图集（`coastal-cities/atlas/`）**：把同一份城市数据重构为三张 Map Atlas 交互图版——经济海岸、人口流动、语言人文——叠加 ETOPO1 海底地形、省级边界、分级着色、气泡聚类、弧线流与引线标注；支持图例开关图层、悬停读数、6 种底图风格实时切换（图集页风格条与地图标题卡双向同步）、中/EN 双向同步与全屏/PNG 下载，并内置 **54 城完整城市档案**（产业结构、增速最快/最慢细分行业与代表企业、护城河、风险、111 位人物与 125 件里程碑故事，可搜索/筛选/排序/展开）。作为 Map Atlas 的「炫技」示例页上线；原详细面板保留为城市档案版。
+2026-12-19 上线的 **中国沿海城市图集（`coastal-cities/atlas/`）** 是 Map Atlas 的旗舰 Showcase：把同一份城市数据重构为三张 Map Atlas 交互图版——经济海岸、人口流动、语言人文——叠加 ETOPO1 海底地形、省级边界、分级着色、气泡聚类、弧线流与引线标注；支持图例开关图层、悬停读数、6 种底图风格实时切换（图集页风格条与地图标题卡双向同步）、中/EN 双向同步与全屏/PNG 下载，并内置 **54 城完整城市档案**（产业结构、增速最快/最慢细分行业与代表企业、护城河、风险、111 位人物与 125 件里程碑故事，可搜索/筛选/排序/展开）。作为 Map Atlas 的「炫技」示例页上线；原详细面板保留为城市档案版。
 
 ## 产品原则
 
@@ -31,7 +31,7 @@
 ## 仓库结构
 
 ```text
-index.html                 统一门户（绢本青绿风格，按 1583—1644 时间线组织）
+index.html                 统一门户（v1.0 三段式：叙事特例 / 旗舰图集 / Map Atlas 平台）
 living-atlas/              第一幕 · 活舆图 v5 子工程
   index.html               发布副本（单文件，可由静态服务器直接打开；由 build 生成）
   app.html                 源码入口（Vite）
@@ -50,9 +50,10 @@ atlas-recipes/             地图基础设施：参数化配方契约（chorople
 atlas-layers/              可复用图层包注册表（38 个图层包：核心专题层、全球 TZ 层、沿海图集层、底图）
 atlas-styles/              命名底图风格注册表（6 个 Map Atlas 风格 + 2 个叙事舞台目录条目）
 atlas-engine/              地图基础设施：map.spec schema / 校验器 / 渲染引擎（MapLibre+deck.gl）/ 构建导出 QA CLI / 测试
-atlas-pilots/              Map Atlas 上线图集：两张试点交互地图（OceanHub 机会 / 中东市场）+ 能力说明页
-coastal-cities/atlas/      Map Atlas 中国沿海城市图集示例：编辑式图集页 + 三张可嵌入交互图版 + 1920×1080 PNG
-skills/map-atlas/          Map Atlas Agent Skill（SKILL.md + references/ + 启动器）
+atlas-pilots/              Map Atlas 早期试点与能力说明（归档：OceanHub 机会 / 中东市场）
+docs/evidence/map-atlas-v1/ v1.0 收敛清单、数据审计、双语政策与发布证据
+skills/map-atlas/          Map Atlas Agent Skill（SKILL.md + 8 references + templates/ Showcase 骨架 + 启动器）
+scripts/verify-release.mjs v1.0 一键回归（测试 + 金标准 QA + 联测 + 数据/链接体检）
 tasks/map-atlas/           Map Atlas PM 执行看板与基线证据
 ```
 
@@ -63,25 +64,25 @@ tasks/map-atlas/           Map Atlas PM 执行看板与基线证据
 - 活舆图源码资源位于 `living-atlas/src/assets/`，由根目录 `tools/` 管线生成与校验；旧版 v4 页面已下线并删除。
 - 时间线组织与版本关系见 [`docs/V5_INTEGRATION.md`](docs/V5_INTEGRATION.md)。
 
-### 地图基础设施 · Map Atlas（已上线 · 2026-12-18）
+### 地图基础设施 · Map Atlas（v1.0 · 2026-12-20 收敛）
 
 按 [`Storytelling_Map.PRD`](file:///D:/Documents/zhihaol/100_Project/Storytelling_Map.PRD.md) 的新定位，本仓库同时承载**配置驱动的地图基础设施 + Agent Skill**：`atlas-data/` 登记并本地缓存公开数据集，`atlas-recipes/` 沉淀参数化渲染配方，`atlas-engine/` 用 `map.spec.json` 驱动校验、离线静态页构建、1920×1080 PNG 导出与 QA。现有 `living-atlas`、`chongzhen`、`coastal-cities` 保持为案例与特例，不改写冻结叙事。
 
-- 当前进度：M0–M4 全部完成 ✅（M0 基线、M1 骨架、M2 试点两图、M3 Skill 与空白目录复现、M4 OceanHub 周报 PNG/PPTX + 交互地图组件接管 + 225 离线手册插图）。进展与证据见 [`tasks/map-atlas/README.md`](tasks/map-atlas/README.md) 与 [`docs/evidence/map-atlas-m4/README.md`](docs/evidence/map-atlas-m4/README.md)。
+- 当前进度：M0–M6 全部完成 ✅，**v1.0 收敛完成**（功能冻结、入口分层、文档/数据/双语收口、一键回归与 tag）。进展见 [`tasks/map-atlas/README.md`](tasks/map-atlas/README.md)，收敛清单见 [`docs/evidence/map-atlas-v1/CONVERGENCE_MANIFEST.md`](docs/evidence/map-atlas-v1/CONVERGENCE_MANIFEST.md)，发布证据见 [`docs/evidence/map-atlas-v1/README.md`](docs/evidence/map-atlas-v1/README.md)。
 - **可叠加大图层配方（2026-12-19）**：在 `choropleth` / `bubble-cluster` 之外新增 `polygons`（分类填充/描边/虚线）、`lines`（管廊/经纬网）、`symbols`（圆/方/三角/菱形/环分类符号点）、`raster`（本地地理配准栅格，离线无外部瓦片）与 `labels`（普通标签 + 引线标注框）；同一份 `map.spec.json` 可按绘制顺序叠加任意图层，`toggleable` 图层在图例中带开关，支持悬停提示与 1920×1080 同源导出。
 - **中英文切换（2026-12-19）**：每份 `map.spec.json` 强制声明 `i18n`（zh/en），地图标题卡内置 `中 / EN` 开关；标题、副标题、图层、图例、来源与声明、地图标注、tooltip 均可实时切换（数据字段用 `_en` 约定），`?lang=en` 可直接打开英文版；QA 增加双语切换断言。
 - **可复用图层包（`atlas-layers/registry.json`）**：每个专题地图的核心数据层都注册为独立图层包，其他地图用 `{"use": "<package-id>"}` 即可叠加（`atlas list-layers` 可查）；TZ 核心图层已扩展到全球——`tz-bathymetry-world`（ETOPO1 0.2°）、`tz-shallow-world`（0–5 m 全球浅水带概览）、`tz-projects-world`（丹麦 + 欧洲 + 27 个全球候选区，共 44 个示意多边形），参考 `specs/examples/world-tz-overlay.spec.json`。
 - **欧洲图集三张可复用示范地图**：`atlas-engine/specs/pilots/` 新增 `europe-geothermal`（热流栅格 + 国界 + 盆地 + 项目符号 + 引线）、`europe-tz`（水深栅格 + 0–5 m 极浅水带 + TZ 项目/候选区 + 标注）、`cee-ukraine-energy`（盆地 + 管廊 + 油气田/储气库/3D 区块 + 标注）；公开数据准备脚本 `atlas-data/scripts/prepare_europe_atlas.py` 可重复生成并登记 14 个数据集（Natural Earth、NOAA ETOPO1、IHFC R2024 与公开资料整理的示意几何），并已发布到 [OceanHub 欧洲能源图集](https://liuh886.github.io/OceanHub/europe-atlas/)（证据与复现见 [`docs/evidence/map-atlas-m5/README.md`](docs/evidence/map-atlas-m5/README.md)）。
 - **中国沿海城市图集（2026-12-19，Map Atlas 炫技示例）**：`coastal-cities/atlas/index.html` 以同一份 54 城公开数据叠出三张双语交互图版（`coastal-china-overview` / `-people` / `-culture`），新增 10 个沿海数据集与 13 个可复用图层包（共 38 个），统一使用 `atlas-coast` 命名风格与 `@token` 底图；规格声明 `styleSwitcher: true`，构建期为 6 种命名风格生成配色变体，页面风格条与地图标题卡通过 `postMessage`（语言 + 风格）双向同步并支持 `?lang=en&style=…` 深链、全屏、PNG 下载与移动端缩略图回退；页面内置 54 城完整档案（`data/dossiers.json`，保留原专题产业/护城河/风险/111 人物/125 里程碑故事，支持搜索、片区筛选、排序与折叠展开）。做法沉淀见 [`skills/map-atlas/references/showcase-coastal-china.md`](skills/map-atlas/references/showcase-coastal-china.md)，证据见 [`docs/evidence/map-atlas-m6-coastal-atlas/README.md`](docs/evidence/map-atlas-m6-coastal-atlas/README.md)。
-- M2 证据与复现命令见 [`docs/evidence/map-atlas-m2/README.md`](docs/evidence/map-atlas-m2/README.md)；M3 复现与失败路径见 [`docs/evidence/map-atlas-m3/README.md`](docs/evidence/map-atlas-m3/README.md)；M4 接入证据见 [`docs/evidence/map-atlas-m4/README.md`](docs/evidence/map-atlas-m4/README.md)。
-- 已上线图集：[`atlas-pilots/index.html`](atlas-pilots/index.html)（能力说明 + 两张可交互试点地图：`atlas-pilots/oceanhub-opportunity/`、`atlas-pilots/me-market-225/`，底图与数据全部本地静态托管，无外部瓦片）。
+- **v1.0 收敛（2026-12-20）**：仓库对外收敛为三层——叙事特例（活舆图 / 崇祯篇，冻结）、旗舰 Showcase（中国沿海城市图集）、Map Atlas 平台（能力层 + 早期试点归档 + Docs/Skill）；`atlas-pilots/` 与 `coastal-cities/index.html` 标注归档但仍保留 URL；Showcase 做法沉淀为 `skills/map-atlas/references/showcase-coastal-china.md` + 轻量模板 `skills/map-atlas/templates/showcase-atlas.html`；新增 `scripts/verify-release.mjs` 一键回归；35 个数据集完成来源/许可审计；双语政策固定为「规格与 UI 双语，历史叙述保留原文并提示」；发布 tag `map-atlas-v1.0`。
+- M2–M4 证据见 [`docs/evidence/map-atlas-m2/README.md`](docs/evidence/map-atlas-m2/README.md)、[`map-atlas-m3/README.md`](docs/evidence/map-atlas-m3/README.md)、[`map-atlas-m4/README.md`](docs/evidence/map-atlas-m4/README.md)；M5 见 [`map-atlas-m5/README.md`](docs/evidence/map-atlas-m5/README.md)；M6 见 [`map-atlas-m6-coastal-atlas/README.md`](docs/evidence/map-atlas-m6-coastal-atlas/README.md)。
+- 当前入口：旗舰 [`coastal-cities/atlas/index.html`](coastal-cities/atlas/index.html) · 应用实例 [OceanHub 欧洲图集](https://liuh886.github.io/OceanHub/europe-atlas/) · 早期试点归档 [`atlas-pilots/index.html`](atlas-pilots/index.html) · 城市档案版归档 [`coastal-cities/index.html`](coastal-cities/index.html)。
 - 架构、契约与已决技术决策见 [`docs/MAP_ATLAS_ARCHITECTURE.md`](docs/MAP_ATLAS_ARCHITECTURE.md)。
 
 ```bash
 npm install --prefix atlas-engine
+node scripts/verify-release.mjs          # v1.0 一键回归（金标准 QA + 联测 + 数据/链接体检）
 node atlas-engine/bin/atlas.mjs validate atlas-engine/specs/examples/countries-population.spec.json
-node atlas-engine/bin/atlas.mjs export atlas-engine/specs/pilots/oceanhub-opportunity-pilot.spec.json --out atlas-output
-npm test --prefix atlas-engine
 ```
 
 ## 本地运行
@@ -90,7 +91,7 @@ npm test --prefix atlas-engine
 
 ```bash
 python -m http.server 8000
-# 打开 http://localhost:8000/ 浏览门户、活舆图、崇祯篇、中国沿海城市图集与 Map Atlas 图集
+# 打开 http://localhost:8000/ 浏览门户、活舆图、崇祯篇、中国沿海城市图集与 Map Atlas 平台
 ```
 
 崇祯篇发布包（根目录 `dist/`）：
@@ -129,9 +130,9 @@ node scripts/check-atlas-player-gate.cjs
 
 - 第一幕地形：SRTM DEM（Terrain Tiles / OpenDEM 同源数据，1536×1104 高分辨率舞台网格），底图数据 © OpenStreetMap contributors（只作数据参考，不作为可见贴图）。
 - 崇祯篇地形：Mapzen / Tilezen Terrain Tiles（上游混用 SRTM、GMTED2010、ETOPO1 等，归属见 `chongzhen/SOURCES.md` 与 PRD）；Natural Earth 1:50m 物理地理数据。
-- 沿海地图与图集：城市数据取自最新年鉴与 2025 年统计公报；城市几何见 `coastal-cities/coast.geojson`；海底地形为 NOAA ETOPO1（公共领域），国界/省界为 Natural Earth 1:50m（公共领域）；“人口趋势”“年龄结构”为原专题研判分级，流入走廊为示意联系；港澳台未纳入本版。
+- 沿海地图与图集：城市数据取自最新年鉴与 2025 年统计公报；城市几何见 `coastal-cities/coast.geojson`；海底地形为 NOAA ETOPO1（公共领域），国界/省界为 Natural Earth 1:50m（公共领域）；“人口趋势”“年龄结构”为原专题研判分级，流入走廊为示意联系；港澳台未纳入本版。35 个数据集的来源、许可、可再分发标记与双语政策汇总见 [`docs/evidence/map-atlas-v1/DATA_AUDIT.md`](docs/evidence/map-atlas-v1/DATA_AUDIT.md)。
 
-## 状态（2026-12-19）
+## 状态（2026-12-20）
 
 - 本地 v5 活舆图已并入 `main`，统一门户 `index.html` 完成；旧版 v4 页面已删除。
 - 活舆图补齐「点击人物 → 镜头俯冲 → 人物卡 → 飞回」；新增总览 / 续读崇祯篇入口、WebGL 失败降级面板、触控点击修复。
@@ -140,5 +141,5 @@ node scripts/check-atlas-player-gate.cjs
 - 活舆图 QA：74/74 通过（1600×1000、1440×900、390×844、844×390 截图矩阵）；交互联测 40/40 通过（新增沿海图集与 Map Atlas 门户链接检查）。
 - Map Atlas（2026-12-19）：30 项单元测试通过；风格注册表与 token 引用、运行时风格切换（`styleSwitcher` / `styleVariants`）、中英文切换、38 个可复用图层包（含 13 个沿海图层包）已落地；欧洲三张地图 QA 各 29/29、全球 TZ 叠加示例 QA 16/16；中国沿海城市图集三张图版 QA 各 31/31（含风格切换检查），图集页 0 错误 / 0 外部请求，支持 iframe 语言与风格双向同步、深链与移动端回退；城市档案 54 城 / 111 人物 / 125 里程碑完整保留。
 - 崇祯篇：53 项单元测试通过，`compile.cjs --check` 通过，浏览器冒烟通过（WebGL / 2D / 20 幕 / 45 人 / 移动端）。
-- Map Atlas 上线：`atlas-pilots/` 两张试点地图可从门户「图集」进入；OceanHub `main` 已合并 M4 报告与交互地图接管。
+- **Map Atlas v1.0（2026-12-20）**：`node scripts/verify-release.mjs` 全绿；入口收敛为叙事特例 / 旗舰图集 / Map Atlas 平台；tag `map-atlas-v1.0`；OceanHub 欧洲图集与本仓库沿海图集线上可达。
 - 尚未验收（仍需真人确认）：活舆图与崇祯篇的真实浏览器质感 / 讲述者试讲、真人静音理解、中端真机性能、活舆图剩余路线图项（时间拖拽连续变形、近景城池体量、墨笔树、第二幕另见崇祯篇）。

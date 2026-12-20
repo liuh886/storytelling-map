@@ -51,6 +51,10 @@ tooltip + scope) live in `atlas-layers/registry.json` and are referenced with
 - `atlas-engine/specs/pilots/europe-geothermal.spec.json` — raster + polygons + lines + symbols + labels (6 layers)
 - `atlas-engine/specs/pilots/europe-tz.spec.json` — raster + polygons + shallow-water layer + category polygons + labels (6 layers)
 - `atlas-engine/specs/pilots/cee-ukraine-energy.spec.json` — polygons + lines + symbols + callouts (6 layers, right-side legend)
+- `atlas-engine/specs/pilots/coastal-china-overview.spec.json` — raster + polygons + lines + choropleth + symbols + labels (flagship showcase)
+- `atlas-engine/specs/pilots/coastal-china-people.spec.json` — raster + polygons + lines + bubble-cluster + labels
+- `atlas-engine/specs/pilots/coastal-china-culture.spec.json` — raster + polygons + lines + symbols + labels
+- `oceanhub-opportunity-pilot.spec.json` / `me-market-225-pilot.spec.json` — early archived pilots (kept for regression)
 
 ## Planned / not yet available
 

@@ -107,3 +107,8 @@ bridge). `atlas-coast` and `atlas-warm` are paired editorial styles; `silk`,
 4. Run `atlas validate`, `atlas qa`, `atlas export`.
 
 See `skills/map-atlas/references/styles.md` for the agent-facing quick reference.
+
+
+## v1.0 freeze
+
+Six renderable map styles + two stage catalogue entries are frozen for Map Atlas v1.0 (2026-12-20); new styles require a real recurring need and must add tests, docs and QA coverage (see `docs/evidence/map-atlas-v1/CONVERGENCE_MANIFEST.md`).

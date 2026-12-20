@@ -579,27 +579,26 @@
       </span>
     </a>
     <nav class="topnav" aria-label="主要内容">
-      <a href="#act-1">第一幕</a>
-      <a href="#chongzhen">崇祯篇</a>
-      <a href="#coastal">沿海地图</a>
-      <a href="#atlas">图集</a>
+      <a href="#act-1">叙事地图</a>
+      <a href="#coastal">旗舰图集</a>
+      <a href="#atlas">Map Atlas 平台</a>
     </nav>
   </header>
 
   <main id="main">
     <section class="hero" aria-labelledby="hero-title">
       <div>
-        <p class="kicker">以真实山河为舞台的历史讲述</p>
+        <p class="kicker">Storytelling Atlas · 叙事地图与地图基础设施</p>
         <h1 id="hero-title">地图不是插图，<br><span class="accent">地图就是舞台。</span></h1>
         <p class="lead">
-          把故事中的地理要素转成一张可交互的近 3D 地图，让地形、城池、路线与人物位置本身承担叙事。
-          按幕推进，按场展开，由讲述者掌握时间。
+          一面让历史在真实山河上开演：活舆图 v5 与崇祯篇是叙事特例，按幕、按场推进；
+          一面把「做一张专业地图」沉淀为可复用的 <strong>Map Atlas</strong> 基础设施——离线、双语、可叠加图层，写一份规格即可长成交互网页与 1920×1080 报告图。
         </p>
-        <ul class="principles" aria-label="产品原则">
-          <li>真实 SRTM 高程 + OpenStreetMap</li>
-          <li>按幕 / 按场组织</li>
-          <li>五档景别皆有语义</li>
-          <li>2D / 3D 共用同一份史实</li>
+        <ul class="principles" aria-label="三层入口">
+          <li>叙事地图：活舆图 v5 · 崇祯篇</li>
+          <li>旗舰图集：中国沿海城市图集</li>
+          <li>Map Atlas：7 配方 · 6 风格 · 38 图层包</li>
+          <li>离线 · 双语 · 可复用</li>
         </ul>
       </div>
       <figure class="scroll-art" aria-hidden="true">
@@ -652,8 +651,8 @@
 
     <section id="journey" aria-labelledby="journey-title">
       <div class="section-head">
-        <h2 id="journey-title">一条主线，两段讲述</h2>
-        <p>1583 — 1644 · 明清易代</p>
+        <h2 id="journey-title">叙事地图 · 两段讲述</h2>
+        <p>叙事特例 · 1583 — 1644 · 叙事与数据冻结</p>
       </div>
 
       <ol class="journey">
@@ -713,12 +712,12 @@
 
     <section class="parallel" id="coastal" aria-labelledby="coastal-title">
       <div class="section-head">
-        <h2 id="coastal-title">平行地图</h2>
-        <p>不属于幕次叙事 · 独立专题</p>
+        <h2 id="coastal-title">图集示例 · 旗舰</h2>
+        <p>Showcase · 中国沿海城市图集 · 离线双语</p>
       </div>
       <article class="map-card">
         <div>
-          <p class="eyebrow">中国沿海城市图集 <span>Map Atlas 炫技示例 · 中 / EN</span></p>
+          <p class="eyebrow">中国沿海城市图集 <span>旗舰 Showcase · 6 种底图风格 · 中 / EN</span></p>
           <h3>从丹东到三亚的 54 座城</h3>
           <p>
             三张交互图版——经济海岸、人口流动、语言人文——由同一份城市数据与命名风格 <code>atlas-coast</code> 叠合而成：
@@ -727,7 +726,8 @@
           </p>
           <div class="actions">
             <a class="btn" href="coastal-cities/atlas/index.html">打开中国沿海城市图集 →</a>
-            <a class="btn-link" href="coastal-cities/index.html">城市档案版 · 数据面板</a>
+            <a class="btn-link" href="coastal-cities/index.html">城市档案版（归档）</a>
+            <a class="btn-link" href="https://liuh886.github.io/OceanHub/europe-atlas/">应用实例：OceanHub 欧洲图集 ↗</a>
           </div>
         </div>
         <div class="map-stats" aria-label="数据规模">
@@ -741,22 +741,22 @@
 
     <section class="parallel" id="atlas" aria-labelledby="atlas-title">
       <div class="section-head">
-        <h2 id="atlas-title">Map Atlas · 图集</h2>
-        <p>配置驱动地图 · 图层可叠加 · 全部双语</p>
+        <h2 id="atlas-title">Map Atlas 平台</h2>
+        <p>能力层 · v1.0 · 早期试点与文档</p>
       </div>
       <article class="map-card">
         <div>
-          <p class="eyebrow">Map Atlas <span>命名风格 · 可复用图层包 · 多端输出</span></p>
+          <p class="eyebrow">Map Atlas <span>7 配方 · 6 命名风格 · 38 可复用图层包 · 强制双语</span></p>
           <h3>写一份规格，长成一张地图</h3>
           <p>
-            把做地图拆成可复用的配方：<code>map.spec.json</code> 声明数据、风格与图层，<code>atlas-layers</code> 图层包可跨地图叠加，
-            <code>atlas-styles</code> 命名风格统一底图与配色，并且每张图都强制中 / EN 双语。
-            一份规格同时产出离线可用的交互网页与 1920×1080 报告 PNG，也可通过 <code>map-atlas</code> 技能由 Agent 调用。
-            最新示例是中国沿海城市图集的三张图版；OceanHub 欧洲机会地图与全球 TZ 图层也已上线。
+            能力层不绑定单一主题：<code>map.spec.json</code> 声明数据、风格与图层，<code>atlas-layers</code> 图层包可跨地图叠加，
+            <code>atlas-styles</code> 命名风格 + <code>@token</code> 支持运行时一键切换，每张图强制中 / EN 双语；
+            同一份规格同时产出离线交互网页与 1920×1080 报告 PNG，并可由 Agent 通过 <code>map-atlas</code> 技能调用。
+            下面的早期试点（归档）记录了工程化起点；当前旗舰示例是中国沿海城市图集，OceanHub 欧洲图集是应用实例。
           </p>
           <div class="actions">
-            <a class="btn" href="atlas-pilots/index.html">进入 Map Atlas 图集 →</a>
-            <a class="btn-link" href="coastal-cities/atlas/index.html">中国沿海城市图集</a>
+            <a class="btn" href="atlas-pilots/index.html">早期试点与能力说明 →</a>
+            <a class="btn-link" href="coastal-cities/atlas/index.html">旗舰示例：中国沿海城市图集</a>
             <a class="btn-link" href="https://liuh886.github.io/OceanHub/europe-atlas/">OceanHub 欧洲图集 ↗</a>
           </div>
         </div>
@@ -771,9 +771,9 @@
   </main>
 
   <footer>
-    <p>会讲故事的地图 · Storytelling Atlas — 地图是舞台，讲述由人掌握。</p>
-    <p>地形：SRTM / Terrain Tiles 同源高程（USGS / NOAA 等上游数据）· 底图：© OpenStreetMap contributors · 海岸几何与城市数据见沿海地图页。</p>
-    <p>源码与文档：<a href="README.md">README</a> · <a href="living-atlas/docs/STATUS.md">活舆图状态</a> · <a href="docs/HANDOVER.md">项目交接</a> · <a href="docs/ATLAS_V2_DIRECTION.md">Atlas V2 导演规范</a></p>
+    <p>会讲故事的地图 · Storytelling Atlas — 地图是舞台，讲述由人掌握；地图也是基础设施，规格即地图。</p>
+    <p>叙事地形：SRTM / Terrain Tiles 同源高程（USGS / NOAA 等上游数据）· 图集地理：NOAA ETOPO1、Natural Earth 1:50m · 海岸几何与城市数据见沿海图集页与城市档案版。</p>
+    <p>源码与文档：<a href="README.md">README</a> · <a href="docs/MAP_ATLAS_ARCHITECTURE.md">Map Atlas 架构</a> · <a href="docs/evidence/map-atlas-v1/README.md">v1.0 收敛证据</a> · <a href="living-atlas/docs/STATUS.md">活舆图状态</a></p>
   </footer>
 </div>
 </body>

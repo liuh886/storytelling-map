@@ -122,7 +122,10 @@ narrow canvases. If you build a different region, re-check label collisions at
 ### 7. Editorial page as a reusable pattern
 
 `coastal-cities/atlas/index.html` is a single self-contained HTML file (inline
-CSS/JS, no external fonts or requests):
+CSS/JS, no external fonts or requests). The reusable shell (tabs + style deck +
+iframe + locale/style bridge + mobile fallback) is also available as
+`skills/map-atlas/templates/showcase-atlas.html`; the full page adds the
+editorial sections and dossier explorer below:
 
 - sticky masthead + 中/EN switch + back link;
 - editorial hero with seal stamp, big serif headline, lead, chips, framed
@@ -217,6 +220,8 @@ plates never drift.
 
 ## Adapting to a new topic
 
+0. Start from `atlas-engine/specs/pilots/` patterns and copy
+   `skills/map-atlas/templates/showcase-atlas.html` as the page shell.
 1. Extract data into a prep script under `atlas-data/scripts/`; write base +
    `_en` fields and a `registry` stage that refreshes checksums.
 2. Split thematic layers into packages in `atlas-layers/registry.json`; bind

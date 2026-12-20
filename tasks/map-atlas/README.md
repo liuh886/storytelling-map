@@ -1,8 +1,8 @@
 # Map Atlas — PM 执行看板
 
 > 依据 PRD：`D:\Documents\zhihaol\100_Project\Storytelling_Map.PRD.md`
-> 工作分支：`feat/map-atlas-m0-m1`（从 `main@d4e42f2` 切出）
-> 更新：2026-12-18
+> 工作分支：`main`（v1.0 收敛基线 `73d6efd`）
+> 更新：2026-12-20
 
 ## 角色分工（工作流）
 
@@ -25,6 +25,9 @@
 | **M2 试点两图** | ✅ 完成（独立 QA 复核通过，修复后复验） | 两图产物与证据：`docs/evidence/map-atlas-m2/`；引擎/配方/CLI：`atlas-engine/`；数据集：`atlas-data/`；13 项单测通过；详见下文 M2 交付记录 |
 | **M3 Skill 封装** | ✅ 完成 | `skills/map-atlas/SKILL.md` + 6 篇 references + 启动器；`atlas init/add-data/list-templates` 补齐；17 项单测；空白目录复现见 `docs/evidence/map-atlas-m3/` |
 | **M4 接入** | ✅ 完成 | OceanHub 周报 PNG/PPTX + 交互地图由 Map Atlas `createAtlasMap` 组件接管（`npm run ci`、`test:opportunity-map` 通过）；225 离线手册插图与来源说明接入（`check.py` 通过）；详见 `docs/evidence/map-atlas-m4/README.md` |
+| **M5 图层与欧洲图集** | ✅ 完成 | 新增 5 配方（polygons / lines / symbols / raster / labels，共 7）、强制 i18n、可复用图层包、全球 TZ 图层、6 命名风格 + `@token`、OceanHub 欧洲图集三张地图；证据 `docs/evidence/map-atlas-m5/README.md` |
+| **M6 沿海图集与风格切换** | ✅ 完成 | 中国沿海城市图集旗舰 Showcase：13 个沿海图层包、10 个数据集、3 图版、6 风格运行时切换（`styleSwitcher` / `styleVariants` / iframe 桥）、54 城完整档案（111 人物 / 125 里程碑）；证据 `docs/evidence/map-atlas-m6-coastal-atlas/README.md` |
+| **v1.0 收敛** | ✅ 完成 | 入口三段式（叙事 / 旗舰 / 平台）、早期试点与档案版归档标注、文档/PRD/看板对齐、数据与双语审计、Showcase 模板骨架、`scripts/verify-release.mjs` 一键回归与 tag `map-atlas-v1.0`；证据 `docs/evidence/map-atlas-v1/` |
 
 ## M0 / M1 任务记录
 
@@ -93,7 +96,26 @@
 | M4-03 | 225 离线手册接入一张公开/脱敏地图插图与来源说明 | Integration + Data | 插图、来源标注、`check.py` 通过记录 |
 | M4-04 | PRD 修订记录与里程碑复盘 | PM | PRD 修订条目、验收报告 |
 
+
+
+## M5 / M6 / v1.0 收敛记录（2026-12-19 — 2026-12-20）
+
+| 阶段 | 交付 | 证据 |
+| --- | --- | --- |
+| M5 | 7 配方可叠加图层、强制双语、可复用图层包、全球 TZ、命名风格 + token；OceanHub 欧洲图集三张地图（geothermal / tz / cee-ukraine） | `docs/evidence/map-atlas-m5/README.md`；`https://liuh886.github.io/OceanHub/europe-atlas/` |
+| M6 | 中国沿海城市图集：3 图版、13 个沿海图层包、10 个沿海数据集、`styleSwitcher` 运行时 6 风格切换、iframe 语言/风格双向桥、`dossiers.json` 完整城市档案 | `docs/evidence/map-atlas-m6-coastal-atlas/README.md`；`https://liuh886.github.io/storytelling-map/coastal-cities/atlas/` |
+| v1.0-W1 | 收敛基线与资产清单（功能冻结） | `docs/evidence/map-atlas-v1/CONVERGENCE_MANIFEST.md` |
+| v1.0-W2 | 根门户三段式（叙事特例 / 旗舰图集 / Map Atlas 平台）；`atlas-pilots/` 标注早期试点归档；旧沿海页加档案版归档横幅并指向新图集 | `index.html`、`atlas-pilots/index.html`、`coastal-cities/index.html` |
+| v1.0-W3 | 文档真源收口：PRD、架构、看板、README、Skill references、`atlas-layers` 分组说明、轻量 Showcase 模板、`scripts/verify-release.mjs` | `docs/MAP_ATLAS_ARCHITECTURE.md`、`skills/map-atlas/`、`scripts/verify-release.mjs` |
+| v1.0-W4 | 35 数据集审计、双语政策、证据汇总、全量回归、发布 tag `map-atlas-v1.0` | `docs/evidence/map-atlas-v1/` |
+
+### v1.0 冻结范围
+
+- 冻结：7 配方、`map.spec` v0.1 字段、38 图层包、6+2 风格、CLI 子命令与运行时能力（双语、token、`styleSwitcher`、iframe 桥）。
+- 允许：bugfix、文档/证据/链接修正、新增测试与验证脚本。
+- 新需求进入 v1.1 候选：必须来自真实业务地图的重复缺口（例如地图内指标切换、更多档案语言）再评估。
+
 ## 本轮已决事项
 
 - D1–D4 与完整契约见 `docs/MAP_ATLAS_ARCHITECTURE.md` §2；**已解** PRD 待定项“MapLibre 版本”（6.22.0 + deck.gl 9.4.2 兼容）、“目录与包管理”（顶层分层 + 单 npm 包）、“静图导出”（Playwright/Chromium 同引擎）、“Skill 暂名”（`map-atlas`）。
-- 待指挥官确认后可将以上决策与 M1 进展回写 Vault PRD §2.3 / §7。
+- 2026-12-20：以上决策与 M5/M6/v1.0 收敛已回写 Vault PRD §5.7 与修订历史。

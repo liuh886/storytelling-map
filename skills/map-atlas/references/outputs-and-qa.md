@@ -48,6 +48,10 @@ Per configured viewport (spec `qa.screenshotViewports`, default 1440×900 and
 9. `.atlas-legend` and `.atlas-source-card` stay inside the viewport and are
    not internally clipped (`scrollHeight <= clientHeight + 1`).
 
+10. `bilingual zh/en switch works` (title changes and `lang=en`, then restore).
+11. `style switch works` when `spec.styleSwitcher === true` (clicks an alternative style button, asserts `theme` attr + CSS variables changed, restores default).
+
+Counts: 2-viewport specs = **29/29**; `styleSwitcher` specs = **31/31**; single-viewport specs = **16/16**.
 QA writes `ok`, `failed`, `checks` and per-viewport state details (including
 captured external request lists) to the report JSON; exit code 1 on any fail.
 
@@ -56,13 +60,22 @@ captured external request lists) to the report JSON; exit code 1 on any fail.
 After any Map Atlas change, run and record:
 
 ```bash
-npm test --prefix atlas-engine
-(cd living-atlas && node qa/shoot.mjs)             # 74/74
-(cd living-atlas && node qa/interactions.mjs)      # 38/38
+node scripts/verify-release.mjs                    # v1.0 one-command release gate
+# expands to:
+npm test --prefix atlas-engine                     # 30/30
+for s in coastal-china-overview coastal-china-people coastal-china-culture; do
+  node atlas-engine/bin/atlas.mjs qa "atlas-engine/specs/pilots/$s.spec.json" --out atlas-output   # 31/31 each
+done
+for s in europe-geothermal europe-tz cee-ukraine-energy; do
+  node atlas-engine/bin/atlas.mjs qa "atlas-engine/specs/pilots/$s.spec.json" --out atlas-output   # 29/29 each
+done
+node atlas-engine/bin/atlas.mjs qa atlas-engine/specs/examples/world-tz-overlay.spec.json --out atlas-output # 16/16
+node living-atlas/qa/interactions.mjs              # 40/40
 node --test chongzhen/tests/*.test.cjs             # 53/53
 node chongzhen/evidence/compile.cjs --check
 python tools/verify_assets.py                      # ALL CHECKS PASSED
 ```
+(For the visual living-atlas 74-check screenshot matrix run `(cd living-atlas && node qa/shoot.mjs)` separately on a clear Chrome session.)
 
 Archived M2 evidence: `docs/evidence/map-atlas-m2/` (Pilot A/B exports,
 screenshots, QA reports). M3 reproduction log: `docs/evidence/map-atlas-m3/`.
@@ -107,3 +120,20 @@ screenshots, QA reports). M3 reproduction log: `docs/evidence/map-atlas-m3/`.
   report **29/29** checks, single-viewport specs **16/16**. Preview switches to
   English, verifies the title changes and `lang=en`, then restores the default
   locale before taking the screenshot.
+
+
+## Runtime style switch, iframe bridge & v1.0 policy (2026-12-20)
+
+- `styleSwitcher: true` renders a pill row in the map title card
+  (`.atlas-style-btn`); `window.__atlas.getStyle()/getStyles()/setStyle(id)`
+  expose the state; `?style=<id>` deep-links it. Base map, token-bound layers,
+  legend and deck.gl bubble outlines recolour without a rebuild.
+- Iframe bridge messages: engine → parent `atlas-locale`,
+  `atlas-style`, `atlas-ready`; parent → engine `atlas-set-locale`,
+  `atlas-set-style`. Host pages should compare `event.origin` and resend their
+  desired state on `atlas-ready`.
+- Bilingual policy: all specs/UI/layer package text carry zh/en; data fields
+  use `_en` with Chinese fallback; legacy narrative content (e.g. city dossiers)
+  stays in its original Chinese wording with an explicit note in EN mode.
+- Full v1.0 gate + data/link audit lives in `scripts/verify-release.mjs`; see
+  `docs/evidence/map-atlas-v1/README.md`.
