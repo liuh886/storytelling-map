@@ -13,6 +13,10 @@ def read(t):
     ph=g(t)[0]
     ph=ph.replace('ㄊㄞ4ㄗㄭ5','ㄊㄞ4ㄗㄭ3').replace('ㄋㄢ2ㄒ压5','ㄋㄢ2ㄒ压4')
     if '赵率教' in t: ph=ph.replace('ㄓㄠ4ㄌㄩ4','ㄓㄠ4ㄕㄨㄞ4').replace('ㄓㄠ4/ㄌㄩ4','ㄓㄠ4/ㄕㄨㄞ4')
+    if id=='s06' and '降' in t:
+        ph=ph.replace('ㄐ阳4','ㄒ阳2')
+    if id=='s08' and '汗' in t:
+        ph=ph.replace('ㄏㄢ4','ㄏㄢ2')
     return ph,None
 s.g2p=read
 rows=[]

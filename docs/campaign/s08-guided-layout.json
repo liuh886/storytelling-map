@@ -1,0 +1,32 @@
+{
+  "intro": [
+    "intro",
+    "北边草原，南边凤阳",
+    1
+  ],
+  "steppe": [
+    "steppe",
+    "察哈尔与草原各部",
+    1.045
+  ],
+  "succession": [
+    "succession",
+    "额哲率所部归附后金",
+    1.055
+  ],
+  "mausoleum": [
+    "mausoleum",
+    "凤阳失守",
+    1.055
+  ],
+  "aftermath": [
+    "aftermath",
+    "凤阳是明朝开国的旧乡",
+    1.034
+  ],
+  "two-horizons": [
+    "two-horizons",
+    "两个地方，两条历史线",
+    1.0
+  ]
+}

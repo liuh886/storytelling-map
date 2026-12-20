@@ -4,7 +4,7 @@ const fs=require('node:fs');
 const timeline=require('../atlas-film-timeline.js');
 const moduleSource=fs.readFileSync(require('node:path').join(__dirname,'../atlas-guided-lesson.js'));
 const lesson=import('data:text/javascript;base64,'+moduleSource.toString('base64'));
-const geo={北京:[116.4,39.9],遵化:[117.965,40.192],山海关:[119.7,40], '宁远（今兴城）':[120.72,40.62], 沈阳:[123.45,41.8], 太原:[112.5,37.8], 锦州:[121.127,41.09], 延安:[109.5,36.6], '皮岛（椵岛一带）':[124.6,39.6], '双岛一带':[121.2,38.8]};
+const geo={北京:[116.4,39.9],'大凌河城一带':[121.4,41.17],凤阳:[117.567,32.865],'归化（今呼和浩特一带）':[111.65,40.82],遵化:[117.965,40.192],山海关:[119.7,40], '宁远（今兴城）':[120.72,40.62], 沈阳:[123.45,41.8], 太原:[112.5,37.8], 锦州:[121.127,41.09], 延安:[109.5,36.6], '皮岛（椵岛一带）':[124.6,39.6], '双岛一带':[121.2,38.8]};
 function entry(...names){
   return {render:{places:names.map(name=>({name,lon:geo[name][0],lat:geo[name][1]})),camera:{zoom:8},claimIds:['external']},visibleCards:[{claimId:'external'}]};
 }
@@ -94,7 +94,35 @@ test("Yuan’s case ends over separate windows without changing the Liaoxi citie
   assert.deepEqual(v('still-here').guidedCities.map(c=>c.label),['宁远 · 明','锦州 · 明']);
   for(const p of lessonPhases.s05){assert(v(p).guidedCities.every(c=>c.side==='ming'&&(c.changed===(p==='recovery'&&c.name==='遵化')))); assert.deepEqual(v(p).routes,[]); assert.deepEqual(v(p).claimIds,[]);}
 });
-for(const id of ['s01','s02','s03','s04','s05','s18'])test(id+' score preserves named boundaries both ways',async()=>{
+test('Daling offer and return never change Jinzhou allegiance',async()=>{
+  const {lessonView,lessonPhases}=await lesson;
+  const views=new Map([['pledge',entry('大凌河城一带','锦州')]]);
+  const v=p=>lessonView('s06',p,views).render;
+  assert(v('intro').guidedCities[1].approximate);
+  assert.match(v('supplies').guidedCities[1].label,/被围/);
+  assert.match(v('empty').guidedCities[1].label,/粮尽/);
+  assert.equal(v('empty').guidedCities[1].side,'ming');
+  assert.equal(v('pledge').guidedCities[1].side,'jin');
+  for(const p of lessonPhases.s06){
+    assert.equal(v(p).guidedCities[0].label,'锦州 · 明');assert(!v(p).guidedCities[0].changed);
+    assert.deepEqual(v(p).routes,[]);assert.deepEqual(v(p).claimIds,[]);
+  }
+});
+test('Fengyang and the northern grasslands are distinct times and stakes, not an itinerary',async()=>{
+  const {lessonView,lessonPhases}=await lesson;
+  const n='归化（今呼和浩特一带）';
+  const views=new Map([['two-horizons',entry('北京',n,'凤阳')],['steppe',entry(n)],['mausoleum',entry('凤阳')]]);
+  const v=p=>lessonView('s08',p,views).render;
+  assert(v('intro').guidedCities.every(c=>!c.changed));
+  assert.deepEqual(v('succession').guidedCities.map(c=>c.name),[n]);
+  assert(v('succession').guidedCities[0].approximate);
+  assert.equal(v('succession').guidedCities[0].side,'neutral');
+  assert.deepEqual(v('mausoleum').guidedCities.map(c=>c.label),['凤阳 · 失守']);
+  assert.match(v('aftermath').guidedCities[0].label,/皇陵/);
+  assert.equal(v('two-horizons').guidedCities.find(c=>c.name==='北京').side,'ming');
+  for(const p of lessonPhases.s08){assert.deepEqual(v(p).routes,[]);assert.deepEqual(v(p).claimIds,[]);}
+});
+for(const id of ['s01','s02','s03','s04','s05','s06','s08','s18'])test(id+' score preserves named boundaries both ways',async()=>{
   const score=require('../assets/guided/'+id+'.json');
   const {lessonPhases}=await lesson;
   const t=timeline.create(score);

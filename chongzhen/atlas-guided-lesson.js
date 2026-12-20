@@ -50,7 +50,22 @@ const s05={custody:['summons',57,[['北京','北京 · 袁崇焕仍被拘','ming
   charges:['summons',57,[['北京','北京 · 袁案审讯','ming']]],
   sentence:['sentence',127,[['北京','北京 · 袁崇焕被处死','ming'],ningyuan,jinzhou]],
   'still-here':['still-here',63,[ningyuan,jinzhou]]};
-const rules={s01:open,s02,s03,s04,s05,s18:close};
+const daling='大凌河城一带';
+const intact=[daling,'大凌河城 · 明','ming'];
+const depleted=[daling,'大凌河城 · 粮尽','ming'];
+const surrendered=[daling,'大凌河城 · 降后金','jin'];
+const pair6=(d)=>['pledge',61,[jinzhou,d]];
+const s06={intro:pair6(intact),fortress:pair6(intact),supplies:pair6([daling,'大凌河城 · 被围','ming']),empty:pair6(depleted),pledge:pair6(surrendered),
+  family:pair6(surrendered),return:pair6(surrendered),recap:pair6(surrendered)};
+const steppe=['归化（今呼和浩特一带）','归化 · 草原参照','neutral'];
+const fengyang=['凤阳','凤阳 · 明','ming'];
+const fengyangLost=['凤阳','凤阳 · 失守','neutral'];
+const ancestral=['凤阳','凤阳 · 皇陵楼殿受损','neutral'];
+const s08={intro:['two-horizons',205,[capital,steppe,fengyang]],
+  steppe:['steppe',85,[steppe]],succession:['steppe',85,[steppe]],
+  mausoleum:['mausoleum',74,[fengyangLost]],aftermath:['mausoleum',74,[ancestral]],
+  'two-horizons':['two-horizons',205,[capital,steppe,['凤阳','凤阳 · 皇陵旧事','neutral']]]};
+const rules={s01:open,s02,s03,s04,s05,s06,s08,s18:close};
 const proposals={
   emperor:['a'],prince:['b'],retained:['a','b'],compare:['a','b'],
   february:['a','b'],march:['a'],repeat:['b'],recap:['a','b']
@@ -69,10 +84,12 @@ export function lessonView(id,phase,available,jinzhouAnchor){
     const src=(id==='s01'||id==='s02'&&phase==='garrison')&&name==='锦州'?(jinzhouAnchor?.name===name?jinzhouAnchor:null):
       (lookup[name]?available.get(lookup[name])?.render:base)?.places.find(p=>p.name===name);
     if(!src||!Number.isFinite(src.lon)||!Number.isFinite(src.lat))throw Error('Unbound classroom place '+name);
-    return {name,lon:src.lon,lat:src.lat,kind:'city',label,side,changed:name==='遵化'&&(id==='s04'&&phase==='loss'||id==='s05'&&phase==='recovery'),approximate:name.includes('一带')||name==='延安',
+    return {name,lon:src.lon,lat:src.lat,kind:'city',label,side,changed:(name==='遵化'&&(id==='s04'&&phase==='loss'||id==='s05'&&phase==='recovery'))||(id==='s06'&&phase==='pledge'&&name===daling)||(id==='s08'&&phase==='mausoleum'&&name==='凤阳'),approximate:name.includes('一带')||name==='延安',
       focused:(id==='s02'&&(phase==='supplies'&&name.startsWith('宁远')||phase==='hunger'&&name==='延安'))||
         (id==='s03'&&(phase==='island'&&name.startsWith('皮岛')||phase==='outcome'&&name.startsWith('双岛')))||
-        (id==='s04'&&(phase==='alarm'&&name==='北京'||phase==='loss'&&name==='遵化'))};
+        (id==='s04'&&(phase==='alarm'&&name==='北京'||phase==='loss'&&name==='遵化'))||
+        (id==='s06'&&((['supplies','empty','pledge'].includes(phase)&&name===daling)||(['family','return'].includes(phase)&&name==='锦州')))||
+        (id==='s08'&&phase==='mausoleum'&&name==='凤阳')};
   });
   const center=guidedCities.reduce(([x,y],c)=>[x+c.lon/guidedCities.length,y+c.lat/guidedCities.length],[0,0]);
   const guidedDate=id==='s01'?({
@@ -83,7 +100,10 @@ export function lessonView(id,phase,available,jinzhouAnchor){
   })[phase]:id==='s02'?'1628 年｜崇祯元年':
     id==='s03'?'1629 年｜崇祯二年夏':
     id==='s04'?(['second','custody','recap'].includes(phase)?'崇祯二年｜农历十二月':'崇祯二年｜秋冬'):
-    id==='s05'?(phase==='recovery'?'1630 年｜崇祯三年农历五月':['sentence','still-here'].includes(phase)?'1630 年｜崇祯三年农历八月':'1630 年｜崇祯三年'):phase==='question'?'1644 年｜崇祯十七年':
+    id==='s05'?(phase==='recovery'?'1630 年｜崇祯三年农历五月':['sentence','still-here'].includes(phase)?'1630 年｜崇祯三年农历八月':'1630 年｜崇祯三年'):
+    id==='s06'?'1631 年｜崇祯四年':
+    id==='s08'?(['intro','two-horizons'].includes(phase)?'1634–1635 年｜南北两事':
+     phase==='steppe'?'1634 年｜草原':phase==='succession'?'1635 年｜草原':'1635 年｜崇祯八年正月'):phase==='question'?'1644 年｜崇祯十七年':
     ['march','repeat','recap'].includes(phase)?'1644 年｜农历三月':'1644 年｜农历二月';
   return {render:{...base,beatId:phase,guidedDate,caption:'',places:[],guidedCities,routes:[],
     camera:{...base.camera,center},distance,claimIds:[]},visibleCards:[]};

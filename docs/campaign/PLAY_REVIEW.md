@@ -1,5 +1,16 @@
 # 崇祯篇正篇网页评审
 
+## 十二幕候选（2.1.0-guided.6）
+
+同一正篇 20 幕；开篇第 1 至 8 幕现在都能手动连看。再加 S10、S14、S18、S19，合计 12 幕新版声画，其余 8 幕未升级。暂停仍在原地图，拖动查看后可从同一声轨时刻继续。
+
+- S06：大凌河围中、粮尽、投降分三窗；锦州保持明色，用两座城的不同结果讲祖大寿仍被明朝使用。
+- S08：北段区分林丹汗与额哲，归化只作草原区域参照；南段明确回到农历正月讲凤阳、皇陵与朝廷反应。末段南北并置不是行进路线。
+- 两幕史源、试听顺序和位置边界见 [第四轮章稿](S06_S08_SOURCES.md)。复现合成：`python scripts/build-guided-lesson.py s06 <voice>` 与 `s08`。用 `python scripts/guided-cue-align.py s06 supplies "前一阵还在修城，"` 和 `python scripts/guided-cue-align.py s08 aftermath "为什么偏偏是这座陵，"` 对齐画面切点，不改字幕和音轨。S06 再用 `python scripts/guided-reading-holds.py s06 empty:2100 family:2100` 保留粮尽和两城对照的读图停顿。导出离线：`node scripts/build-release.cjs --guided`，再 `python scripts/build-guided-offline.py dist <output.html>`。
+- 用户主线仍是网页；评审合成音、浏览器自动测试均不等于真人听审或真实设备验收。独立实验树另验证了主分支地图样式与草稿区域标记的兼容方式；本评审未合并、未改变线上站点。
+
+以下为旧版候选验收记录。
+
 ## 十幕候选（2.1.0-guided.5）
 
 同一入口保留全部 20 幕；S01–S05 开篇五幕可手动连看，加上 S07、S10、S14、S18、S19，共 10 幕新版声画。其余 10 幕还未升级。用 `node scripts/build-release.cjs --guided` 构建，或 `python scripts/build-guided-offline.py dist <output.html>` 生成离线评审网页。点「听本幕讲述」，暂停后拖图或放大，再从声轨原时码继续。不会自动切幕，不写旅程存档。
