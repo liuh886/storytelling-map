@@ -1,0 +1,15 @@
+PASS  live global map responds 200
+PASS  live global has 8 layer rows, 9 toggles, 22 legend items, 9 styles, 4 projections — {"rows":["countries","night-lights","carbon-intensity","oil-gas","tz-shallow","geothermal","ccs","carbon-flows"],"toggles":9,"legendItems":22,"styles":9,"projections":4}
+PASS  live new layers are default off yet built in map — {"defVis":{"bathymetry":true,"countries":true,"graticule":true,"night-lights":false,"carbon-intensity":false,"oil-gas":true,"tz-shallow":true,"geothermal":true,"ccs":true,"carbon-flows":false},"nightExists":true,"carbonIntensityExists":true,"carbonFlowsExists":true}
+PASS  live map data has projection variants — {"equirectangular":"./data/bathymetry.equirectangular.webp","equal-area":"./data/bathymetry.equal-area.webp"}
+PASS  live new layers can be switched on — {"night":"visible","intensity":"visible","flows":"visible"}
+PASS  live settings panel exposes 4 projections, 9 styles, basemap layer & elements — {"open":true,"within":true,"styleButtons":9,"projectionButtons":4,"switches":5}
+PASS  live Equirectangular / Equal-area / Globe / Mercator switching works with raster variants — {"eq":"equirectangular","ea":"equal-area","gl":"globe","me":"mercator"}
+PASS  live new blueprint basemap style applies — {"style":"blueprint","theme":"blueprint"}
+PASS  live source card collapses and expands — {"src1":{"c":"false","h":false},"src2":{"c":"true","h":true}}
+PASS  live layer keyboard reorder updates map order — {"before":9,"moved":8}
+PASS  live global map: no errors / failed requests — {"errors":[],"failed":[]}
+PASS  live catalog lists 46 layers / 9 styles / 44 datasets and images load — {"layers":46,"styles":9,"stats":["10张","46个","9种","44个"],"works":5,"broken":[]}
+PASS  live coastal plate has rivers layer, Taiwan aggregate and clickable Shanghai city card — {"plateInfo":{"rows":["neighbors","provinces","economy","rivers","flows","hubs","base-labels","callouts"],"riversLayer":true,"dossiers":55,"taiwan":true,"shanghaiScreen":[882,411]},"card":{"open":true,"name":"上海","title":"上海"},"twCard":{"name":"台湾","title":"台湾"}}
+PASS  live coastal plate: no page errors
+Live checks v2: 14/14 passed
