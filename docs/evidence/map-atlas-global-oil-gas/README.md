@@ -41,6 +41,7 @@
 - `node scripts/check-global-oil-gas.mjs`：**19/19** 通过：5 个图层复选框逐个关闭时对应 MapLibre 子图层变 `none` 并恢复；悬停地热符号显示「全球地热项目」tooltip（含装机容量 150 MW、3 机组、双循环）；中/EN 标题切换；风格切换 `atlas-coast` 生效；0 页面/控制台错误、0 外部请求、0 失败请求；移动端 390px 无溢出且 5 个开关齐全。
 - 目录页 `scripts/check-atlas-catalog.mjs`：**22/22**（作品卡 5、图层 42 / 9 组、数据集 39）；`living-atlas/qa/interactions.mjs`：**44/44**（门户新增全球油气图链接）。
 - 全量发布门 `node scripts/verify-release.mjs`：**16/16**（新增 global-oil-gas QA 与图层开关检查）。
+- 上线后复验（GitHub Pages，2026-12-21）：`/global-oil-gas/` 200，5 个图层开关 / 11 图例项 / 6 风格；关闭 `oil-blocks` 状态 `true → false` 且子图层 `visibility: none`，重新打开恢复；悬停地热符号显示项目 tooltip；目录页 42 图层 / 10 个筛选 chip（含全球能源 4）/ 5 作品卡 / 头部统计 10 张 · 42 个 · 6 种 · 39 个；门户「新作：全球油气图」链接生效；页面/控制台错误 0、外部请求 0、失败请求 0。
 
 ## 截图
 
