@@ -2524,10 +2524,10 @@
       "caveats": [
         "Simplified (0.06° tolerance) and rounded to 3 decimals for global-scale overview; not an official licence cadastre; OGIM coverage varies by country (e.g. dense offshore blocks in Norway)."
       ],
-      "sizeBytes": 1040233,
+      "sizeBytes": 1040218,
       "checksum": {
         "algorithm": "sha256",
-        "value": "326fe2083a7f1eef2c3105af1fab42f005878768f00c0975ed1ea4921e8d6f49"
+        "value": "4f03e7b47718c17d2cd74aab0f30c3bbb7618612a6a2f08cab8f46588813ef86"
       }
     },
     {

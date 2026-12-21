@@ -25,8 +25,12 @@ rather than a single thematic fill.
   (CC BY 4.0). Aggregate unit rows by `project-id`: mean coordinates, summed
   `capacity-scaled`, priority status (operating > construction/planned >
   inactive), dominant technology translated to zh + `_en`.
-- **CCUS Policy Hub**: `https://liuh886.github.io/ccus-policy-hub/data/facilities.json`
-  (public JSON, 2026-Q2, updates periodically; cached locally). Many records
+- **CCUS Policy Hub**: facility geodata `https://liuh886.github.io/ccus-policy-hub/data/facilities.json`
+  (public JSON, 2026-Q2, updates periodically; cached locally). Cross-check totals with
+  the public summary endpoints `data/summary/index.json` and
+  `data/summary/facilities-distribution.json` (`policies-index.json`,
+  `countries-brief.json` are policy/country rollups); use the summary capacity rule
+  (`estimated_capacity` > 0 else midpoint of `announced_capacity_min/max`). Many records
   share state/country centroid coordinates, so merge by rounded coordinate:
   keep representative name, `project_count`, summed `estimated_capacity` (Mtpa),
   category active/planned/inactive, and best coordinate precision

@@ -23,6 +23,8 @@
 
 > 中间产物约束：原始 gpkg / 下载 JSON / ogr2ogr 导出只写入 gitignored `atlas-data/.cache/global-oil-gas/`；仓库仅保留 4 个最终简化图层（`atlas-data/datasets/global-oil-gas/`，合计约 1.8 MB）与静态产物。未复制任何 `D:/2025_New_Business` 内部文件。
 
+**CCUS Policy Hub 公网口径**：设施点位来自公开 `https://liuh886.github.io/ccus-policy-hub/data/facilities.json`；容量计算与总量核对按公开摘要 `data/summary/index.json`、`data/summary/facilities-distribution.json` 的方法学（`estimated_capacity` > 0 优先，否则 `announced_capacity_min/max` 中点）执行，脚本自动交叉核对 1,110 条记录与总容量（2463.4 合并点四舍五入合计 vs 摘要 2464.4 Mtpa，差异来自逐点 0.1 舍入）。`policies-index.json` 与 `countries-brief.json` 为政策/国家摘要接口，本图未直接使用。
+
 ## 交互与设计
 
 - **5 个可开关专题图层**：图例内每个图层带复选框；关闭后对应 MapLibre fill / outline / symbol 子图层全部 `visibility: none`，重新打开恢复；`window.__atlas.getLayerVisibility()` 可读取状态。

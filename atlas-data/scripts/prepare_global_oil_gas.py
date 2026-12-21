@@ -48,6 +48,7 @@ OGIM_GPKG = MAP_SOURCE_DIR / "OGIM_v2.5.1.gpkg"
 
 GEM_URL = "https://publicgemdata.nyc3.cdn.digitaloceanspaces.com/interim_maps/ggpt_map_2026-03.geojson"
 CCUS_URL = "https://liuh886.github.io/ccus-policy-hub/data/facilities.json"
+CCUS_SUMMARY_URL = "https://liuh886.github.io/ccus-policy-hub/data/summary/facilities-distribution.json"
 ACCESSED_AT = "2026-12-21"
 
 CLEAN_EMPTY = {"", "N/A", "n/a", "None", "none", "null", "-"}
@@ -349,10 +350,19 @@ def stage_vectors():
     PREC_RANK = {"exact": 0, "state": 1, "country": 2}
 
     def rec_capacity(r):
-        for key in ("estimated_capacity", "announced_capacity_max", "announced_capacity_min"):
+        """Match CCUS Policy Hub summary methodology (facilities-distribution.json)."""
+        est = r.get("estimated_capacity")
+        if isinstance(est, (int, float)) and est > 0:
+            return float(est)
+        bounds = []
+        for key in ("announced_capacity_min", "announced_capacity_max"):
             val = r.get(key)
             if isinstance(val, (int, float)):
-                return float(val)
+                bounds.append(float(val))
+        if len(bounds) == 2:
+            return (bounds[0] + bounds[1]) / 2.0
+        if len(bounds) == 1:
+            return bounds[0]
         return 0.0
 
     ccus_feats = []
@@ -398,6 +408,19 @@ def stage_vectors():
         json.dump({"type": "FeatureCollection", "features": ccus_feats}, fh, ensure_ascii=False, separators=(",", ":"))
     cats = Counter(f["properties"]["category"] for f in ccus_feats)
     print(f"[write] {dest} ({len(ccus_feats)} merged points from {len(records)} records, {dict(cats)}, {dest.stat().st_size/1024:.1f} KB)")
+
+    # Cross-check totals against the public CCUS Policy Hub summary distribution.
+    try:
+        summary_path = pea.download(CCUS_SUMMARY_URL, CACHE_DIR / "ccus-facilities-distribution.json")
+        summary = json.loads(summary_path.read_text(encoding="utf-8"))
+        g = summary.get("global") or {}
+        total_cap = round(sum(f["properties"]["capacity_mtpa"] for f in ccus_feats), 1)
+        print(f"[ccus-summary] facility records {len(records)} vs summary total {g.get('total_records')}; summed point capacity {total_cap} Mtpa vs summary all-status total "
+              f"{round(float(g.get('pipeline_capacity_mtpa', 0)) + sum(v.get('capacity_mtpa', 0) for k, v in (g.get('by_status') or {}).items() if k in (summary.get('methodology', {}).get('inactive_statuses') or [])), 1)} Mtpa")
+        if g.get("total_records") not in (None, len(records)):
+            print("[ccus-summary] WARNING: record count differs from CCUS Policy Hub summary snapshot")
+    except Exception as exc:
+        print(f"[ccus-summary] skipped cross-check: {exc}")
 
 
 def geojson_entry(did, title, description, path, geometry_types, fields, source, license_obj, tags, caveats=None):

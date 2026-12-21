@@ -147,7 +147,7 @@ python atlas-data/scripts/prepare_global_oil_gas.py vectors  # 只重算 4 个�
 | `global-oil-gas-blocks` | GeoJSON MultiPolygon（2,795） | OGIM v2.5.1 全球油气许可区块，按 offshore / onshore / mixed 分类；0.06° 简化 + 3 位舍入（CC BY 4.0） |
 | `global-oil-gas-basins` | GeoJSON MultiPolygon（690） | OGIM v2.5.1 含油气盆地，排除南极洲 19 个；0.14° 简化 + 2 位舍入 |
 | `world-geothermal-projects` | GeoJSON Point（483） | Global Energy Monitor《Global Geothermal Power Tracker》2026-03 官方 interim map GeoJSON：834 机组 → 483 项目点；容量合计 MW、状态分类、技术类型（CC BY 4.0） |
-| `world-ccus-facilities` | GeoJSON Point（416） | CCUS Policy Hub 2026-Q2 设施数据（截至 2026-10-28，1,110 记录）按同坐标合并；保留代表项目、合并项目数、合计估算产能 Mtpa、定位精度（exact / state / country）；附 Zenodo DOI 10.5281/zenodo.21110615 与 IEA 归属 |
+| `world-ccus-facilities` | GeoJSON Point（416） | CCUS Policy Hub 2026-Q2 设施数据（截至 2026-10-28，1,110 记录）按同坐标合并；保留代表项目、合并项目数、合计估算产能 Mtpa、定位精度（exact / state / country）；产能规则与总量对照公网摘要 `data/summary/facilities-distribution.json`（`summary/index.json` 为摘要索引）；附 Zenodo DOI 10.5281/zenodo.21110615 与 IEA 归属 |
 
 TZ 浅水区域不新增数据集，复用既有 `world-shallow-0-5m`（ETOPO1 0–5 m，公共领域）与 `tz-shallow-world` 图层包；`global-oil-gas.spec.json` 仅覆盖其标题/图例/配色，明确表示浅水环境而非项目机会。所有最终图层字段带 `_en` 或分类 key，供中英文 tooltip 切换；口径与限制见 `docs/evidence/map-atlas-global-oil-gas/README.md`。
 
