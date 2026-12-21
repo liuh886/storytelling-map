@@ -156,6 +156,7 @@
     "requireDataFields": true
   },
   "cityCard": {
+    "preset": "coastal-city",
     "dataset": "coastal-china-dossiers",
     "matchField": "name"
   }

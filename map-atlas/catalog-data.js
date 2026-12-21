@@ -2,6 +2,7 @@
 window.MAP_ATLAS_CATALOG = {
   "version": "v1.0-catalog",
   "counts": {
+    "works": 10,
     "layers": 46,
     "styles": 11,
     "mapStyles": 9,
@@ -26,7 +27,7 @@ window.MAP_ATLAS_CATALOG = {
       "id": "coastal",
       "zh": "沿海城市",
       "en": "Coastal showcase",
-      "desc": "中国沿海城市图集的 13 个图层包：底图、经济、人口趋势、方言、气泡、流线与引线标注；三个图版交叉叠加。",
+      "desc": "中国沿海城市图集涵盖底图、经济、人口趋势、方言、气泡、流线与引线标注；三个图版交叉叠加。",
       "count": 13
     },
     {
@@ -54,7 +55,7 @@ window.MAP_ATLAS_CATALOG = {
       "id": "tz-world",
       "zh": "TZ 全球",
       "en": "TZ World",
-      "desc": "可叠到任意世界地图的全球 TZ 能力：0.1° 水深（Web Mercator 行距预校正）、0.6° 浅水带与 44 个示意项目多边形。",
+      "desc": "可叠到任意世界地图的全球 TZ 能力：0.1° 水深（Web Mercator 行距预校正）、0.1° 浅水带与 44 个示意项目多边形。",
       "count": 3
     },
     {

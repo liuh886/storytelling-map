@@ -40,7 +40,9 @@ from PIL import Image
 from scipy.io import netcdf_file
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import prepare_europe_atlas as pea  # noqa: E402
+from lib.projections import RASTER_PROJECTIONS, projection_raster_path, resample_to_projection, mercator_pixel_centers, grid_edge_bounds
+from lib.sources import download
+from lib.registry import entry_builders, update_registry
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DATA_ROOT = REPO_ROOT / "atlas-data"
@@ -54,7 +56,7 @@ CCUS_SUMMARY_URL = "https://liuh886.github.io/ccus-policy-hub/data/summary/facil
 ETOPO_TILE_URL = "https://coastwatch.pfeg.noaa.gov/erddap/griddap/etopo180.nc?altitude%5B(-60):6:(75)%5D%5B({lon0}):6:({lon1})%5D"
 TZ_SHALLOW_BOUNDS = [-180.05, -60.05, 180.05, 75.05]
 TZ_SHALLOW_WIDTH = 3601
-TZ_SHALLOW_HEIGHT = pea.mercator_pixel_centers(TZ_SHALLOW_BOUNDS, TZ_SHALLOW_WIDTH)[2]
+TZ_SHALLOW_HEIGHT = mercator_pixel_centers(TZ_SHALLOW_BOUNDS, TZ_SHALLOW_WIDTH)[2]
 
 ACCESSED_AT = "2026-12-21"
 
@@ -168,7 +170,7 @@ def stage_vectors():
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
 
     # ---- Oil & Gas Extraction Tracker (GEM GOGET 2026-03) -------------------
-    goget_path = pea.download(GOGET_URL, CACHE_DIR / "goget_map_2026-03.geojson")
+    goget_path = download(GOGET_URL, CACHE_DIR / "goget_map_2026-03.geojson")
     goget = json.loads(goget_path.read_text(encoding="utf-8"))
     oil_feats = []
     excluded = Counter()
@@ -226,7 +228,7 @@ def stage_vectors():
     lon_ranges = [(-180, -90), (-90, 0), (0, 90), (90, 180)]
     for i, (lon0, lon1) in enumerate(lon_ranges):
         url = ETOPO_TILE_URL.format(lon0=lon0, lon1=lon1)
-        tiles.append(pea.download(url, CACHE_DIR / f"etopo1-world-01deg-lon{i}.nc"))
+        tiles.append(download(url, CACHE_DIR / f"etopo1-world-01deg-lon{i}.nc"))
     arrs = []
     lon_parts = []
     lat = None
@@ -250,12 +252,12 @@ def stage_vectors():
     src_mask = ((alt < 0) & (alt >= -5)).astype(np.float32) * 255.0
     # Image sources map texture rows linearly in the active projection plane, so
     # the equirectangular 0.1° mask is re-warped once per supported projection.
-    bounds = pea.grid_edge_bounds(lat, lon)
+    bounds = grid_edge_bounds(lat, lon)
     if any(abs(a - b) > 1e-6 for a, b in zip(bounds, TZ_SHALLOW_BOUNDS)):
         raise ValueError(f"shallow grid bounds mismatch: {bounds} vs {TZ_SHALLOW_BOUNDS}")
     base_raster = OUT_DIR / "tz-shallow-water.webp"
-    for projection in pea.RASTER_PROJECTIONS:
-        warped, (_, _, warped_h) = pea.resample_to_projection(
+    for projection in RASTER_PROJECTIONS:
+        warped, (_, _, warped_h) = resample_to_projection(
             src_mask, lat, lon, bounds, TZ_SHALLOW_WIDTH, projection, order=0
         )
         mask = np.where(warped >= 128.0, 255, 0).astype(np.uint8)
@@ -265,7 +267,7 @@ def stage_vectors():
         rgba[..., 1] = 190
         rgba[..., 2] = 207
         rgba[..., 3] = mask
-        dest_raster = pea.projection_raster_path(base_raster, projection)
+        dest_raster = projection_raster_path(base_raster, projection)
         Image.fromarray(rgba, "RGBA").save(dest_raster, "WEBP", lossless=True, method=6)
         print(
             f"[write] {dest_raster} ({int((src_mask > 0).sum())} shallow cells on "
@@ -274,7 +276,7 @@ def stage_vectors():
         )
 
     # ---- GEM Global Geothermal Power Tracker (aggregate units -> projects) --
-    gem_path = pea.download(GEM_GEO_URL, CACHE_DIR / "ggpt_map_2026-03.geojson")
+    gem_path = download(GEM_GEO_URL, CACHE_DIR / "ggpt_map_2026-03.geojson")
     gem = json.loads(gem_path.read_text(encoding="utf-8"))
     locs = defaultdict(list)
     for f in gem.get("features", []):
@@ -342,7 +344,7 @@ def stage_vectors():
     print(f"[geothermal] {len(geo_feats)} project locations from {len(gem.get('features', []))} units, {dict(cats)}")
 
     # ---- CCUS Policy Hub facilities (merge by shared coordinate) -------------
-    ccus_path = pea.download(CCUS_URL, CACHE_DIR / "ccus-facilities.json")
+    ccus_path = download(CCUS_URL, CACHE_DIR / "ccus-facilities.json")
     ccus = json.loads(ccus_path.read_text(encoding="utf-8"))
     records = ccus.get("records", [])
     groups = defaultdict(list)
@@ -419,7 +421,7 @@ def stage_vectors():
 
     # Cross-check totals against the public CCUS Policy Hub summary distribution.
     try:
-        summary_path = pea.download(CCUS_SUMMARY_URL, CACHE_DIR / "ccus-facilities-distribution.json")
+        summary_path = download(CCUS_SUMMARY_URL, CACHE_DIR / "ccus-facilities-distribution.json")
         summary = json.loads(summary_path.read_text(encoding="utf-8"))
         g = summary.get("global") or {}
         total_cap = round(sum(f["properties"]["capacity_mtpa"] for f in ccus_feats), 1)
@@ -440,48 +442,7 @@ def stage_vectors():
             print(f"[cleanup] removed obsolete layer {old}")
 
 
-def geojson_entry(did, title, description, path, geometry_types, fields, source, license_obj, tags, caveats=None):
-    entry = {
-        "id": did,
-        "title": title,
-        "description": description,
-        "format": "geojson",
-        "path": f"atlas-data/datasets/global-oil-gas/{path}",
-        "crs": "EPSG:4326",
-        "geometryTypes": geometry_types,
-        "fields": fields,
-        "source": source,
-        "license": license_obj,
-        "version": "2026-12-21",
-        "tags": tags,
-    }
-    if caveats:
-        entry["caveats"] = caveats
-    return entry
-
-
-def raster_entry(did, title, description, path, bounds, value_range, unit, source, license_obj, tags, caveats=None):
-    entry = {
-        "id": did,
-        "title": title,
-        "description": description,
-        "format": "raster",
-        "path": f"atlas-data/datasets/global-oil-gas/{path}",
-        "crs": "EPSG:4326",
-        "geometryTypes": [],
-        "bounds": bounds,
-        "valueRange": value_range,
-        "unit": unit,
-        "source": source,
-        "license": license_obj,
-        "version": "2026-12-21",
-        "tags": tags,
-    }
-    if caveats:
-        entry["caveats"] = caveats
-    if str(path).endswith(".webp"):
-        entry["projectionVariants"] = pea.projection_variant_paths(entry["path"])
-    return entry
+geojson_entry, raster_entry = entry_builders("global-oil-gas", "2026-12-21")
 
 
 def registry_definitions():
@@ -543,28 +504,7 @@ def registry_definitions():
 
 
 def stage_registry():
-    import hashlib
-
-    obsolete = {"global-oil-gas-blocks", "global-oil-gas-basins"}
-    registry_path = DATA_ROOT / "registry.json"
-    registry = json.loads(registry_path.read_text(encoding="utf-8"))
-    registry["datasets"] = [d for d in registry["datasets"] if d["id"] not in obsolete]
-    defs = registry_definitions()
-    by_id = {entry["id"]: i for i, entry in enumerate(registry["datasets"])}
-    for entry in defs:
-        file_path = REPO_ROOT / entry["path"]
-        if not file_path.exists():
-            raise FileNotFoundError(f"dataset file missing, run vectors first: {entry['path']}")
-        data = file_path.read_bytes()
-        entry["sizeBytes"] = len(data)
-        entry["checksum"] = {"algorithm": "sha256", "value": hashlib.sha256(data).hexdigest()}
-        if entry["id"] in by_id:
-            registry["datasets"][by_id[entry["id"]]] = entry
-        else:
-            by_id[entry["id"]] = len(registry["datasets"])
-            registry["datasets"].append(entry)
-    registry_path.write_text(json.dumps(registry, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
-    print(f"[registry] updated {len(defs)} global-oil-gas datasets (total {len(registry['datasets'])}); removed {len(obsolete)} OGIM entries")
+    update_registry(REPO_ROOT, registry_definitions(), obsolete={"global-oil-gas-blocks", "global-oil-gas-basins"})
 
 
 def main():

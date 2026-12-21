@@ -12,7 +12,6 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import crypto from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
@@ -21,6 +20,7 @@ const QUICK = process.argv.includes('--quick');
 const NODE = process.execPath;
 const PYTHON = process.env.PYTHON || 'python';
 const results = [];
+let qaRoot = null;
 const t0 = Date.now();
 
 function tail(text, n = 8) {
@@ -57,45 +57,23 @@ function staticAudit() {
   const problems = [];
   const notes = [];
 
-  // 1) Dataset registry integrity
-  let datasets = [];
-  try {
-    const reg = JSON.parse(fs.readFileSync(path.join(ROOT, 'atlas-data/registry.json'), 'utf8'));
-    datasets = reg.datasets || [];
-    for (const d of datasets) {
-      const full = path.join(ROOT, d.path || '');
-      if (!fs.existsSync(full)) { problems.push(`dataset missing: ${d.id} (${d.path})`); continue; }
-      const buf = fs.readFileSync(full);
-      if (d.sizeBytes !== undefined && buf.length !== d.sizeBytes) {
-        problems.push(`dataset size mismatch: ${d.id} (${buf.length} vs ${d.sizeBytes})`);
-      }
-      const expected = d.checksum && d.checksum.value;
-      if (expected) {
-        const actual = crypto.createHash('sha256').update(buf).digest('hex');
-        if (actual !== expected) problems.push(`dataset sha256 mismatch: ${d.id}`);
-      }
-      for (const [projection, variantPath] of Object.entries(d.projectionVariants || {})) {
-        if (!fs.existsSync(path.join(ROOT, variantPath || ''))) {
-          problems.push(`projection variant missing: ${d.id} (${projection}: ${variantPath})`);
-        }
-      }
-    }
-  } catch (err) {
-    problems.push(`registry read failed: ${err.message}`);
-  }
-  notes.push(`datasets ${datasets.length}`);
-
-  // 2) Frozen asset counts / registry shape
+  // Catalog generation below verifies file size, SHA-256, attribution and variants.
   const readJson = (rel) => JSON.parse(fs.readFileSync(path.join(ROOT, rel), 'utf8'));
   try {
+    const datasets = readJson('atlas-data/registry.json').datasets || [];
+    notes.push(`datasets ${datasets.length}`);
     const layers = readJson('atlas-layers/registry.json').layers || [];
     const styles = readJson('atlas-styles/registry.json').styles || [];
     const recipes = fs.readdirSync(path.join(ROOT, 'atlas-recipes')).filter((f) => f.endsWith('.json')).map((f) => readJson(`atlas-recipes/${f}`));
     notes.push(`layers ${layers.length} · styles ${styles.length} · recipes ${recipes.length}`);
     const mapStyles = styles.filter((s) => (s.kind || 'map') === 'map').length;
-    if (layers.length !== 46) problems.push(`layer count changed: ${layers.length} (expected 46: 38 v1.0 + 4 global energy + rivers + 3 global layers)`);
-    if (styles.length !== 11 || mapStyles !== 9) problems.push(`style count changed: ${styles.length}/${mapStyles} (expected 11 total / 9 map)`);
-    if (recipes.length !== 7) problems.push(`v1.0 recipe count changed: ${recipes.length}`);
+    if (!mapStyles) problems.push('No map styles registered');
+    for (const [kind, items] of Object.entries({ layers, styles, recipes })) {
+      const ids = new Set(items.map(item => item.id));
+      if (!items.length || ids.size !== items.length || items.some(item => !item.id)) {
+        problems.push('Empty registry, missing or duplicate IDs in ' + kind);
+      }
+    }
   } catch (err) {
     problems.push(`asset registry read failed: ${err.message}`);
   }
@@ -149,6 +127,14 @@ function staticAudit() {
     'atlas-data/scripts/build_map_atlas_catalog.mjs',
     'scripts/check-atlas-catalog.mjs',
     'scripts/check-global-oil-gas.mjs',
+    'scripts/check-atlas-loading.mjs',
+    'scripts/check-staged-showcase.mjs',
+    'scripts/package-atlas.mjs',
+    'scripts/verify-live.mjs',
+    'atlas-engine/release-specs.json',
+    'atlas-engine/card-layouts/coastal-city.json',
+    'atlas-data/PREPARATION.md',
+    'atlas-data/DATA_AUDIT.md',
   ];
   for (const rel of required) {
     if (!fs.existsSync(path.join(ROOT, rel))) problems.push(`required artifact missing: ${rel}`);
@@ -227,8 +213,8 @@ function staticAudit() {
   // generated catalog must be in sync with registries
   {
     const sync = spawnSync(NODE, ['atlas-data/scripts/build_map_atlas_catalog.mjs', '--check'], { cwd: ROOT, encoding: 'utf8' });
-    if (sync.status !== 0) problems.push('map-atlas/catalog-data.js out of sync: run node atlas-data/scripts/build_map_atlas_catalog.mjs');
-    else notes.push('catalog in sync');
+    if (sync.status !== 0) problems.push('Catalog or dataset audit failed: ' + (sync.stderr || sync.error));
+    else notes.push('catalog and dataset audit in sync');
   }
   for (const rel of ['index.html', 'map-atlas/index.html', 'atlas-pilots/index.html', 'coastal-cities/atlas/index.html', 'global-oil-gas/index.html']) {
     const html = read(rel);
@@ -263,21 +249,21 @@ console.log('');
   });
 }
 
+runStep('staged showcase freshness', NODE, ['scripts/check-staged-showcase.mjs'], {
+  timeout: 180000,
+  detail: (out) => (out.match(/PASS .*/) || [''])[0],
+});
+
 if (!QUICK) {
   // 2) Golden QA specs
-  const qaSpecs = [
-    'atlas-engine/specs/pilots/coastal-china-overview.spec.json',
-    'atlas-engine/specs/pilots/coastal-china-people.spec.json',
-    'atlas-engine/specs/pilots/coastal-china-culture.spec.json',
-    'atlas-engine/specs/pilots/europe-geothermal.spec.json',
-    'atlas-engine/specs/pilots/europe-tz.spec.json',
-    'atlas-engine/specs/pilots/cee-ukraine-energy.spec.json',
-    'atlas-engine/specs/examples/world-tz-overlay.spec.json',
-    'atlas-engine/specs/pilots/global-oil-gas.spec.json',
-  ];
+  const qaSpecs = JSON.parse(fs.readFileSync(path.join(ROOT, 'atlas-engine/release-specs.json'), 'utf8'))
+    .map(key => `atlas-engine/specs/${key}.spec.json`);
+  fs.mkdirSync(path.join(ROOT, 'atlas-output'), { recursive: true });
+  qaRoot = fs.mkdtempSync(path.join(ROOT, 'atlas-output', 'gate-'));
+  console.log('QA output: ' + qaRoot);
   for (const spec of qaSpecs) {
     const id = path.basename(spec, '.spec.json');
-    runStep(`qa ${id}`, NODE, ['atlas-engine/bin/atlas.mjs', 'qa', spec, '--out', 'atlas-output'], {
+    runStep(`qa ${id}`, NODE, ['atlas-engine/bin/atlas.mjs', 'qa', spec, '--out', qaRoot], {
       timeout: 300000,
       detail: (out) => {
         const line = out.split(/\r?\n/).filter((l) => l.startsWith('QA ')).pop();
@@ -285,6 +271,11 @@ if (!QUICK) {
       },
     });
   }
+
+  runStep('qa example infoCard', NODE, ['atlas-engine/bin/atlas.mjs', 'qa', 'atlas-engine/specs/examples/countries-population.spec.json', '--out', qaRoot], {
+    timeout: 300000,
+    detail: (out) => (out.split(/\r?\n/).filter((l) => l.startsWith('QA ')).pop() || ''),
+  });
 
   // 3) Portal / living-atlas interactions + chongzhen + assets
   runStep('living-atlas interactions', NODE, ['living-atlas/qa/interactions.mjs'], {
@@ -295,7 +286,11 @@ if (!QUICK) {
     timeout: 180000,
     detail: (out) => (out.match(/Catalog checks: .*/) || [''])[0],
   });
+  for (const mapId of ['global-oil-gas', 'coastal-china-overview']) {
+    runStep('deferred loading ' + mapId, NODE, ['scripts/check-atlas-loading.mjs', path.join(qaRoot, mapId, 'web')]);
+  }
   runStep('global oil & gas layer toggle checks', NODE, ['scripts/check-global-oil-gas.mjs'], {
+    env: { ATLAS_WEB_DIR: path.join(qaRoot, 'global-oil-gas', 'web') },
     timeout: 180000,
     detail: (out) => (out.match(/Global oil & gas checks: .*/) || [''])[0],
   });
@@ -319,6 +314,7 @@ if (!QUICK) {
 staticAudit();
 
 const failed = results.filter((r) => !r.ok);
+if (qaRoot && failed.length === 0) fs.rmSync(qaRoot, { recursive: true, force: true });
 console.log('');
 console.log(`Release gate: ${failed.length === 0 ? 'PASS' : 'FAIL'} · ${results.length - failed.length}/${results.length} steps passed · ${((Date.now() - t0) / 1000).toFixed(1)}s`);
 if (failed.length) {

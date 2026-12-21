@@ -1,0 +1,384 @@
+# Map Atlas 数据审计
+
+由 `node atlas-data/scripts/build_map_atlas_catalog.mjs` 根据 [数据注册表](registry.json) 生成。使用 `--check` 检查目录和报告是否与源文件一致。
+
+共 44 个登记文件，大小和 SHA-256 均匹配注册表。另记录 12 个投影变体的大小和摘要，用于发现文件变化。
+
+注册表对所有条目均标记允许再分发。程序检查来源、许可与署名字段是否齐全，未独立复核授权范围。
+
+## ne-110m-countries
+
+- [Natural Earth 1:110m Admin 0 Countries](../atlas-data/datasets/natural-earth-110m/countries.geojson) · geojson · 2026-12-18
+- [Natural Earth](https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_110m_admin_0_countries.geojson) · [Public Domain](https://www.naturalearthdata.com/about/terms-of-use/)
+- 署名　Made with Natural Earth. Free vector and raster map data @ naturalearthdata.com.
+- 838726 B · SHA-256 `6866c877d39cba9c357620878839b336d569f8c662d3cfab4cb1dbe2d39c977f`
+- 1:110m generalization; small islands and boundary disputes are simplified.
+- POP_EST and GDP_MD are Natural Earth estimates, not official statistics.
+
+## oceanhub-pilot-countries
+
+- [OceanHub 公开种子国家机会图（Natural Earth 1:110m 国界）](../atlas-data/datasets/oceanhub-pilot/oceanhub-pilot-countries.geojson) · geojson · oceanhub-seed-snapshot-2026-12-04
+- [OceanHub project (liuh886/OceanHub) / Natural Earth](https://github.com/liuh886/OceanHub/blob/main/src/data/opportunity-map/seed.ts) · [OceanHub project sample data (public seed) + Natural Earth Public Domain](https://www.naturalearthdata.com/about/terms-of-use/)
+- 署名　OceanHub public sample seed (isSample=true) github.com/liuh886/OceanHub; Made with Natural Earth.
+- 75047 B · SHA-256 `cf668d6607b4dcc7b974cbde6a130a6e41e6329577fb3988de69b48c3b4642a5`
+- Public sample data only (isSample=true, visibility=public) from OceanHub seed; not real tenders or verified market intelligence.
+- All 29 OceanHub seed countries matched Natural Earth 1:110m geometry (0 unmatched); Norway joined via ISO_A2_EH because NE ISO_A2 is -99.
+- closingSoonCount uses OceanHub's 14-day rule (tender/bidding only) at fixed snapshot clock 2026-12-04T00:00:00Z; recompute for live views.
+- openOpportunityCount = lifecycle in watch/identified/tender/bidding/submitted (matches OceanHub active pipeline); awarded/closed/cancelled excluded.
+- knownValueUsd sums only non-null valueUsdEst sample estimates; valueKnownCount reports how many records contributed.
+- marketStageRank is an ordinal label encoding of the sample seed marketStage, not an observed metric.
+- 1:110m generalization simplifies small islands and borders; small states may be omitted from Natural Earth 1:110m.
+
+## oceanhub-pilot-opportunities
+
+- [OceanHub 公开种子机会点（含坐标的公开样例）](../atlas-data/datasets/oceanhub-pilot/oceanhub-pilot-opportunities.geojson) · geojson · oceanhub-seed-snapshot-2026-12-04
+- [OceanHub project (liuh886/OceanHub)](https://github.com/liuh886/OceanHub/blob/main/src/data/opportunity-map/seed.ts) · [OceanHub project sample data (public seed, isSample=true)](https://github.com/liuh886/OceanHub)
+- 署名　OceanHub public sample seed (isSample=true) github.com/liuh886/OceanHub
+- 21982 B · SHA-256 `5fbd3b690f6854e09a7c5c435e20b0bc7d32ddbf62062c06182a765ca1d5777d`
+- Coordinates are public sample data from OceanHub seed lat/lon (locationConfidence exact=5, approx=20); illustrative locations, not verified project sites.
+- 3 country-confidence records (OH-OPP-2026-0005, OH-OPP-2026-0012, OH-OPP-2026-0022) have null lat/lon and are excluded; no coordinates were fabricated.
+- All 28 OceanHub seed opportunities are isSample=true and visibility=public; 25 have coordinates and appear here; not real tenders.
+- displayStatus is re-derived at snapshot clock 2026-12-04T00:00:00Z with OceanHub's 14-day rule (3 tender/bidding records become closing_soon).
+- valueUsdEst is null where the sample seed does not disclose a value; valueCurrency keeps the seed's original currency while valueUsdEst is its USD estimate.
+
+## me-market-225
+
+- [225 中东区域市场示意（World Bank WDI + Natural Earth 1:50m）](../atlas-data/datasets/me-market-225/me-market-225.geojson) · geojson · WDI-snapshot-2026-12-16+NE50m
+- [World Bank (WDI) / Natural Earth](https://api.worldbank.org/v2/en/indicator/NY.GDP.PCAP.CD?downloadformat=csv) · [CC BY 4.0 (World Bank Open Data) + Natural Earth Public Domain](https://creativecommons.org/licenses/by/4.0/)
+- 署名　World Development Indicators, World Bank (CC BY 4.0); Made with Natural Earth. Modifications: joined indicators to NE 1:50m geometry, rounded values, added illustrative score.
+- 60569 B · SHA-256 `9838f05e9a106acc250eeab5f19f7dac9397b6b609f100dbf9ec7912b0f057a9`
+- Public indicators from World Bank WDI snapshot updated 2026-12-16 (accessed 2026-12-18); values rounded for display. Not official 225 judgments.
+- Oil rents: WDI latest year is 2021 for most countries, but 2020 is used for coverage (10/11, Kuwait included); Yemen missing after 2018 -> null.
+- Yemen has no WDI GDP per capita / GDP for 2023 or oil rents 2020 in this snapshot -> null fields, not fabricated.
+- illustrative_resource_market_score is ILLUSTRATIVE ONLY: equal-weight percentile blend of GDP per capita 2023 and oil rents 2020 among countries with both; not an official index.
+- Geometry from Natural Earth 1:50m Admin 0 Countries (Public Domain), downloaded 2026-12-18; includes Bahrain, which is absent from NE 1:110m.
+- Country boundaries and names follow Natural Earth; disputed borders are simplified and not authoritative.
+
+## me-market-225-points
+
+- [225 中东区域市场锚点（Natural Earth 标注点 + World Bank WDI）](../atlas-data/datasets/me-market-225/me-market-225-points.geojson) · geojson · WDI-snapshot-2026-12-16+NE50m
+- [World Bank (WDI) / Natural Earth](https://api.worldbank.org/v2/en/indicator/NY.GDP.PCAP.CD?downloadformat=csv) · [CC BY 4.0 (World Bank Open Data) + Natural Earth Public Domain](https://creativecommons.org/licenses/by/4.0/)
+- 署名　World Development Indicators, World Bank (CC BY 4.0); Made with Natural Earth. Modifications: joined indicators to NE 1:50m label points, rounded values, added illustrative score.
+- 9627 B · SHA-256 `bda8df5484ff137614c80b3a56b496ed46cf9a45a7744f3f4dcf2d50e8b6e4b1`
+- Point coordinates are Natural Earth 1:50m LABEL_X/LABEL_Y cartographic label anchors, not capitals, project sites or exact facilities.
+- One point per country (11); is_qatar_anchor=true for QAT only; all 11 countries incl. Bahrain are present.
+- Indicators from World Bank WDI snapshot 2026-12-16 (accessed 2026-12-18): GDP/population 2023, oil rents 2020; Yemen fields null where missing.
+- illustrative_resource_market_score is ILLUSTRATIVE ONLY (same formula as me-market-225): equal-weight percentile blend of GDP per capita 2023 and oil rents 2020; not official.
+- Public illustration dataset for the 225 regional market pilot; not an official 225 market assessment.
+
+## me-region-protomaps
+
+- [Protomaps Basemap v4.15.2 — Middle East regional extract (20261217 build, z0–8)](../atlas-data/datasets/pmtiles/me-region-protomaps-20261217-z8.pmtiles) · pmtiles · Protomaps v4.15.2 build 20261217 (bbox 24,11,65,40; z0–8)
+- [Protomaps (protomaps.com) / OpenStreetMap contributors](https://build.protomaps.com/20261217.pmtiles) · [ODbL 1.0 Produced Work (OpenStreetMap data) / BSD-3-Clause (Protomaps)](https://opendatacommons.org/licenses/odbl/1-0/)
+- 署名　© OpenStreetMap contributors · Protomaps Basemap (protomaps.com)
+- 16547313 B · SHA-256 `677edfbedb420945966000efd9ac7a1614b2bfc85262e0f7033bebb347399d6c`
+- Regional extract (bbox 24,11,65,40; minzoom 0, maxzoom 8) of https://build.protomaps.com/20261217.pmtiles via go-pmtiles v1.31.2 extract.
+- Attribution required: © OpenStreetMap contributors · Protomaps Basemap (protomaps.com); PMTiles metadata retains OpenStreetMap attribution.
+- Daily build URLs change; version pinned to 20261217 (v4.15.2, OSM replication 2026-12-17) in local cache.
+- Vector tile CRS is Web Mercator (EPSG:3857); tiles are MapLibre/PMTiles-compatible MVT, z0–8. No external tile requests needed at runtime.
+- Data derived from OpenStreetMap (ODbL) and Natural Earth (Public Domain); check ODbL attribution/share-alike obligations before redistribution.
+
+## europe-countries-50m
+
+- [Natural Earth 1:50m countries — Europe clip](../atlas-data/datasets/europe/countries-50m-europe.geojson) · geojson · 2026-12-18
+- [Natural Earth](https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_admin_0_countries.geojson) · [Public Domain](https://www.naturalearthdata.com/about/terms-of-use/)
+- 署名　Natural Earth
+- 286061 B · SHA-256 `81e0d8bb001fb74239c82c11e3592314be2202c18ce50f392b850312517500a1`
+- Generalised 1:50m geometry; simplified tolerance 0.015° for web/report performance.
+
+## europe-graticule-2deg
+
+- [Europe 2° graticule lines](../atlas-data/datasets/europe/graticule-2deg-europe.geojson) · geojson · 2026-12-18
+- [Storytelling Map / Map Atlas](https://github.com/liuh886/storytelling-map/tree/main/atlas-data/scripts/prepare_europe_atlas.py) · [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
+- 署名　Map Atlas Europe pilot (curated illustrative geometry)
+- 11565 B · SHA-256 `2f91449d8896dc48964ea15dbb0620cba0303945f48bfdbbbaf1dc5d362c5336`
+
+## europe-bathymetry
+
+- [Europe bathymetry raster (ETOPO1, Web Mercator rows, sqrt-depth ramp)](../atlas-data/datasets/europe/bathymetry-europe.webp) · raster · 2026-12-18
+- [NOAA National Centers for Environmental Information](https://coastwatch.pfeg.noaa.gov/erddap/griddap/etopo180) · [Public Domain (U.S. Government work)](https://www.ngdc.noaa.gov/mgg/global/global.html)
+- 署名　NOAA National Centers for Environmental Information (ETOPO1)
+- 377744 B · SHA-256 `8ab3bca9b05fef1a406ac48606737d67e329a6e6007dbbbe9b4a88521163899e`
+- [equirectangular](../atlas-data/datasets/europe/bathymetry-europe.equirectangular.webp) · 296260 B · SHA-256 `4d4a307d5e62b5d991e7a9c59bb8b0edce1e820f6d31e2a9e6e3c309d78c1ff7`
+- [equal-area](../atlas-data/datasets/europe/bathymetry-europe.equal-area.webp) · 336044 B · SHA-256 `563c6959b8f7f69f8f40e1252bd6d42409b0fbb3cd87e21a95a21fc64b8b408b`
+- 1 arc-minute (~1.8 km) grid; display ramp is illustrative, not for navigation or engineering depth design.
+
+## europe-shallow-0-5m
+
+- [Europe 0–5 m shallow-water zones (derived from ETOPO1)](../atlas-data/datasets/europe/shallow-0-5m-europe.geojson) · geojson · 2026-12-18
+- [NOAA National Centers for Environmental Information](https://coastwatch.pfeg.noaa.gov/erddap/griddap/etopo180) · [Public Domain (U.S. Government work)](https://www.ngdc.noaa.gov/mgg/global/global.html)
+- 署名　NOAA National Centers for Environmental Information (ETOPO1)
+- 437602 B · SHA-256 `da1be5ca9c2083d38802d8e83160ef9e1b1c5cd25a8d2f62bb5deac16a0292f4`
+- Derived from 2' cell union; approximate coastal outline suitable for thematic overview only.
+
+## europe-heatflow
+
+- [Europe heat-flow surface (IHFC data, local IDW interpolation, Web Mercator rows)](../atlas-data/datasets/europe/heatflow-europe.webp) · raster · 2026-12-18
+- [International Heat Flow Commission (IHFC)](https://www.heatflow.world/fileadmin/downloads/_DATA_ACCESS_Download_R2024_shapefile.rar) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+- 署名　IHFC Global Heat Flow Database R2024
+- 168478 B · SHA-256 `40188732d9d203811a0e2cc9899c73956da9a9d6aa32b7bf94e9759c1a5d7475`
+- [equirectangular](../atlas-data/datasets/europe/heatflow-europe.equirectangular.webp) · 141768 B · SHA-256 `021606a3149b4a63bec34f832ef269ad64b061b21d348d25a5f63842970f5e53`
+- [equal-area](../atlas-data/datasets/europe/heatflow-europe.equal-area.webp) · 154774 B · SHA-256 `c031fd55170878b9ab93e5017aeb2f7e4c8f6438bf7fef46dc8afa0440f57377`
+- Interpolation is illustrative and not the official IHFC heat-flow map; local values depend on sample density.
+
+## europe-geothermal-basins
+
+- [European geothermal basins (illustrative outlines)](../atlas-data/datasets/europe/geothermal-basins.geojson) · geojson · 2026-12-18
+- [Storytelling Map / Map Atlas](https://github.com/liuh886/storytelling-map/tree/main/atlas-data/scripts/prepare_europe_atlas.py) · [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
+- 署名　Map Atlas Europe pilot (curated illustrative geometry)
+- 10472 B · SHA-256 `874b66d3af974fbbbcbb8911d50f63fe574319a25e535d47520b8e33e99a85c0`
+- Basin boundaries are simplified illustrative ellipses/polygons, not geological survey boundaries.
+
+## europe-geothermal-sites
+
+- [European geothermal project sites (indicative points)](../atlas-data/datasets/europe/geothermal-sites.geojson) · geojson · 2026-12-18
+- [Storytelling Map / Map Atlas](https://github.com/liuh886/storytelling-map/tree/main/atlas-data/scripts/prepare_europe_atlas.py) · [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
+- 署名　Map Atlas Europe pilot (curated illustrative geometry)
+- 4051 B · SHA-256 `65e26c4656002084f98c63281c6fae9863ebf413824ab34bd62a93f60c62a800`
+- Points are approximate city/project reference locations compiled for method demonstration.
+
+## europe-geothermal-labels
+
+- [European geothermal callout and region labels](../atlas-data/datasets/europe/geothermal-labels.geojson) · geojson · 2026-12-18
+- [Storytelling Map / Map Atlas](https://github.com/liuh886/storytelling-map/tree/main/atlas-data/scripts/prepare_europe_atlas.py) · [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
+- 署名　Map Atlas Europe pilot (curated illustrative geometry)
+- 6142 B · SHA-256 `64e6b56a22a849b7018f8871fd057236c4ca50fce8353c7177ff6bfefa8b1cb1`
+
+## europe-tz-projects
+
+- [Europe TZ project polygons (Denmark sites + illustrative extension candidates)](../atlas-data/datasets/europe/tz-projects-europe.geojson) · geojson · 2026-12-18
+- [Storytelling Map / Map Atlas](https://github.com/liuh886/storytelling-map/tree/main/atlas-data/scripts/prepare_europe_atlas.py) · [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
+- 署名　Map Atlas Europe pilot (curated illustrative geometry)
+- 24142 B · SHA-256 `86dc0072c251e3c7d8136c43700921fcab4bc3343c1b8e7a814ac141c523e9a4`
+- Denmark polygons are approximate illustrative shapes; Europe extension zones are candidates only, not granted licences.
+
+## europe-tz-labels
+
+- [Europe TZ callout and region labels](../atlas-data/datasets/europe/tz-labels-europe.geojson) · geojson · 2026-12-18
+- [Storytelling Map / Map Atlas](https://github.com/liuh886/storytelling-map/tree/main/atlas-data/scripts/prepare_europe_atlas.py) · [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
+- 署名　Map Atlas Europe pilot (curated illustrative geometry)
+- 5938 B · SHA-256 `f9e947a6f5c8b764fb380e900ce1550e0b1d6639aec0d04484a93d34822d255c`
+
+## cee-basins
+
+- [CEE/Ukraine oil & gas basins (illustrative outlines)](../atlas-data/datasets/europe/cee-basins.geojson) · geojson · 2026-12-18
+- [Storytelling Map / Map Atlas](https://github.com/liuh886/storytelling-map/tree/main/atlas-data/scripts/prepare_europe_atlas.py) · [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
+- 署名　Map Atlas Europe pilot (curated illustrative geometry)
+- 10096 B · SHA-256 `77f220fe32fa21efb10b06489a2bb45bec26900e6828c0a64000784a759e7a93`
+- Basin boundaries are simplified illustrative shapes, not official geological or licence boundaries.
+
+## cee-pipelines
+
+- [CEE–Ukraine trunk pipeline corridor (illustrative route)](../atlas-data/datasets/europe/cee-pipelines.geojson) · geojson · 2026-12-18
+- [Storytelling Map / Map Atlas](https://github.com/liuh886/storytelling-map/tree/main/atlas-data/scripts/prepare_europe_atlas.py) · [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
+- 署名　Map Atlas Europe pilot (curated illustrative geometry)
+- 756 B · SHA-256 `e267853f4f4e14ed67111f2754e86c9efed3339e85d1813af063a27d9d99343a`
+- Schematic corridor, not an engineering route or cadastral geometry.
+
+## cee-points
+
+- [CEE/Ukraine oil & gas fields, UGS and 3D exploration blocks (indicative points)](../atlas-data/datasets/europe/cee-points.geojson) · geojson · 2026-12-18
+- [Storytelling Map / Map Atlas](https://github.com/liuh886/storytelling-map/tree/main/atlas-data/scripts/prepare_europe_atlas.py) · [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
+- 署名　Map Atlas Europe pilot (curated illustrative geometry)
+- 8956 B · SHA-256 `8901988382852f4b012c7edaa4db7c6a2c4f70286c7b7bac8e03bc75fad6e45d`
+- Positions are indicative reference points for method demonstration, not asset-level locations.
+
+## cee-labels
+
+- [CEE/Ukraine callout and region labels](../atlas-data/datasets/europe/cee-labels.geojson) · geojson · 2026-12-18
+- [Storytelling Map / Map Atlas](https://github.com/liuh886/storytelling-map/tree/main/atlas-data/scripts/prepare_europe_atlas.py) · [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
+- 署名　Map Atlas Europe pilot (curated illustrative geometry)
+- 6611 B · SHA-256 `0759ceba073fd2eef8ad96db627cfe2a5cffc78c904ac1ca69db2859868a986b`
+
+## world-countries-50m
+
+- [Natural Earth 1:50m countries — world](../atlas-data/datasets/europe/countries-50m-world.geojson) · geojson · 2026-12-18
+- [Natural Earth](https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_admin_0_countries.geojson) · [Public Domain](https://www.naturalearthdata.com/about/terms-of-use/)
+- 署名　Natural Earth
+- 917770 B · SHA-256 `07604c65a264f308bdfabb9f0a0b4547da9bc6a3836fa6e2b6bcb9235d0106e2`
+- Generalised 1:50m geometry; simplified tolerance 0.03°; Antarctica omitted.
+
+## world-graticule-30deg
+
+- [World 30° graticule lines](../atlas-data/datasets/europe/graticule-30deg-world.geojson) · geojson · 2026-12-18
+- [Storytelling Map / Map Atlas](https://github.com/liuh886/storytelling-map/tree/main/atlas-data/scripts/prepare_europe_atlas.py) · [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
+- 署名　Map Atlas Europe pilot (curated illustrative geometry)
+- 2907 B · SHA-256 `b902fe680462ac10bb3a8dbe8b6e20519ffc7b1562dec5f729200d791266cf77`
+
+## world-bathymetry
+
+- [World bathymetry raster (ETOPO1 0.1°, Web Mercator rows, sqrt-depth ramp)](../atlas-data/datasets/europe/bathymetry-world.webp) · raster · 2026-12-18
+- [NOAA National Centers for Environmental Information](https://coastwatch.pfeg.noaa.gov/erddap/griddap/etopo180) · [Public Domain (U.S. Government work)](https://www.ngdc.noaa.gov/mgg/global/global.html)
+- 署名　NOAA National Centers for Environmental Information (ETOPO1)
+- 569222 B · SHA-256 `c6c7d1e873d36a5da9f7e396326f5c9346762c5ff988d430f2e6267f210fe4fc`
+- [equirectangular](../atlas-data/datasets/europe/bathymetry-world.equirectangular.webp) · 405462 B · SHA-256 `13bc390b04c13e8a327acd84f697f7da1390d4019c2fa76579b6fd52002c777b`
+- [equal-area](../atlas-data/datasets/europe/bathymetry-world.equal-area.webp) · 469268 B · SHA-256 `90b064805867f8ddc34c86196621254246b98e2b6c78549d82ddb886005a053f`
+- 0.1° (~11 km at equator) overview grid pre-warped to Web Mercator rows; display ramp and relief shading illustrative; not for navigation or engineering siting.
+
+## world-shallow-0-5m
+
+- [World 0–5 m shallow-water zones (0.6° overview from ETOPO1)](../atlas-data/datasets/europe/shallow-0-5m-world.geojson) · geojson · 2026-12-18
+- [NOAA National Centers for Environmental Information](https://coastwatch.pfeg.noaa.gov/erddap/griddap/etopo180) · [Public Domain (U.S. Government work)](https://www.ngdc.noaa.gov/mgg/global/global.html)
+- 署名　NOAA National Centers for Environmental Information (ETOPO1)
+- 359326 B · SHA-256 `59c312b1cf4acb8ac2f2d176d41cf8afc91d98a8ed9b418c10152c365a8a5300`
+- World overview aggregation (0.6°); use the Europe detailed layer for close-up. Not for navigation or engineering siting.
+
+## world-tz-projects
+
+- [World TZ project polygons (Denmark sites + Europe & global illustrative candidates)](../atlas-data/datasets/europe/world-tz-projects.geojson) · geojson · 2026-12-18
+- [Storytelling Map / Map Atlas](https://github.com/liuh886/storytelling-map/tree/main/atlas-data/scripts/prepare_europe_atlas.py) · [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
+- 署名　Map Atlas Europe pilot (curated illustrative geometry)
+- 64768 B · SHA-256 `283791ce57fbf2f2e538f970d9e0f17463cb42126df7b0fd0b69b9c3398e71d6`
+- Denmark polygons are approximate illustrative shapes; all other zones are candidate areas only, not granted licences or confirmed projects.
+
+## coastal-china-cities
+
+- [China coastal cities — polygons with 2025 statistics](../atlas-data/datasets/coastal-china/coastal-cities-china.geojson) · geojson · 2026-12-19
+- [Storytelling Map / coastal-cities](https://github.com/liuh886/storytelling-map/tree/main/coastal-cities) · [Project public dataset (existing coastal-cities page)](https://github.com/liuh886/storytelling-map/tree/main/coastal-cities)
+- 署名　中国沿海城市专题 · Storytelling Map
+- 193018 B · SHA-256 `323f00671831584c8eb68d44d54a2394507c79f53edee4c12b1510834bb1fa6b`
+- Trend and age structure are graded judgements from the legacy topic dataset, not census values; city boundaries are simplified illustrative cartography.
+
+## coastal-china-points
+
+- [China coastal cities — point anchors with statistics](../atlas-data/datasets/coastal-china/coastal-cities-points.geojson) · geojson · 2026-12-19
+- [Storytelling Map / coastal-cities](https://github.com/liuh886/storytelling-map/tree/main/coastal-cities) · [Project public dataset (existing coastal-cities page)](https://github.com/liuh886/storytelling-map/tree/main/coastal-cities)
+- 署名　中国沿海城市专题 · Storytelling Map
+- 45789 B · SHA-256 `e8f549de5ab7081207f5f360ca0b9739c5e1a8336e13cbbe85af8ea130761e0b`
+
+## coastal-china-flows
+
+- [China coastal cities — illustrative migration corridors (curved arcs)](../atlas-data/datasets/coastal-china/coastal-china-flows.geojson) · geojson · 2026-12-19
+- [Storytelling Map / coastal-cities](https://github.com/liuh886/storytelling-map/tree/main/coastal-cities) · [Project public dataset (existing coastal-cities page)](https://github.com/liuh886/storytelling-map/tree/main/coastal-cities)
+- 署名　中国沿海城市专题 · Storytelling Map
+- 13511 B · SHA-256 `e6059a2b64f0cd058a64d93525420b315b93110db0427ab114cb20d4ec9bf573`
+- Illustrative migration-inflow corridors from the legacy topic page, not OD survey data.
+
+## coastal-china-base-labels
+
+- [China coastal cities — region and sea labels](../atlas-data/datasets/coastal-china/coastal-china-base-labels.geojson) · geojson · 2026-12-19
+- [Storytelling Map / coastal-cities](https://github.com/liuh886/storytelling-map/tree/main/coastal-cities) · [Project public dataset (existing coastal-cities page)](https://github.com/liuh886/storytelling-map/tree/main/coastal-cities)
+- 署名　中国沿海城市专题 · Storytelling Map
+- 3500 B · SHA-256 `769414c7fecd2243785d1c7e5dd1682dcc5d925d46c82381ff2f5d37419195bb`
+
+## coastal-china-economy-labels
+
+- [China coastal cities — economy callouts](../atlas-data/datasets/coastal-china/coastal-china-economy-labels.geojson) · geojson · 2026-12-19
+- [Storytelling Map / coastal-cities](https://github.com/liuh886/storytelling-map/tree/main/coastal-cities) · [Project public dataset (existing coastal-cities page)](https://github.com/liuh886/storytelling-map/tree/main/coastal-cities)
+- 署名　中国沿海城市专题 · Storytelling Map
+- 3010 B · SHA-256 `989ad2bd7f896dfdb0dfc26541c3e6a5e34855f9ff36dddeb37ec9b6d5100ae0`
+
+## coastal-china-people-labels
+
+- [China coastal cities — population callouts](../atlas-data/datasets/coastal-china/coastal-china-people-labels.geojson) · geojson · 2026-12-19
+- [Storytelling Map / coastal-cities](https://github.com/liuh886/storytelling-map/tree/main/coastal-cities) · [Project public dataset (existing coastal-cities page)](https://github.com/liuh886/storytelling-map/tree/main/coastal-cities)
+- 署名　中国沿海城市专题 · Storytelling Map
+- 3148 B · SHA-256 `76833736e339a2f188c05456cb1f716f58fc1f91e37eae28d96b762a7e7ced25`
+
+## coastal-china-culture-labels
+
+- [China coastal cities — dialect callouts](../atlas-data/datasets/coastal-china/coastal-china-culture-labels.geojson) · geojson · 2026-12-19
+- [Storytelling Map / coastal-cities](https://github.com/liuh886/storytelling-map/tree/main/coastal-cities) · [Project public dataset (existing coastal-cities page)](https://github.com/liuh886/storytelling-map/tree/main/coastal-cities)
+- 署名　中国沿海城市专题 · Storytelling Map
+- 3732 B · SHA-256 `d9c654ae6787facd5ed4f0ba5bd1ba9bbc325cb7e97f975283ef9fec9b16d64a`
+
+## china-provinces-50m
+
+- [Natural Earth 1:50m China provinces — coastal clip](../atlas-data/datasets/coastal-china/china-provinces-50m.geojson) · geojson · 2026-12-19
+- [Natural Earth](https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_admin_1_states_provinces_lakes.geojson) · [Public Domain](https://www.naturalearthdata.com/about/terms-of-use/)
+- 署名　Natural Earth
+- 101942 B · SHA-256 `7ddda833f864efcfc9385b6911ac99d284d4da83a3df0fa2510c50c309441fb8`
+- Generalised 1:50m geometry; simplified tolerance 0.015°.
+
+## china-coast-graticule-2deg
+
+- [China coast 2° graticule lines](../atlas-data/datasets/coastal-china/china-coast-graticule-2deg.geojson) · geojson · 2026-12-19
+- [Storytelling Map / Map Atlas](https://github.com/liuh886/storytelling-map/tree/main/atlas-data/scripts/prepare_coastal_china.py) · [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
+- 署名　Map Atlas Europe pilot (curated illustrative geometry)
+- 4779 B · SHA-256 `0aae7eb8772c4d7a06306ad42955c996b1440cee2dd03a94fe10231aa6d79f16`
+
+## china-coast-bathymetry
+
+- [China coast bathymetry raster (ETOPO1 0.05°, Web Mercator rows, sqrt-depth ramp)](../atlas-data/datasets/coastal-china/bathymetry-china-coast.webp) · raster · 2026-12-19
+- [NOAA National Centers for Environmental Information](https://coastwatch.pfeg.noaa.gov/erddap/griddap/etopo180) · [Public Domain (U.S. Government work)](https://www.ngdc.noaa.gov/mgg/global/global.html)
+- 署名　NOAA National Centers for Environmental Information (ETOPO1)
+- 97136 B · SHA-256 `2f22b89f8699fb0708f124727224402c5317ae54096a73e56835c3390c69fc87`
+- [equirectangular](../atlas-data/datasets/coastal-china/bathymetry-china-coast.equirectangular.webp) · 93922 B · SHA-256 `bbe765f555402f129e827fcf656dffca413d58107f08a1f6a38a66ec66229722`
+- [equal-area](../atlas-data/datasets/coastal-china/bathymetry-china-coast.equal-area.webp) · 134198 B · SHA-256 `2e864f6cf4c36217c3451a4e3a013cfe29407bdc3fe513e4bd9adc2e70c10426`
+- 0.05° (~5.5 km) overview grid pre-warped to Web Mercator rows; display ramp illustrative, not for navigation or engineering siting.
+
+## world-geothermal-projects
+
+- [Global geothermal power projects (GEM GGPT 2026-03, project aggregation)](../atlas-data/datasets/global-oil-gas/world-geothermal-projects.geojson) · geojson · 2026-12-21
+- [Global Energy Monitor](https://globalenergymonitor.org/projects/global-geothermal-power-tracker/) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+- 署名　Global Energy Monitor — Global Geothermal Power Tracker (March 2026), CC BY 4.0
+- 196981 B · SHA-256 `6554ccc456c454711e947b27eb433da69632c2ddb8974abe80eb7ddeb92a72bd`
+- Unit records aggregated to project locations (mean coordinates where units differ); capacity is the sum of unit capacity (MW); status categories collapse operating / construction-planned / paused-cancelled-retired.
+
+## world-ccus-facilities
+
+- [Global CCUS facilities (CCUS Policy Hub 2026-Q2, merged by coordinate)](../atlas-data/datasets/global-oil-gas/world-ccus-facilities.geojson) · geojson · 2026-12-21
+- [CCUS Policy Hub (Liu, Zhihao)](https://liuh886.github.io/ccus-policy-hub/data/facilities.json) · [CCUS Policy Hub public dataset (MIT code; records cite IEA CCUS Projects Database 2026 + manual curation)](https://github.com/liuh886/ccus-policy-hub/blob/main/LICENSE)
+- 署名　CCUS Policy Hub — Liu, Zhihao (Zenodo 10.5281/zenodo.21110615); facility records: IEA CCUS Projects Database 2026 + manual curation
+- 180076 B · SHA-256 `8cee1fb889764a5413466188f3b351bde19e5deb13be6e6efb62003a0fa3adc8`
+- Records merged by shared coordinate; many are state/country approximations, not exact locations; capacity sums may overlap; data as of 2026-10-28 (CCUS Policy Hub 2026-Q2, IEA CCUS Projects Database 2026 + manual curation).
+
+## world-oil-gas-extraction
+
+- [Global oil & gas extraction areas (GEM GOGET 2026-03)](../atlas-data/datasets/global-oil-gas/oil-gas-extraction.geojson) · geojson · 2026-12-21
+- [Global Energy Monitor](https://globalenergymonitor.org/projects/global-oil-gas-extraction-tracker/) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+- 署名　Global Energy Monitor — Global Oil & Gas Extraction Tracker (March 2026), CC BY 4.0
+- 2872495 B · SHA-256 `d9440c41e5bee3b863b7ac962e01d43ef92bbddd9a2fce036f6d2f20e75e5ffb`
+- One point per extraction area; 213 'not found' and 6 underground gas storage records excluded; capacity is reported production in million boe/y where available; point accuracy varies (exact / approximate / country-level).
+
+## world-tz-shallow-water
+
+- [Global TZ shallow water 0–5 m (ETOPO1 0.1°, Web Mercator rows, RGBA mask)](../atlas-data/datasets/global-oil-gas/tz-shallow-water.webp) · raster · 2026-12-21
+- [NOAA National Centers for Environmental Information](https://coastwatch.pfeg.noaa.gov/erddap/griddap/etopo180) · [Public Domain (U.S. Government work)](https://www.ngdc.noaa.gov/mgg/global/global.html)
+- 署名　NOAA National Centers for Environmental Information (ETOPO1)
+- 22230 B · SHA-256 `cfd54258301c2a9c811b3332b23a71af542d905f86fc485eee995c03ac71fb35`
+- [equirectangular](../atlas-data/datasets/global-oil-gas/tz-shallow-water.equirectangular.webp) · 21608 B · SHA-256 `c5d2111fa705c8c146c2641384f1c737564c34b15983418bb23565a41ebadbdb`
+- [equal-area](../atlas-data/datasets/global-oil-gas/tz-shallow-water.equal-area.webp) · 21198 B · SHA-256 `589eed0af46c5e4934dfaa023af6b2250cad06e8733469cc4d559605add4634e`
+- 0.1° (~11 km at equator) raster mask of ETOPO1 cells with -5 m ≤ elevation < 0, re-warped to Web Mercator rows; crisp coastal shallow-water belt, no buffer inflation; overview only, not for navigation.
+
+## world-rivers-10m
+
+- [World rivers & lake centerlines (Natural Earth 1:10m, simplified)](../atlas-data/datasets/world/rivers-10m.geojson) · geojson · 2026-12-21
+- [Natural Earth](https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_rivers_lake_centerlines.geojson) · [Public Domain](https://www.naturalearthdata.com/about/terms-of-use/)
+- 署名　Made with Natural Earth
+- 1808383 B · SHA-256 `a49f117857628d5aeb8829b2558f0aed723dba71765ea99f1e1e9da326c08bc4`
+- Simplified Natural Earth 1:10m overview (0.01° tolerance); major rivers and lake centerlines only — not a navigation or hydrological dataset.
+
+## coastal-china-dossiers
+
+- [China coastal cities — interactive dossier cards (54 cities + Taiwan aggregate)](../atlas-data/datasets/coastal-china/coastal-cities-dossiers.geojson) · geojson · 2026-12-19
+- [Storytelling Map / coastal-cities](https://github.com/liuh886/storytelling-map/tree/main/coastal-cities) · [Project public dataset (existing coastal-cities page)](https://github.com/liuh886/storytelling-map/tree/main/coastal-cities)
+- 署名　中国沿海城市专题 · Storytelling Map
+- 211196 B · SHA-256 `42644f255616981dd21edbff61f973cb9177d0a4b02b0809bdc8cf4823144b5a`
+- Narrative text is the original Chinese research compilation; Taiwan is an approximate region-level aggregate for atlas coverage, not a prefecture-level city or official statistical release.
+
+## world-night-lights
+
+- [Global night lights glow (NASA Earth at Night 2012, RGBA raster)](../atlas-data/datasets/global-layers/night-lights.webp) · raster · 2026-12-21
+- [NASA Earth Observatory](https://visibleearth.nasa.gov/images/79765/earth-at-night) · [Public Domain (NASA)](https://www.nasa.gov/nasa-brand-center/images-and-media/)
+- 署名　NASA Earth Observatory — Earth at Night 2012 (Suomi NPP VIIRS)
+- 210884 B · SHA-256 `a15b3eda7f7837e64d00da61e27daccae6427a56a2f64b78f5ef43c71eb0d732`
+- [equirectangular](../atlas-data/datasets/global-layers/night-lights.equirectangular.webp) · 156016 B · SHA-256 `66954eaf8f9c410f403053d483062ea0e53bbbde1dd812b4f7c2d8a351d054b7`
+- [equal-area](../atlas-data/datasets/global-layers/night-lights.equal-area.webp) · 231674 B · SHA-256 `464df3cdfdef63df86bec3ed31ba217b9cee7daef05024a002ef6c19ef75dc67`
+- 2012 NASA Earth at Night composite (not real-time); alpha/luminance processed for display; overview only.
+
+## world-carbon-intensity
+
+- [Global carbon emission intensity by country (OWID / Global Carbon Budget, 2022)](../atlas-data/datasets/global-layers/world-carbon-intensity.geojson) · geojson · 2026-12-21
+- [Our World in Data / Global Carbon Project](https://raw.githubusercontent.com/owid/co2-data/master/owid-co2-data.csv) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+- 署名　Our World in Data — CO2 and Greenhouse Gas Emissions (Global Carbon Budget); Natural Earth for country geometry
+- 949461 B · SHA-256 `ffbbbb0db8fa18b6e1d9a5675cdc5ee2137dfb6059bc3ef54b642def2d50d0d8`
+- co2_per_gdp is the latest OWID value (2022) and is based on production emissions and GDP PPP; no-data countries/territories are shaded separately; display only.
+
+## world-carbon-trade-flows
+
+- [Global carbon trade flows — net-transfer pairing (OWID / GCP, 2024, illustrative)](../atlas-data/datasets/global-layers/world-carbon-trade-flows.geojson) · geojson · 2026-12-21
+- [Our World in Data / Global Carbon Project](https://raw.githubusercontent.com/owid/co2-data/master/owid-co2-data.csv) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+- 署名　Our World in Data — CO2 and Greenhouse Gas Emissions (Global Carbon Budget); Natural Earth for country geometry
+- 50382 B · SHA-256 `2015fb721340d3602d2131f0cf831e82ab79401effe7e01ea9e909b1911c6599`
+- Arcs are illustrative pairings derived from net trade balances and minimum distance, NOT observed bilateral trade or a full MRIO result; residual/bilateral uncertainty is significant; display only.

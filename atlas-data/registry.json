@@ -2895,10 +2895,10 @@
       "caveats": [
         "Narrative text is the original Chinese research compilation; Taiwan is an approximate region-level aggregate for atlas coverage, not a prefecture-level city or official statistical release."
       ],
-      "sizeBytes": 208259,
+      "sizeBytes": 211196,
       "checksum": {
         "algorithm": "sha256",
-        "value": "3f7b757b36900f48033b76651c0fa691275843350fbb834efbe37b79389ab632"
+        "value": "42644f255616981dd21edbff61f973cb9177d0a4b02b0809bdc8cf4823144b5a"
       }
     },
     {

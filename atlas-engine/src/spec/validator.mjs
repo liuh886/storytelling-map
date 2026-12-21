@@ -1,8 +1,9 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { DATA_ROOT, LAYERS_ROOT, MAP_SPEC_SCHEMA_PATH, RECIPES_ROOT, REPO_ROOT, STYLES_ROOT } from '../paths.mjs';
+import { CARD_LAYOUTS_ROOT, DATA_ROOT, LAYERS_ROOT, MAP_SPEC_SCHEMA_PATH, RECIPES_ROOT, REPO_ROOT, STYLES_ROOT } from '../paths.mjs';
 import { resolveSpecLayers } from '../layers.mjs';
+import { supportsBasemap, projectionById } from '../engine/browser/projections.js';
 import { collectTokenRefs, loadStyles, normalizeTokenName, resolveSpecTheme, tokenMap } from '../styles.mjs';
 import { loadRegistry, resolveDatasetPath } from '../data/registry.mjs';
 import { loadRecipes } from '../recipes.mjs';
@@ -231,6 +232,98 @@ function checkLayerFields(layer, layerIndex, params, datasetInfo, entry, errors)
         for (const [locale, name] of Object.entries(field)) {
           requireField(name, `tooltip[${tooltipIndex}].field.${locale}`, 'tooltip field');
         }
+      }
+    });
+  }
+}
+
+function nestedItemKeys(features, field) {
+  const keys = new Set();
+  let count = 0;
+  const source = [field, field + '_en'].filter(Boolean);
+  for (const feature of features) {
+    for (const name of source) {
+      const value = feature?.properties?.[name];
+      if (!Array.isArray(value)) continue;
+      for (const item of value) {
+        if (!item || typeof item !== 'object') continue;
+        count += 1;
+        for (const key of Object.keys(item)) keys.add(key);
+      }
+    }
+  }
+  return { keys, count };
+}
+
+function validateCardLayoutFile(layout, errors) {
+  const ajv = createAjv();
+  ajv.addSchema(readJsonFile(MAP_SPEC_SCHEMA_PATH), 'map-spec');
+  const validate = ajv.compile({ $ref: 'map-spec#/$defs/cardLayout' });
+  if (validate(layout)) return true;
+  for (const error of ajvErrorsToItems(validate.errors, 'CARD_LAYOUT_INVALID')) {
+    errors.push({
+      ...error,
+      path: error.path === '(root)' ? 'cityCard.layout' : `cityCard.layout.${error.path}`,
+    });
+  }
+  return false;
+}
+
+function validateCardLayout(layout, { cardKey, card, info, features, errors }) {
+  const base = `${cardKey}.layout`;
+  const topFields = [card.matchField || 'name', layout.titleField, layout.noteField, ...(layout.subtitle || [])];
+  const stats = Array.isArray(layout.stats) ? layout.stats : [];
+  const sections = Array.isArray(layout.sections) ? layout.sections : [];
+  const lists = Array.isArray(layout.lists) ? layout.lists : [];
+  const stories = Array.isArray(layout.stories) ? layout.stories : [];
+  const barParts = Array.isArray(layout.bar?.parts) ? layout.bar.parts : [];
+  for (const stat of stats) topFields.push(stat.field, stat.fallback);
+  for (const section of sections) topFields.push(section.field);
+  for (const block of [...lists, ...stories]) topFields.push(block.field);
+  for (const part of barParts) topFields.push(part.field);
+  for (const field of new Set(topFields.filter(Boolean))) {
+    if (!info.error && !info.propertyKeys.has(field) && !info.propertyKeys.has(field + '_en')) {
+      errors.push({ code: 'CARD_FIELD_MISSING', path: cardKey, message: `Unknown field "${field}" in ${info.entry.id}` });
+    }
+  }
+  stats.forEach((stat, index) => {
+    if (!stat.number || info.error) return;
+    const fields = [stat.field, stat.fallback].filter((field) => typeof field === 'string' && field);
+    if (!fields.length) return;
+    const hasField = fields.some((field) => info.propertyKeys.has(field) || info.propertyKeys.has(field + '_en'));
+    if (!hasField) return;
+    const numeric = fields.some((field) => features.some((feature) => {
+      const value = feature?.properties?.[field];
+      return typeof value === 'number' && Number.isFinite(value);
+    }));
+    if (!numeric) {
+      errors.push({
+        code: 'CARD_FIELD_NUMERIC_REQUIRED',
+        path: `${base}.stats[${index}].field`,
+        message: `stat field "${stat.field}" must contain numeric values in ${info.entry.id}`,
+      });
+    }
+  });
+  for (const [kind, blocks] of [['lists', lists], ['stories', stories]]) {
+    blocks.forEach((block, blockIndex) => {
+      const nested = nestedItemKeys(features, block.field);
+      if (!nested.count) return;
+      const columns = Array.isArray(block.columns) ? block.columns : [];
+      columns.forEach((column, columnIndex) => {
+        if (!nested.keys.has(column.field) && !nested.keys.has(column.field + '_en')) {
+          errors.push({
+            code: 'CARD_FIELD_MISSING',
+            path: `${base}.${kind}[${blockIndex}].columns[${columnIndex}].field`,
+            message: `Unknown nested field "${column.field}" in ${info.entry.id}.${block.field}`,
+          });
+        }
+      });
+      if (kind === 'stories' && block.body && !nested.keys.has(block.body) && !nested.keys.has(block.body + '_en')) {
+        errors.push({
+          code: 'CARD_FIELD_MISSING',
+          path: `${base}.stories[${blockIndex}].body`,
+          message: `Unknown nested body field "${block.body}" in ${info.entry.id}.${block.field}`,
+        });
       }
     });
   }
@@ -470,6 +563,14 @@ export function validateSpecFile(specPath, opts = {}) {
       }
     }
   }
+  const declaredProjection = spec.view.projection || 'mercator';
+  if (!supportsBasemap(projectionById(declaredProjection), basemap?.mode || 'none')) {
+    errors.push({
+      code: 'PROJECTION_BASEMAP_INCOMPATIBLE',
+      path: 'view.projection',
+      message: `projection "${declaredProjection}" is not supported with basemap mode "${basemap?.mode || 'none'}"`,
+    });
+  }
 
   /* ------------------------------ layers -------------------------------- */
   const layerIds = new Set();
@@ -557,23 +658,42 @@ export function validateSpecFile(specPath, opts = {}) {
     checkLayerFields(layer, index, params, info, entry, errors);
   });
 
+  const cardKey = spec.infoCard ? 'infoCard' : 'cityCard';
+  const card = spec[cardKey];
   /* ------------------------------ cityCard ------------------------------ */
-  if (spec.cityCard && typeof spec.cityCard === 'object' && typeof spec.cityCard.dataset === 'string') {
-    const entry = registry.get(spec.cityCard.dataset);
+  if (card && typeof card === 'object' && typeof card.dataset === 'string') {
+    const entry = registry.get(card.dataset);
     if (!entry) {
       errors.push({
         code: 'DATASET_NOT_FOUND',
-        path: 'cityCard.dataset',
-        message: `dataset "${spec.cityCard.dataset}" is not registered in atlas-data/registry.json`,
+        path: cardKey + '.dataset',
+        message: `dataset "${card.dataset}" is not registered in atlas-data/registry.json`,
       });
     } else if (entry.format !== 'geojson') {
       errors.push({
         code: 'CITY_CARD_DATASET_FORMAT',
-        path: 'cityCard.dataset',
-        message: `cityCard dataset "${entry.id}" must be a geojson dataset (got "${entry.format}")`,
+        path: cardKey + '.dataset',
+        message: `card dataset "${entry.id}" must be a geojson dataset (got "${entry.format}")`,
       });
     } else {
-      inspectDataset(entry, { root, cache: datasetCache, errors });
+      const info = inspectDataset(entry, { root, cache: datasetCache, errors });
+      let layout = card.layout;
+      if (!layout) {
+        const preset = card.preset || 'coastal-city';
+        try {
+          layout = readJsonFile(path.join(CARD_LAYOUTS_ROOT, preset + '.json'));
+        } catch (error) {
+          errors.push({ code: 'CARD_LAYOUT_MISSING', path: `${cardKey}.layout`, message: `preset layout "${preset}" could not be read: ${error.message}` });
+          layout = {};
+        }
+        validateCardLayoutFile(layout, errors);
+      }
+      validateCardLayout(layout, { cardKey, card, info, features: info.features || [], errors });
+      for (const id of card.layers || []) {
+        if (!layers.some(layer => layer.id === id)) {
+          errors.push({ code: 'CARD_LAYER_MISSING', path: cardKey + '.layers', message: `Unknown layer "${id}"` });
+        }
+      }
       if (!seenDatasetIds.has(entry.id)) {
         seenDatasetIds.add(entry.id);
         referencedDatasetIds.push(entry.id);

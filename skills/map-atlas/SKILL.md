@@ -76,7 +76,7 @@ If you copy the spec elsewhere, set `--root <repo>` or `MAP_ATLAS_ROOT`.
 | Command | Purpose |
 | --- | --- |
 | `validate <spec> [--json]` | JSON Schema + registry/dataset checks + recipe params + real field existence + output/view semantics |
-| `build <spec> [--out dir]` | Compute breaks/legend/stats and bundle static web output (MapLibre + deck.gl engine, local worker, data) |
+| `build <spec> [--out dir]` | Compute breaks/legend/stats and bundle static web output (native MapLibre engine, local worker, data) |
 | `export <spec> [--out dir] [--width N] [--height N]` | Render the same web build to PNG with Playwright + local Chrome |
 | `qa <spec> [--out dir]` | Build + load at configured viewports, screenshot, assert offline/fields/legend/panel fit |
 | `init <dir> [--template name] [--force]` | Create a map project with `map.spec.json` from a built-in spec template |
@@ -134,7 +134,7 @@ error. All failures print structured `[CODE] path — message` diagnostics; see
 
 - [`references/commands.md`](references/commands.md) — every CLI command, flags, examples.
 - [`references/data-sources.md`](references/data-sources.md) — registry contract, `add-data`, licenses, PMTiles, public sources.
-- [`references/engine-routing.md`](references/engine-routing.md) — MapLibre/deck.gl stack, version locks, case boundaries.
+- [`references/engine-routing.md`](references/engine-routing.md) — MapLibre stack, version locks, case boundaries.
 - [`references/recipes.md`](references/recipes.md) — all 7 recipes (`choropleth`, `bubble-cluster`, `polygons`, `lines`, `symbols`, `raster`, `labels`), layer stacking, localization conventions, legend/tooltip/toggle rules, and `atlas-layers/` package references.
 - [`references/styles.md`](references/styles.md) — named map/stage styles in `atlas-styles/registry.json`, `style` selection and `@token` references.
 - [`references/global-energy-map.md`](references/global-energy-map.md) — multi-overlay global energy map (OGIM oil & gas, TZ shallow water, GEM geothermal, CCUS Policy Hub): data sourcing/aggregation, toggleable layers, tooltip precedence, QA checklist.
@@ -148,7 +148,7 @@ error. All failures print structured `[CODE] path — message` diagnostics; see
 Run and report actual output, not a summary:
 
 ```bash
-npm test --prefix atlas-engine          # 30 unit tests
+npm test --prefix atlas-engine          # engine unit tests
 node atlas-engine/bin/atlas.mjs validate <spec>
 node atlas-engine/bin/atlas.mjs qa <spec> --out atlas-output
 ```

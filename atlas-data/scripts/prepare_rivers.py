@@ -11,16 +11,17 @@ Raw Natural Earth GeoJSON is cached under gitignored
 
 from __future__ import annotations
 
-import hashlib
 import json
 import sys
 from pathlib import Path
 
-from shapely.geometry import LineString, MultiLineString, mapping, shape
+from shapely.geometry import shape
 from shapely.ops import linemerge
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import prepare_europe_atlas as pea  # noqa: E402
+from lib.geojson import write_geojson
+from lib.sources import download
+from lib.registry import update_registry
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DATA_ROOT = REPO_ROOT / "atlas-data"
@@ -84,7 +85,7 @@ def license_obj():
 def stage_vectors():
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
-    raw_path = pea.download(NE_RIVERS_URL, CACHE_DIR / "ne_10m_rivers.geojson")
+    raw_path = download(NE_RIVERS_URL, CACHE_DIR / "ne_10m_rivers.geojson")
     raw = json.loads(raw_path.read_text(encoding="utf-8"))
     features = []
     skipped = 0
@@ -121,14 +122,11 @@ def stage_vectors():
                 },
             }
         )
-    pea.write_geojson(OUT_FILE, features)
+    write_geojson(OUT_FILE, features)
     print(f"[rivers] {len(features)} features ({skipped} skipped) -> {OUT_FILE}")
 
 
 def stage_registry():
-    registry_path = DATA_ROOT / "registry.json"
-    registry = json.loads(registry_path.read_text(encoding="utf-8"))
-    data = OUT_FILE.read_bytes()
     entry = {
         "id": "world-rivers-10m",
         "title": "World rivers & lake centerlines (Natural Earth 1:10m, simplified)",
@@ -152,16 +150,8 @@ def stage_registry():
         "caveats": [
             "Simplified Natural Earth 1:10m overview (0.01° tolerance); major rivers and lake centerlines only — not a navigation or hydrological dataset."
         ],
-        "sizeBytes": len(data),
-        "checksum": {"algorithm": "sha256", "value": hashlib.sha256(data).hexdigest()},
     }
-    by_id = {d["id"]: i for i, d in enumerate(registry.get("datasets", []))}
-    if "world-rivers-10m" in by_id:
-        registry["datasets"][by_id["world-rivers-10m"]] = entry
-    else:
-        registry.setdefault("datasets", []).append(entry)
-    registry_path.write_text(json.dumps(registry, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
-    print(f"[registry] updated world-rivers-10m (total {len(registry['datasets'])} datasets)")
+    update_registry(REPO_ROOT, [entry])
 
 
 if __name__ == "__main__":

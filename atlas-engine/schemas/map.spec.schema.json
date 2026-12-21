@@ -73,6 +73,9 @@
         },
         "title": {
           "$ref": "#/$defs/localeText"
+        },
+        "preset": {
+          "const": "coastal-city"
         }
       }
     },
@@ -301,6 +304,15 @@
           "layout": {
             "type": "object"
           },
+          "role": {
+            "enum": [
+              "basemap",
+              "context",
+              "graticule",
+              "theme",
+              "annotation"
+            ]
+          },
           "toggleable": {
             "type": "boolean",
             "default": false,
@@ -520,6 +532,40 @@
           }
         }
       }
+    },
+    "infoCard": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "dataset": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]{1,62}$"
+        },
+        "matchField": {
+          "type": "string",
+          "minLength": 1,
+          "default": "name"
+        },
+        "layers": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true,
+          "maxItems": 40
+        },
+        "title": {
+          "$ref": "#/$defs/localeText"
+        },
+        "layout": {
+          "$ref": "#/$defs/cardLayout"
+        }
+      },
+      "required": [
+        "dataset",
+        "layout"
+      ]
     }
   },
   "$defs": {
@@ -629,6 +675,287 @@
           }
         }
       ]
+    },
+    "cardNumber": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "scale": {
+          "type": "number"
+        },
+        "digits": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 12
+        },
+        "group": {
+          "type": "boolean"
+        },
+        "prefix": {
+          "type": "string"
+        },
+        "suffix": {
+          "type": "string"
+        }
+      },
+      "required": []
+    },
+    "cardColumn": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "field": {
+          "type": "string",
+          "minLength": 1
+        },
+        "style": {
+          "enum": [
+            "strong",
+            "small",
+            "metric",
+            "year",
+            "text"
+          ]
+        }
+      },
+      "required": [
+        "field"
+      ]
+    },
+    "cardLayout": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "$ref": "#/$defs/localeText"
+        },
+        "close": {
+          "$ref": "#/$defs/localeText"
+        },
+        "titleField": {
+          "type": "string",
+          "minLength": 1
+        },
+        "subtitle": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        },
+        "stats": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "field": {
+                "type": "string",
+                "minLength": 1
+              },
+              "label": {
+                "$ref": "#/$defs/localeText"
+              },
+              "fallback": {
+                "type": "string",
+                "minLength": 1
+              },
+              "number": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "zh": {
+                    "$ref": "#/$defs/cardNumber"
+                  },
+                  "en": {
+                    "$ref": "#/$defs/cardNumber"
+                  }
+                },
+                "required": [
+                  "zh",
+                  "en"
+                ]
+              },
+              "unit": {
+                "$ref": "#/$defs/localeText"
+              }
+            },
+            "required": [
+              "field",
+              "label"
+            ]
+          },
+          "minItems": 1
+        },
+        "bar": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "label": {
+              "$ref": "#/$defs/localeText"
+            },
+            "parts": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "field": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "label": {
+                    "$ref": "#/$defs/localeText"
+                  },
+                  "color": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  }
+                },
+                "required": [
+                  "label",
+                  "field",
+                  "color"
+                ]
+              },
+              "minItems": 1
+            }
+          },
+          "required": [
+            "label",
+            "parts"
+          ]
+        },
+        "lists": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "field": {
+                "type": "string",
+                "minLength": 1
+              },
+              "label": {
+                "$ref": "#/$defs/localeText"
+              },
+              "columns": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/cardColumn"
+                },
+                "minItems": 1
+              }
+            },
+            "required": [
+              "label",
+              "field",
+              "columns"
+            ]
+          },
+          "minItems": 1
+        },
+        "sections": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "field": {
+                "type": "string",
+                "minLength": 1
+              },
+              "label": {
+                "$ref": "#/$defs/localeText"
+              }
+            },
+            "required": [
+              "label",
+              "field"
+            ]
+          },
+          "minItems": 1
+        },
+        "stories": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "field": {
+                "type": "string",
+                "minLength": 1
+              },
+              "label": {
+                "$ref": "#/$defs/localeText"
+              },
+              "columns": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/cardColumn"
+                },
+                "minItems": 1
+              },
+              "body": {
+                "type": "string",
+                "minLength": 1
+              },
+              "empty": {
+                "$ref": "#/$defs/localeText"
+              }
+            },
+            "required": [
+              "label",
+              "field",
+              "columns",
+              "body"
+            ]
+          },
+          "minItems": 1
+        },
+        "translatedNote": {
+          "$ref": "#/$defs/localeText"
+        },
+        "noteField": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [],
+      "anyOf": [
+        {
+          "required": [
+            "stats"
+          ]
+        },
+        {
+          "required": [
+            "sections"
+          ]
+        },
+        {
+          "required": [
+            "lists"
+          ]
+        },
+        {
+          "required": [
+            "stories"
+          ]
+        },
+        {
+          "required": [
+            "bar"
+          ]
+        }
+      ]
     }
+  },
+  "not": {
+    "required": [
+      "cityCard",
+      "infoCard"
+    ]
   }
 }

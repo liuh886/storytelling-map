@@ -1,0 +1,12 @@
+[
+  { "id": "mercator", "mapLibre": "mercator", "icon": "flat", "labelKey": "projectionMercator", "rasterVariant": false },
+  { "id": "globe", "mapLibre": "globe", "icon": "globe", "labelKey": "projectionGlobe", "rasterVariant": false },
+  {
+    "id": "equirectangular", "mapLibre": "atlas:equirectangular", "definition": "ATLAS_EQUIRECTANGULAR",
+    "icon": "equirect", "labelKey": "projectionEquirectangular", "rasterVariant": true, "allowedBasemapModes": ["none"]
+  },
+  {
+    "id": "equal-area", "mapLibre": "atlas:equal-area", "definition": "ATLAS_EQUAL_AREA",
+    "icon": "equalArea", "labelKey": "projectionEqualArea", "rasterVariant": true, "allowedBasemapModes": ["none"]
+  }
+]

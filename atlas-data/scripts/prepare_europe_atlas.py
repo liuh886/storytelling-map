@@ -28,32 +28,29 @@ from __future__ import annotations
 import argparse
 import json
 import math
-import os
 import shutil
 import struct
 import subprocess
-import sys
-import time
-import urllib.request
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image
 from scipy.io import netcdf_file
-from scipy.ndimage import gaussian_filter, map_coordinates
+from scipy.ndimage import gaussian_filter
 from scipy.spatial import cKDTree
-from shapely.geometry import LineString, MultiLineString, Point, Polygon, box, mapping
-from shapely.ops import unary_union
+from shapely.geometry import LineString, Point, Polygon, box
+
+from lib.geojson import write_geojson, feature
+from lib.projections import RASTER_PROJECTIONS, projection_raster_path, render_bathymetry_variants, color_ramp, warp_rgba_to_projection
+from lib.sources import download, NE_COUNTRIES_URL, snapshot, verify
+from lib.licenses import CURATED_LICENSE, NE_LICENSE, ETOPO_LICENSE, IHFC_LICENSE
+from lib.registry import entry_builders, update_registry
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DATA_ROOT = REPO_ROOT / "atlas-data"
 OUT_DIR = DATA_ROOT / "datasets" / "europe"
 CACHE_DIR = DATA_ROOT / ".cache" / "europe-atlas"
 
-NE_COUNTRIES_URL = (
-    "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/"
-    "geojson/ne_50m_admin_0_countries.geojson"
-)
 ETOPO_NC_URL = (
     "https://coastwatch.pfeg.noaa.gov/erddap/griddap/etopo180.nc"
     "?altitude%5B(33):1:(65)%5D%5B(-14):1:(42)%5D"
@@ -85,176 +82,6 @@ def ensure_dirs():
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
 
 
-def download(url: str, target: Path, attempts: int = 3) -> Path:
-    if target.exists() and target.stat().st_size > 0:
-        return target
-    target.parent.mkdir(parents=True, exist_ok=True)
-    print(f"[download] {url} -> {target}")
-    req = urllib.request.Request(url, headers={"User-Agent": "storytelling-map-europe-atlas/0.1"})
-    tmp = target.with_suffix(target.suffix + ".part")
-    last_error = None
-    for attempt in range(attempts):
-        try:
-            with urllib.request.urlopen(req, timeout=180) as resp, open(tmp, "wb") as fh:
-                shutil.copyfileobj(resp, fh)
-            tmp.replace(target)
-            return target
-        except Exception as exc:  # ERDDAP occasionally drops a chunked response
-            last_error = exc
-            if tmp.exists():
-                tmp.unlink()
-            if attempt + 1 < attempts:
-                time.sleep(2 * (attempt + 1))
-    raise last_error
-
-
-def write_geojson(path: Path, features: list[dict]):
-    fc = {"type": "FeatureCollection", "features": features}
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with open(path, "w", encoding="utf-8", newline="\n") as fh:
-        json.dump(fc, fh, ensure_ascii=False, separators=(",", ":"))
-    print(f"[write] {path} ({len(features)} features, {path.stat().st_size/1024:.1f} KB)")
-
-
-def feature(geom, properties: dict, fid: str | None = None):
-    f = {"type": "Feature", "geometry": mapping(geom), "properties": properties}
-    if fid:
-        f["id"] = fid
-    return f
-
-
-def hex_rgb(hex_color: str):
-    h = hex_color.lstrip("#")
-    return tuple(int(h[i : i + 2], 16) for i in (0, 2, 4))
-
-
-def color_ramp(values: np.ndarray, stops: list[tuple[float, str]]) -> np.ndarray:
-    """Piecewise linear RGB ramp; stops = [(value, '#rrggbb'), ...]."""
-    xs = np.array([s[0] for s in stops], dtype=np.float64)
-    cols = np.array([hex_rgb(s[1]) for s in stops], dtype=np.float64)
-    out = np.zeros(values.shape + (3,), dtype=np.float64)
-    for c in range(3):
-        out[..., c] = np.interp(values, xs, cols[:, c])
-    return out
-
-
-# --------------------------------------------------------------------------
-# Projected raster helpers
-# --------------------------------------------------------------------------
-# MapLibre's `image` source maps the texture linearly between its four corner
-# coordinates in the active projection plane.  Georeferenced rasters stored
-# with rows equally spaced in latitude (equirectangular / EPSG:4326 grids, as
-# delivered by ETOPO1) are therefore stretched non-linearly on screen.  Every
-# raster dataset is pre-warped to rows equally spaced in Y for each supported
-# projection (Mercator, Equirectangular and Equal-area cylindrical) with
-# pixel-edge bounds, so the image source stays pixel-accurate against vectors.
-RASTER_PROJECTIONS = ("mercator", "equirectangular", "equal-area")
-PROJECTION_VARIANTS = ("equirectangular", "equal-area")
-
-
-def mercator_y(lat):
-    return np.log(np.tan(np.pi / 4.0 + np.radians(lat) / 2.0))
-
-
-def mercator_lat(y):
-    return np.degrees(2.0 * np.arctan(np.exp(y)) - np.pi / 2.0)
-
-
-def projection_y(lat, projection="mercator"):
-    if projection == "equirectangular":
-        return np.radians(lat)
-    if projection == "equal-area":
-        return 2.0 * np.sin(np.radians(lat))
-    return mercator_y(lat)
-
-
-def projection_lat(y, projection="mercator"):
-    if projection == "equirectangular":
-        return np.degrees(y)
-    if projection == "equal-area":
-        return np.degrees(np.arcsin(np.clip(np.asarray(y, dtype=np.float64) / 2.0, -1.0, 1.0)))
-    return mercator_lat(y)
-
-
-def grid_edge_bounds(lat, lon):
-    """Pixel-edge bounds (west, south, east, north) of ascending lat/lon centres."""
-    dlat = float(lat[1] - lat[0])
-    dlon = float(lon[1] - lon[0])
-    return (
-        float(lon[0] - dlon / 2.0),
-        float(lat[0] - dlat / 2.0),
-        float(lon[-1] + dlon / 2.0),
-        float(lat[-1] + dlat / 2.0),
-    )
-
-
-def projection_pixel_centers(bounds, width, projection="mercator"):
-    """Pixel-centre lons (west→east) and lats (north→south) for an image whose
-    rows are equally spaced in the projection's Y coordinate."""
-    west, south, east, north = [float(v) for v in bounds]
-    y_north = float(projection_y(north, projection))
-    y_south = float(projection_y(south, projection))
-    span_x = math.radians(east - west)
-    height = max(1, int(round((y_north - y_south) / (span_x / width))))
-    lons = west + (np.arange(width, dtype=np.float64) + 0.5) * (east - west) / width
-    ys = y_north - (np.arange(height, dtype=np.float64) + 0.5) * (y_north - y_south) / height
-    lats = projection_lat(ys, projection)
-    return lons, lats, height
-
-
-def mercator_pixel_centers(bounds, width):
-    return projection_pixel_centers(bounds, width, "mercator")
-
-
-def resample_to_projection(data, lat, lon, bounds, width, projection="mercator", order=1):
-    """Resample an ascending-lat/lon raster to uniform projected rows (north at top)."""
-    lons, lats, height = projection_pixel_centers(bounds, width, projection)
-    dlat = float(lat[1] - lat[0])
-    dlon = float(lon[1] - lon[0])
-    yy = np.repeat(((lats - lat[0]) / dlat).astype(np.float32)[:, None], width, axis=1)
-    xx = np.repeat(((lons - lon[0]) / dlon).astype(np.float32)[None, :], height, axis=0)
-    warped = map_coordinates(data, [yy, xx], order=order, mode="nearest")
-    return warped, (lons, lats, height)
-
-
-def resample_to_mercator(data, lat, lon, bounds, width, order=1):
-    """Resample an ascending-lat/lon raster to Web Mercator rows (north at top)."""
-    return resample_to_projection(data, lat, lon, bounds, width, "mercator", order)
-
-
-def warp_rgba_to_projection(rgba_north, lat, lon, bounds=None, width=None, projection="mercator"):
-    """Re-warp a north-at-top RGBA equirectangular raster to projected rows."""
-    source_south = rgba_north[::-1, :, :]
-    bounds = grid_edge_bounds(lat, lon) if bounds is None else bounds
-    width = int(width or len(lon))
-    _, _, height = projection_pixel_centers(bounds, width, projection)
-    out = np.empty((height, width, 4), dtype=np.float32)
-    for c in range(3):
-        out[:, :, c], _ = resample_to_projection(
-            source_south[:, :, c].astype(np.float32), lat, lon, bounds, width, projection, order=1
-        )
-    out[:, :, 3], _ = resample_to_projection(
-        source_south[:, :, 3].astype(np.float32), lat, lon, bounds, width, projection, order=0
-    )
-    return np.clip(out, 0, 255).astype(np.uint8), bounds
-
-
-def warp_rgba_to_mercator(rgba_north, lat, lon, bounds=None, width=None):
-    return warp_rgba_to_projection(rgba_north, lat, lon, bounds, width, "mercator")
-
-
-def projection_raster_path(base: Path, projection: str) -> Path:
-    if projection == "mercator":
-        return base
-    return base.with_name(f"{base.stem}.{projection}{base.suffix}")
-
-
-def projection_variant_paths(base_rel_path: str) -> dict:
-    return {
-        projection: base_rel_path.replace(".webp", f".{projection}.webp")
-        for projection in PROJECTION_VARIANTS
-    }
-
 
 # --------------------------------------------------------------------------
 # stage: basemap + graticule (Natural Earth 1:50m, Public Domain)
@@ -271,7 +98,6 @@ def stage_basemap():
         if not geom:
             continue
         try:
-            poly = Polygon() if geom["type"] == "Polygon" else None
             from shapely.geometry import shape
 
             shp = shape(geom)
@@ -331,78 +157,6 @@ def load_etopo():
     alt = np.asarray(nc.variables["altitude"].data, dtype=np.float64)
     nc.close()
     return lat, lon, alt
-
-
-def render_bathymetry(
-    lat,
-    lon,
-    alt,
-    target: Path,
-    width: int | None = None,
-    bounds=None,
-    shade_low: float = 0.90,
-    shade_gain: float = 0.18,
-    shade_sigma: float = 2.2,
-    shade_k: float = 0.012,
-    projection: str = "mercator",
-):
-    """Render ocean depth as an RGBA WebP warped to projected row spacing.
-
-    `lat`/`lon` are ascending pixel-centre coordinates.  Output rows are
-    equally spaced in the projection's Y coordinate (`mercator`,
-    `equirectangular` or `equal-area`) and the stored corner bounds are pixel
-    edges, so MapLibre's `image` source overlays the raster exactly on vector
-    coastlines in each projection.  Row 0 is north.
-    """
-    bounds = grid_edge_bounds(lat, lon) if bounds is None else tuple(bounds)
-    width = int(width or len(lon))
-    alt_m, (_, _, height) = resample_to_projection(
-        alt.astype(np.float32), lat, lon, bounds, width, projection, order=1
-    )
-    depth = np.minimum(alt_m, 0.0)  # <= 0
-    ocean = alt_m < 0.0
-    # sqrt-of-depth ramp keeps the shelf and Danish straits legible instead of
-    # collapsing the upper 100 m into one navy tone.
-    depth_stops = [
-        (0, "#e9f5f2"),
-        (3, "#cdebf0"),
-        (10, "#a2dae8"),
-        (25, "#74c2dd"),
-        (60, "#4aa1cb"),
-        (150, "#3182b5"),
-        (400, "#23629b"),
-        (1000, "#1b4c82"),
-        (2500, "#15376a"),
-        (5556, "#0d2248"),
-    ]
-    stops = [(math.sqrt(d), c) for d, c in depth_stops]
-    rgb = color_ramp(np.sqrt(-depth), stops)
-    # soft NW hillshade from smoothed ocean depth only: clamping land to 0
-    # avoids artificial dark/bright halos along the coast.
-    smooth = gaussian_filter(depth, sigma=shade_sigma)
-    dnorth = -np.gradient(smooth, axis=0)
-    deast = np.gradient(smooth, axis=1)
-    shade = np.clip(0.5 + (-deast + dnorth) * shade_k, 0.0, 1.0)
-    factor = shade_low + shade_gain * shade
-    rgb = np.clip(rgb * factor[..., None], 0, 255)
-    alpha = np.where(ocean, 255.0, 0.0)
-    rgba = np.dstack([rgb, alpha]).astype(np.uint8)
-    img = Image.fromarray(rgba, mode="RGBA")
-    if target.suffix.lower() == ".webp":
-        img.save(target, quality=86, method=6)
-    else:
-        img.save(target, optimize=True)
-    print(
-        f"[write] {target} ({width}x{height} {projection}, bounds "
-        f"{[round(v, 4) for v in bounds]}, {target.stat().st_size/1024:.1f} KB)"
-    )
-
-
-def render_bathymetry_variants(lat, lon, alt, base_target: Path, **kwargs):
-    """Render the Web Mercator base image plus projection-specific variants."""
-    for projection in RASTER_PROJECTIONS:
-        target = projection_raster_path(base_target, projection)
-        render_bathymetry(lat, lon, alt, target, projection=projection, **kwargs)
 
 
 def extract_shallow_polygons(lat, lon, alt):
@@ -511,12 +265,9 @@ def render_heatflow(target: Path):
         ex.mkdir(parents=True, exist_ok=True)
         seven_zip = shutil.which("7z") or shutil.which("7za") or shutil.which("7z.exe")
         if not seven_zip:
-            alt_tool = Path(r"C:\Users\ZOZN109\scoop\shims\7z")
-            if alt_tool.exists():
-                seven_zip = str(alt_tool)
-        if not seven_zip:
-            raise RuntimeError("7z is required to unpack the IHFC shapefile archive")
+            raise RuntimeError("7z is required to unpack the IHFC shapefile archive (install 7-Zip or add it to PATH)")
         subprocess.run([seven_zip, "x", "-y", f"-o{ex}", str(rar)], check=True, stdout=subprocess.DEVNULL)
+    verify(dbf, snapshot(IHFC_RAR_URL + "#IHFC_2024_GHFDB.dbf", dbf))
     # Europe points, robust range filter for the illustrative interpolated surface.
     pts = parse_ihfc_dbf(dbf, (-20.0, 32.0, 48.0, 66.0))
     keep = (pts[:, 2] >= 20.0) & (pts[:, 2] <= 160.0)
@@ -1436,32 +1187,6 @@ def stage_world():
 # stage: register derived datasets in atlas-data/registry.json (sha256 + size)
 # --------------------------------------------------------------------------
 ACCESSED_AT = "2026-12-18"
-NE_LICENSE = {
-    "name": "Public Domain",
-    "url": "https://www.naturalearthdata.com/about/terms-of-use/",
-    "attribution": "Natural Earth",
-    "redistributable": True,
-}
-ETOPO_LICENSE = {
-    "name": "Public Domain (U.S. Government work)",
-    "url": "https://www.ngdc.noaa.gov/mgg/global/global.html",
-    "attribution": "NOAA National Centers for Environmental Information (ETOPO1)",
-    "redistributable": True,
-}
-IHFC_LICENSE = {
-    "name": "CC BY 4.0",
-    "url": "https://creativecommons.org/licenses/by/4.0/",
-    "attribution": "IHFC Global Heat Flow Database R2024",
-    "redistributable": True,
-    "notes": "Local inverse-distance interpolation is illustrative and differs from the official IHFC heat-flow map.",
-}
-CURATED_LICENSE = {
-    "name": "CC0 1.0",
-    "url": "https://creativecommons.org/publicdomain/zero/1.0/",
-    "attribution": "Map Atlas Europe pilot (curated illustrative geometry)",
-    "redistributable": True,
-    "notes": "Simplified demonstrative geometry for a composable map layer; not an official licence boundary or investment map.",
-}
 CURATED_SOURCE = {
     "title": "Map Atlas Europe pilot — curated illustrative layer",
     "publisher": "Storytelling Map / Map Atlas",
@@ -1470,48 +1195,7 @@ CURATED_SOURCE = {
 }
 
 
-def geojson_entry(did, title, description, path, geometry_types, fields, source, license_obj, tags, caveats=None):
-    entry = {
-        "id": did,
-        "title": title,
-        "description": description,
-        "format": "geojson",
-        "path": f"atlas-data/datasets/europe/{path}",
-        "crs": "EPSG:4326",
-        "geometryTypes": geometry_types,
-        "fields": fields,
-        "source": source,
-        "license": license_obj,
-        "version": "2026-12-18",
-        "tags": tags,
-    }
-    if caveats:
-        entry["caveats"] = caveats
-    return entry
-
-
-def raster_entry(did, title, description, path, bounds, value_range, unit, source, license_obj, tags, caveats=None):
-    entry = {
-        "id": did,
-        "title": title,
-        "description": description,
-        "format": "raster",
-        "path": f"atlas-data/datasets/europe/{path}",
-        "crs": "EPSG:4326",
-        "geometryTypes": [],
-        "bounds": bounds,
-        "valueRange": value_range,
-        "unit": unit,
-        "source": source,
-        "license": license_obj,
-        "version": "2026-12-18",
-        "tags": tags,
-    }
-    if caveats:
-        entry["caveats"] = caveats
-    if str(path).endswith(".webp") and "projectionVariants" not in entry:
-        entry["projectionVariants"] = projection_variant_paths(entry["path"])
-    return entry
+geojson_entry, raster_entry = entry_builders("europe", "2026-12-18")
 
 
 def registry_definitions():
@@ -1859,26 +1543,7 @@ def registry_definitions():
 
 
 def stage_registry():
-    import hashlib
-
-    registry_path = DATA_ROOT / "registry.json"
-    registry = json.loads(registry_path.read_text(encoding="utf-8"))
-    defs = registry_definitions()
-    by_id = {entry["id"]: i for i, entry in enumerate(registry["datasets"])}
-    for entry in defs:
-        file_path = REPO_ROOT / entry["path"]
-        if not file_path.exists():
-            raise FileNotFoundError(f"dataset file missing, run preparation first: {entry['path']}")
-        data = file_path.read_bytes()
-        entry["sizeBytes"] = len(data)
-        entry["checksum"] = {"algorithm": "sha256", "value": hashlib.sha256(data).hexdigest()}
-        if entry["id"] in by_id:
-            registry["datasets"][by_id[entry["id"]]] = entry
-        else:
-            by_id[entry["id"]] = len(registry["datasets"])
-            registry["datasets"].append(entry)
-    registry_path.write_text(json.dumps(registry, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
-    print(f"[registry] updated {len(defs)} Europe datasets in {registry_path}")
+    update_registry(REPO_ROOT, registry_definitions())
 
 
 def main():

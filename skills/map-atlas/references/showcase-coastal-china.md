@@ -174,7 +174,7 @@ editorial sections and dossier explorer below:
 - Unit test `styleSwitcher embeds all map styles and token-bound layer variants`
   and `all specs embed basemap style options and honor view projection` cover
   payload `theme.options`, per-style render variants and globe projection;
-  `npm test --prefix atlas-engine` → **31/31**.
+  `npm test --prefix atlas-engine` → current engine unit suite (43/43 as of 2026-12-22).
 - Page verification (`atlas-output/coastal-atlas-work/verify_page_v2.mjs`, local
   Chrome): page style chip → iframe `getStyle()` / theme / CSS vars; map
   title-card pill → page chip + `?style=` URL sync; locale sync both ways;

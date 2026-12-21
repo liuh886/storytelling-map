@@ -120,6 +120,7 @@ export function resolveSpecLayers(spec, { layersRoot = LAYERS_ROOT } = {}) {
     if (overrides.legend === undefined && pkg.legend !== undefined) merged.legend = pkg.legend;
     if (overrides.toggleable === undefined && pkg.toggleable !== undefined) merged.toggleable = pkg.toggleable;
     if (overrides.visible === undefined && pkg.visible !== undefined) merged.visible = pkg.visible;
+    delete merged.catalogGroup;
     delete merged.scope;
     delete merged.tags;
     layers.push(merged);

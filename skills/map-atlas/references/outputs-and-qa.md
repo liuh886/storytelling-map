@@ -7,9 +7,11 @@
 ```text
 web/
   index.html
-  assets/engine.js          bundled MapLibre + deck.gl + PMTiles runtime (ESM)
-  assets/engine.css         MapLibre CSS + report UI styles
-  assets/maplibre-gl-worker.mjs
+  assets/engine.<hash>.js   bundled MapLibre + PMTiles runtime (ESM)
+  assets/engine.<hash>.css  MapLibre CSS + report UI styles
+  assets/maplibre-gl-worker.<hash>.mjs
+  assets/atlas-projection-worker.<hash>.js
+  data/*.<hash>.json        deferred layers and card details
   data/map.json             spec, theme tokens, prepared layer data, legends, stats, sources
   data/basemap.pmtiles      only when basemap.mode = "pmtiles"
 exports/<filename>.png      default 1920×1080 from outputs.png (or outputs.office)
@@ -26,7 +28,8 @@ HTML; map canvas is `#atlas-map`.
 
 - `atlas export` builds and serves the web output from a temporary
   `127.0.0.1` server supporting `Range` (required for local PMTiles), waits for
-  `window.__atlas.ready`, then screenshots the page at the spec's PNG dimensions.
+  `window.__atlas.ready` and in-flight deferred layers, then screenshots the page
+  at the spec's PNG dimensions.
 - `python -m http.server 8000 --directory atlas-output/<spec-id>/web` for manual
   preview; use a server with Range support for PMTiles maps.
 - Exported PNG and the web page use the same built payload; a 1920×1080
@@ -51,9 +54,10 @@ Per configured viewport (spec `qa.screenshotViewports`, default 1440×900 and
 10. `bilingual zh/en switch works` (title changes and `lang=en`, then restore).
 11. `style switch works` when `spec.styleSwitcher === true` (clicks an alternative style button, asserts `theme` attr + CSS variables changed, restores default).
 12. `settings, projection, basemap, graticule & north arrow work` (opens the settings panel, checks 4 projection buttons / 9 style buttons, switches to globe and back, toggles graticule / compass / scale / style, closes the panel; restores defaults).
-13. `city dossier card opens on city click and closes` when `spec.cityCard` is present (projects a dossier entry clear of chrome, clicks the map, checks title / active entry / 9 stats, closes).
+13. `city dossier card opens on city click and closes` when `spec.cityCard` is present (projects a dossier entry clear of chrome, clicks the map, checks title / active entry / 9 stats / sector bar segments vs layout, closes).
+14. `info card loads and closes` when `spec.infoCard` is present (opens the first index entry, waits for lazily loaded details, closes).
 
-Counts: 2-viewport specs = **31/31** (Europe/pilots); coastal specs with `cityCard` = **35/35**; `world-tz-overlay` = **17/17**; `global-oil-gas` = **33/33** (2026-12-22).
+Counts: 2-viewport specs = **31/31** (Europe/pilots); coastal specs with `cityCard` = **35/35**; example `countries-population` with `infoCard` = **33/33**; `world-tz-overlay` = **17/17**; `global-oil-gas` = **33/33** (2026-12-22).
 QA writes `ok`, `failed`, `checks` and per-viewport state details (including
 captured external request lists) to the report JSON; exit code 1 on any fail.
 
@@ -64,7 +68,8 @@ After any Map Atlas change, run and record:
 ```bash
 node scripts/verify-release.mjs                    # v1.0 one-command release gate
 # expands to:
-npm test --prefix atlas-engine                     # 31/31
+npm test --prefix atlas-engine                     # 43/43
+python -m unittest discover -s atlas-data/tests -p 'test_*.py'   # 5/5
 for s in coastal-china-overview coastal-china-people coastal-china-culture; do
   node atlas-engine/bin/atlas.mjs qa "atlas-engine/specs/pilots/$s.spec.json" --out atlas-output   # 35/35 each
 done
@@ -72,6 +77,9 @@ for s in europe-geothermal europe-tz cee-ukraine-energy; do
   node atlas-engine/bin/atlas.mjs qa "atlas-engine/specs/pilots/$s.spec.json" --out atlas-output   # 31/31 each
 done
 node atlas-engine/bin/atlas.mjs qa atlas-engine/specs/examples/world-tz-overlay.spec.json --out atlas-output # 17/17
+node atlas-engine/bin/atlas.mjs qa atlas-engine/specs/examples/countries-population.spec.json --out atlas-output # 33/33 infoCard
+node scripts/check-atlas-loading.mjs atlas-output/global-oil-gas/web   # deferred vector + raster / retry
+node scripts/check-staged-showcase.mjs             # committed Pages outputs match fresh build
 node living-atlas/qa/interactions.mjs              # 44/44
 node scripts/check-atlas-catalog.mjs               # 22/22 catalog page (46 layers / 9 styles / 44 datasets / mobile)
 node scripts/check-global-oil-gas.mjs              # 39/39 global map (9 layer toggles / 4 projections / 9 styles / source collapse / reorder / mobile)
@@ -79,7 +87,7 @@ node --test chongzhen/tests/*.test.cjs             # 53/53
 node chongzhen/evidence/compile.cjs --check
 python tools/verify_assets.py                      # ALL CHECKS PASSED
 ```
-`verify-release` also runs `global-oil-gas` QA, the global map toggle checks and the catalog page checks (16 steps total). (For the visual living-atlas 74-check screenshot matrix run `(cd living-atlas && node qa/shoot.mjs)` separately on a clear Chrome session.)
+`verify-release` also runs `global-oil-gas` QA, the example infoCard QA, staged showcase freshness, deferred loading checks, the global map toggle checks and the catalog page checks (20 steps total, cleaning the temporary gate directory on success). (For the visual living-atlas 74-check screenshot matrix run `(cd living-atlas && node qa/shoot.mjs)` separately on a clear Chrome session.)
 
 Archived M2 evidence: `docs/evidence/map-atlas-m2/` (Pilot A/B exports,
 screenshots, QA reports). M3 reproduction log: `docs/evidence/map-atlas-m3/`.
@@ -88,8 +96,9 @@ screenshots, QA reports). M3 reproduction log: `docs/evidence/map-atlas-m3/`.
 ## Composable layer UI & QA (2026-12-19)
 
 - The web engine renders every layer in spec order (MapLibre vector/raster
-  layers; deck.gl bubbles; DOM labels + SVG leader lines) and exposes
-  `window.__atlas.setLayerVisibility(id, bool)` / `getLayerVisibility()`.
+  layers; native MapLibre bubbles; DOM labels + SVG leader lines) and exposes
+  `window.__atlas.setLayerVisibility(id, bool)` / `getLayerVisibility()`,
+  `whenLayersReady()`, and `ensureLayer(id)` for default-hidden vector/raster layers.
 - Legend sections for layers with `toggleable: true` include checkboxes; turning
   a layer off hides its MapLibre sublayers, raster image, symbols or bubbles and
   dims its legend list while keeping the checkbox usable.

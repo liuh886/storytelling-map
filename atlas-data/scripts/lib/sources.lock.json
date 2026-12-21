@@ -1,0 +1,117 @@
+{
+  "coastal-china/etopo1-china-coast-005deg.nc": {
+    "url": "https://coastwatch.pfeg.noaa.gov/erddap/griddap/etopo180.nc?altitude%5B(5):3:(50)%5D%5B(75):3:(155)%5D",
+    "sizeBytes": 2909392,
+    "sha256": "925be0015bd6e2d9e058af2302fe824a57caaae83d2824682287784280e0425b"
+  },
+  "coastal-china/ne_50m_admin_0_countries.geojson": {
+    "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_admin_0_countries.geojson",
+    "sizeBytes": 3083490,
+    "sha256": "3e458fc036ad0a66411f2c1e6cac49c5d7bfb81cb1123bc513b22511a2b7fdeb"
+  },
+  "coastal-china/ne_50m_admin_1_states_provinces.geojson": {
+    "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_admin_1_states_provinces_lakes.geojson",
+    "sizeBytes": 2357849,
+    "sha256": "b92c3f709b691240f6320e5cd7fade78cedfa3b91ecff14cecd3de0616c764b9"
+  },
+  "europe-atlas/etopo1-europe-1min.nc": {
+    "url": "https://coastwatch.pfeg.noaa.gov/erddap/griddap/etopo180.nc?altitude%5B(33):1:(65)%5D%5B(-14):1:(42)%5D",
+    "sizeBytes": 12959592,
+    "sha256": "91b4c0983c0c9a2378bb0afe3cdd4f3cd4a8071dd1a75a4601810beca64d53dd"
+  },
+  "europe-atlas/etopo1-world-02deg.nc": {
+    "url": "https://coastwatch.pfeg.noaa.gov/erddap/griddap/etopo180.nc?altitude%5B(-80):12:(84)%5D%5B(-180):12:(180)%5D",
+    "sizeBytes": 2982596,
+    "sha256": "dc8319e26b8f63e5dbe25ad40dec856308d56d7bf25a8ccf50284be6f45e0d21"
+  },
+  "europe-atlas/etopo1-world-bathy-01deg-lon0.nc": {
+    "url": "https://coastwatch.pfeg.noaa.gov/erddap/griddap/etopo180.nc?altitude%5B(-80):6:(84)%5D%5B(-180):6:(-90)%5D",
+    "sizeBytes": 2981796,
+    "sha256": "edc64c4f0d88209d21c488732a6c5656530b28a0507f1c9504f6ae181729fcd7"
+  },
+  "europe-atlas/etopo1-world-bathy-01deg-lon1.nc": {
+    "url": "https://coastwatch.pfeg.noaa.gov/erddap/griddap/etopo180.nc?altitude%5B(-80):6:(84)%5D%5B(-90):6:(0)%5D",
+    "sizeBytes": 2981792,
+    "sha256": "38fd0b51d05ab9bb425c2845743fb4829e8fc1edd898c5f0efbdda7c3b289ceb"
+  },
+  "europe-atlas/etopo1-world-bathy-01deg-lon2.nc": {
+    "url": "https://coastwatch.pfeg.noaa.gov/erddap/griddap/etopo180.nc?altitude%5B(-80):6:(84)%5D%5B(0):6:(90)%5D",
+    "sizeBytes": 2981792,
+    "sha256": "7a23dc497439b9621ec9902fb9ed299eb8f447f8be80c7a295c578e2577e4325"
+  },
+  "europe-atlas/etopo1-world-bathy-01deg-lon3.nc": {
+    "url": "https://coastwatch.pfeg.noaa.gov/erddap/griddap/etopo180.nc?altitude%5B(-80):6:(84)%5D%5B(90):6:(180)%5D",
+    "sizeBytes": 2981792,
+    "sha256": "881a3976c583c1e58398496f236dde450656e21de0ccbd102cdee789001ca35a"
+  },
+  "europe-atlas/ihfc-r2024.rar": {
+    "url": "https://www.heatflow.world/fileadmin/downloads/_DATA_ACCESS_Download_R2024_shapefile.rar",
+    "sizeBytes": 4860205,
+    "sha256": "c4745afac086a11e5f17900180ec7448d61f486bde8e0882299534c4053b62de"
+  },
+  "europe-atlas/ihfc/IHFC_2024_GHFDB.dbf": {
+    "url": "https://www.heatflow.world/fileadmin/downloads/_DATA_ACCESS_Download_R2024_shapefile.rar#IHFC_2024_GHFDB.dbf",
+    "sizeBytes": 1502955308,
+    "sha256": "6b944db47e27f4404f00fc774d40c3ff4d946b3d44649892268fd2507a1a3ae3"
+  },
+  "europe-atlas/ne_50m_admin_0_countries.geojson": {
+    "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_admin_0_countries.geojson",
+    "sizeBytes": 3083490,
+    "sha256": "3e458fc036ad0a66411f2c1e6cac49c5d7bfb81cb1123bc513b22511a2b7fdeb"
+  },
+  "global-layers/nasa-earth-at-night-2012.jpg": {
+    "url": "https://assets.science.nasa.gov/content/dam/science/esd/eo/images/imagerecords/79000/79765/dnb_land_ocean_ice.2012.3600x1800.jpg",
+    "sizeBytes": 794479,
+    "sha256": "373e5a08c9f378a2ce6320214a613148e4b1e3946b3f39a516c9093b76cb7124"
+  },
+  "global-layers/owid-co2-data.csv": {
+    "url": "https://raw.githubusercontent.com/owid/co2-data/master/owid-co2-data.csv",
+    "sizeBytes": 15242657,
+    "sha256": "300fb68fe6b0d514ed7f5cf773df77d7e24a495438d84b76e2f39eba1584a0f7"
+  },
+  "global-oil-gas/ccus-facilities-distribution.json": {
+    "url": "https://liuh886.github.io/ccus-policy-hub/data/summary/facilities-distribution.json",
+    "sizeBytes": 60562,
+    "sha256": "b1dbfeace8fad02dab6549fc3178df9f8c69d774db46c08a950d2412ac1aeec3"
+  },
+  "global-oil-gas/ccus-facilities.json": {
+    "url": "https://liuh886.github.io/ccus-policy-hub/data/facilities.json",
+    "sizeBytes": 2072555,
+    "sha256": "4430c07e4a4a361e7e4100e0bdc7a8fcc6427a053c4c5748b13e9a0eb0c54fb5"
+  },
+  "global-oil-gas/etopo1-world-01deg-lon0.nc": {
+    "url": "https://coastwatch.pfeg.noaa.gov/erddap/griddap/etopo180.nc?altitude%5B(-60):6:(75)%5D%5B(-180):6:(-90)%5D",
+    "sizeBytes": 2456896,
+    "sha256": "95fbc0dca3d2b5b41fb862b6bd27d0d2b25312ac0ff917bff026f62347d57bdc"
+  },
+  "global-oil-gas/etopo1-world-01deg-lon1.nc": {
+    "url": "https://coastwatch.pfeg.noaa.gov/erddap/griddap/etopo180.nc?altitude%5B(-60):6:(75)%5D%5B(-90):6:(0)%5D",
+    "sizeBytes": 2456892,
+    "sha256": "28b7104976d13c6d55f4d90fc989462bdc6a844c9f372f5bd435a32aa2a2a28b"
+  },
+  "global-oil-gas/etopo1-world-01deg-lon2.nc": {
+    "url": "https://coastwatch.pfeg.noaa.gov/erddap/griddap/etopo180.nc?altitude%5B(-60):6:(75)%5D%5B(0):6:(90)%5D",
+    "sizeBytes": 2456892,
+    "sha256": "826c2c91bd6ee01880a14a045fc4589bcad184d5e63c039c1a8e2c07f8b5b552"
+  },
+  "global-oil-gas/etopo1-world-01deg-lon3.nc": {
+    "url": "https://coastwatch.pfeg.noaa.gov/erddap/griddap/etopo180.nc?altitude%5B(-60):6:(75)%5D%5B(90):6:(180)%5D",
+    "sizeBytes": 2456892,
+    "sha256": "9e8b59ea9b36b4936c7aef7f94e49a4eac4871f97dc10dc30ea5ab780ceb7ffa"
+  },
+  "global-oil-gas/ggpt_map_2026-03.geojson": {
+    "url": "https://publicgemdata.nyc3.cdn.digitaloceanspaces.com/interim_maps/ggpt_map_2026-03.geojson",
+    "sizeBytes": 1240768,
+    "sha256": "c4dad6b5bcbff142256cb86ea8e2b106ba2362f251587faf25e9ab3316a0e4ba"
+  },
+  "global-oil-gas/goget_map_2026-03.geojson": {
+    "url": "https://publicgemdata.nyc3.cdn.digitaloceanspaces.com/interim_maps/goget_map_2026-03.geojson",
+    "sizeBytes": 12620640,
+    "sha256": "a91682aff0a60cc143d09c7f6c0c4d8236af6c523e1330ccf5a9329e531261f7"
+  },
+  "rivers/ne_10m_rivers.geojson": {
+    "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_rivers_lake_centerlines.geojson",
+    "sizeBytes": 7307743,
+    "sha256": "bb854a900ecbd3b408df46d5e16e3e0f974ba55993f9d8b5c26e855273c0905a"
+  }
+}

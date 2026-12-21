@@ -202,6 +202,17 @@ test('threshold scale color count is validated semantically', () => {
   assert.ok(result.errors.some((error) => error.code === 'RECIPE_PARAMS_INVALID' && error.path.endsWith('scale.colors')));
 });
 
+test('custom projection incompatible with pmtiles basemap is rejected before build', () => {
+  const root = tempRoot();
+  const spec = JSON.parse(fs.readFileSync(path.join(ENGINE_ROOT, 'specs/pilots/me-market-225-pilot.spec.json'), 'utf8'));
+  spec.view.projection = 'equal-area';
+  const file = path.join(root, 'pmtiles-projection.spec.json');
+  writeJson(file, spec);
+  const result = validateSpecFile(file);
+  assert.equal(result.ok, false);
+  assert.ok(result.errors.some(error => error.code === 'PROJECTION_BASEMAP_INCOMPATIBLE' && error.path === 'view.projection'), JSON.stringify(result.errors));
+});
+
 test('registry and recipe loaders expose current foundation', () => {
   const registry = loadRegistry();
   assert.equal(registry.ok, true, JSON.stringify(registry.errors));

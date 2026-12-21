@@ -66,6 +66,39 @@
       "en": "Example map"
     }
   },
+  "infoCard": {
+    "dataset": "ne-110m-countries",
+    "matchField": "ADMIN",
+    "layers": [
+      "population"
+    ],
+    "layout": {
+      "title": {
+        "zh": "国家档案",
+        "en": "Country profile"
+      },
+      "titleField": "NAME",
+      "stats": [
+        {
+          "field": "POP_EST",
+          "label": {
+            "zh": "估算人口",
+            "en": "Population estimate"
+          },
+          "number": {
+            "zh": {
+              "scale": 0.0001,
+              "digits": 1,
+              "suffix": " 万"
+            },
+            "en": {
+              "group": true
+            }
+          }
+        }
+      ]
+    }
+  },
   "outputs": {
     "web": {
       "enabled": true,

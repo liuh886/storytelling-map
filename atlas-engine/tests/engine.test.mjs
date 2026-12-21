@@ -85,12 +85,14 @@ test('buildSpec produces a self-contained static web bundle for the sample spec'
   const outRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'atlas-build-sample-'));
   const result = await buildSpec(SAMPLE, { outRoot });
   assert.equal(result.ok, true);
-  const files = ['index.html', 'data/map.json', 'assets/engine.js', 'assets/engine.css', 'assets/maplibre-gl-worker.mjs'];
+  const files = ['index.html', 'data/map.json'];
   for (const file of files) {
     assert.ok(fs.existsSync(path.join(result.webDir, file)), `missing ${file}`);
   }
   const html = fs.readFileSync(path.join(result.webDir, 'index.html'), 'utf8');
-  assert.match(html, /<script type="module" src="\.\/assets\/engine\.js">/);
+  const assets = [...html.matchAll(/\.\/assets\/[\w-]+\.[0-9a-f]{16}\.(?:m?js|css)/g)];
+  assert.equal(assets.length, 4);
+  for (const [url] of assets) assert.ok(fs.existsSync(path.join(result.webDir, url)), url);
   const payload = JSON.parse(fs.readFileSync(path.join(result.webDir, 'data/map.json'), 'utf8'));
   assert.equal(payload.spec.id, 'countries-population-demo');
   assert.equal(payload.layers.length, 1);
