@@ -2524,6 +2524,423 @@
         "labels",
         "culture"
       ]
+    },
+    {
+      "id": "oil-gas-blocks-world",
+      "title": {
+        "zh": "全球油气区块（许可区块）",
+        "en": "Global oil & gas licence blocks"
+      },
+      "description": {
+        "zh": "来自 OGIM v2.5.1 的全球油气许可区块（2,795 个），按海上 / 陆上 / 海陆复合分类；简化到全球尺度，可叠在任意世界底图上并单独开关。",
+        "en": "Worldwide oil & gas licence blocks from OGIM v2.5.1 (2,795), classified as offshore / onshore / mixed; simplified for global overlays and independently toggleable."
+      },
+      "recipe": "polygons",
+      "data": {
+        "dataset": "global-oil-gas-blocks"
+      },
+      "params": {
+        "categoryField": "category",
+        "categories": {
+          "offshore": {
+            "label": {
+              "zh": "海上区块",
+              "en": "Offshore blocks"
+            },
+            "color": "#e1a64b",
+            "fillOpacity": 0.3,
+            "strokeColor": "#f6d28a",
+            "strokeWidth": 0.45,
+            "strokeOpacity": 0.82
+          },
+          "onshore": {
+            "label": {
+              "zh": "陆上区块",
+              "en": "Onshore blocks"
+            },
+            "color": "#bf6a36",
+            "fillOpacity": 0.3,
+            "strokeColor": "#efae81",
+            "strokeWidth": 0.45,
+            "strokeOpacity": 0.82
+          },
+          "mixed": {
+            "label": {
+              "zh": "海陆复合区块",
+              "en": "Onshore + offshore"
+            },
+            "color": "#c59164",
+            "fillOpacity": 0.26,
+            "strokeColor": "#efc9a3",
+            "strokeWidth": 0.42,
+            "strokeOpacity": 0.75
+          }
+        }
+      },
+      "toggleable": true,
+      "legend": {
+        "title": {
+          "zh": "全球油气区块（许可区块）",
+          "en": "Global oil & gas licence blocks"
+        }
+      },
+      "tooltip": [
+        {
+          "field": "name",
+          "label": {
+            "zh": "区块",
+            "en": "Block"
+          }
+        },
+        {
+          "field": "country",
+          "label": {
+            "zh": "国家/地区",
+            "en": "Country"
+          }
+        },
+        {
+          "field": "type",
+          "label": {
+            "zh": "类型",
+            "en": "Type"
+          }
+        },
+        {
+          "field": "operator",
+          "label": {
+            "zh": "作业者",
+            "en": "Operator"
+          }
+        },
+        {
+          "field": "area_km2",
+          "label": {
+            "zh": "面积（km²）",
+            "en": "Area (km²)"
+          }
+        }
+      ],
+      "scope": "global",
+      "tags": [
+        "global",
+        "oil-gas",
+        "blocks",
+        "polygons",
+        "reusable",
+        "showcase"
+      ]
+    },
+    {
+      "id": "oil-gas-basins-world",
+      "title": {
+        "zh": "全球含油气盆地",
+        "en": "Global oil & gas basins"
+      },
+      "description": {
+        "zh": "来自 OGIM v2.5.1 的全球含油气沉积盆地（不含南极洲，690 个），大范围低透明度填充，用作油气区块与能源项目的区域背景。",
+        "en": "Global oil & gas sedimentary basins from OGIM v2.5.1 (Antarctica excluded, 690), low-opacity broad context fill beneath blocks and energy project layers."
+      },
+      "recipe": "polygons",
+      "data": {
+        "dataset": "global-oil-gas-basins"
+      },
+      "params": {
+        "fillColor": "#8a6b44",
+        "fillOpacity": 0.18,
+        "strokeColor": "#b8976a",
+        "strokeWidth": 0.4,
+        "strokeOpacity": 0.32
+      },
+      "toggleable": true,
+      "legend": {
+        "title": {
+          "zh": "含油气盆地",
+          "en": "Oil & gas basins"
+        },
+        "items": [
+          {
+            "label": {
+              "zh": "含油气沉积盆地（概览）",
+              "en": "Oil & gas sedimentary basins (overview)"
+            },
+            "color": "#8a6b44",
+            "shape": "square"
+          }
+        ]
+      },
+      "tooltip": [
+        {
+          "field": "name",
+          "label": {
+            "zh": "盆地",
+            "en": "Basin"
+          }
+        },
+        {
+          "field": "country",
+          "label": {
+            "zh": "国家/地区",
+            "en": "Country"
+          }
+        },
+        {
+          "field": "area_km2",
+          "label": {
+            "zh": "面积（km²）",
+            "en": "Area (km²)"
+          }
+        }
+      ],
+      "scope": "global",
+      "tags": [
+        "global",
+        "oil-gas",
+        "basins",
+        "polygons",
+        "reusable",
+        "showcase"
+      ]
+    },
+    {
+      "id": "global-geothermal-projects",
+      "title": {
+        "zh": "全球地热项目",
+        "en": "Global geothermal projects"
+      },
+      "description": {
+        "zh": "Global Energy Monitor《全球地热发电追踪器》2026-03 机组记录聚合到项目位置（483 个），按运营中、在建/规划、暂停/取消/退役分类；符号大小固定。",
+        "en": "Project-location points aggregated from Global Energy Monitor Global Geothermal Power Tracker (March 2026) unit records (483), categorised as operating / development / inactive."
+      },
+      "recipe": "symbols",
+      "data": {
+        "dataset": "world-geothermal-projects"
+      },
+      "params": {
+        "categoryField": "category",
+        "categories": {
+          "operating": {
+            "label": {
+              "zh": "运营中",
+              "en": "Operating"
+            },
+            "color": "#ff8f4c",
+            "shape": "circle",
+            "sizePx": 6.0,
+            "strokeColor": "#fffdf8",
+            "strokeWidth": 1.0
+          },
+          "development": {
+            "label": {
+              "zh": "在建 / 规划",
+              "en": "Construction / planned"
+            },
+            "color": "#ffd166",
+            "shape": "diamond",
+            "sizePx": 6.5,
+            "strokeColor": "#fffdf8",
+            "strokeWidth": 1.0
+          },
+          "inactive": {
+            "label": {
+              "zh": "暂停 / 取消 / 退役",
+              "en": "Paused / cancelled / retired"
+            },
+            "color": "#c4b39a",
+            "shape": "ring",
+            "sizePx": 5.5,
+            "strokeColor": "#fffdf8",
+            "strokeWidth": 1.0
+          }
+        }
+      },
+      "toggleable": true,
+      "legend": {
+        "title": {
+          "zh": "全球地热项目（按项目合并）",
+          "en": "Global geothermal projects (by project)"
+        }
+      },
+      "tooltip": [
+        {
+          "field": "name",
+          "label": {
+            "zh": "项目",
+            "en": "Project"
+          }
+        },
+        {
+          "field": "country",
+          "label": {
+            "zh": "国家/地区",
+            "en": "Country"
+          }
+        },
+        {
+          "field": "status",
+          "label": {
+            "zh": "状态",
+            "en": "Status"
+          }
+        },
+        {
+          "field": "capacity_mw",
+          "label": {
+            "zh": "装机容量（MW）",
+            "en": "Capacity (MW)"
+          }
+        },
+        {
+          "field": "units",
+          "label": {
+            "zh": "机组数",
+            "en": "Units"
+          }
+        },
+        {
+          "field": "technology",
+          "label": {
+            "zh": "技术类型",
+            "en": "Technology"
+          }
+        },
+        {
+          "field": "operator",
+          "label": {
+            "zh": "运营方",
+            "en": "Operator"
+          }
+        },
+        {
+          "field": "start_year",
+          "label": {
+            "zh": "投运年份",
+            "en": "Start year"
+          }
+        }
+      ],
+      "scope": "global",
+      "tags": [
+        "global",
+        "geothermal",
+        "power",
+        "symbols",
+        "reusable",
+        "showcase"
+      ]
+    },
+    {
+      "id": "global-ccus-facilities",
+      "title": {
+        "zh": "全球 CCS 项目",
+        "en": "Global CCUS facilities"
+      },
+      "description": {
+        "zh": "CCUS Policy Hub 2026-Q2 设施数据（1,110 条记录，数据截至 2026-10-28）按坐标合并为 416 个代表点，按运营/建设中、规划中、取消/退役/暂停分类；同址合并保留项目数与合计估算产能。",
+        "en": "CCUS Policy Hub 2026-Q2 facility records (1,110, data as of 2026-10-28) merged by coordinate into 416 representative points, categorised active / planned / inactive with merged project count and capacity."
+      },
+      "recipe": "symbols",
+      "data": {
+        "dataset": "world-ccus-facilities"
+      },
+      "params": {
+        "categoryField": "category",
+        "categories": {
+          "active": {
+            "label": {
+              "zh": "运营 / 建设中",
+              "en": "Operating / under construction"
+            },
+            "color": "#48d6c9",
+            "shape": "circle",
+            "sizePx": 6.0,
+            "strokeColor": "#fffdf8",
+            "strokeWidth": 1.0
+          },
+          "planned": {
+            "label": {
+              "zh": "规划中",
+              "en": "Planned"
+            },
+            "color": "#7cc4ff",
+            "shape": "diamond",
+            "sizePx": 6.0,
+            "strokeColor": "#fffdf8",
+            "strokeWidth": 1.0
+          },
+          "inactive": {
+            "label": {
+              "zh": "已取消 / 退役 / 暂停",
+              "en": "Cancelled / retired / suspended"
+            },
+            "color": "#aab4bd",
+            "shape": "ring",
+            "sizePx": 5.5,
+            "strokeColor": "#fffdf8",
+            "strokeWidth": 1.0
+          }
+        }
+      },
+      "toggleable": true,
+      "legend": {
+        "title": {
+          "zh": "全球 CCS 项目（同址合并）",
+          "en": "Global CCUS facilities (merged by location)"
+        }
+      },
+      "tooltip": [
+        {
+          "field": "name",
+          "label": {
+            "zh": "代表项目",
+            "en": "Representative project"
+          }
+        },
+        {
+          "field": "country",
+          "label": {
+            "zh": "国家/地区",
+            "en": "Country"
+          }
+        },
+        {
+          "field": "status",
+          "label": {
+            "zh": "状态",
+            "en": "Status"
+          }
+        },
+        {
+          "field": "project_count",
+          "label": {
+            "zh": "合并项目数",
+            "en": "Merged projects"
+          }
+        },
+        {
+          "field": "capacity_mtpa",
+          "label": {
+            "zh": "估算合计产能（Mtpa）",
+            "en": "Estimated capacity (Mtpa)"
+          }
+        },
+        {
+          "field": "precision",
+          "label": {
+            "zh": "定位精度",
+            "en": "Position accuracy"
+          }
+        }
+      ],
+      "scope": "global",
+      "tags": [
+        "global",
+        "ccus",
+        "ccs",
+        "symbols",
+        "reusable",
+        "showcase"
+      ]
     }
   ]
 }

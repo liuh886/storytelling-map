@@ -47,7 +47,7 @@ scripts/                   崇祯篇发布打包与 Atlas V2 校验脚本
 docs/                      项目交接、Atlas V2 规范、合并说明、Map Atlas 架构等文档
 atlas-data/                地图基础设施：数据集登记与本地缓存（registry.json + datasets/）
 atlas-recipes/             地图基础设施：参数化配方契约（choropleth、bubble-cluster、polygons、lines、symbols、raster、labels）
-atlas-layers/              可复用图层包注册表（38 个图层包：核心专题层、全球 TZ 层、沿海图集层、底图）
+atlas-layers/              可复用图层包注册表（42 个图层包：核心专题层、全球 TZ 层、沿海图集层、全球能源层、底图）
 atlas-styles/              命名底图风格注册表（6 个 Map Atlas 风格 + 2 个叙事舞台目录条目）
 atlas-engine/              地图基础设施：map.spec schema / 校验器 / 渲染引擎（MapLibre+deck.gl）/ 构建导出 QA CLI / 测试
 atlas-pilots/              Map Atlas 早期试点与能力说明（归档：OceanHub 机会 / 中东市场）
@@ -76,7 +76,7 @@ tasks/map-atlas/           Map Atlas PM 执行看板与基线证据
 - **中国沿海城市图集（2026-12-19，Map Atlas 炫技示例）**：`coastal-cities/atlas/index.html` 以同一份 54 城公开数据叠出三张双语交互图版（`coastal-china-overview` / `-people` / `-culture`），新增 10 个沿海数据集与 13 个可复用图层包（共 38 个），统一使用 `atlas-coast` 命名风格与 `@token` 底图；规格声明 `styleSwitcher: true`，构建期为 6 种命名风格生成配色变体，页面风格条与地图标题卡通过 `postMessage`（语言 + 风格）双向同步并支持 `?lang=en&style=…` 深链、全屏、PNG 下载与移动端缩略图回退；页面内置 54 城完整档案（`data/dossiers.json`，保留原专题产业/护城河/风险/111 人物/125 里程碑故事，支持搜索、片区筛选、排序与折叠展开）。做法沉淀见 [`skills/map-atlas/references/showcase-coastal-china.md`](skills/map-atlas/references/showcase-coastal-china.md)，证据见 [`docs/evidence/map-atlas-m6-coastal-atlas/README.md`](docs/evidence/map-atlas-m6-coastal-atlas/README.md)。
 - **v1.0 收敛（2026-12-20）**：仓库对外收敛为三层——叙事特例（活舆图 / 崇祯篇，冻结）、旗舰 Showcase（中国沿海城市图集）、Map Atlas 平台（能力层 + 早期试点归档 + Docs/Skill）；`atlas-pilots/` 与 `coastal-cities/index.html` 标注归档但仍保留 URL；Showcase 做法沉淀为 `skills/map-atlas/references/showcase-coastal-china.md` + 轻量模板 `skills/map-atlas/templates/showcase-atlas.html`；新增 `scripts/verify-release.mjs` 一键回归；35 个数据集完成来源/许可审计；双语政策固定为「规格与 UI 双语，历史叙述保留原文并提示」；发布 tag `map-atlas-v1.0`。
 - M2–M4 证据见 [`docs/evidence/map-atlas-m2/README.md`](docs/evidence/map-atlas-m2/README.md)、[`map-atlas-m3/README.md`](docs/evidence/map-atlas-m3/README.md)、[`map-atlas-m4/README.md`](docs/evidence/map-atlas-m4/README.md)；M5 见 [`map-atlas-m5/README.md`](docs/evidence/map-atlas-m5/README.md)；M6 见 [`map-atlas-m6-coastal-atlas/README.md`](docs/evidence/map-atlas-m6-coastal-atlas/README.md)。
-- 当前入口：[**Map Atlas 作品与资产目录**](map-atlas/index.html)（作品 / 可叠加图层 / 风格 / 配方与数据）· 旗舰 [`coastal-cities/atlas/index.html`](coastal-cities/atlas/index.html) · 应用实例 [OceanHub 欧洲图集](https://liuh886.github.io/OceanHub/europe-atlas/) · 早期试点归档 [`atlas-pilots/index.html`](atlas-pilots/index.html) · 城市档案版归档 [`coastal-cities/index.html`](coastal-cities/index.html)。
+- 当前入口：[**Map Atlas 作品与资产目录**](map-atlas/index.html)（作品 / 可叠加图层 / 风格 / 配方与数据）· 旗舰 [`coastal-cities/atlas/index.html`](coastal-cities/atlas/index.html) · 新作 [`global-oil-gas/index.html`](global-oil-gas/index.html)（全球油气与能源转型图）· 应用实例 [OceanHub 欧洲图集](https://liuh886.github.io/OceanHub/europe-atlas/) · 早期试点归档 [`atlas-pilots/index.html`](atlas-pilots/index.html) · 城市档案版归档 [`coastal-cities/index.html`](coastal-cities/index.html)。
 - 架构、契约与已决技术决策见 [`docs/MAP_ATLAS_ARCHITECTURE.md`](docs/MAP_ATLAS_ARCHITECTURE.md)。
 
 ```bash
@@ -130,7 +130,8 @@ node scripts/check-atlas-player-gate.cjs
 
 - 第一幕地形：SRTM DEM（Terrain Tiles / OpenDEM 同源数据，1536×1104 高分辨率舞台网格），底图数据 © OpenStreetMap contributors（只作数据参考，不作为可见贴图）。
 - 崇祯篇地形：Mapzen / Tilezen Terrain Tiles（上游混用 SRTM、GMTED2010、ETOPO1 等，归属见 `chongzhen/SOURCES.md` 与 PRD）；Natural Earth 1:50m 物理地理数据。
-- 沿海地图与图集：城市数据取自最新年鉴与 2025 年统计公报；城市几何见 `coastal-cities/coast.geojson`；海底地形为 NOAA ETOPO1（公共领域），国界/省界为 Natural Earth 1:50m（公共领域）；“人口趋势”“年龄结构”为原专题研判分级，流入走廊为示意联系；港澳台未纳入本版。35 个数据集的来源、许可、可再分发标记与双语政策汇总见 [`docs/evidence/map-atlas-v1/DATA_AUDIT.md`](docs/evidence/map-atlas-v1/DATA_AUDIT.md)。
+- 沿海地图与图集：城市数据取自最新年鉴与 2025 年统计公报；城市几何见 `coastal-cities/coast.geojson`；海底地形为 NOAA ETOPO1（公共领域），国界/省界为 Natural Earth 1:50m（公共领域）；“人口趋势”“年龄结构”为原专题研判分级，流入走廊为示意联系；港澳台未纳入本版。初始 35 个数据集的来源、许可、可再分发标记与双语政策汇总见 [`docs/evidence/map-atlas-v1/DATA_AUDIT.md`](docs/evidence/map-atlas-v1/DATA_AUDIT.md)。
+- 全球油气与能源转型图：油气区块与含油气盆地为 OGIM v2.5.1（CC BY 4.0；简化 0.06° / 0.14°）；TZ 浅水区域与海底地形为 NOAA ETOPO1（公共领域）；地热项目为 Global Energy Monitor《Global Geothermal Power Tracker》2026-03（CC BY 4.0，机组聚合到项目）；CCS 项目为 CCUS Policy Hub 2026-Q2 设施数据（数据截至 2026-10-28，MIT 代码 / 记录来自 IEA CCUS Projects Database 2026 + 人工整理，Zenodo 10.5281/zenodo.21110615）；均为示意汇总，不构成投资/许可/选址依据。
 
 ## 状态（2026-12-20）
 
@@ -138,9 +139,10 @@ node scripts/check-atlas-player-gate.cjs
 - 活舆图补齐「点击人物 → 镜头俯冲 → 人物卡 → 飞回」；新增总览 / 续读崇祯篇入口、WebGL 失败降级面板、触控点击修复。
 - 活舆图行军升级（2026-12-18）：密集墨色人形方阵（全景 3 排 → 近景 5 排，24–48 人）、行进步态起伏与错步、前导 / 殿后副旗、加宽淡墨拖尾与从全景起可见的扬尘。
 - 崇祯篇统一到第一幕绢本青绿风格：新增 `chongzhen/assets/relief-silk.jpg` 重映射地形、V5 token 全站换肤、地图标签与图集页面同色系；全部功能保持不变。
-- 活舆图 QA：74/74 通过（1600×1000、1440×900、390×844、844×390 截图矩阵）；交互联测 42/42 通过（含门户到旗舰图集、Map Atlas 目录与早期试点链接检查）。
-- Map Atlas（2026-12-19）：30 项单元测试通过；风格注册表与 token 引用、运行时风格切换（`styleSwitcher` / `styleVariants`）、中英文切换、38 个可复用图层包（含 13 个沿海图层包）已落地；欧洲三张地图 QA 各 29/29、全球 TZ 叠加示例 QA 16/16；中国沿海城市图集三张图版 QA 各 31/31（含风格切换检查），图集页 0 错误 / 0 外部请求，支持 iframe 语言与风格双向同步、深链与移动端回退；城市档案 54 城 / 111 人物 / 125 里程碑完整保留。
+- 活舆图 QA：74/74 通过（1600×1000、1440×900、390×844、844×390 截图矩阵）；交互联测 **44/44** 通过（含门户到旗舰图集、Map Atlas 目录、全球油气图与早期试点链接检查）。
+- Map Atlas（2026-12-19）：30 项单元测试通过；风格注册表与 token 引用、运行时风格切换（`styleSwitcher` / `styleVariants`）、中英文切换、42 个可复用图层包（13 沿海 + 4 全球能源 + 其余核心/底座）已落地；欧洲三张地图 QA 各 29/29、全球 TZ 叠加示例 QA 16/16；中国沿海城市图集三张图版 QA 各 31/31（含风格切换检查），图集页 0 错误 / 0 外部请求，支持 iframe 语言与风格双向同步、深链与移动端回退；城市档案 54 城 / 111 人物 / 125 里程碑完整保留。
 - 崇祯篇：53 项单元测试通过，`compile.cjs --check` 通过，浏览器冒烟通过（WebGL / 2D / 20 幕 / 45 人 / 移动端）。
 - **Map Atlas v1.0（2026-12-20）**：`node scripts/verify-release.mjs` 全绿；入口收敛为叙事特例 / 旗舰图集 / Map Atlas 平台；tag `map-atlas-v1.0`；OceanHub 欧洲图集与本仓库沿海图集线上可达。
-- **Map Atlas 作品与资产目录（2026-12-21）**：新增 [`map-atlas/index.html`](map-atlas/index.html) 与生成脚本 `atlas-data/scripts/build_map_atlas_catalog.mjs`：罗列 9 张专题图版 / 4 类作品卡、38 个可叠加图层包（按 8 组筛选、搜索、按配方筛选、复制 `{ "use": "…" }`）、6 种命名风格（真实示例图版预览，点击带 `?style=` 打开）与 7 配方 / 35 数据集概况；门户与早期试点页已接入，新增 `scripts/check-atlas-catalog.mjs`（22 项浏览器检查）并纳入 `verify-release`；交互联测 42/42。
+- **Map Atlas 作品与资产目录（2026-12-21）**：新增 [`map-atlas/index.html`](map-atlas/index.html) 与生成脚本 `atlas-data/scripts/build_map_atlas_catalog.mjs`：罗列 10 张专题图版 / 5 类作品卡、42 个可叠加图层包（按 9 组筛选、搜索、按配方筛选、复制 `{ "use": "…" }`）、6 种命名风格（真实示例图版预览，点击带 `?style=` 打开）与 7 配方 / 39 数据集概况；门户与早期试点页已接入，新增 `scripts/check-atlas-catalog.mjs`（22 项浏览器检查）并纳入 `verify-release`；交互联测 44/44。
+- **全球油气与能源转型图（2026-12-21）**：新增 [`global-oil-gas/index.html`](global-oil-gas/index.html)（规格 `global-oil-gas.spec.json`，默认 `ocean-dark` + `styleSwitcher`）。同一张全球图叠加 5 个图例可开关专题图层：OGIM v2.5.1 全球油气许可区块（2,795）、含油气盆地（690）、复用的 ETOPO1 0–5 m TZ 浅水区域（683，按用户要求表示浅水环境而非项目机会）、Global Energy Monitor 2026-03 全球地热项目（834 机组 → 483 项目点）、CCUS Policy Hub 2026-Q2 全球 CCS 项目（1,110 记录 → 416 坐标合并点）；新增 4 个全球能源图层包与 4 个最终图层数据集（共 42 图层包 / 39 数据集，最终图层约 1.8 MB；原始 gpkg/下载仅进 gitignored 缓存）；修复引擎 tooltip 最上层图层优先；新增 `scripts/check-global-oil-gas.mjs`（19/19，含逐层开关与悬停）与证据 [`docs/evidence/map-atlas-global-oil-gas/README.md`](docs/evidence/map-atlas-global-oil-gas/README.md)；全量 `verify-release` **16/16**。
 - 尚未验收（仍需真人确认）：活舆图与崇祯篇的真实浏览器质感 / 讲述者试讲、真人静音理解、中端真机性能、活舆图剩余路线图项（时间拖拽连续变形、近景城池体量、墨笔树、第二幕另见崇祯篇）。

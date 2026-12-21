@@ -2459,6 +2459,294 @@
         "algorithm": "sha256",
         "value": "63c4ffe2309d6072f375f9822a2b89ecb86f52d17589598d398da2f08d028b4e"
       }
+    },
+    {
+      "id": "global-oil-gas-blocks",
+      "title": "Global oil & gas licence blocks (OGIM v2.5.1, simplified)",
+      "description": "Worldwide oil and natural gas licence blocks from the OGIM database, classified as offshore / onshore / mixed, simplified to 0.06° and rounded for global display (2,795 blocks).",
+      "format": "geojson",
+      "path": "atlas-data/datasets/global-oil-gas/oil-gas-blocks.geojson",
+      "crs": "EPSG:4326",
+      "geometryTypes": [
+        "MultiPolygon"
+      ],
+      "fields": {
+        "id": {
+          "type": "number"
+        },
+        "name": {
+          "type": "string"
+        },
+        "country": {
+          "type": "string"
+        },
+        "region": {
+          "type": "string"
+        },
+        "operator": {
+          "type": "string"
+        },
+        "area_km2": {
+          "type": "number"
+        },
+        "category": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        },
+        "type_en": {
+          "type": "string"
+        }
+      },
+      "source": {
+        "title": "Oil and Gas Infrastructure Mapping (OGIM) database v2.5.1 (local D:/map_source copy)",
+        "publisher": "OGIM / Zenodo",
+        "url": "https://doi.org/10.5281/zenodo.24505991",
+        "accessedAt": "2026-12-21"
+      },
+      "license": {
+        "name": "CC BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "Oil and Gas Infrastructure Mapping (OGIM) database — O'Brien, Omara et al. (CC BY 4.0); Zenodo 10.5281/zenodo.24505991",
+        "redistributable": true,
+        "notes": "Derived from local OGIM v2.5.1 GeoPackage license blocks / basins; simplified and rounded for global display."
+      },
+      "version": "2026-12-21",
+      "tags": [
+        "global",
+        "oil-gas",
+        "blocks",
+        "polygons",
+        "reusable",
+        "showcase"
+      ],
+      "caveats": [
+        "Simplified (0.06° tolerance) and rounded to 3 decimals for global-scale overview; not an official licence cadastre; OGIM coverage varies by country (e.g. dense offshore blocks in Norway)."
+      ],
+      "sizeBytes": 1040233,
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "326fe2083a7f1eef2c3105af1fab42f005878768f00c0975ed1ea4921e8d6f49"
+      }
+    },
+    {
+      "id": "global-oil-gas-basins",
+      "title": "Global oil & gas sedimentary basins (OGIM v2.5.1, simplified)",
+      "description": "Oil and natural gas sedimentary basin outlines from OGIM v2.5.1 (Antarctica excluded), simplified to 0.14° for global context overlays.",
+      "format": "geojson",
+      "path": "atlas-data/datasets/global-oil-gas/oil-gas-basins.geojson",
+      "crs": "EPSG:4326",
+      "geometryTypes": [
+        "MultiPolygon"
+      ],
+      "fields": {
+        "id": {
+          "type": "number"
+        },
+        "name": {
+          "type": "string"
+        },
+        "country": {
+          "type": "string"
+        },
+        "region": {
+          "type": "string"
+        },
+        "area_km2": {
+          "type": "number"
+        }
+      },
+      "source": {
+        "title": "Oil and Gas Infrastructure Mapping (OGIM) database v2.5.1 (local D:/map_source copy)",
+        "publisher": "OGIM / Zenodo",
+        "url": "https://doi.org/10.5281/zenodo.24505991",
+        "accessedAt": "2026-12-21"
+      },
+      "license": {
+        "name": "CC BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "Oil and Gas Infrastructure Mapping (OGIM) database — O'Brien, Omara et al. (CC BY 4.0); Zenodo 10.5281/zenodo.24505991",
+        "redistributable": true,
+        "notes": "Derived from local OGIM v2.5.1 GeoPackage license blocks / basins; simplified and rounded for global display."
+      },
+      "version": "2026-12-21",
+      "tags": [
+        "global",
+        "oil-gas",
+        "basins",
+        "polygons",
+        "reusable",
+        "showcase"
+      ],
+      "caveats": [
+        "Simplified (0.14° tolerance); broad geological provinces, not licence or production boundaries; Antarctica basins excluded."
+      ],
+      "sizeBytes": 361124,
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "79cdbed9d2b75d4e4043e7e1de15e0ac1793f82cb9062d788cd17a553c0ef602"
+      }
+    },
+    {
+      "id": "world-geothermal-projects",
+      "title": "Global geothermal power projects (GEM GGPT 2026-03, project aggregation)",
+      "description": "Project-location points aggregated from Global Energy Monitor's Global Geothermal Power Tracker (March 2026) unit records: 483 project locations with summed capacity (MW), status category, dominant technology and operator.",
+      "format": "geojson",
+      "path": "atlas-data/datasets/global-oil-gas/world-geothermal-projects.geojson",
+      "crs": "EPSG:4326",
+      "geometryTypes": [
+        "Point"
+      ],
+      "fields": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "country": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "status_en": {
+          "type": "string"
+        },
+        "category": {
+          "type": "string"
+        },
+        "capacity_mw": {
+          "type": "number",
+          "unit": "MW"
+        },
+        "units": {
+          "type": "number"
+        },
+        "technology": {
+          "type": "string"
+        },
+        "technology_en": {
+          "type": "string"
+        },
+        "operator": {
+          "type": "string"
+        },
+        "start_year": {
+          "type": "string"
+        }
+      },
+      "source": {
+        "title": "Global Geothermal Power Tracker — interim map snapshot 2026-03",
+        "publisher": "Global Energy Monitor",
+        "url": "https://globalenergymonitor.org/projects/global-geothermal-power-tracker/",
+        "accessedAt": "2026-12-21"
+      },
+      "license": {
+        "name": "CC BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "Global Energy Monitor — Global Geothermal Power Tracker (March 2026), CC BY 4.0",
+        "redistributable": true,
+        "notes": "Unit records aggregated to project locations; capacity is the sum of unit capacity (MW)."
+      },
+      "version": "2026-12-21",
+      "tags": [
+        "global",
+        "geothermal",
+        "power",
+        "symbols",
+        "reusable",
+        "showcase"
+      ],
+      "caveats": [
+        "Unit records aggregated to project locations (mean coordinates where units differ); capacity is the sum of unit capacity (MW); status categories collapse operating / construction-planned / paused-cancelled-retired."
+      ],
+      "sizeBytes": 196981,
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "6554ccc456c454711e947b27eb433da69632c2ddb8974abe80eb7ddeb92a72bd"
+      }
+    },
+    {
+      "id": "world-ccus-facilities",
+      "title": "Global CCUS facilities (CCUS Policy Hub 2026-Q2, merged by coordinate)",
+      "description": "Representative CCUS project points merged from 1,110 CCUS Policy Hub facility records by shared coordinate (416 points), carrying status category, merged project count, summed estimated capacity (Mtpa) and best available coordinate precision.",
+      "format": "geojson",
+      "path": "atlas-data/datasets/global-oil-gas/world-ccus-facilities.geojson",
+      "crs": "EPSG:4326",
+      "geometryTypes": [
+        "Point"
+      ],
+      "fields": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "country": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "status_en": {
+          "type": "string"
+        },
+        "category": {
+          "type": "string"
+        },
+        "project_count": {
+          "type": "number"
+        },
+        "capacity_mtpa": {
+          "type": "number",
+          "unit": "Mtpa"
+        },
+        "precision_code": {
+          "type": "string"
+        },
+        "precision": {
+          "type": "string"
+        },
+        "precision_en": {
+          "type": "string"
+        },
+        "representative_status": {
+          "type": "string"
+        }
+      },
+      "source": {
+        "title": "CCUS Policy Hub — facility dataset 2026-Q2 (data as of 2026-10-28)",
+        "publisher": "CCUS Policy Hub (Liu, Zhihao)",
+        "url": "https://liuh886.github.io/ccus-policy-hub/data/facilities.json",
+        "accessedAt": "2026-12-21"
+      },
+      "license": {
+        "name": "CCUS Policy Hub public dataset (MIT code; records cite IEA CCUS Projects Database 2026 + manual curation)",
+        "url": "https://github.com/liuh886/ccus-policy-hub/blob/main/LICENSE",
+        "attribution": "CCUS Policy Hub — Liu, Zhihao (Zenodo 10.5281/zenodo.21110615); facility records: IEA CCUS Projects Database 2026 + manual curation",
+        "redistributable": true,
+        "notes": "Facility records from CCUS Policy Hub 2026-Q2 public dataset (data as of 2026-10-28); merged by shared map coordinate into representative points; coordinate precision varies (exact / state / country)."
+      },
+      "version": "2026-12-21",
+      "tags": [
+        "global",
+        "ccus",
+        "ccs",
+        "symbols",
+        "reusable",
+        "showcase"
+      ],
+      "caveats": [
+        "Records merged by shared coordinate; many are state/country approximations, not exact locations; capacity sums may overlap; data as of 2026-10-28 (CCUS Policy Hub 2026-Q2, IEA CCUS Projects Database 2026 + manual curation)."
+      ],
+      "sizeBytes": 180076,
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "8cee1fb889764a5413466188f3b351bde19e5deb13be6e6efb62003a0fa3adc8"
+      }
     }
   ]
 }

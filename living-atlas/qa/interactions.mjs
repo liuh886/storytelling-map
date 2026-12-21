@@ -134,6 +134,7 @@ try {
     'coastal-cities/atlas/index.html',
     'coastal-cities/index.html',
     'map-atlas/index.html',
+    'global-oil-gas/index.html',
     'atlas-pilots/index.html',
   ];
   const portalHrefs = await portal.evaluate(() =>

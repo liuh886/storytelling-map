@@ -70,13 +70,14 @@ for s in europe-geothermal europe-tz cee-ukraine-energy; do
   node atlas-engine/bin/atlas.mjs qa "atlas-engine/specs/pilots/$s.spec.json" --out atlas-output   # 29/29 each
 done
 node atlas-engine/bin/atlas.mjs qa atlas-engine/specs/examples/world-tz-overlay.spec.json --out atlas-output # 16/16
-node living-atlas/qa/interactions.mjs              # 42/42
+node living-atlas/qa/interactions.mjs              # 44/44
 node scripts/check-atlas-catalog.mjs               # 22/22 catalog page (works / layers / styles / mobile)
+node scripts/check-global-oil-gas.mjs              # 19/19 global map (5 toggles / tooltip / style / mobile)
 node --test chongzhen/tests/*.test.cjs             # 53/53
 node chongzhen/evidence/compile.cjs --check
 python tools/verify_assets.py                      # ALL CHECKS PASSED
 ```
-(For the visual living-atlas 74-check screenshot matrix run `(cd living-atlas && node qa/shoot.mjs)` separately on a clear Chrome session.)
+`verify-release` also runs `global-oil-gas` QA, the global map toggle checks and the catalog page checks (16 steps total). (For the visual living-atlas 74-check screenshot matrix run `(cd living-atlas && node qa/shoot.mjs)` separately on a clear Chrome session.)
 
 Archived M2 evidence: `docs/evidence/map-atlas-m2/` (Pilot A/B exports,
 screenshots, QA reports). M3 reproduction log: `docs/evidence/map-atlas-m3/`.

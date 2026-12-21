@@ -1,0 +1,193 @@
+{
+  "specVersion": "0.1",
+  "id": "global-oil-gas",
+  "i18n": {
+    "default": "zh",
+    "locales": [
+      "zh",
+      "en"
+    ],
+    "labels": {
+      "zh": "中",
+      "en": "EN"
+    }
+  },
+  "title": {
+    "zh": "全球油气与能源转型图",
+    "en": "Global Oil, Gas & Energy Transition Map"
+  },
+  "subtitle": {
+    "zh": "油气区块 · 含油气盆地 · TZ 浅水区域 · 全球地热 · 全球 CCS 项目（可开关叠加）",
+    "en": "Oil & gas blocks · basins · TZ shallow water · geothermal · CCUS facilities (toggleable overlays)"
+  },
+  "description": {
+    "zh": "一张可自由开关图层的全球能源图：叠加 OGIM 全球油气许可区块与含油气盆地、ETOPO1 0–5 m TZ 浅水区域、Global Energy Monitor 全球地热项目，以及 CCUS Policy Hub 全球 CCS 项目；支持中英文与 6 种底图风格实时切换。",
+    "en": "A global energy map with independently toggleable overlays: OGIM oil & gas licence blocks and basins, ETOPO1 0–5 m TZ shallow-water areas, Global Energy Monitor geothermal projects and CCUS Policy Hub CCUS facilities; bilingual with six switchable map styles."
+  },
+  "tags": [
+    "showcase",
+    "global",
+    "oil-gas",
+    "tz",
+    "geothermal",
+    "ccus",
+    "bilingual"
+  ],
+  "style": "ocean-dark",
+  "styleSwitcher": true,
+  "view": {
+    "center": [
+      8,
+      18
+    ],
+    "zoom": 1.5,
+    "minZoom": 1,
+    "maxZoom": 8,
+    "fit": "bounds",
+    "bounds": [
+      -180,
+      -58,
+      180,
+      74
+    ],
+    "projection": "mercator"
+  },
+  "basemap": {
+    "mode": "none",
+    "showAttribution": true
+  },
+  "layers": [
+    {
+      "use": "tz-bathymetry-world",
+      "id": "bathymetry",
+      "title": {
+        "zh": "全球海底地形",
+        "en": "Global bathymetry"
+      },
+      "toggleable": false,
+      "legend": {
+        "visible": false
+      }
+    },
+    {
+      "use": "world-countries-land",
+      "id": "countries"
+    },
+    {
+      "use": "world-graticule",
+      "id": "graticule"
+    },
+    {
+      "use": "oil-gas-basins-world",
+      "id": "basins"
+    },
+    {
+      "use": "tz-shallow-world",
+      "id": "tz-shallow",
+      "title": {
+        "zh": "TZ 浅水区域（0–5 m）",
+        "en": "TZ shallow-water areas (0–5 m)"
+      },
+      "params": {
+        "fillColor": "#23b5c9",
+        "fillOpacity": 0.34,
+        "strokeColor": "#7fe3d4",
+        "strokeWidth": 0.4,
+        "strokeOpacity": 0.15
+      },
+      "legend": {
+        "title": {
+          "zh": "TZ 浅水区域（0–5 m）",
+          "en": "TZ shallow-water areas (0–5 m)"
+        },
+        "items": [
+          {
+            "label": {
+              "zh": "全球 0–5 m 浅水带（0.6° 概览）",
+              "en": "Global 0–5 m shallow belt (0.6° overview)"
+            },
+            "color": "#23b5c9",
+            "shape": "square"
+          }
+        ]
+      }
+    },
+    {
+      "use": "oil-gas-blocks-world",
+      "id": "oil-blocks"
+    },
+    {
+      "use": "global-geothermal-projects",
+      "id": "geothermal"
+    },
+    {
+      "use": "global-ccus-facilities",
+      "id": "ccs"
+    }
+  ],
+  "legend": {
+    "position": "bottom-left",
+    "title": {
+      "zh": "图例 · 点击复选框开关图层",
+      "en": "Legend · toggle layers with checkboxes"
+    },
+    "showNoData": true
+  },
+  "annotations": {
+    "source": {
+      "zh": "油气区块与含油气盆地：OGIM v2.5.1（Oil and Gas Infrastructure Mapping database，CC BY 4.0）；TZ 浅水区域与水深：NOAA ETOPO1（公共领域）；地热项目：Global Energy Monitor — Global Geothermal Power Tracker 2026-03（CC BY 4.0）；CCS 项目：CCUS Policy Hub 2026-Q2 设施数据（数据截至 2026-10-28，基于 IEA CCUS Projects Database 2026 + 人工整理）；国界：Natural Earth 1:50m（公共领域）",
+      "en": "Oil & gas blocks and basins: OGIM v2.5.1 (Oil and Gas Infrastructure Mapping database, CC BY 4.0); TZ shallow water & bathymetry: NOAA ETOPO1 (public domain); geothermal: Global Energy Monitor Global Geothermal Power Tracker 2026-03 (CC BY 4.0); CCUS: CCUS Policy Hub 2026-Q2 facilities (as of 2026-10-28, based on IEA CCUS Projects Database 2026 + manual curation); borders: Natural Earth 1:50m (public domain)."
+    },
+    "asOf": {
+      "zh": "数据整理 2026-12-21 · Map Atlas 全球能源图示例",
+      "en": "Data compiled 2026-12-21 · Map Atlas global energy map showcase"
+    },
+    "notes": [
+      {
+        "zh": "油气区块与盆地来自 OGIM v2.5.1 并做简化（0.06° / 0.14°）与坐标舍入，仅用于全球尺度概览；许可证区块覆盖随来源国而异，不是完整矿权登记。",
+        "en": "Oil & gas blocks and basins are simplified (0.06° / 0.14°) and rounded from OGIM v2.5.1 for global overview; licence coverage varies by country and is not a complete cadastre."
+      },
+      {
+        "zh": "TZ 浅水区域为 ETOPO1 0–5 m 浅水带 0.6° 概览聚合，表示浅滩/浅水环境，不代表任何项目机会或已批准区块。",
+        "en": "TZ shallow water is the ETOPO1 0–5 m belt aggregated to 0.6° overview — shallow-water environment only, not a project opportunity or approved block layer."
+      },
+      {
+        "zh": "全球地热为追踪器机组记录按项目位置聚合（483 个），容量为机组容量合计；全球 CCS 为 CCUS Policy Hub 1,110 条设施记录按同一坐标合并的 416 个代表点，定位精度分精确 / 州省近似 / 国家近似，估算产能单位为 Mtpa。",
+        "en": "Geothermal points aggregate tracker unit records to 483 project locations (capacity summed); CCUS merges 1,110 CCUS Policy Hub facility records into 416 coordinate points with exact / state / country precision and estimated capacity in Mtpa."
+      },
+      {
+        "zh": "所有图层均可在图例中单独开关；图层数据为公开来源整理与示意汇总，不构成投资、许可或工程选址依据。",
+        "en": "Every overlay can be toggled in the legend; data are compiled from public sources and are not investment, licensing or engineering siting advice."
+      }
+    ],
+    "disclaimer": {
+      "zh": "示例图集 · 非官方矿权或项目清单",
+      "en": "Showcase map · not an official licence or project registry"
+    }
+  },
+  "outputs": {
+    "web": {
+      "enabled": true
+    },
+    "png": {
+      "enabled": true,
+      "width": 1920,
+      "height": 1080,
+      "filename": "global-oil-gas.png"
+    }
+  },
+  "qa": {
+    "screenshotViewports": [
+      {
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "width": 390,
+        "height": 844
+      }
+    ],
+    "requireNoExternalRequests": true,
+    "requireDataFields": true
+  }
+}

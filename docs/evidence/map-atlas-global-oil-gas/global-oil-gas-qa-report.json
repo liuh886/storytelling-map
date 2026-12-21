@@ -1,0 +1,183 @@
+{
+  "ok": true,
+  "specId": "global-oil-gas",
+  "viewports": [
+    {
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "checks": [
+    {
+      "name": "build completed",
+      "pass": true,
+      "detail": "D:\\Documents\\GitHub\\storytelling-map\\atlas-output\\global-oil-gas\\web"
+    },
+    {
+      "name": "index.html exists",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "data/map.json exists",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "1440x900: HTTP 200",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "1440x900: map ready",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "1440x900: title matches spec",
+      "pass": true,
+      "detail": "全球油气与能源转型图 vs 全球油气与能源转型图"
+    },
+    {
+      "name": "1440x900: source annotation visible",
+      "pass": true,
+      "detail": "来源：油气区块与含油气盆地：OGIM v2.5.1（Oil and Gas Infrastructure Mapping database，CC BY 4.0）"
+    },
+    {
+      "name": "1440x900: legend rendered",
+      "pass": true,
+      "detail": "11 DOM items / 11 planned"
+    },
+    {
+      "name": "1440x900: no page errors",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "1440x900: no console errors",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "1440x900: no external requests",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "1440x900: no horizontal overflow",
+      "pass": true,
+      "detail": "overflow=0"
+    },
+    {
+      "name": "1440x900: links and anchors valid",
+      "pass": true,
+      "detail": "6 anchor(s)"
+    },
+    {
+      "name": "1440x900: info panels fit without clipping",
+      "pass": true,
+      "detail": "[\"atlas-legend:480/480@385-868\",\"atlas-source-card:361/361@506-868\"]"
+    },
+    {
+      "name": "1440x900: bilingual zh/en switch works",
+      "pass": true,
+      "detail": "{\"ok\":true,\"initial\":\"zh\",\"zhTitle\":\"全球油气与能源转型图\",\"enTitle\":\"Global Oil, Gas & Energy Transition Map\",\"lang\":\"en\",\"buttons\":2}"
+    },
+    {
+      "name": "1440x900: style switch works",
+      "pass": true,
+      "detail": "{\"ok\":true,\"initial\":\"ocean-dark\",\"target\":\"atlas-coast\",\"after\":\"atlas-coast\",\"themeAttr\":\"atlas-coast\",\"restored\":true,\"buttons\":6}"
+    },
+    {
+      "name": "1440x900: screenshot saved",
+      "pass": true,
+      "detail": "{\"path\":\"D:\\\\Documents\\\\GitHub\\\\storytelling-map\\\\atlas-output\\\\global-oil-gas\\\\qa\\\\global-oil-gas-1440x900.png\",\"size\":{\"width\":1440,\"height\":900}}"
+    },
+    {
+      "name": "1440x900: state",
+      "pass": true,
+      "detail": "{\"specId\":\"global-oil-gas\",\"layers\":[{\"id\":\"bathymetry\",\"recipe\":\"raster\",\"stats\":{\"format\":\"raster\",\"bounds\":[-180,-80,180,84],\"valueRange\":[-5556,0],\"unit\":\"m\"}},{\"id\":\"countries\",\"recipe\":\"polygons\",\"stats\":{\"features\":241,\"groups\":1,\"missingCategory\":0}},{\"id\":\"graticule\",\"recipe\":\"lines\",\"stats\":{\"features\":18,\"groups\":1}},{\"id\":\"basins\",\"recipe\":\"polygons\",\"stats\":{\"features\":690,\"groups\":1,\"missingCategory\":0}},{\"id\":\"tz-shallow\",\"recipe\":\"polygons\",\"stats\":{\"features\":683,\"groups\":1,\"missingCategory\":0}},{\"id\":\"oil-blocks\",\"recipe\":\"polygons\",\"stats\":{\"features\":2795,\"groups\":3,\"missingCategory\":0}},{\"id\":\"geothermal\",\"recipe\":\"symbols\",\"stats\":{\"features\":483,\"groups\":3,\"shapes\":[\"circle\",\"diamond\",\"ring\"]}},{\"id\":\"ccs\",\"recipe\":\"symbols\",\"stats\":{\"features\":416,\"groups\":3,\"shapes\":[\"circle\",\"diamond\",\"ring\"]}}],\"externalRequests\":[],\"pageErrors\":[],\"consoleErrors\":[]}"
+    },
+    {
+      "name": "390x844: HTTP 200",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "390x844: map ready",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "390x844: title matches spec",
+      "pass": true,
+      "detail": "全球油气与能源转型图 vs 全球油气与能源转型图"
+    },
+    {
+      "name": "390x844: source annotation visible",
+      "pass": true,
+      "detail": "来源：油气区块与含油气盆地：OGIM v2.5.1（Oil and Gas Infrastructure Mapping database，CC BY 4.0）"
+    },
+    {
+      "name": "390x844: legend rendered",
+      "pass": true,
+      "detail": "11 DOM items / 11 planned"
+    },
+    {
+      "name": "390x844: no page errors",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "390x844: no console errors",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "390x844: no external requests",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "390x844: no horizontal overflow",
+      "pass": true,
+      "detail": "overflow=0"
+    },
+    {
+      "name": "390x844: links and anchors valid",
+      "pass": true,
+      "detail": "6 anchor(s)"
+    },
+    {
+      "name": "390x844: info panels fit without clipping",
+      "pass": true,
+      "detail": "[\"atlas-legend:373/373@254-630\",\"atlas-source-card:195/195@636-832\"]"
+    },
+    {
+      "name": "390x844: bilingual zh/en switch works",
+      "pass": true,
+      "detail": "{\"ok\":true,\"initial\":\"zh\",\"zhTitle\":\"全球油气与能源转型图\",\"enTitle\":\"Global Oil, Gas & Energy Transition Map\",\"lang\":\"en\",\"buttons\":2}"
+    },
+    {
+      "name": "390x844: style switch works",
+      "pass": true,
+      "detail": "{\"ok\":true,\"initial\":\"ocean-dark\",\"target\":\"atlas-coast\",\"after\":\"atlas-coast\",\"themeAttr\":\"atlas-coast\",\"restored\":true,\"buttons\":6}"
+    },
+    {
+      "name": "390x844: screenshot saved",
+      "pass": true,
+      "detail": "{\"path\":\"D:\\\\Documents\\\\GitHub\\\\storytelling-map\\\\atlas-output\\\\global-oil-gas\\\\qa\\\\global-oil-gas-390x844.png\",\"size\":{\"width\":390,\"height\":844}}"
+    },
+    {
+      "name": "390x844: state",
+      "pass": true,
+      "detail": "{\"specId\":\"global-oil-gas\",\"layers\":[{\"id\":\"bathymetry\",\"recipe\":\"raster\",\"stats\":{\"format\":\"raster\",\"bounds\":[-180,-80,180,84],\"valueRange\":[-5556,0],\"unit\":\"m\"}},{\"id\":\"countries\",\"recipe\":\"polygons\",\"stats\":{\"features\":241,\"groups\":1,\"missingCategory\":0}},{\"id\":\"graticule\",\"recipe\":\"lines\",\"stats\":{\"features\":18,\"groups\":1}},{\"id\":\"basins\",\"recipe\":\"polygons\",\"stats\":{\"features\":690,\"groups\":1,\"missingCategory\":0}},{\"id\":\"tz-shallow\",\"recipe\":\"polygons\",\"stats\":{\"features\":683,\"groups\":1,\"missingCategory\":0}},{\"id\":\"oil-blocks\",\"recipe\":\"polygons\",\"stats\":{\"features\":2795,\"groups\":3,\"missingCategory\":0}},{\"id\":\"geothermal\",\"recipe\":\"symbols\",\"stats\":{\"features\":483,\"groups\":3,\"shapes\":[\"circle\",\"diamond\",\"ring\"]}},{\"id\":\"ccs\",\"recipe\":\"symbols\",\"stats\":{\"features\":416,\"groups\":3,\"shapes\":[\"circle\",\"diamond\",\"ring\"]}}],\"externalRequests\":[],\"pageErrors\":[],\"consoleErrors\":[]}"
+    }
+  ],
+  "failed": [],
+  "generatedAt": "2026-12-21T07:36:10.304Z"
+}

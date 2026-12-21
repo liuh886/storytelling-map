@@ -11,7 +11,7 @@
 ```text
 ┌─ 能力层 · Map Atlas ─────────────────────────────────────────────┐
 │ atlas-data（数据集契约与本地缓存） → atlas-recipes（7 配方）        │
-│ atlas-layers（38 可复用图层包） + atlas-styles（6 命名风格+2 舞台） │
+│ atlas-layers（42 可复用图层包） + atlas-styles（6 命名风格+2 舞台） │
 │ atlas-engine（spec 校验 / 渲染引擎 / CLI / QA / 历史组件）         │
 │ skills/map-atlas（单一 Skill + 8 references + 轻量 Showcase 模板） │
 └───────────────────────────────┬──────────────────────────────────┘
@@ -47,18 +47,19 @@
 
 ```text
 atlas-data/
-  registry.json             35 个数据集（Natural Earth / ETOPO1 / WDI / PMTiles / 专题公开汇编等）
+  registry.json             39 个数据集（Natural Earth / ETOPO1 / WDI / PMTiles / 专题公开汇编 / OGIM / GEM / CCUS Policy Hub 等）
   datasets/                 本地数据文件（含 coastal-china、europe、world 等）
   scripts/                  prepare_europe_atlas.py、prepare_coastal_china.py、
+                            prepare_global_oil_gas.py、stage_global_oil_gas.py、
                             extract_legacy_coastal_data.mjs、stage_coastal_atlas.py、
                             build_map_atlas_catalog.mjs（生成 map-atlas/catalog-data.js）
 atlas-recipes/              7 配方契约：choropleth / bubble-cluster / polygons / lines / symbols / raster / labels
-atlas-layers/               38 个可复用图层包（分组见 atlas-layers/README.md）
+atlas-layers/               42 个可复用图层包（v1.0 38 + 2026-12-21 全球能源 4；分组见 atlas-layers/README.md）
 atlas-styles/               6 个可渲染 2D 风格 + 2 个叙事舞台目录条目
 atlas-engine/
   schemas/                  map.spec / dataset-registry / layer-registry / style-registry schema
   specs/
-    pilots/                 8 个规格：沿海 3 + 欧洲 3 + 早期归档 2
+    pilots/                 9 个规格：沿海 3 + 欧洲 3 + 全球油气 1 + 早期归档 2
     examples/               countries-population、world-tz-overlay
     invalid/                5 个失败样例
   src/engine/
@@ -72,9 +73,11 @@ coastal-cities/
   atlas/                    旗舰 Showcase：index.html、plates/（3 图版）、data/dossiers.json、exports/、thumbs/、assets/
   index.html                城市档案版（归档）
 map-atlas/                  Map Atlas 作品与资产目录：作品 / 图层 / 风格 / 配方与数据（catalog-data.js + 预览图）
+global-oil-gas/             全球油气与能源转型图（5 个可开关图层：油气区块/盆地/TZ浅水/地热/CCS）
 atlas-pilots/               早期试点与能力说明（归档）
 scripts/verify-release.mjs  v1.0 一键回归（测试 + 金标准 QA + 联测 + 目录页检查 + 链接/数据完整性）
 scripts/check-atlas-catalog.mjs  目录页 22 项浏览器检查
+scripts/check-global-oil-gas.mjs 全球油气图 19 项检查（逐层开关 / tooltip / 风格 / 移动端）
 docs/evidence/map-atlas-m{2..6}/ + map-atlas-v1/（收敛清单、数据审计、v1.0 证据）
 living-atlas/ chongzhen/    叙事案例（冻结；不改写）
 ```
@@ -128,10 +131,11 @@ CLI 路径：`node atlas-engine/bin/atlas.mjs` 或 `node skills/map-atlas/script
 | M5 | 7 配方可叠加图层、双语强制、25→38 图层包、全球 TZ、6 命名风格 + token、OceanHub 欧洲图集 | `docs/evidence/map-atlas-m5/` |
 | M6 | 中国沿海城市图集（3 图版 + 6 风格运行时切换 + 54 城完整档案） | `docs/evidence/map-atlas-m6-coastal-atlas/` |
 | **v1.0 收敛** | 入口分层（叙事/旗舰/平台）、文档与 Skill 收口、数据审计、双语政策、一键回归 | `docs/evidence/map-atlas-v1/` |
+| 2026-12-21 追加 | Map Atlas 作品与资产目录页；全球油气与能源转型图（5 个可开关图层、4 个全球能源图层包 + 4 个最终图层）；tooltip 顶层优先修复 | `docs/evidence/map-atlas-global-oil-gas/`、`docs/evidence/map-atlas-v1/CATALOG_PAGE.md` |
 
 ## 7. 兼容、冻结与演进
 
-- **v1.0 冻结**：7 配方、spec 字段、38 图层包、6+2 风格、CLI 子命令；只修 bug、清文档、补证据，不横向加功能。
+- **v1.0 冻结**：7 配方、spec 字段、v1.0 的 38 图层包、6+2 风格、CLI 子命令；只修 bug、清文档、补证据，不横向加功能。2026-12-21 因全球油气图新增 4 个全球能源图层包（共 42 个）。
 - v1.1 候选需来自真实业务地图的重复缺口，而非展示性想法；新增配方/图层包必须同步 schema、测试、references 与 QA。
 - 不改写 `living-atlas/`、`chongzhen/` 的冻结叙事与数据；旧 `shared/` 与外部字体链接仅存在于归档旧页，不复制进新栈。
 - OceanHub 接入：仅通过 vendored 组件或静态导出包，不改其 `types.ts` / `repository.ts` / RLS / Edge Functions。

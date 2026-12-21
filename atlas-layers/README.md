@@ -27,7 +27,7 @@ code or layer definitions:
   `atlas-layers/registry.json`; missing ids raise `LAYER_PACKAGE_NOT_FOUND`.
 - Discover packages with `node atlas-engine/bin/atlas.mjs list-layers [--json]`.
 
-## Packages (v1.0 · 38 packages, 2026-12-20)
+## Packages (42 packages · v1.0 38 + 4 global energy added 2026-12-21)
 
 | Scope | Packages | Notes |
 | --- | --- | --- |
@@ -36,11 +36,12 @@ code or layer definitions:
 | TZ Europe detail | `tz-bathymetry-europe`, `tz-shallow-europe`, `tz-projects-europe`, `tz-labels-europe` | 1′ Europe bathymetry, 2′ shallow zones, Denmark + Europe candidate polygons |
 | **TZ world (global)** | `tz-bathymetry-world`, `tz-shallow-world`, `tz-projects-world` | Global ETOPO1 0.2° bathymetry, 0.6° aggregated 0–5 m shallow belt and 44 worldwide project/candidate polygons — ready to overlay on any world map (`specs/examples/world-tz-overlay.spec.json`) |
 | CEE / Ukraine (core layers) | `cee-basins`, `cee-pipelines`, `cee-points`, `cee-labels` | Basins, trunk corridors, fields/UGS/3D block symbols, callouts |
+| Global energy (2026-12-21) | `oil-gas-blocks-world`, `oil-gas-basins-world`, `global-geothermal-projects`, `global-ccus-facilities` | Global oil & gas blocks/basins (OGIM), geothermal projects (GEM), CCUS facilities (CCUS Policy Hub); all independently toggleable on the `global-oil-gas` map |
 | Legacy pilots (core layers) | `oceanhub-opportunity-countries`, `oceanhub-opportunity-points`, `me-market-score`, `me-market-anchors` | Kept reusable for new OceanHub/225-style maps |
 | Coastal China showcase | `coastal-china-bathymetry`, `china-provinces-base`, `coastal-china-graticule`, `coastal-china-city-economy`, `coastal-china-city-trend`, `coastal-china-city-language`, `coastal-china-population-bubbles`, `coastal-china-hubs`, `coastal-china-flows`, `coastal-china-base-labels`, `coastal-china-economy-callouts`, `coastal-china-people-callouts`, `coastal-china-culture-callouts` | 13 packages from one 54-city coastal dataset; stacked in three plates (`coastal-china-overview` / `-people` / `-culture`); `china-provinces-base` and `coastal-china-graticule` are token-bound (`@land`/`@boundary`/`@muted`) for reuse under any style |
 | Demo | `world-population-choropleth` | Natural Earth 1:110m population choropleth example layer |
 
-## 分组速查（38 个包）
+## 分组速查（42 个包 = v1.0 38 + 2026-12-21 新增 4 个全球能源包）
 
 | 分组 | 数量 | 代表包 / 适用场景 |
 | --- | --- | --- |
@@ -49,11 +50,12 @@ code or layer definitions:
 | TZ 欧洲精细层 | 4 | `tz-bathymetry-europe`、`tz-shallow-europe`、`tz-projects-europe`、`tz-labels-europe` |
 | TZ 全球层 | 3 | `tz-bathymetry-world`、`tz-shallow-world`、`tz-projects-world`（可叠到任意世界地图） |
 | 中东欧 / 乌克兰核心层 | 4 | `cee-basins`、`cee-pipelines`、`cee-points`、`cee-labels` |
+| 全球能源层（2026-12-21） | 4 | `oil-gas-blocks-world`（2,795 许可区块）、`oil-gas-basins-world`（690 盆地）、`global-geothermal-projects`（483 项目点）、`global-ccus-facilities`（416 坐标合并点）；叠在 `global-oil-gas` 全球图上并可单独开关 |
 | 沿海城市展示层 | 13 | 3 图版交叉复用：`china-provinces-base`、`coastal-china-graticule`、`coastal-china-bathymetry`、`coastal-china-city-economy`、`coastal-china-city-trend`、`coastal-china-city-language`、`coastal-china-population-bubbles`、`coastal-china-hubs`、`coastal-china-flows`、`coastal-china-base-labels`、`coastal-china-economy/people/culture-callouts` |
 | 早期试点核心层 | 4 | `oceanhub-opportunity-countries`、`oceanhub-opportunity-points`、`me-market-score`、`me-market-anchors`（归档，回归保留） |
 | 示例 | 1 | `world-population-choropleth`（入门/单测示例） |
 
-**选择路径**：先选底图包，再按专题叠加 `raster → polygons → lines → symbols → labels`；跨区域复用前先用 `atlas list-layers --json` 查 `scope`/`tags`，新包必须登记 `{zh,en}` 文案并在 `atlas-layers/README.md` 归组。v1.0 冻结包数量，不再新增展示性包。
+**选择路径**：先选底图包，再按专题叠加 `raster → polygons → lines → symbols → labels`；跨区域复用前先用 `atlas list-layers --json` 查 `scope`/`tags`，新包必须登记 `{zh,en}` 文案并在 `atlas-layers/README.md` 归组。v1.0 冻结后仅因 2026-12-21 全球油气图新增 4 个全球能源包（42 个），后续新增仍需对应真实地图需求。
 
 ## Composition rules
 

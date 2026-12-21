@@ -2,15 +2,15 @@
 window.MAP_ATLAS_CATALOG = {
   "version": "v1.0-catalog",
   "counts": {
-    "layers": 38,
+    "layers": 42,
     "styles": 8,
     "mapStyles": 6,
     "stageStyles": 2,
     "recipes": 7,
-    "datasets": 35
+    "datasets": 39
   },
   "datasetFormats": {
-    "geojson": 30,
+    "geojson": 34,
     "pmtiles": 1,
     "raster": 4
   },
@@ -28,6 +28,13 @@ window.MAP_ATLAS_CATALOG = {
       "en": "Coastal showcase",
       "desc": "中国沿海城市图集的 13 个图层包：底图、经济、人口趋势、方言、气泡、流线与引线标注；三个图版交叉叠加。",
       "count": 13
+    },
+    {
+      "id": "global-energy",
+      "zh": "全球能源",
+      "en": "Global energy",
+      "desc": "2026-12-21 新增的全球油气与能源转型图层：OGIM 全球油气许可区块与含油气盆地、GEM 全球地热项目、CCUS Policy Hub 全球 CCS 项目；均可单独开关叠加。",
+      "count": 4
     },
     {
       "id": "geothermal",
@@ -821,6 +828,92 @@ window.MAP_ATLAS_CATALOG = {
         "coastal-china",
         "labels",
         "culture"
+      ],
+      "legendColors": []
+    },
+    {
+      "id": "oil-gas-blocks-world",
+      "group": "global-energy",
+      "titleZh": "全球油气区块（许可区块）",
+      "titleEn": "Global oil & gas licence blocks",
+      "descZh": "来自 OGIM v2.5.1 的全球油气许可区块（2,795 个），按海上 / 陆上 / 海陆复合分类；简化到全球尺度，可叠在任意世界底图上并单独开关。",
+      "descEn": "Worldwide oil & gas licence blocks from OGIM v2.5.1 (2,795), classified as offshore / onshore / mixed; simplified for global overlays and independently toggleable.",
+      "recipe": "polygons",
+      "dataset": "global-oil-gas-blocks",
+      "toggleable": true,
+      "scope": "global",
+      "tags": [
+        "global",
+        "oil-gas",
+        "blocks",
+        "polygons",
+        "reusable",
+        "showcase"
+      ],
+      "legendColors": []
+    },
+    {
+      "id": "oil-gas-basins-world",
+      "group": "global-energy",
+      "titleZh": "全球含油气盆地",
+      "titleEn": "Global oil & gas basins",
+      "descZh": "来自 OGIM v2.5.1 的全球含油气沉积盆地（不含南极洲，690 个），大范围低透明度填充，用作油气区块与能源项目的区域背景。",
+      "descEn": "Global oil & gas sedimentary basins from OGIM v2.5.1 (Antarctica excluded, 690), low-opacity broad context fill beneath blocks and energy project layers.",
+      "recipe": "polygons",
+      "dataset": "global-oil-gas-basins",
+      "toggleable": true,
+      "scope": "global",
+      "tags": [
+        "global",
+        "oil-gas",
+        "basins",
+        "polygons",
+        "reusable",
+        "showcase"
+      ],
+      "legendColors": [
+        "#8a6b44"
+      ]
+    },
+    {
+      "id": "global-geothermal-projects",
+      "group": "global-energy",
+      "titleZh": "全球地热项目",
+      "titleEn": "Global geothermal projects",
+      "descZh": "Global Energy Monitor《全球地热发电追踪器》2026-03 机组记录聚合到项目位置（483 个），按运营中、在建/规划、暂停/取消/退役分类；符号大小固定。",
+      "descEn": "Project-location points aggregated from Global Energy Monitor Global Geothermal Power Tracker (March 2026) unit records (483), categorised as operating / development / inactive.",
+      "recipe": "symbols",
+      "dataset": "world-geothermal-projects",
+      "toggleable": true,
+      "scope": "global",
+      "tags": [
+        "global",
+        "geothermal",
+        "power",
+        "symbols",
+        "reusable",
+        "showcase"
+      ],
+      "legendColors": []
+    },
+    {
+      "id": "global-ccus-facilities",
+      "group": "global-energy",
+      "titleZh": "全球 CCS 项目",
+      "titleEn": "Global CCUS facilities",
+      "descZh": "CCUS Policy Hub 2026-Q2 设施数据（1,110 条记录，数据截至 2026-10-28）按坐标合并为 416 个代表点，按运营/建设中、规划中、取消/退役/暂停分类；同址合并保留项目数与合计估算产能。",
+      "descEn": "CCUS Policy Hub 2026-Q2 facility records (1,110, data as of 2026-10-28) merged by coordinate into 416 representative points, categorised active / planned / inactive with merged project count and capacity.",
+      "recipe": "symbols",
+      "dataset": "world-ccus-facilities",
+      "toggleable": true,
+      "scope": "global",
+      "tags": [
+        "global",
+        "ccus",
+        "ccs",
+        "symbols",
+        "reusable",
+        "showcase"
       ],
       "legendColors": []
     }

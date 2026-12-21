@@ -37,6 +37,11 @@ const GROUPS = [
     ],
   },
   {
+    id: 'global-energy', zh: '全球能源', en: 'Global energy',
+    desc: '2026-12-21 新增的全球油气与能源转型图层：OGIM 全球油气许可区块与含油气盆地、GEM 全球地热项目、CCUS Policy Hub 全球 CCS 项目；均可单独开关叠加。',
+    ids: ['oil-gas-blocks-world', 'oil-gas-basins-world', 'global-geothermal-projects', 'global-ccus-facilities'],
+  },
+  {
     id: 'geothermal', zh: '地热专题', en: 'Geothermal',
     desc: 'OceanHub 欧洲地热图：热流栅格、沉积盆地、项目符号与引线标注。',
     ids: ['geothermal-heatflow', 'geothermal-basins', 'geothermal-sites', 'geothermal-labels'],

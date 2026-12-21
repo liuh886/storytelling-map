@@ -338,10 +338,10 @@
             <a class="text-link" href="#styles">6 种底图风格 ↓</a>
           </div>
           <div class="hero-stats" role="list" aria-label="资产规模">
-            <div class="stat" role="listitem"><div class="num">9<small>张</small></div><div class="lab">专题图版（3 旗舰 + 3 欧洲 + 2 试点 + 1 示例）</div></div>
-            <div class="stat" role="listitem"><div class="num"><span id="stat-layers">38</span><small>个</small></div><div class="lab">可叠加图层包</div></div>
+            <div class="stat" role="listitem"><div class="num">10<small>张</small></div><div class="lab">专题图版（3 沿海 + 3 欧洲 + 1 全球油气 + 2 试点 + 1 示例）</div></div>
+            <div class="stat" role="listitem"><div class="num"><span id="stat-layers">42</span><small>个</small></div><div class="lab">可叠加图层包</div></div>
             <div class="stat" role="listitem"><div class="num"><span id="stat-styles">6</span><small>种</small></div><div class="lab">命名底图风格（可运行时切换）</div></div>
-            <div class="stat" role="listitem"><div class="num"><span id="stat-datasets">35</span><small>个</small></div><div class="lab">登记数据集 · <span id="stat-recipes">7</span> 个配方</div></div>
+            <div class="stat" role="listitem"><div class="num"><span id="stat-datasets">39</span><small>个</small></div><div class="lab">登记数据集 · <span id="stat-recipes">7</span> 个配方</div></div>
           </div>
         </div>
         <div class="hero-deck" aria-label="风格预览">
@@ -362,7 +362,7 @@
           <p class="kicker">作品 · Works</p>
           <h2 id="works-title">从旗舰图集，到应用实例与早期试点</h2>
         </div>
-        <p>按当前水位排序：一套数据的旗舰 Showcase、OceanHub 业务应用、技术叠加示例，以及保留作回归样例的早期试点。每张图都可以打开交互页或查看规格与来源。</p>
+        <p>按当前水位排序：一套数据的旗舰 Showcase、2026-12-21 新作全球油气图、OceanHub 业务应用、技术叠加示例，以及保留作回归样例的早期试点。每张图都可以打开交互页或查看规格与来源。</p>
       </div>
 
       <article class="work-feature">
@@ -398,6 +398,25 @@
       </article>
 
       <div class="work-grid">
+        <article class="work-card work-card--wide" id="work-global-oil-gas">
+          <div class="work-wide-inner">
+            <div>
+              <p class="eyebrow" style="color:var(--gold-text)">NEW · GLOBAL OIL, GAS &amp; ENERGY TRANSITION</p>
+              <h3 style="margin:7px 0 8px; font-size:24px">全球油气与能源转型图 <span style="display:block; margin-top:3px; font:500 11px/1.4 var(--sans); color:var(--ink-3)">4 个专题图层可自由开关 · 中 / EN · 6 种底图风格</span></h3>
+              <p style="color:var(--ink-2); font-size:12.8px; line-height:1.78">把全球油气许可区块（OGIM）、含油气盆地、ETOPO1 0–5 m TZ 浅水区域、全球地热项目（GEM 2026-03）与全球 CCS 项目（CCUS Policy Hub 2026-Q2）叠在同一张全球图上；图例复选框逐个开关，悬停读数，支持中英文与 6 种风格切换。</p>
+              <ul class="tags" style="margin-top:11px"><li>油气区块 2,795</li><li>TZ 浅水 683</li><li>地热项目 483</li><li>CCS 合并点 416</li><li>可开关叠加</li></ul>
+              <div class="work-actions" style="margin-top:12px">
+                <a class="btn ghost" href="../global-oil-gas/index.html">打开全球油气图 →</a>
+                <a class="text-link" href="https://github.com/liuh886/storytelling-map/blob/main/atlas-engine/specs/pilots/global-oil-gas.spec.json" target="_blank" rel="noopener">查看规格 ↗</a>
+              </div>
+            </div>
+            <a class="work-media" href="../global-oil-gas/index.html" aria-label="打开全球油气与能源转型图">
+              <img src="assets/work-global-oil-gas.jpg" alt="全球油气与能源转型图预览：全球油气区块、浅水区域、地热与 CCS 项目叠加" loading="lazy" width="1200" height="675">
+              <figcaption><span>全球油气与能源转型图</span><span>Ocean Dark · 图层可开关</span></figcaption>
+            </a>
+          </div>
+        </article>
+
         <article class="work-card work-card--wide">
           <div class="work-wide-inner">
             <div>
@@ -480,7 +499,7 @@
       <div class="section-head">
         <div>
           <p class="kicker">可叠加图层 · Layer Library</p>
-          <h2 id="layers-title">38 个图层包，用一行引用叠进新地图</h2>
+          <h2 id="layers-title">42 个图层包，用一行引用叠进新地图</h2>
         </div>
         <p>每个图层包把配方、数据集、参数、图例与 tooltip 打包好；任何 <code>map.spec.json</code> 只要写 <code>{ "use": "&lt;id&gt;" }</code> 就能叠加，并按声明顺序绘制。</p>
       </div>
@@ -528,7 +547,7 @@
       <div class="section-head">
         <div>
           <p class="kicker">配方与数据 · Recipes &amp; Data</p>
-          <h2 id="recipes-title">7 个配方，35 个可追溯数据集</h2>
+          <h2 id="recipes-title">7 个配方，39 个可追溯数据集</h2>
         </div>
         <p>地图由少量可复用配方搭起来；每个数据集登记来源、许可、版本、attribution、sha256 与可再分发标记。示意几何与公开样例均在规格与页面中明确标注。</p>
       </div>
@@ -543,10 +562,10 @@
           <article class="recipe-card"><span class="no">07 · LABELS</span><h3><code>labels</code><span>引线标注</span></h3><p>普通地名标签与引线标注框：锚点与标签位置分离，支持 tone / size / 双语。</p></article>
         </div>
         <aside class="data-panel" aria-label="数据集概况">
-          <div class="big"><span id="data-total">35</span><small>个登记数据集</small></div>
-          <p>全部条目带来源 URL、许可、attribution、sha256 与可再分发标记；<strong>35/35</strong> 文件存在且校验和一致。地理数据以公共领域为主，另含项目公开专题汇编与明确标注的示意几何。</p>
+          <div class="big"><span id="data-total">39</span><small>个登记数据集</small></div>
+          <p>全部条目带来源 URL、许可、attribution、sha256 与可再分发标记；<strong>39/39</strong> 文件存在且校验和一致。地理数据以公共领域为主，另含项目公开专题汇编与明确标注的示意几何。</p>
           <div class="format-chips" id="format-chips">
-            <span>30 GeoJSON</span><span>4 Raster WebP</span><span>1 PMTiles</span>
+            <span>34 GeoJSON</span><span>4 Raster WebP</span><span>1 PMTiles</span>
           </div>
           <p>代表来源：Natural Earth · NOAA ETOPO1 · World Bank WDI · IHFC R2024 · Protomaps · OceanHub 公开样例 · coastal-cities 公开专题汇编。</p>
           <div class="data-links">
@@ -569,7 +588,7 @@
       <div class="start-steps">
         <div class="start-step">
           <b>01 · 选图层与风格</b>
-          <h3>从 38 个图层包和 6 种风格起步</h3>
+          <h3>从 42 个图层包和 6 种风格起步</h3>
           <p>先看上面的图层目录与风格预览；把可复用的核心图层用 <code>{ "use": "…" }</code> 叠起来，指定 <code>style</code> 与可选 <code>styleSwitcher</code>。</p>
         </div>
         <div class="start-step">
@@ -599,7 +618,7 @@
     <div class="foot-in">
       <div>
         <strong>会讲故事的地图 · Map Atlas 作品与资产目录</strong><br>
-        38 个图层包与 6 种风格保持 v1.0 冻结；作品与数据来源见各卡片与注册表。
+        42 个图层包（含 2026-12-21 新增 4 个全球能源包）与 6 种风格；作品与数据来源见各卡片与注册表。
       </div>
       <div class="foot-links">
         <a href="../index.html">统一门户</a>

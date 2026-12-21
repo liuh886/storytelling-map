@@ -133,6 +133,24 @@ node atlas-data/scripts/build_map_atlas_catalog.mjs          # 生成 catalog-da
 node atlas-data/scripts/build_map_atlas_catalog.mjs --check  # 校验是否过期
 ```
 
+## 全球油气与能源转型图层（2026-12-21）
+
+`atlas-data/scripts/prepare_global_oil_gas.py` 从本地 OGIM GeoPackage、Global Energy Monitor 官方 geothermal interim map GeoJSON 与 CCUS Policy Hub 公开设施 JSON 生成 4 个最终简化图层；原始 gpkg / 下载 JSON / ogr2ogr 导出只写入 gitignored `atlas-data/.cache/global-oil-gas/`，仓库仅保留 `atlas-data/datasets/global-oil-gas/`（约 1.8 MB）：
+
+```bash
+python atlas-data/scripts/prepare_global_oil_gas.py all      # vectors + registry
+python atlas-data/scripts/prepare_global_oil_gas.py vectors  # 只重算 4 个最终图层
+```
+
+| 数据集 | 格式 / 几何 | 说明 |
+| --- | --- | --- |
+| `global-oil-gas-blocks` | GeoJSON MultiPolygon（2,795） | OGIM v2.5.1 全球油气许可区块，按 offshore / onshore / mixed 分类；0.06° 简化 + 3 位舍入（CC BY 4.0） |
+| `global-oil-gas-basins` | GeoJSON MultiPolygon（690） | OGIM v2.5.1 含油气盆地，排除南极洲 19 个；0.14° 简化 + 2 位舍入 |
+| `world-geothermal-projects` | GeoJSON Point（483） | Global Energy Monitor《Global Geothermal Power Tracker》2026-03 官方 interim map GeoJSON：834 机组 → 483 项目点；容量合计 MW、状态分类、技术类型（CC BY 4.0） |
+| `world-ccus-facilities` | GeoJSON Point（416） | CCUS Policy Hub 2026-Q2 设施数据（截至 2026-10-28，1,110 记录）按同坐标合并；保留代表项目、合并项目数、合计估算产能 Mtpa、定位精度（exact / state / country）；附 Zenodo DOI 10.5281/zenodo.21110615 与 IEA 归属 |
+
+TZ 浅水区域不新增数据集，复用既有 `world-shallow-0-5m`（ETOPO1 0–5 m，公共领域）与 `tz-shallow-world` 图层包；`global-oil-gas.spec.json` 仅覆盖其标题/图例/配色，明确表示浅水环境而非项目机会。所有最终图层字段带 `_en` 或分类 key，供中英文 tooltip 切换；口径与限制见 `docs/evidence/map-atlas-global-oil-gas/README.md`。
+
 ## 新增数据流程
 
 1. 将公开数据放入 `atlas-data/datasets/<name>/`，记录 `source.url` 与 `source.accessedAt`。

@@ -118,7 +118,7 @@ error. All failures print structured `[CODE] path — message` diagnostics; see
    numbers in captions; both come from the same build payload and recipe plan.
 5. **Cases stay frozen.** `living-atlas/`、`chongzhen/`、`coastal-cities/` are
    not rewritten. Regression baseline must stay green:
-   `living-atlas` QA 74/74 + interactions 42/42, `chongzhen` 53/53 +
+   `living-atlas` QA 74/74 + interactions 44/44, `chongzhen` 53/53 +
    `node chongzhen/evidence/compile.cjs --check`, `python tools/verify_assets.py`.
 6. **Bilingual by default (zh/en).** Every `map.spec.json` MUST include
    `"i18n": { "default": "zh", "locales": ["zh", "en"], "labels": { "zh": "中", "en": "EN" } }`
@@ -136,6 +136,7 @@ error. All failures print structured `[CODE] path — message` diagnostics; see
 - [`references/engine-routing.md`](references/engine-routing.md) — MapLibre/deck.gl stack, version locks, case boundaries.
 - [`references/recipes.md`](references/recipes.md) — all 7 recipes (`choropleth`, `bubble-cluster`, `polygons`, `lines`, `symbols`, `raster`, `labels`), layer stacking, localization conventions, legend/tooltip/toggle rules, and `atlas-layers/` package references.
 - [`references/styles.md`](references/styles.md) — named map/stage styles in `atlas-styles/registry.json`, `style` selection and `@token` references.
+- [`references/global-energy-map.md`](references/global-energy-map.md) — multi-overlay global energy map (OGIM oil & gas, TZ shallow water, GEM geothermal, CCUS Policy Hub): data sourcing/aggregation, toggleable layers, tooltip precedence, QA checklist.
 - [`references/showcase-coastal-china.md`](references/showcase-coastal-china.md) — full showcase recipe (Coastal China Atlas): one dataset → many layer packages, runtime style switching, bathymetry raster, pixel-authored callout conversion, curved flows, iframe locale/style bridge, rich city dossiers and QA checklist.
 - [`templates/showcase-atlas.html`](templates/showcase-atlas.html) + [`templates/README.md`](templates/README.md) — minimal reusable Showcase shell (plate tabs, style deck, iframe embed, locale/style bridge, mobile fallback); copy and replace PLATES/STYLES.
 - [`references/outputs-and-qa.md`](references/outputs-and-qa.md) — web/PNG output layout, QA checks, baseline regression.

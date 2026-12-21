@@ -857,7 +857,7 @@ function setupLabels(map, doc, ctx, state) {
 
 /* ----------------------------------------------------------- tooltips */
 
-function setupTooltips(map, ctx, state) {
+function setupTooltips(map, ctx, state, doc) {
   if (!ctx.tooltipLayers.length) return;
   const tip = document.createElement('div');
   tip.className = 'atlas-tooltip';
@@ -880,8 +880,22 @@ function setupTooltips(map, ctx, state) {
       tip.hidden = true;
       return;
     }
-    const feature = features[0];
-    const entry = visible.find((item) => item.mlId === feature.layer.id) || visible[0];
+    // Pick the topmost spec layer among hits so point symbols / later overlays
+    // win over broad polygons underneath them.
+    const orderOf = new Map((doc?.layers || []).map((layer, index) => [layer.id, index]));
+    let ranked = [];
+    for (const item of features) {
+      const matched = visible.find((candidate) => candidate.mlId === item.layer.id);
+      if (!matched) continue;
+      ranked.push({ feature: item, entry: matched, order: orderOf.get(matched.layer.id) ?? 0 });
+    }
+    if (!ranked.length) {
+      tip.hidden = true;
+      return;
+    }
+    ranked.sort((a, b) => b.order - a.order);
+    const feature = ranked[0].feature;
+    const entry = ranked[0].entry;
     const fields = entry.layer.tooltip || [];
     const lines = [];
     const locale = state.locale || state.defaultLocale || 'zh';
@@ -1116,7 +1130,7 @@ async function boot() {
   }
 
   setupLabels(map, doc, ctx, state);
-  setupTooltips(map, ctx, state);
+  setupTooltips(map, ctx, state, doc);
 
   const updateLegendState = (layerId, visible) => {
     const section = byId('atlas-legend')?.querySelector(`.atlas-legend-section[data-layer-id="${layerId}"]`);

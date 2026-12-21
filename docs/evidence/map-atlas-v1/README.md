@@ -1,5 +1,7 @@
 # Map Atlas v1.0 · 收敛证据与发布说明（2026-12-20）
 
+> **2026-12-21 后续追加**：全球油气与能源转型图（5 个可开关图层）与目录页更新已加入，图层包 42 / 数据集 39 / 工作台 QA+检查共 16 步、交互联测 44/44。本文件以下 W1–W4 表格保留 v1.0 收敛当时的 38 图层 / 35 数据集 / 14 步基线；最新状态见 [`../map-atlas-global-oil-gas/README.md`](../map-atlas-global-oil-gas/README.md) 与 [`CATALOG_PAGE.md`](CATALOG_PAGE.md)。
+
 > 收敛基线：`main@73d6efd` → v1.0 发布 tag `map-atlas-v1.0`
 > 相关文档：[收敛资产清单](CONVERGENCE_MANIFEST.md) · [数据集与双语政策审计](DATA_AUDIT.md) · [PRD §5.7](file:///D:/Documents/zhihaol/100_Project/Storytelling_Map.PRD.md) · [架构 v1.0](../../MAP_ATLAS_ARCHITECTURE.md)
 

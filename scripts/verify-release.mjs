@@ -88,7 +88,7 @@ function staticAudit() {
     const recipes = fs.readdirSync(path.join(ROOT, 'atlas-recipes')).filter((f) => f.endsWith('.json')).map((f) => readJson(`atlas-recipes/${f}`));
     notes.push(`layers ${layers.length} · styles ${styles.length} · recipes ${recipes.length}`);
     const mapStyles = styles.filter((s) => (s.kind || 'map') === 'map').length;
-    if (layers.length !== 38) problems.push(`v1.0 layer count changed: ${layers.length} (expected 38)`);
+    if (layers.length !== 42) problems.push(`layer count changed: ${layers.length} (expected 42: 38 v1.0 + 4 global energy)`);
     if (styles.length !== 8 || mapStyles !== 6) problems.push(`v1.0 style count changed: ${styles.length}/${mapStyles}`);
     if (recipes.length !== 7) problems.push(`v1.0 recipe count changed: ${recipes.length}`);
   } catch (err) {
@@ -110,6 +110,11 @@ function staticAudit() {
     'atlas-pilots/index.html',
     'coastal-cities/index.html',
     'coastal-cities/atlas/index.html',
+    'global-oil-gas/index.html',
+    'global-oil-gas/data/map.json',
+    'global-oil-gas/exports/global-oil-gas.png',
+    'global-oil-gas/thumbs/global-oil-gas.jpg',
+    'map-atlas/assets/work-global-oil-gas.jpg',
     'coastal-cities/atlas/data/dossiers.json',
     'coastal-cities/atlas/plates/coastal-china-overview/index.html',
     'coastal-cities/atlas/plates/coastal-china-people/index.html',
@@ -124,8 +129,11 @@ function staticAudit() {
     'skills/map-atlas/templates/README.md',
     'scripts/verify-release.mjs',
     'atlas-data/scripts/stage_coastal_atlas.py',
+    'atlas-data/scripts/prepare_global_oil_gas.py',
+    'atlas-data/scripts/stage_global_oil_gas.py',
     'atlas-data/scripts/build_map_atlas_catalog.mjs',
     'scripts/check-atlas-catalog.mjs',
+    'scripts/check-global-oil-gas.mjs',
   ];
   for (const rel of required) {
     if (!fs.existsSync(path.join(ROOT, rel))) problems.push(`required artifact missing: ${rel}`);
@@ -133,7 +141,7 @@ function staticAudit() {
   const specs = [
     'coastal-china-overview', 'coastal-china-people', 'coastal-china-culture',
     'europe-geothermal', 'europe-tz', 'cee-ukraine-energy',
-    'oceanhub-opportunity-pilot', 'me-market-225-pilot',
+    'oceanhub-opportunity-pilot', 'me-market-225-pilot', 'global-oil-gas',
   ];
   for (const id of specs) {
     if (!fs.existsSync(path.join(ROOT, `atlas-engine/specs/pilots/${id}.spec.json`))) problems.push(`pilot spec missing: ${id}`);
@@ -144,16 +152,9 @@ function staticAudit() {
   const auditPages = [
     'index.html',
     'map-atlas/index.html',
-    'map-atlas/catalog-data.js',
-    'map-atlas/assets/work-coastal-overview.jpg',
-    'map-atlas/assets/style-atlas-coast.jpg',
-    'map-atlas/assets/style-atlas-warm.jpg',
-    'map-atlas/assets/style-silk.jpg',
-    'map-atlas/assets/style-neutral.jpg',
-    'map-atlas/assets/style-ocean-dark.jpg',
-    'map-atlas/assets/style-ocean-light.jpg',
     'atlas-pilots/index.html',
     'coastal-cities/atlas/index.html',
+    'global-oil-gas/index.html',
     'coastal-cities/index.html',
     ...['coastal-china-overview', 'coastal-china-people', 'coastal-china-culture'].map((id) => `coastal-cities/atlas/plates/${id}/index.html`),
   ];
@@ -187,6 +188,7 @@ function staticAudit() {
     ['portal platform heading', /Map Atlas 平台/],
     ['portal flagship link', /href="coastal-cities\/atlas\/index\.html"/],
     ['portal catalog link', /href="map-atlas\/index\.html"/],
+    ['portal global oil & gas link', /href="global-oil-gas\/index\.html"/],
     ['portal archive label', /城市档案版（归档）/],
   ]) {
     if (!re.test(portal)) problems.push(`convergence marker missing: ${label}`);
@@ -213,7 +215,7 @@ function staticAudit() {
     if (sync.status !== 0) problems.push('map-atlas/catalog-data.js out of sync: run node atlas-data/scripts/build_map_atlas_catalog.mjs');
     else notes.push('catalog in sync');
   }
-  for (const rel of ['index.html', 'map-atlas/index.html', 'atlas-pilots/index.html', 'coastal-cities/atlas/index.html']) {
+  for (const rel of ['index.html', 'map-atlas/index.html', 'atlas-pilots/index.html', 'coastal-cities/atlas/index.html', 'global-oil-gas/index.html']) {
     const html = read(rel);
     if (/<(?:script|img|link)\b[^>]*(?:src|href)\s*=\s*["']https?:\/\//i.test(html)) {
       problems.push(`remote asset reference in new page: ${rel}`);
@@ -256,6 +258,7 @@ if (!QUICK) {
     'atlas-engine/specs/pilots/europe-tz.spec.json',
     'atlas-engine/specs/pilots/cee-ukraine-energy.spec.json',
     'atlas-engine/specs/examples/world-tz-overlay.spec.json',
+    'atlas-engine/specs/pilots/global-oil-gas.spec.json',
   ];
   for (const spec of qaSpecs) {
     const id = path.basename(spec, '.spec.json');
@@ -276,6 +279,10 @@ if (!QUICK) {
   runStep('atlas catalog page checks', NODE, ['scripts/check-atlas-catalog.mjs'], {
     timeout: 180000,
     detail: (out) => (out.match(/Catalog checks: .*/) || [''])[0],
+  });
+  runStep('global oil & gas layer toggle checks', NODE, ['scripts/check-global-oil-gas.mjs'], {
+    timeout: 180000,
+    detail: (out) => (out.match(/Global oil & gas checks: .*/) || [''])[0],
   });
   {
     const dir = path.join(ROOT, 'chongzhen/tests');
