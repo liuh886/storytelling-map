@@ -28,7 +28,7 @@ from collections import defaultdict
 from pathlib import Path
 
 from scipy.io import netcdf_file
-from shapely.geometry import LineString, Point, Polygon, box, shape
+from shapely.geometry import LineString, Point, Polygon, box, mapping, shape
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import prepare_europe_atlas as pea  # noqa: E402
@@ -129,6 +129,74 @@ def lang_group(value: str) -> str:
         return "客家话"
     return "粤语"
 
+
+
+TAIWAN_AGGREGATE_NOTE = (
+    "台湾为地区汇总口径（2024 年公开统计近似值），并非地级市口径；"
+    "仅用于沿海图集对照展示，不代表官方统计发布。"
+)
+TAIWAN_AGGREGATE_NOTE_EN = (
+    "Taiwan is shown as a region-level aggregate (approximate public 2024 statistics), "
+    "not a prefecture-level city; for atlas comparison only, not an official statistical release."
+)
+
+
+def taiwan_properties() -> dict:
+    """Aggregate region-level record for Taiwan (approximate public 2024 figures)."""
+    return {
+        "idx": 54,
+        "name": "台湾",
+        "name_en": "Taiwan",
+        "province": "台湾",
+        "province_en": "Taiwan",
+        "region": "台湾",
+        "region_en": "Taiwan",
+        "lat": 23.75,
+        "lon": 121.0,
+        "population_wan": 2340,
+        "area_km2": 36197,
+        "gdp_yi": 56600,
+        "gdp_growth_pct": 4.6,
+        "primary_pct": 1.5,
+        "secondary_pct": 36.5,
+        "tertiary_pct": 62,
+        "gdp_per_capita_wan": round(56600 / 2340, 1),
+        "density_per_km2": round(2340 * 10000 / 36197),
+        "language": "国语 / 闽南语 / 客家话",
+        "language_group": "闽南语",
+        "language_en": "Southern Min",
+        "language_group_en": "Southern Min",
+        "trend": "缓慢减少",
+        "trend_en": TREND_EN["缓慢减少"],
+        "age_structure": "深度老龄化倾向",
+        "age_structure_en": AGE_EN["深度老龄化倾向"],
+        "city_role": "other",
+        "city_role_zh": "地区汇总",
+        "city_role_en": "Regional aggregate",
+        "is_hub": False,
+        "hub_tier": "",
+        "famous_count": 0,
+        "milestone_count": 0,
+        "approx": True,
+        "aggregate": True,
+        "aggregate_note": TAIWAN_AGGREGATE_NOTE,
+        "aggregate_note_en": TAIWAN_AGGREGATE_NOTE_EN,
+    }
+
+
+def load_taiwan_geometry():
+    """Taiwan island geometry from Natural Earth 1:50m Admin 0 (public domain)."""
+    raw_path = pea.download(pea.NE_COUNTRIES_URL, CACHE_DIR / "ne_50m_admin_0_countries.geojson")
+    raw = json.loads(raw_path.read_text(encoding="utf-8"))
+    from shapely.geometry import shape
+    for feature in raw.get("features", []):
+        props = feature.get("properties") or {}
+        if (props.get("ADMIN") or props.get("NAME")) in ("Taiwan", "Taiwan, Province of China"):
+            geom = shape(feature["geometry"])
+            if not geom.is_valid:
+                geom = geom.buffer(0)
+            return geom.simplify(0.02, preserve_topology=True)
+    raise RuntimeError("Taiwan geometry not found in Natural Earth countries dataset")
 
 def pixel_to_lonlat(px: float, py: float, view=ATLAS_VIEW) -> tuple[float, float]:
     world = 512 * (2 ** view["zoom"])
@@ -268,6 +336,12 @@ def stage_vectors():
         props_by_idx[idx] = props
         CITY_BY_NAME[name] = props
 
+    # Taiwan: region-level aggregate added so the coastal atlas covers all
+    # coastal China including Taiwan (geometry from Natural Earth Admin 0).
+    taiwan_props = taiwan_properties()
+    CITY_BY_NAME[taiwan_props["name"]] = taiwan_props
+    taiwan_geom = load_taiwan_geometry()
+
     # cities polygons (existing simplified coastal city boundaries enriched with stats)
     poly_features = []
     for idx in range(len(cities)):
@@ -277,6 +351,9 @@ def stage_vectors():
         poly_features.append(
             {"type": "Feature", "id": props_by_idx[idx]["name_en"], "geometry": source["geometry"], "properties": props_by_idx[idx]}
         )
+    poly_features.append(
+        {"type": "Feature", "id": taiwan_props["name_en"], "geometry": mapping(taiwan_geom), "properties": taiwan_props}
+    )
     pea.write_geojson(OUT_DIR / "coastal-cities-china.geojson", poly_features)
 
     point_features = [
@@ -286,7 +363,7 @@ def stage_vectors():
             "geometry": {"type": "Point", "coordinates": [p["lon"], p["lat"]]},
             "properties": p,
         }
-        for p in props_by_idx.values()
+        for p in list(props_by_idx.values()) + [taiwan_props]
     ]
     pea.write_geojson(OUT_DIR / "coastal-cities-points.geojson", point_features)
 
@@ -342,6 +419,16 @@ def stage_vectors():
         _plain_label(795, 782, "南海", "South China Sea", "sea"),
         _plain_label(1220, 285, "太平洋", "Pacific Ocean", "sea"),
     ]
+    base_labels.append(
+        pea.feature(
+            Point(121.0, 23.75),
+            {
+                "id": "region-Taiwan", "text": "台湾", "text_en": "Taiwan",
+                "sub": "", "sub_en": "", "tone": "plain", "size": "sm", "leader": False,
+                "label_lon": 121.0, "label_lat": 23.75,
+            },
+        )
+    )
     pea.write_geojson(OUT_DIR / "coastal-china-base-labels.geojson", base_labels)
 
     # ---- economy callouts
@@ -432,6 +519,14 @@ def stage_base():
             )
         except Exception as exc:  # pragma: no cover
             print(f"[skip province] {p.get('name')}: {exc}")
+    taiwan_geom = load_taiwan_geometry()
+    features.append(
+        pea.feature(
+            taiwan_geom,
+            {"name": "Taiwan", "name_zh": "台湾", "name_en": "Taiwan", "iso_3166_2": "TW"},
+            "TW",
+        )
+    )
     pea.write_geojson(OUT_DIR / "china-provinces-50m.geojson", features)
 
     west, south, east, north = MAP_BBOX
@@ -452,7 +547,7 @@ def stage_bathymetry():
     lon = nc.variables["longitude"].data.astype(float)
     alt = nc.variables["altitude"].data.astype(float)
     nc.close()
-    pea.render_bathymetry(lat, lon, alt, OUT_DIR / "bathymetry-china-coast.webp")
+    pea.render_bathymetry_variants(lat, lon, alt, OUT_DIR / "bathymetry-china-coast.webp")
 
 
 def geojson_entry(did, title, description, path, geometry_types, fields, source, license_obj, tags, caveats=None):
@@ -494,6 +589,8 @@ def raster_entry(did, title, description, path, bounds, value_range, unit, sourc
     }
     if caveats:
         entry["caveats"] = caveats
+    if str(path).endswith(".webp"):
+        entry["projectionVariants"] = pea.projection_variant_paths(entry["path"])
     return entry
 
 
@@ -610,6 +707,48 @@ def stage_dossiers():
             "milestones": merged_miles,
         })
 
+    tw = taiwan_properties()
+    out_cities.append({
+        "idx": tw["idx"],
+        "name": tw["name"],
+        "name_en": tw["name_en"],
+        "province": tw["province"],
+        "province_en": tw["province_en"],
+        "region": tw["region"],
+        "region_en": tw["region_en"],
+        "lat": tw["lat"],
+        "lon": tw["lon"],
+        "population_wan": tw["population_wan"],
+        "area_km2": tw["area_km2"],
+        "gdp_yi": tw["gdp_yi"],
+        "gdp_growth_pct": tw["gdp_growth_pct"],
+        "approx": True,
+        "aggregate": True,
+        "aggregate_note": TAIWAN_AGGREGATE_NOTE,
+        "aggregate_note_en": TAIWAN_AGGREGATE_NOTE_EN,
+        "sectors": [tw["primary_pct"], tw["secondary_pct"], tw["tertiary_pct"]],
+        "gdp_per_capita_wan": tw["gdp_per_capita_wan"],
+        "density_per_km2": tw["density_per_km2"],
+        "language": tw["language"],
+        "language_en": tw["language_en"],
+        "language_group": tw["language_group"],
+        "language_group_en": tw["language_group_en"],
+        "trend": tw["trend"],
+        "trend_en": tw["trend_en"],
+        "age_structure": tw["age_structure"],
+        "age_structure_en": tw["age_structure_en"],
+        "role": {"key": "other", "zh": "地区汇总", "en": "Regional aggregate"},
+        "anchor_note": TAIWAN_AGGREGATE_NOTE,
+        "moat": "台湾是区域级汇总展示单元：半导体、电子零组件与精密制造构成核心产业集群，产业结构以服务业和高技术制造业为主。此处不展开城市级护城河研判，仅作地图覆盖与统计对照。",
+        "risk": "人口已进入缓慢减少与深度老龄化阶段，产业高度集中于少数电子与半导体环节，外部需求与地缘变化会放大波动。以上为图集口径的概括性提示，不构成投资或政策判断。",
+        "fastest": [],
+        "slowest": [],
+        "context": {"name": "", "metric": "", "company": ""},
+        "context_slow": {"name": "", "metric": "", "company": ""},
+        "figures": [],
+        "milestones": [],
+    })
+
     regions = []
     for prov in ["辽宁", "河北", "天津", "山东", "江苏", "上海", "浙江", "福建", "广东", "广西", "海南"]:
         r = REGION_BY_PROVINCE[prov]
@@ -618,6 +757,7 @@ def stage_dossiers():
     for reg in regions:
         provs = [prov for prov in PROVINCE_EN if REGION_BY_PROVINCE[prov][1] == reg["en"]]
         reg["provinces"] = [{"zh": pv, "en": PROVINCE_EN[pv]} for pv in provs]
+    regions.append({"zh": "台湾", "en": "Taiwan", "provinces": [{"zh": "台湾", "en": "Taiwan"}]})
 
     payload = {
         "generated": "2026-12-19",
@@ -625,7 +765,7 @@ def stage_dossiers():
             "cities": len(out_cities),
             "figures": total_figures,
             "milestones": total_milestones,
-            "provinces": len(PROVINCE_EN),
+            "provinces": len(PROVINCE_EN) + 1,
             "regions": len(regions),
         },
         "regions": regions,
@@ -634,6 +774,16 @@ def stage_dossiers():
     target = REPO_ROOT / "coastal-cities" / "atlas" / "data" / "dossiers.json"
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8", newline="\n")
+    dossier_features = [
+        {
+            "type": "Feature",
+            "id": city["name_en"],
+            "geometry": {"type": "Point", "coordinates": [city["lon"], city["lat"]]},
+            "properties": city,
+        }
+        for city in out_cities
+    ]
+    pea.write_geojson(OUT_DIR / "coastal-cities-dossiers.geojson", dossier_features)
     print(f"[dossiers] {len(out_cities)} cities, {total_figures} figures, {total_milestones} milestones -> {target} ({target.stat().st_size // 1024} KB)")
 
 
@@ -747,15 +897,6 @@ def registry_definitions():
             coastal_source, coastal_license, ["coastal-china", "labels", "culture"],
         ),
         geojson_entry(
-            "china-provinces-50m",
-            "Natural Earth 1:50m China provinces — coastal clip",
-            "Provincial-level boundaries of China clipped to the atlas extent (103–130°E, 14–44°N), simplified for offline basemaps.",
-            "china-provinces-50m.geojson", ["Polygon", "MultiPolygon"],
-            {"name": {"type": "string"}, "name_zh": {"type": "string"}, "name_en": {"type": "string"}, "iso_3166_2": {"type": "string"}},
-            ne_source, pea.NE_LICENSE, ["basemap", "china", "provinces", "natural-earth"],
-            ["Generalised 1:50m geometry; simplified tolerance 0.015°."],
-        ),
-        geojson_entry(
             "china-coast-graticule-2deg",
             "China coast 2° graticule lines",
             "2° meridian/parallel grid for the coastal atlas extent; reusable cartographic line layer.",
@@ -776,6 +917,27 @@ def registry_definitions():
             "bathymetry-china-coast.webp", list(BATHY_BOUNDS), [-7000, 0], "m",
             etopo_source, pea.ETOPO_LICENSE, ["raster", "bathymetry", "china", "coastal", "showcase", "web-mercator"],
             ["0.05° (~5.5 km) overview grid pre-warped to Web Mercator rows; display ramp illustrative, not for navigation or engineering siting."],
+        ),
+        geojson_entry(
+            "coastal-china-dossiers",
+            "China coastal cities — interactive dossier cards (54 cities + Taiwan aggregate)",
+            "Point records carrying the full city dossier used by the interactive map city card: statistics, sectors, fastest/slowest industries, moat, risk, notable figures and milestones; includes a region-level Taiwan aggregate with an explicit caveat.",
+            "coastal-cities-dossiers.geojson",
+            ["Point"],
+            {"name": {"type": "string"}, "name_en": {"type": "string"}, "province": {"type": "string"}, "region": {"type": "string"},
+             "population_wan": {"type": "number"}, "gdp_yi": {"type": "number"}, "gdp_growth_pct": {"type": "number"},
+             "moat": {"type": "string"}, "risk": {"type": "string"}},
+            coastal_source, coastal_license, ["coastal-china", "cities", "dossiers", "cards", "showcase"],
+            ["Narrative text is the original Chinese research compilation; Taiwan is an approximate region-level aggregate for atlas coverage, not a prefecture-level city or official statistical release."],
+        ),
+        geojson_entry(
+            "china-provinces-50m",
+            "Natural Earth 1:50m China provinces — coastal clip",
+            "Provincial-level boundaries of China clipped to the atlas extent (103–130°E, 14–44°N), simplified for offline basemaps; includes Taiwan island from Natural Earth Admin 0.",
+            "china-provinces-50m.geojson", ["Polygon", "MultiPolygon"],
+            {"name": {"type": "string"}, "name_zh": {"type": "string"}, "name_en": {"type": "string"}, "iso_3166_2": {"type": "string"}},
+            ne_source, pea.NE_LICENSE, ["basemap", "china", "provinces", "natural-earth"],
+            ["Generalised 1:50m geometry; simplified tolerance 0.015°."],
         ),
     ]
 

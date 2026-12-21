@@ -139,23 +139,41 @@ def color_ramp(values: np.ndarray, stops: list[tuple[float, str]]) -> np.ndarray
 
 
 # --------------------------------------------------------------------------
-# Web Mercator raster helpers
+# Projected raster helpers
 # --------------------------------------------------------------------------
-# MapLibre's `image` source maps the texture linearly in Web Mercator Y
-# between the four corner coordinates.  Georeferenced rasters stored with
-# rows equally spaced in latitude (equirectangular / EPSG:4326 grids, as
-# delivered by ETOPO1) are therefore stretched non-linearly on screen: at
-# 0.2° world bounds spanning 80°S–84°N the row for 30°N would render near
-# 55°N, making shelves and shallow-water masks drift far away from the vector
-# coastlines.  Every raster dataset is pre-warped to rows that are equally
-# spaced in Web Mercator Y with pixel-edge bounds, so the image source is
-# pixel-accurate against vector geometry.
+# MapLibre's `image` source maps the texture linearly between its four corner
+# coordinates in the active projection plane.  Georeferenced rasters stored
+# with rows equally spaced in latitude (equirectangular / EPSG:4326 grids, as
+# delivered by ETOPO1) are therefore stretched non-linearly on screen.  Every
+# raster dataset is pre-warped to rows equally spaced in Y for each supported
+# projection (Mercator, Equirectangular and Equal-area cylindrical) with
+# pixel-edge bounds, so the image source stays pixel-accurate against vectors.
+RASTER_PROJECTIONS = ("mercator", "equirectangular", "equal-area")
+PROJECTION_VARIANTS = ("equirectangular", "equal-area")
+
+
 def mercator_y(lat):
     return np.log(np.tan(np.pi / 4.0 + np.radians(lat) / 2.0))
 
 
 def mercator_lat(y):
     return np.degrees(2.0 * np.arctan(np.exp(y)) - np.pi / 2.0)
+
+
+def projection_y(lat, projection="mercator"):
+    if projection == "equirectangular":
+        return np.radians(lat)
+    if projection == "equal-area":
+        return 2.0 * np.sin(np.radians(lat))
+    return mercator_y(lat)
+
+
+def projection_lat(y, projection="mercator"):
+    if projection == "equirectangular":
+        return np.degrees(y)
+    if projection == "equal-area":
+        return np.degrees(np.arcsin(np.clip(np.asarray(y, dtype=np.float64) / 2.0, -1.0, 1.0)))
+    return mercator_lat(y)
 
 
 def grid_edge_bounds(lat, lon):
@@ -170,22 +188,27 @@ def grid_edge_bounds(lat, lon):
     )
 
 
-def mercator_pixel_centers(bounds, width):
-    """Pixel-centre lons (west→east) and lats (north→south) for a Web Mercator
-    row-spaced image covering the geographic pixel-edge `bounds`."""
+def projection_pixel_centers(bounds, width, projection="mercator"):
+    """Pixel-centre lons (west→east) and lats (north→south) for an image whose
+    rows are equally spaced in the projection's Y coordinate."""
     west, south, east, north = [float(v) for v in bounds]
-    y_north, y_south = float(mercator_y(north)), float(mercator_y(south))
+    y_north = float(projection_y(north, projection))
+    y_south = float(projection_y(south, projection))
     span_x = math.radians(east - west)
     height = max(1, int(round((y_north - y_south) / (span_x / width))))
     lons = west + (np.arange(width, dtype=np.float64) + 0.5) * (east - west) / width
     ys = y_north - (np.arange(height, dtype=np.float64) + 0.5) * (y_north - y_south) / height
-    lats = mercator_lat(ys)
+    lats = projection_lat(ys, projection)
     return lons, lats, height
 
 
-def resample_to_mercator(data, lat, lon, bounds, width, order=1):
-    """Resample an ascending-lat/lon raster to Web Mercator rows (north at top)."""
-    lons, lats, height = mercator_pixel_centers(bounds, width)
+def mercator_pixel_centers(bounds, width):
+    return projection_pixel_centers(bounds, width, "mercator")
+
+
+def resample_to_projection(data, lat, lon, bounds, width, projection="mercator", order=1):
+    """Resample an ascending-lat/lon raster to uniform projected rows (north at top)."""
+    lons, lats, height = projection_pixel_centers(bounds, width, projection)
     dlat = float(lat[1] - lat[0])
     dlon = float(lon[1] - lon[0])
     yy = np.repeat(((lats - lat[0]) / dlat).astype(np.float32)[:, None], width, axis=1)
@@ -194,21 +217,43 @@ def resample_to_mercator(data, lat, lon, bounds, width, order=1):
     return warped, (lons, lats, height)
 
 
-def warp_rgba_to_mercator(rgba_north, lat, lon, bounds=None, width=None):
-    """Re-warp a north-at-top RGBA equirectangular raster to Web Mercator rows."""
+def resample_to_mercator(data, lat, lon, bounds, width, order=1):
+    """Resample an ascending-lat/lon raster to Web Mercator rows (north at top)."""
+    return resample_to_projection(data, lat, lon, bounds, width, "mercator", order)
+
+
+def warp_rgba_to_projection(rgba_north, lat, lon, bounds=None, width=None, projection="mercator"):
+    """Re-warp a north-at-top RGBA equirectangular raster to projected rows."""
     source_south = rgba_north[::-1, :, :]
     bounds = grid_edge_bounds(lat, lon) if bounds is None else bounds
     width = int(width or len(lon))
-    _, _, height = mercator_pixel_centers(bounds, width)
+    _, _, height = projection_pixel_centers(bounds, width, projection)
     out = np.empty((height, width, 4), dtype=np.float32)
     for c in range(3):
-        out[:, :, c], _ = resample_to_mercator(
-            source_south[:, :, c].astype(np.float32), lat, lon, bounds, width, order=1
+        out[:, :, c], _ = resample_to_projection(
+            source_south[:, :, c].astype(np.float32), lat, lon, bounds, width, projection, order=1
         )
-    out[:, :, 3], _ = resample_to_mercator(
-        source_south[:, :, 3].astype(np.float32), lat, lon, bounds, width, order=0
+    out[:, :, 3], _ = resample_to_projection(
+        source_south[:, :, 3].astype(np.float32), lat, lon, bounds, width, projection, order=0
     )
     return np.clip(out, 0, 255).astype(np.uint8), bounds
+
+
+def warp_rgba_to_mercator(rgba_north, lat, lon, bounds=None, width=None):
+    return warp_rgba_to_projection(rgba_north, lat, lon, bounds, width, "mercator")
+
+
+def projection_raster_path(base: Path, projection: str) -> Path:
+    if projection == "mercator":
+        return base
+    return base.with_name(f"{base.stem}.{projection}{base.suffix}")
+
+
+def projection_variant_paths(base_rel_path: str) -> dict:
+    return {
+        projection: base_rel_path.replace(".webp", f".{projection}.webp")
+        for projection in PROJECTION_VARIANTS
+    }
 
 
 # --------------------------------------------------------------------------
@@ -299,18 +344,20 @@ def render_bathymetry(
     shade_gain: float = 0.18,
     shade_sigma: float = 2.2,
     shade_k: float = 0.012,
+    projection: str = "mercator",
 ):
-    """Render ocean depth as an RGBA WebP warped to Web Mercator row spacing.
+    """Render ocean depth as an RGBA WebP warped to projected row spacing.
 
-    `lat`/`lon` are ascending pixel-centre coordinates.  The output rows are
-    equally spaced in Web Mercator Y and the stored corner bounds are pixel
+    `lat`/`lon` are ascending pixel-centre coordinates.  Output rows are
+    equally spaced in the projection's Y coordinate (`mercator`,
+    `equirectangular` or `equal-area`) and the stored corner bounds are pixel
     edges, so MapLibre's `image` source overlays the raster exactly on vector
-    coastlines (see the Web Mercator raster helpers above).  Row 0 is north.
+    coastlines in each projection.  Row 0 is north.
     """
     bounds = grid_edge_bounds(lat, lon) if bounds is None else tuple(bounds)
     width = int(width or len(lon))
-    alt_m, (_, _, height) = resample_to_mercator(
-        alt.astype(np.float32), lat, lon, bounds, width, order=1
+    alt_m, (_, _, height) = resample_to_projection(
+        alt.astype(np.float32), lat, lon, bounds, width, projection, order=1
     )
     depth = np.minimum(alt_m, 0.0)  # <= 0
     ocean = alt_m < 0.0
@@ -346,9 +393,16 @@ def render_bathymetry(
     else:
         img.save(target, optimize=True)
     print(
-        f"[write] {target} ({width}x{height} Web Mercator, bounds "
+        f"[write] {target} ({width}x{height} {projection}, bounds "
         f"{[round(v, 4) for v in bounds]}, {target.stat().st_size/1024:.1f} KB)"
     )
+
+
+def render_bathymetry_variants(lat, lon, alt, base_target: Path, **kwargs):
+    """Render the Web Mercator base image plus projection-specific variants."""
+    for projection in RASTER_PROJECTIONS:
+        target = projection_raster_path(base_target, projection)
+        render_bathymetry(lat, lon, alt, target, projection=projection, **kwargs)
 
 
 def extract_shallow_polygons(lat, lon, alt):
@@ -393,7 +447,7 @@ def extract_shallow_polygons(lat, lon, alt):
 def stage_bathymetry():
     ensure_dirs()
     lat, lon, alt = load_etopo()
-    render_bathymetry(lat, lon, alt, OUT_DIR / "bathymetry-europe.webp")
+    render_bathymetry_variants(lat, lon, alt, OUT_DIR / "bathymetry-europe.webp")
     polys = extract_shallow_polygons(lat, lon, alt)
     feats = [
         feature(p, {"zone": "shallow_0_5m", "depthClass": "0–5 m"}, f"shallow-{i}")
@@ -510,20 +564,27 @@ def render_heatflow(target: Path):
     rgb = np.clip(rgb * (0.93 + 0.14 * shade)[..., None], 0, 255)
     alpha = np.where(land, 255.0, 0.0)
     rgba_north = np.dstack([rgb, alpha]).astype(np.uint8)[::-1, :, :]
-    rgba, out_bounds = warp_rgba_to_mercator(
-        rgba_north, glat, glon, bounds=HEATFLOW_RASTER_BOUNDS, width=gw
-    )
-    img = Image.fromarray(rgba, mode="RGBA")
-    if target.suffix.lower() == ".webp":
-        img.save(target, quality=86, method=6)
-    else:
-        img.save(target, optimize=True)
-    print(
-        f"[write] {target} ({rgba.shape[1]}x{rgba.shape[0]} Web Mercator, "
-        f"bounds {[round(v, 4) for v in out_bounds]}, "
-        f"{target.stat().st_size/1024:.1f} KB, "
-        f"q range {qgrid.min():.1f}–{qgrid.max():.1f} mW/m²)"
-    )
+    for projection in RASTER_PROJECTIONS:
+        out_target = projection_raster_path(target, projection)
+        rgba, out_bounds = warp_rgba_to_projection(
+            rgba_north,
+            glat,
+            glon,
+            bounds=HEATFLOW_RASTER_BOUNDS,
+            width=gw,
+            projection=projection,
+        )
+        img = Image.fromarray(rgba, mode="RGBA")
+        if out_target.suffix.lower() == ".webp":
+            img.save(out_target, quality=86, method=6)
+        else:
+            img.save(out_target, optimize=True)
+        print(
+            f"[write] {out_target} ({rgba.shape[1]}x{rgba.shape[0]} {projection}, "
+            f"bounds {[round(v, 4) for v in out_bounds]}, "
+            f"{out_target.stat().st_size/1024:.1f} KB, "
+            f"q range {qgrid.min():.1f}–{qgrid.max():.1f} mW/m²)"
+        )
     # Optional sample catalogue for provenance/reuse (public points).
     return pts, qgrid
 
@@ -1299,7 +1360,7 @@ def stage_world():
     # 0.1° bathymetry pre-warped to Web Mercator rows so shelves hug the vector
     # coastlines; softer relief shading avoids "shadow" halos at global scale.
     bathy_lat, bathy_lon, bathy_alt = load_world_bathy_etopo()
-    render_bathymetry(
+    render_bathymetry_variants(
         bathy_lat,
         bathy_lon,
         bathy_alt,
@@ -1448,6 +1509,8 @@ def raster_entry(did, title, description, path, bounds, value_range, unit, sourc
     }
     if caveats:
         entry["caveats"] = caveats
+    if str(path).endswith(".webp") and "projectionVariants" not in entry:
+        entry["projectionVariants"] = projection_variant_paths(entry["path"])
     return entry
 
 

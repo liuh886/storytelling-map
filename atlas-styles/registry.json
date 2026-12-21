@@ -121,7 +121,8 @@
         "landuse": "#e7ecdf",
         "street": "#d0c8b4",
         "boundary": "#8a9ca6",
-        "noData": "#ddd5c3"
+        "noData": "#ddd5c3",
+        "river": "#4f8ba4"
       },
       "basemap": {
         "mode": "none",
@@ -160,7 +161,8 @@
         "landuse": "#e7ece2",
         "street": "#d0c9b8",
         "boundary": "#8b9ea6",
-        "noData": "#d9d6c8"
+        "noData": "#d9d6c8",
+        "river": "#4a8da5"
       },
       "basemap": {
         "mode": "none",
@@ -172,6 +174,127 @@
         "report",
         "coast",
         "marine"
+      ]
+    },
+    {
+      "id": "blueprint",
+      "title": {
+        "zh": "蓝图",
+        "en": "Blueprint"
+      },
+      "description": {
+        "zh": "工程蓝图风：深蓝图纸底、浅青线稿与琥珀强调；适合海洋工程、管网与基础设施专题。",
+        "en": "Engineering blueprint style: deep blue drafting ground, pale cyan linework and amber accent; for marine engineering, pipelines and infrastructure maps."
+      },
+      "kind": "map",
+      "extends": "ocean-dark",
+      "theme": {
+        "bg": "#0a1c33",
+        "surface": "#0f2540",
+        "surfaceAlt": "#132f51",
+        "ink": "#e8f2ff",
+        "muted": "#a8c1df",
+        "line": "#2b4b72",
+        "accent": "#f2b134",
+        "accentText": "#ffd166",
+        "sea": "#081a2e",
+        "land": "#10345a",
+        "landuse": "#16426c",
+        "street": "#294f78",
+        "boundary": "#4a76a4",
+        "noData": "#213a57",
+        "river": "#4d97c7"
+      },
+      "basemap": {
+        "mode": "none",
+        "showAttribution": true
+      },
+      "tags": [
+        "theme",
+        "dark",
+        "engineering",
+        "blueprint"
+      ]
+    },
+    {
+      "id": "terrain",
+      "title": {
+        "zh": "地形图志",
+        "en": "Terrain Atlas"
+      },
+      "description": {
+        "zh": "自然地形图志风：暖纸陆地、雾青海面、橄榄绿强调；适合地形、流域与生态专题。",
+        "en": "Natural terrain-atlas style: warm paper land, misty blue sea and olive accent; for terrain, watershed and ecology maps."
+      },
+      "kind": "map",
+      "extends": "neutral",
+      "theme": {
+        "bg": "#f1ecdf",
+        "surface": "#fffdf6",
+        "surfaceAlt": "#ece5d3",
+        "ink": "#2d3324",
+        "muted": "#5f6653",
+        "line": "#c9c0a7",
+        "accent": "#6d7f3f",
+        "accentText": "#4f5e2b",
+        "sea": "#cfe2e6",
+        "land": "#e9e1c9",
+        "landuse": "#dce4c9",
+        "street": "#cec3a5",
+        "boundary": "#98a083",
+        "noData": "#d8d0b8",
+        "river": "#4f8fa3"
+      },
+      "basemap": {
+        "mode": "none",
+        "showAttribution": true
+      },
+      "tags": [
+        "theme",
+        "atlas",
+        "terrain",
+        "nature",
+        "light"
+      ]
+    },
+    {
+      "id": "mono",
+      "title": {
+        "zh": "素墨",
+        "en": "Monochrome"
+      },
+      "description": {
+        "zh": "极简黑白编辑风：纸白与石墨灰、低饱和海陆，专题色成为唯一视觉焦点；适合出版与报告插图。",
+        "en": "Minimal monochrome editorial style: paper white and graphite, muted sea/land so thematic colours are the only accent; for publication and report figures."
+      },
+      "kind": "map",
+      "extends": "neutral",
+      "theme": {
+        "bg": "#f5f5f3",
+        "surface": "#ffffff",
+        "surfaceAlt": "#efefec",
+        "ink": "#181a1b",
+        "muted": "#5d6368",
+        "line": "#cfd2d4",
+        "accent": "#2b3a42",
+        "accentText": "#1f2b31",
+        "sea": "#dfe4e8",
+        "land": "#f4f2ec",
+        "landuse": "#e8eae3",
+        "street": "#d4d2ca",
+        "boundary": "#9aa1a7",
+        "noData": "#dbdbd6",
+        "river": "#6c8ea3"
+      },
+      "basemap": {
+        "mode": "none",
+        "showAttribution": true
+      },
+      "tags": [
+        "theme",
+        "editorial",
+        "monochrome",
+        "light"
       ]
     },
     {

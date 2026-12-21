@@ -22,8 +22,8 @@ const readJson = (rel) => JSON.parse(fs.readFileSync(path.join(ROOT, rel), 'utf8
 const GROUPS = [
   {
     id: 'base', zh: '通用底图', en: 'Base layers',
-    desc: '国界、陆地与经纬网；参数绑定 @land / @boundary / @muted，随风格自动换色。',
-    ids: ['europe-countries-outline', 'europe-countries-land', 'world-countries-land', 'europe-graticule', 'world-graticule'],
+    desc: '国界、陆地、经纬网与全球河流；参数绑定 @land / @boundary / @muted / @river，随风格自动换色。',
+    ids: ['europe-countries-outline', 'europe-countries-land', 'world-countries-land', 'europe-graticule', 'world-graticule', 'world-rivers'],
   },
   {
     id: 'coastal', zh: '沿海城市', en: 'Coastal showcase',
@@ -38,8 +38,8 @@ const GROUPS = [
   },
   {
     id: 'global-energy', zh: '全球能源', en: 'Global energy',
-    desc: '2026-12-21 全球油气与能源转型图层：GEM 全球油气开采区（7,454，覆盖 95 国）、ETOPO1 0.1° TZ 浅水栅格、GEM 全球地热项目、CCUS Policy Hub 全球 CCS 项目；均可单独开关叠加。',
-    ids: ['oil-gas-extraction-world', 'global-tz-shallow-water', 'global-geothermal-projects', 'global-ccus-facilities'],
+    desc: '2026-12-21 全球油气与能源转型图层：GEM 全球油气开采区（7,454，覆盖 94 国）、ETOPO1 0.1° TZ 浅水栅格、GEM 全球地热项目、CCUS Policy Hub 全球 CCS 项目，以及默认关闭的全球灯光（NASA 2012）、全球碳排放强度（OWID 2022）与全球碳流向（净贸易隐含碳配对示意）；均可单独开关叠加。',
+    ids: ['oil-gas-extraction-world', 'global-tz-shallow-water', 'global-geothermal-projects', 'global-ccus-facilities', 'world-night-lights', 'world-carbon-intensity', 'global-carbon-trade-flows'],
   },
   {
     id: 'geothermal', zh: '地热专题', en: 'Geothermal',
@@ -73,7 +73,7 @@ const GROUPS = [
   },
 ];
 
-const STYLE_ORDER = ['atlas-coast', 'atlas-warm', 'silk', 'neutral', 'ocean-dark', 'ocean-light'];
+const STYLE_ORDER = ['atlas-coast', 'atlas-warm', 'silk', 'neutral', 'blueprint', 'terrain', 'mono', 'ocean-dark', 'ocean-light'];
 const STYLE_SWATCH_KEYS = ['bg', 'surface', 'accent', 'sea', 'land', 'boundary'];
 
 function textValue(value, locale = 'zh') {

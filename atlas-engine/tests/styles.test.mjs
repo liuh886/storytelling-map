@@ -159,9 +159,9 @@ test('styleSwitcher embeds all map styles and token-bound layer variants', async
   const payload = JSON.parse(fs.readFileSync(path.join(built.webDir, 'data/map.json'), 'utf8'));
   assert.equal(payload.spec.styleSwitcher, true);
   assert.equal(payload.theme.defaultStyle, 'atlas-coast');
-  assert.equal(payload.theme.options.length, 6);
+  assert.equal(payload.theme.options.length, 9);
   assert.equal(payload.theme.options[0].id, 'atlas-coast', 'default showcase style is listed first');
-  for (const id of ['atlas-coast', 'atlas-warm', 'silk', 'neutral', 'ocean-dark', 'ocean-light']) {
+  for (const id of ['atlas-coast', 'atlas-warm', 'silk', 'neutral', 'blueprint', 'terrain', 'mono', 'ocean-dark', 'ocean-light']) {
     assert.ok(payload.theme.options.some((option) => option.id === id), `missing option ${id}`);
     assert.ok(payload.theme.options.find((option) => option.id === id).tokens.land, `missing tokens for ${id}`);
   }
@@ -188,6 +188,6 @@ test('all specs embed basemap style options and honor view projection', async ()
   const payload = JSON.parse(fs.readFileSync(path.join(built.webDir, 'data/map.json'), 'utf8'));
   assert.equal(payload.spec.view.projection, 'globe');
   assert.equal(payload.spec.styleSwitcher, false);
-  assert.equal(payload.theme.options.length, 6, 'basemap styles are available to the settings panel even without styleSwitcher');
-  assert.ok(payload.layers.some((layer) => layer.styleVariants && Object.keys(layer.styleVariants).length === 6));
+  assert.equal(payload.theme.options.length, 9, 'basemap styles are available to the settings panel even without styleSwitcher');
+  assert.ok(payload.layers.some((layer) => layer.styleVariants && Object.keys(layer.styleVariants).length === 9));
 });

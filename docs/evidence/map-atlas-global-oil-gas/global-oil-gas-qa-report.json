@@ -50,7 +50,7 @@
     {
       "name": "1440x900: legend rendered",
       "pass": true,
-      "detail": "11 DOM items / 11 planned"
+      "detail": "22 DOM items / 22 planned"
     },
     {
       "name": "1440x900: no page errors",
@@ -75,12 +75,12 @@
     {
       "name": "1440x900: links and anchors valid",
       "pass": true,
-      "detail": "6 anchor(s)"
+      "detail": "8 anchor(s)"
     },
     {
       "name": "1440x900: info panels fit without clipping",
       "pass": true,
-      "detail": "[\"atlas-legend:498/498@367-868\",\"atlas-source-card:413/413@454-868\"]"
+      "detail": "[\"atlas-legend:316/316@549-868\",\"atlas-source-card:606/606@261-868\"]"
     },
     {
       "name": "1440x900: bilingual zh/en switch works",
@@ -90,12 +90,12 @@
     {
       "name": "1440x900: style switch works",
       "pass": true,
-      "detail": "{\"ok\":true,\"initial\":\"ocean-dark\",\"target\":\"atlas-coast\",\"after\":\"atlas-coast\",\"themeAttr\":\"atlas-coast\",\"restored\":true,\"buttons\":6}"
+      "detail": "{\"ok\":true,\"initial\":\"ocean-dark\",\"target\":\"atlas-coast\",\"after\":\"atlas-coast\",\"themeAttr\":\"atlas-coast\",\"restored\":true,\"buttons\":9}"
     },
     {
       "name": "1440x900: settings, projection, basemap, graticule & north arrow work",
       "pass": true,
-      "detail": "{\"ok\":true,\"opened\":true,\"closed\":true,\"projectionBtns\":2,\"styleButtons\":6,\"initialProjection\":\"mercator\",\"targetProjection\":\"globe\",\"afterProjection\":\"globe\",\"mapProjection\":\"globe\",\"restoredProjection\":\"mercator\",\"graticuleOk\":true,\"compassOk\":true,\"scaleOk\":true,\"styleOk\":true,\"styleTarget\":\"atlas-coast\",\"coordToggle\":true}"
+      "detail": "{\"ok\":true,\"opened\":true,\"closed\":true,\"projectionBtns\":4,\"styleButtons\":9,\"initialProjection\":\"mercator\",\"targetProjection\":\"globe\",\"afterProjection\":\"globe\",\"mapProjection\":\"globe\",\"restoredProjection\":\"mercator\",\"graticuleOk\":true,\"compassOk\":true,\"scaleOk\":true,\"styleOk\":true,\"styleTarget\":\"atlas-coast\",\"coordToggle\":true}"
     },
     {
       "name": "1440x900: screenshot saved",
@@ -105,7 +105,7 @@
     {
       "name": "1440x900: state",
       "pass": true,
-      "detail": "{\"specId\":\"global-oil-gas\",\"layers\":[{\"id\":\"bathymetry\",\"recipe\":\"raster\",\"stats\":{\"format\":\"raster\",\"bounds\":[-180.05,-80.05,180.05,84.05],\"valueRange\":[-10714,0],\"unit\":\"m\"}},{\"id\":\"countries\",\"recipe\":\"polygons\",\"stats\":{\"features\":241,\"groups\":1,\"missingCategory\":0}},{\"id\":\"graticule\",\"recipe\":\"lines\",\"stats\":{\"features\":18,\"groups\":1}},{\"id\":\"oil-gas\",\"recipe\":\"symbols\",\"stats\":{\"features\":7454,\"groups\":3,\"shapes\":[\"circle\",\"diamond\",\"ring\"]}},{\"id\":\"tz-shallow\",\"recipe\":\"raster\",\"stats\":{\"format\":\"raster\",\"bounds\":[-180.05,-60.05,180.05,75.05],\"valueRange\":[0,1],\"unit\":\"mask\"}},{\"id\":\"geothermal\",\"recipe\":\"symbols\",\"stats\":{\"features\":483,\"groups\":3,\"shapes\":[\"circle\",\"diamond\",\"ring\"]}},{\"id\":\"ccs\",\"recipe\":\"symbols\",\"stats\":{\"features\":416,\"groups\":3,\"shapes\":[\"circle\",\"diamond\",\"ring\"]}}],\"externalRequests\":[],\"pageErrors\":[],\"consoleErrors\":[]}"
+      "detail": "{\"specId\":\"global-oil-gas\",\"layers\":[{\"id\":\"bathymetry\",\"recipe\":\"raster\",\"stats\":{\"format\":\"raster\",\"bounds\":[-180.05,-80.05,180.05,84.05],\"valueRange\":[-10714,0],\"unit\":\"m\"}},{\"id\":\"countries\",\"recipe\":\"polygons\",\"stats\":{\"features\":241,\"groups\":1,\"missingCategory\":0}},{\"id\":\"graticule\",\"recipe\":\"lines\",\"stats\":{\"features\":18,\"groups\":1}},{\"id\":\"night-lights\",\"recipe\":\"raster\",\"stats\":{\"format\":\"raster\",\"bounds\":[-180,-85,180,85],\"valueRange\":[0,1],\"unit\":\"intensity\"}},{\"id\":\"carbon-intensity\",\"recipe\":\"choropleth\",\"stats\":{\"features\":241,\"numeric\":164,\"missing\":77,\"min\":0.059,\"max\":1.392,\"thresholds\":[0.121,0.165,0.22,0.326],\"classCounts\":[33,33,33,33,32]}},{\"id\":\"oil-gas\",\"recipe\":\"symbols\",\"stats\":{\"features\":7454,\"groups\":3,\"shapes\":[\"circle\",\"diamond\",\"ring\"]}},{\"id\":\"tz-shallow\",\"recipe\":\"raster\",\"stats\":{\"format\":\"raster\",\"bounds\":[-180.05,-60.05,180.05,75.05],\"valueRange\":[0,1],\"unit\":\"mask\"}},{\"id\":\"geothermal\",\"recipe\":\"symbols\",\"stats\":{\"features\":483,\"groups\":3,\"shapes\":[\"circle\",\"diamond\",\"ring\"]}},{\"id\":\"ccs\",\"recipe\":\"symbols\",\"stats\":{\"features\":416,\"groups\":3,\"shapes\":[\"circle\",\"diamond\",\"ring\"]}},{\"id\":\"carbon-flows\",\"recipe\":\"lines\",\"stats\":{\"features\":36,\"groups\":4}}],\"externalRequests\":[],\"pageErrors\":[],\"consoleErrors\":[]}"
     },
     {
       "name": "390x844: HTTP 200",
@@ -130,7 +130,7 @@
     {
       "name": "390x844: legend rendered",
       "pass": true,
-      "detail": "11 DOM items / 11 planned"
+      "detail": "22 DOM items / 22 planned"
     },
     {
       "name": "390x844: no page errors",
@@ -155,12 +155,12 @@
     {
       "name": "390x844: links and anchors valid",
       "pass": true,
-      "detail": "6 anchor(s)"
+      "detail": "8 anchor(s)"
     },
     {
       "name": "390x844: info panels fit without clipping",
       "pass": true,
-      "detail": "[\"atlas-legend:373/373@192-568\",\"atlas-source-card:257/257@574-832\"]"
+      "detail": "[\"atlas-legend:358/358@86-447\",\"atlas-source-card:378/378@453-832\"]"
     },
     {
       "name": "390x844: bilingual zh/en switch works",
@@ -170,12 +170,12 @@
     {
       "name": "390x844: style switch works",
       "pass": true,
-      "detail": "{\"ok\":true,\"initial\":\"ocean-dark\",\"target\":\"atlas-coast\",\"after\":\"atlas-coast\",\"themeAttr\":\"atlas-coast\",\"restored\":true,\"buttons\":6}"
+      "detail": "{\"ok\":true,\"initial\":\"ocean-dark\",\"target\":\"atlas-coast\",\"after\":\"atlas-coast\",\"themeAttr\":\"atlas-coast\",\"restored\":true,\"buttons\":9}"
     },
     {
       "name": "390x844: settings, projection, basemap, graticule & north arrow work",
       "pass": true,
-      "detail": "{\"ok\":true,\"opened\":true,\"closed\":true,\"projectionBtns\":2,\"styleButtons\":6,\"initialProjection\":\"mercator\",\"targetProjection\":\"globe\",\"afterProjection\":\"globe\",\"mapProjection\":\"globe\",\"restoredProjection\":\"mercator\",\"graticuleOk\":true,\"compassOk\":true,\"scaleOk\":true,\"styleOk\":true,\"styleTarget\":\"atlas-coast\",\"coordToggle\":true}"
+      "detail": "{\"ok\":true,\"opened\":true,\"closed\":true,\"projectionBtns\":4,\"styleButtons\":9,\"initialProjection\":\"mercator\",\"targetProjection\":\"globe\",\"afterProjection\":\"globe\",\"mapProjection\":\"globe\",\"restoredProjection\":\"mercator\",\"graticuleOk\":true,\"compassOk\":true,\"scaleOk\":true,\"styleOk\":true,\"styleTarget\":\"atlas-coast\",\"coordToggle\":true}"
     },
     {
       "name": "390x844: screenshot saved",
@@ -185,9 +185,9 @@
     {
       "name": "390x844: state",
       "pass": true,
-      "detail": "{\"specId\":\"global-oil-gas\",\"layers\":[{\"id\":\"bathymetry\",\"recipe\":\"raster\",\"stats\":{\"format\":\"raster\",\"bounds\":[-180.05,-80.05,180.05,84.05],\"valueRange\":[-10714,0],\"unit\":\"m\"}},{\"id\":\"countries\",\"recipe\":\"polygons\",\"stats\":{\"features\":241,\"groups\":1,\"missingCategory\":0}},{\"id\":\"graticule\",\"recipe\":\"lines\",\"stats\":{\"features\":18,\"groups\":1}},{\"id\":\"oil-gas\",\"recipe\":\"symbols\",\"stats\":{\"features\":7454,\"groups\":3,\"shapes\":[\"circle\",\"diamond\",\"ring\"]}},{\"id\":\"tz-shallow\",\"recipe\":\"raster\",\"stats\":{\"format\":\"raster\",\"bounds\":[-180.05,-60.05,180.05,75.05],\"valueRange\":[0,1],\"unit\":\"mask\"}},{\"id\":\"geothermal\",\"recipe\":\"symbols\",\"stats\":{\"features\":483,\"groups\":3,\"shapes\":[\"circle\",\"diamond\",\"ring\"]}},{\"id\":\"ccs\",\"recipe\":\"symbols\",\"stats\":{\"features\":416,\"groups\":3,\"shapes\":[\"circle\",\"diamond\",\"ring\"]}}],\"externalRequests\":[],\"pageErrors\":[],\"consoleErrors\":[]}"
+      "detail": "{\"specId\":\"global-oil-gas\",\"layers\":[{\"id\":\"bathymetry\",\"recipe\":\"raster\",\"stats\":{\"format\":\"raster\",\"bounds\":[-180.05,-80.05,180.05,84.05],\"valueRange\":[-10714,0],\"unit\":\"m\"}},{\"id\":\"countries\",\"recipe\":\"polygons\",\"stats\":{\"features\":241,\"groups\":1,\"missingCategory\":0}},{\"id\":\"graticule\",\"recipe\":\"lines\",\"stats\":{\"features\":18,\"groups\":1}},{\"id\":\"night-lights\",\"recipe\":\"raster\",\"stats\":{\"format\":\"raster\",\"bounds\":[-180,-85,180,85],\"valueRange\":[0,1],\"unit\":\"intensity\"}},{\"id\":\"carbon-intensity\",\"recipe\":\"choropleth\",\"stats\":{\"features\":241,\"numeric\":164,\"missing\":77,\"min\":0.059,\"max\":1.392,\"thresholds\":[0.121,0.165,0.22,0.326],\"classCounts\":[33,33,33,33,32]}},{\"id\":\"oil-gas\",\"recipe\":\"symbols\",\"stats\":{\"features\":7454,\"groups\":3,\"shapes\":[\"circle\",\"diamond\",\"ring\"]}},{\"id\":\"tz-shallow\",\"recipe\":\"raster\",\"stats\":{\"format\":\"raster\",\"bounds\":[-180.05,-60.05,180.05,75.05],\"valueRange\":[0,1],\"unit\":\"mask\"}},{\"id\":\"geothermal\",\"recipe\":\"symbols\",\"stats\":{\"features\":483,\"groups\":3,\"shapes\":[\"circle\",\"diamond\",\"ring\"]}},{\"id\":\"ccs\",\"recipe\":\"symbols\",\"stats\":{\"features\":416,\"groups\":3,\"shapes\":[\"circle\",\"diamond\",\"ring\"]}},{\"id\":\"carbon-flows\",\"recipe\":\"lines\",\"stats\":{\"features\":36,\"groups\":4}}],\"externalRequests\":[],\"pageErrors\":[],\"consoleErrors\":[]}"
     }
   ],
   "failed": [],
-  "generatedAt": "2026-12-21T13:36:47.535Z"
+  "generatedAt": "2026-12-21T16:10:13.230Z"
 }

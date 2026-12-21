@@ -116,11 +116,14 @@ python atlas-data/scripts/prepare_coastal_china.py dossiers  # 重算图集页�
 | `coastal-china-flows` | GeoJSON 线（18） | 二次贝塞尔弧线化人口流入走廊（示意联系，`strong`/`moderate` 两档，非精确 OD 流量） |
 | `coastal-china-base-labels` | GeoJSON 点（12） | 片区与海域名称（环渤海、长三角、海峡西岸、粤港澳、北部湾、海南自贸港、渤海/黄海/东海/台湾海峡/南海/太平洋） |
 | `coastal-china-economy-labels` / `-people-labels` / `-culture-labels` | GeoJSON 点（9 / 9 / 12） | 引线标注：GDP、人口、年龄与方言代表城市；标签位置由 1440×900 设计像素反算为经纬度 |
+| `coastal-china-dossiers` | GeoJSON 点（55） | 交互地图城市档案卡片数据：54 座沿海城市 + 台湾地区汇总（2024 公开统计近似），含统计指标、三次产业、增长快/慢行业、护城河、风险、人物与里程碑；供 `cityCard` 点击卡片使用 |
 | `china-provinces-50m` | GeoJSON 面（29） | Natural Earth 1:50m 中国省级边界，供 token 绑定底图图层 |
 | `china-coast-graticule-2deg` | GeoJSON 线（30） | 2° 经纬网 |
 | `china-coast-bathymetry` | raster WebP（`bounds: 74.975,4.975,155.025,50.025`，1601×1059） | NOAA ETOPO1 0.05° 中国近海与西太平洋水深，海洋着色、陆地透明，已重采样到 Web Mercator 行距（约 95 KB） |
 
 > **栅格投影约定（2026-12-21 修正）**：MapLibre `image` source 会在四角之间按 Web Mercator 线性插值贴图行；若直接使用等距纬度行（equirectangular）的 ETOPO 栅格，高纬与跨纬度范围会出现明显漂移（0.2° 全球范围下 30°N 会落到约 55°N）。所有 `prepare_*` 脚本现在先把栅格重采样到 **Web Mercator 行距**，并用像素边缘的经纬度作为 `bounds`（`grid_edge_bounds` / `resample_to_mercator`），使海底地形、浅水掩膜与矢量海岸线逐像素对齐；三维地球投影下同样有效。新增栅格图层必须遵循这一约定。
+>
+> 2026-12-22 起，为支持 **等距圆柱（equirectangular）** 与 **等积圆柱（equal-area）** 投影，每个 raster 数据集还登记 `projectionVariants`（同一数据的 `*.equirectangular.webp` / `*.equal-area.webp` 预校正栅格），构建时复制进静态产物并写入图层 `render.projectionImages`；引擎切换投影时同步替换 image source 图像。新增栅格图层需同时提供三种投影变体。
 
 另由 `dossiers` 阶段生成 `coastal-cities/atlas/data/dossiers.json`（约 196 KB，非 atlas 注册数据集）：保留原专题 54 城完整档案——产业结构、增速最快/最慢细分行业与代表企业、护城河、风险、111 位人物与 125 件里程碑（含故事原文）及英文名称/标签字段；供图集页城市档案浏览器使用。
 
@@ -152,6 +155,20 @@ python atlas-data/scripts/prepare_global_oil_gas.py vectors  # 只重算 4 个�
 | `world-ccus-facilities` | GeoJSON Point（416） | CCUS Policy Hub 2026-Q2 设施数据（截至 2026-10-28，1,110 记录）按同坐标合并；代表项目、项目数、合计估算产能 Mtpa、定位精度；产能规则与总量核对照 `data/summary/facilities-distribution.json`（`summary/index.json` 为索引；`policies-index.json`、`countries-brief.json` 为政策/国家摘要）；附 Zenodo DOI 10.5281/zenodo.21110615 与 IEA 归属 |
 
 所有最终图层字段带 `_en` 或分类 key，供中英文 tooltip 切换；口径与限制见 `docs/evidence/map-atlas-global-oil-gas/README.md`。海底地形与国界/经纬网复用既有 `world-bathymetry`（ETOPO1 0.1°、Web Mercator 行距预校正）、`world-countries-50m`、`world-graticule-30deg`。
+
+## 全球通用图层（2026-12-22）
+
+| 脚本 | 数据集 | 说明 |
+| --- | --- | --- |
+| `atlas-data/scripts/prepare_rivers.py` | `world-rivers-10m` | Natural Earth 1:10m 河流与湖泊中线简化 0.01°（1,454 条线，约 1.77 MB）；图层包 `world-rivers`（线色 `@river`）可叠到任意地图 |
+| `atlas-data/scripts/prepare_global_layers.py` | `world-night-lights`、`world-carbon-intensity`、`world-carbon-trade-flows` | NASA Earth at Night 2012 透明暖色发光栅格（含三种投影变体）；OWID CO2 2022 国家碳强度（`co2_per_gdp`）；OWID/GCP 2024 净贸易隐含碳按最小距离配对的前 36 条示意弧线（明确标注为净转移配对，非双边贸易统计） |
+
+```bash
+python atlas-data/scripts/prepare_rivers.py            # 河流矢量 + registry
+python atlas-data/scripts/prepare_global_layers.py     # 灯光 / 碳强度 / 碳流向 + registry
+```
+
+原始下载（Natural Earth、NASA、OWID CSV）只存放在 gitignored `atlas-data/.cache/rivers/` 与 `atlas-data/.cache/global-layers/`；仓库仅保留 `atlas-data/datasets/world/` 与 `atlas-data/datasets/global-layers/` 下的最终图层。
 
 ## 新增数据流程
 

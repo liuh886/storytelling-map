@@ -84,3 +84,51 @@
 - 设置面板打开时作为临时弹层会覆盖其下方的来源信息卡部分区域，关闭后恢复；不会像 tooltip 那样在悬停时遮挡来源或声明。
 - 本仓库已重建并发布 `global-oil-gas/` 与沿海三图版；OceanHub 欧洲图集是独立仓库的静态产物，需在其仓库用新版引擎重新构建后才会带上同一设置面板与栅格修正。
 - 栅格仍是展示级分辨率（全球 0.1°、中国近海 0.05°、欧洲 1′），非导航或工程选址用途；后续新增栅格必须遵循 Web Mercator 行距 + 像素边缘 bounds 约定。
+
+---
+
+# 第二轮升级（2026-12-22）：折叠来源卡 · 4 种投影 · 9 种底图 · 图层重排 · 经济海岸交互增强 · 全球能源新图层
+
+## 1. 来源 / 声明卡默认折叠，首次打开呈现
+
+- 右下角来源卡拆为「声明徽标 + 来源与说明按钮」的常驻摘要行与可折叠详情区；折叠时高度约 32 px，徽标「示例图集 · 非官方矿权或项目清单」（各图按规格文本）始终可见，不再占据大块地图空间。
+- 首次访问（无 localStorage 记录）保持展开以便阅读；约 4.5 秒后自动折叠并把 `atlas-source-collapsed:<specId>=1` 写入本地记录，后续访问直接折叠；用户点击「来源与说明 / 收起来源与说明」会取消自动计时并记住选择。`window.__atlas.setSourceExpanded(bool)` / `getSourceExpanded()` 可脚本控制。
+
+## 2. 投影扩展至 4 种
+
+- 在墨卡托 / 三维地球之外新增 **等距圆柱（Equirectangular / Plate Carrée）** 与 **等积圆柱（Equal-area，Gall–Peters 归一化）**。
+- 实现：`projections.js` 定义前向 / 反向公式与平面 CRS 网格；`projection-worker.js` 打包为 `assets/atlas-projection-worker.js` 并通过 `importScriptInWorkers` 注入，供 MapLibre GeoJSON worker 在注册投影下重新切分要素（`addProjection` + `definition`）。
+- 5 个栅格数据集（全球海底地形、TZ 浅水、欧洲海底地形 / 热流、中国近海地形、全球灯光）均生成等距圆柱 / 等积圆柱预校正变体（`projectionVariants`）；切换投影时同步替换 image source 图像与角点坐标，GeoJSON / 标注 / 气泡 / 工具提示自动跟随。PMTiles 底图规格（me-market）自动禁用仅支持栅格/矢量重投影的两种新投影。
+- 截图：`global-projection-equirectangular.jpg`、`global-projection-equal-area.jpg`、`global-globe.jpg`。
+
+## 3. 底图扩展至 9 种；底图移入设置；左侧只列图层并支持拖动重排
+
+- `atlas-styles/registry.json` 新增 **蓝图 blueprint**（深蓝工程图）、**地形图志 terrain**（暖纸 + 橄榄绿）、**素墨 mono**（极简黑白）；全部地图的设置面板实时显示 9 张风格卡片并生成 9 份 layer styleVariants。新增 `river` 主题 token 供河流等线要素跨风格换色。
+- 设置面板新增「底图图层」开关（`bathymetry` 等底图栅格），左侧不再出现底图纹理开关；左侧面板改为 **图层 / 图例** 两个页签：默认「图层」只列图层行（开关 + 拖动排序），「图例」页签保留色阶 / 符号说明（全球图 22 项、经济海岸 13 项）。
+- 图层重排：每行拖动手柄支持鼠标 / 触控指针拖动，也可聚焦后按 ↑ / ↓；重排同步更新 `doc.layers`、MapLibre 所有子图层 `moveLayer` 叠放顺序、tooltip 顶层优先级与图例顺序，`window.__atlas.getLayerOrder()` 可读取当前顺序。
+- 截图：`global-settings.jpg`、`global-controls.jpg`、`coastal-settings.jpg`、`global-mobile-layers.jpg`、`source-collapsed.jpg`。
+
+## 4. 经济海岸（`coastal-china-overview`）交互增强
+
+- **城市档案卡片**：新增 `cityCard` 规格字段（引用 GeoJSON 数据集 `coastal-china-dossiers`，注册表新增该数据集）；点击城市面 / 中心符号 / 人口气泡（或最近城市点 16 px 内）打开右侧（移动端底部抽屉）城市档案卡片：9 项核心指标、三次产业结构条、增长较快 / 较慢行业、护城河、风险、代表人物与里程碑（可展开原文）；英文模式翻译界面与指标标签，叙述原文保留中文并注明。三张沿海图版均接入。
+- **台湾**：`coastal-cities-china.geojson` / `coastal-cities-points.geojson` / `coastal-china-dossiers.geojson` 由 54 增至 55 个单元；`china-provinces-50m` 加入台湾岛（Natural Earth Admin 0，30 个省级面），底图文本标签新增「台湾」；统计口径明确标注为「地区汇总（2024 年公开统计近似值），非地级市口径」，卡片与规格注记均带说明。
+- **全球河流可复用图层**：新增 `prepare_rivers.py` 将 Natural Earth 1:10m 河流与湖泊中线简化为 0.01°（1,454 条线，约 1.77 MB）写入 `world-rivers-10m` 数据集；新增 `world-rivers` 图层包（`lines` 配方，颜色绑定 `@river`，带图例项），叠加在「经济海岸」经济着色层之上，也登记进目录页通用底图组，供任意全球/区域地图 `use` 复用。
+- 截图：`coastal-city-card.jpg`、`coastal-taiwan-card.jpg`、`coastal-rivers-taiwan.jpg`。
+
+## 5. 全球油气与能源转型图新增 3 个默认关闭图层
+
+| 图层 | 数据与来源 | 处理与口径 |
+| --- | --- | --- |
+| `night-lights` 全球灯光 | NASA Earth Observatory **Earth at Night 2012**（公共领域） | 提取暖色城市灯光亮度为透明 RGBA 暖金发光栅格；预校正 2400×2392（Mercator）/ 2400×1133（Equirectangular）/ 2400×1522（Equal-area）三种变体，bounds `[-180,-85,180,85]`；约 206 / 152 / 226 KB |
+| `carbon-intensity` 全球碳排放强度 | OWID **CO2 and Greenhouse Gas Emissions**（CC BY 4.0，Global Carbon Budget）最新 `co2_per_gdp`（2022，kg CO₂ / 国际元 PPP）+ Natural Earth 1:50m 政区 | 241 个政区中 164 国有值，5 档分位着色（阈值 0.121 / 0.165 / 0.220 / 0.326），77 个无数据政区灰色；tooltip 附人均 CO₂、总排放、净贸易隐含碳 |
+| `carbon-flows` 全球碳流向 | OWID / Global Carbon Budget **2024** `trade_co2` 净贸易隐含碳（消费端 − 生产端） | 净出口国（负）与净进口国（正）按最小地理距离配对，取前 36 条弧线（跨 180° 经线拆段）、分 4 档线宽；头部：中国→美国 518.5、中国→日本 183.5、俄罗斯→德国 182.3、中国→英国 176.7、中国→法国 137.4 Mt CO₂；**明确标注为净转移示意配对，非逐双边贸易统计或 MRIO 结果** |
+
+- 三图层均在 `global-oil-gas.spec.json` 中默认 `visible: false`，在左侧图层列表显示为未勾选；底层数据已进入 `atlas-data/datasets/global-layers/`，源数据只保留在 gitignored `.cache/global-layers/`。
+- 截图：`global-night-lights.jpg`、`global-carbon-intensity.jpg`、`global-carbon-flows.jpg`。
+
+## 本轮验证（2026-12-22）
+
+- 单元测试 **31/31**；QA：沿海三图版各 **35/35**（新增城市卡片点击检查），欧洲三图与 2 视口规格各 **31/31**，`world-tz-overlay` **17/17**，`global-oil-gas` **33/33**。
+- `node scripts/check-global-oil-gas.mjs`：**39/39**（9 图层开关 / 新图层默认关闭 / 4 投影 / 9 风格 / 图例页签 / 来源折叠 / 键盘重排 / 移动端）。
+- `node scripts/check-atlas-catalog.mjs`：**22/22**（46 图层包 / 9 格风格 / 44 数据集 / 5 作品卡）；`living-atlas/qa/interactions.mjs`：**44/44**；`node scripts/verify-release.mjs`：**16/16**（static audit：44 datasets · 46 layers · 11 styles · 7 recipes · catalog in sync）。
+- 证据截图：`global-settings.jpg`、`global-projection-*.jpg`、`global-night-lights.jpg`、`global-carbon-*.jpg`、`coastal-city-card.jpg`、`coastal-taiwan-card.jpg`、`coastal-rivers-taiwan.jpg`、`source-collapsed.jpg`、`global-mobile-layers.jpg`、`global-mobile-settings.jpg`。

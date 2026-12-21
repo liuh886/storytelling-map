@@ -21,8 +21,8 @@
     "en": "Global oil & gas blocks (GEM extraction) · TZ shallow water (0.1°) · global geothermal · global CCUS (toggleable overlays)"
   },
   "description": {
-    "zh": "一张可自由开关底图与图层的全球能源图：GEM 全球油气开采区（7,454 个）、ETOPO1 0.1° TZ 浅水区域（0–5 m 细栅格）、GEM 全球地热项目（483）与 CCUS Policy Hub 全球 CCS 项目（416 合并点）；海底地形底图（ETOPO1 0.1°）与浅水掩膜均按 Web Mercator 行距预校正，与海岸线精确对齐，可关闭底图并支持中英文与 6 种底图风格实时切换。",
-    "en": "A global energy map with independently toggleable basemap and overlays: GEM oil & gas extraction areas (7,454), ETOPO1 0.1° TZ shallow-water mask (0–5 m), GEM geothermal projects (483) and CCUS Policy Hub CCUS facilities (416 merged points); bathymetry basemap (ETOPO1 0.1°) and shallow-water mask are pre-warped to Web Mercator rows for precise coastline alignment; basemap toggle, bilingual with six switchable styles."
+    "zh": "一张可自由开关底图与图层的全球能源图：GEM 全球油气开采区（7,454 个）、ETOPO1 0.1° TZ 浅水区域（0–5 m 细栅格）、GEM 全球地热项目（483）与 CCUS Policy Hub 全球 CCS 项目（416 合并点）构成核心专题；另提供默认关闭的全球灯光（NASA Earth at Night 2012）、全球碳排放强度（OWID / Global Carbon Budget 2022，kg CO₂/国际元）与全球碳流向（基于 2024 净贸易隐含碳的配对示意弧线）。海底地形底图与浅水掩膜均按 Web Mercator 行距预校正，并支持等距圆柱与等积圆柱投影；支持中英文与 9 种底图风格实时切换。",
+    "en": "A global energy map with independently toggleable basemap and overlays: GEM oil & gas extraction areas (7,454), ETOPO1 0.1° TZ shallow-water mask (0–5 m), GEM geothermal projects (483) and CCUS Policy Hub CCUS facilities (416 merged points); optional layers default off add NASA Earth at Night 2012 night lights, OWID / Global Carbon Budget 2022 carbon emission intensity (kg CO₂ per international-$) and illustrative global carbon trade flows paired from 2024 net embodied CO₂ balances. Bathymetry and shallow-water rasters are pre-warped for Mercator, Equirectangular and Equal-area projections; bilingual with nine switchable basemap styles."
   },
   "tags": [
     "showcase",
@@ -91,6 +91,16 @@
       "id": "graticule"
     },
     {
+      "use": "world-night-lights",
+      "id": "night-lights",
+      "visible": false
+    },
+    {
+      "use": "world-carbon-intensity",
+      "id": "carbon-intensity",
+      "visible": false
+    },
+    {
       "use": "oil-gas-extraction-world",
       "id": "oil-gas"
     },
@@ -105,6 +115,11 @@
     {
       "use": "global-ccus-facilities",
       "id": "ccs"
+    },
+    {
+      "use": "global-carbon-trade-flows",
+      "id": "carbon-flows",
+      "visible": false
     }
   ],
   "legend": {
@@ -117,8 +132,8 @@
   },
   "annotations": {
     "source": {
-      "zh": "油气区块（开采区）：Global Energy Monitor — Global Oil & Gas Extraction Tracker 2026-03（CC BY 4.0）；地热项目：Global Energy Monitor — Global Geothermal Power Tracker 2026-03（CC BY 4.0）；TZ 浅水区域与海底地形：NOAA ETOPO1 0.1°（公共领域，Web Mercator 行距预校正）；CCS 项目：CCUS Policy Hub 2026-Q2 设施数据（数据截至 2026-10-28，基于 IEA CCUS Projects Database 2026 + 人工整理）；国界：Natural Earth 1:50m（公共领域）",
-      "en": "Oil & gas extraction areas: Global Energy Monitor Global Oil & Gas Extraction Tracker 2026-03 (CC BY 4.0); geothermal: Global Energy Monitor Global Geothermal Power Tracker 2026-03 (CC BY 4.0); TZ shallow water & bathymetry: NOAA ETOPO1 0.1° (public domain, pre-warped to Web Mercator rows); CCUS: CCUS Policy Hub 2026-Q2 facilities (as of 2026-10-28, based on IEA CCUS Projects Database 2026 + manual curation); borders: Natural Earth 1:50m (public domain)."
+      "zh": "油气区块（开采区）：Global Energy Monitor — Global Oil & Gas Extraction Tracker 2026-03（CC BY 4.0）；地热项目：Global Energy Monitor — Global Geothermal Power Tracker 2026-03（CC BY 4.0）；TZ 浅水区域与海底地形：NOAA ETOPO1 0.1°（公共领域，Web Mercator 行距预校正）；灯光：NASA Earth Observatory Earth at Night 2012（公共领域）；碳排放强度与净贸易隐含碳：Our World in Data — CO2 and Greenhouse Gas Emissions（CC BY 4.0，Global Carbon Budget）；CCS 项目：CCUS Policy Hub 2026-Q2 设施数据（数据截至 2026-10-28，基于 IEA CCUS Projects Database 2026 + 人工整理）；国界：Natural Earth 1:50m（公共领域）",
+      "en": "Oil & gas extraction areas: Global Energy Monitor Global Oil & Gas Extraction Tracker 2026-03 (CC BY 4.0); geothermal: Global Energy Monitor Global Geothermal Power Tracker 2026-03 (CC BY 4.0); TZ shallow water & bathymetry: NOAA ETOPO1 0.1° (public domain, pre-warped to projection rows); night lights: NASA Earth Observatory Earth at Night 2012 (public domain); carbon intensity & net trade-embodied CO₂: Our World in Data CO2 and Greenhouse Gas Emissions (CC BY 4.0, Global Carbon Budget); CCUS: CCUS Policy Hub 2026-Q2 facilities (as of 2026-10-28, based on IEA CCUS Projects Database 2026 + manual curation); borders: Natural Earth 1:50m (public domain)."
     },
     "asOf": {
       "zh": "数据整理 2026-12-21 · Map Atlas 全球能源图示例",
@@ -140,6 +155,18 @@
       {
         "zh": "底图海底地形（ETOPO1 0.1°，按 Web Mercator 行距预校正，与海岸线对齐）可在图例中开关；关闭后使用当前风格的海面 / 陆地纯色底图，并可在标题卡切换 6 种风格。所有图层均可单独开关；数据为公开来源整理展示，不构成投资、许可或工程选址依据。",
         "en": "The bathymetry basemap (ETOPO1 0.1°, pre-warped to Web Mercator rows for coastline alignment) can be toggled in the legend; when off, the current style sea/land colours form the basemap and six styles remain switchable in the title card. All overlays toggle independently; showcase data only, not investment, licensing or siting advice."
+      },
+      {
+        "zh": "全球灯光为 NASA Earth at Night 2012 全球合成影像（暖色发光处理，非实时），默认关闭；开启后可叠在深色底图上观察人类活动与能源消费空间格局。",
+        "en": "Global night lights use the NASA Earth at Night 2012 composite (processed as a warm glow, not real-time), off by default; enable it over dark basemaps to see human activity and energy use."
+      },
+      {
+        "zh": "碳排放强度为各国生产端 CO₂ 排放 / 购买力平价 GDP（kg CO₂/国际元，OWID / Global Carbon Budget 最新 2022 年值），分为五档分位数；小岛屿与属地可能无数据并以灰色显示。",
+        "en": "Carbon intensity is production CO₂ emissions per PPP GDP (kg CO₂ per international-$, latest OWID / Global Carbon Budget 2022 value), split into five quantile classes; small islands and territories without data are shaded grey."
+      },
+      {
+        "zh": "碳流向为净贸易隐含碳配对流线：OWID / Global Carbon Budget 2024 各国消费端减生产端 CO₂ 差额（净进口为正、净出口为负），按最小地理距离在净出口国与净进口国之间配对并绘出前 36 条弧线，分四档线宽；这是净转移的示意可视化，不是逐双边贸易统计或 MRIO 结果。",
+        "en": "Carbon flows are paired net-transfer arcs: OWID / Global Carbon Budget 2024 net embodied CO₂ balances (consumption minus production; net importers positive, net exporters negative), paired by minimum geographic distance and drawn as the top 36 arcs in four width classes; an illustrative net-transfer stylisation, not observed bilateral trade or a full MRIO result."
       }
     ],
     "disclaimer": {

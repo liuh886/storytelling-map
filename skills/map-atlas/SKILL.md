@@ -101,10 +101,11 @@ error. All failures print structured `[CODE] path — message` diagnostics; see
    references instead of hard-coded hex so the same package recolours across
    styles (`silk`, `neutral`, `ocean-dark`, `ocean-light`, `atlas-warm`,
    `atlas-coast`; see `skills/map-atlas/references/styles.md`). Every built map
-   automatically gets the right-top toolbar and **settings panel** (Mercator /
-   Globe projection,
-   6 basemap styles, graticule, north arrow, live scale bar, optional pointer
-   coordinates, fullscreen, reset view); builds precompute render variants for
+   automatically gets the right-top toolbar and **settings panel** (4 projections:
+   Mercator / Globe / Equirectangular / Equal-area; 9 basemap styles; basemap
+   layer switches; graticule; north arrow; live scale bar; optional pointer
+   coordinates; fullscreen; reset view), a Layers/Legend left panel with drag
+   reordering, a collapsible source card, and optional `cityCard` dossier cards; builds precompute render variants for
    token-bound layers. `"styleSwitcher": true` is still accepted for
    compatibility. Add engine capability only when a recipe or schema truly
    lacks it (new recipe = `atlas-recipes/*.json` contract + `src/engine/recipes/*.mjs` + validator + tests + docs).

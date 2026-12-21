@@ -68,12 +68,20 @@ function renderHtml(spec, theme) {
   </header>
   <div class="atlas-bottom">
     <aside id="atlas-legend" class="atlas-legend" aria-label="图例"></aside>
-    <footer class="atlas-source-card">
-      <p id="atlas-source" class="atlas-source"></p>
-      <p id="atlas-source-links" class="atlas-source-links"></p>
-      <p id="atlas-notes" class="atlas-notes"></p>
-      <p id="atlas-asof" class="atlas-asof"></p>
-      <p id="atlas-disclaimer" class="atlas-disclaimer"></p>
+    <footer class="atlas-source-card" id="atlas-source-card" data-collapsed="false">
+      <div class="atlas-source-summary">
+        <span id="atlas-disclaimer" class="atlas-disclaimer"></span>
+        <button type="button" class="atlas-source-toggle" id="atlas-source-toggle" aria-expanded="true" aria-controls="atlas-source-detail">
+          <span class="atlas-source-toggle-label" id="atlas-source-toggle-label"></span>
+          <svg class="atlas-source-chevron" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3.5 6 8 10.5 12.5 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+      <div id="atlas-source-detail" class="atlas-source-detail">
+        <p id="atlas-source" class="atlas-source"></p>
+        <p id="atlas-source-links" class="atlas-source-links"></p>
+        <p id="atlas-notes" class="atlas-notes"></p>
+        <p id="atlas-asof" class="atlas-asof"></p>
+      </div>
     </footer>
   </div>
   <p id="atlas-loading" class="atlas-loading" role="status">地图载入中…</p>
@@ -162,7 +170,7 @@ export async function buildSpec(specPath, opts = {}) {
       tokens,
     });
   }
-  const styleDisplayOrder = ['atlas-coast', 'atlas-warm', 'silk', 'neutral', 'ocean-dark', 'ocean-light'];
+  const styleDisplayOrder = ['atlas-coast', 'atlas-warm', 'silk', 'neutral', 'blueprint', 'terrain', 'mono', 'ocean-dark', 'ocean-light'];
   styleOptions.sort((a, b) => {
     const ia = styleDisplayOrder.indexOf(a.id);
     const ib = styleDisplayOrder.indexOf(b.id);
@@ -268,6 +276,17 @@ export async function buildSpec(specPath, opts = {}) {
       const ext = path.extname(sourcePath).toLowerCase() || '.png';
       const imageName = `${layer.id}${ext}`;
       fs.copyFileSync(sourcePath, path.join(webDir, 'data', imageName));
+      const projectionImages = {};
+      for (const [projectionId, variantRel] of Object.entries(entry.projectionVariants || {})) {
+        const variantSource = path.isAbsolute(variantRel) ? variantRel : path.resolve(root, variantRel);
+        if (!fs.existsSync(variantSource)) {
+          throw new Error(`raster projection variant missing for ${entry.id} (${projectionId}): ${variantRel}`);
+        }
+        const variantExt = path.extname(variantSource).toLowerCase() || ext;
+        const variantName = `${layer.id}.${projectionId}${variantExt}`;
+        fs.copyFileSync(variantSource, path.join(webDir, 'data', variantName));
+        projectionImages[projectionId] = `./data/${variantName}`;
+      }
       layersPayload.push({
         ...common,
         data: null,
@@ -277,6 +296,7 @@ export async function buildSpec(specPath, opts = {}) {
         ),
         render: {
           image: `./data/${imageName}`,
+          ...(Object.keys(projectionImages).length ? { projectionImages } : {}),
           bounds: entry.bounds,
           opacity: params.opacity ?? 0.9,
           minZoom: params.minZoom,
@@ -390,6 +410,27 @@ export async function buildSpec(specPath, opts = {}) {
     }
   }
 
+  let cityCardPayload = null;
+  if (rawSpec.cityCard && typeof rawSpec.cityCard.dataset === 'string') {
+    const entry = registry.get(rawSpec.cityCard.dataset);
+    if (!entry) throw new Error(`cityCard dataset "${rawSpec.cityCard.dataset}" not found`);
+    if (entry.format !== 'geojson') throw new Error(`cityCard dataset "${entry.id}" must be geojson`);
+    const dataset = readJsonFile(resolveDatasetPath(entry, root));
+    const matchField = rawSpec.cityCard.matchField || 'name';
+    const cardFeatures = dataset.features || [];
+    if (!cardFeatures.some((f) => f?.properties && (f.properties[matchField] !== undefined || f.properties[`${matchField}_en`] !== undefined))) {
+      throw new Error(`cityCard dataset "${entry.id}" has no "${matchField}" field`);
+    }
+    sourceEntries.set(entry.id, entry);
+    cityCardPayload = {
+      dataset: entry.id,
+      matchField,
+      layers: Array.isArray(rawSpec.cityCard.layers) && rawSpec.cityCard.layers.length ? rawSpec.cityCard.layers : null,
+      title: rawSpec.cityCard.title || null,
+      entries: cardFeatures.map((f) => ({ ...(f.properties || {}) })),
+    };
+  }
+
   const payload = {
     specVersion: spec.specVersion,
     generatedAt: new Date().toISOString(),
@@ -411,6 +452,7 @@ export async function buildSpec(specPath, opts = {}) {
     },
     theme: { name: theme.name, tokens: theme, defaultStyle: resolvedTheme.name, options: styleOptions },
     basemap: basemapPayload,
+    cityCard: cityCardPayload,
     layers: layersPayload,
     sources: [...sourceEntries.values()].map((entry) => ({
       id: entry.id,
@@ -446,6 +488,21 @@ export async function buildSpec(specPath, opts = {}) {
     '../../node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs'
   );
   fs.copyFileSync(workerSource, path.join(webDir, 'assets/maplibre-gl-worker.mjs'));
+
+  /* Classic worker script that installs the projection handler for the
+   * registered Equirectangular / Equal-area CRSs (loaded with
+   * `importScriptInWorkers` before map creation). */
+  await esbuild.build({
+    entryPoints: [path.resolve(ENGINE_DIR, 'browser/projection-worker.js')],
+    bundle: true,
+    format: 'iife',
+    outfile: path.join(webDir, 'assets/atlas-projection-worker.js'),
+    minify: true,
+    legalComments: 'none',
+    sourcemap: false,
+    target: ['chrome100', 'safari15'],
+    logLevel: 'silent',
+  });
 
   return {
     ok: true,

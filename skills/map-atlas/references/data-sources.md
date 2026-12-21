@@ -80,11 +80,21 @@ node skills/map-atlas/scripts/atlas.mjs add-data ./file.geojson \
     candidates 9 + 27 global candidate zones). Reusable packages
     `tz-bathymetry-world`, `tz-shallow-world`, `tz-projects-world` overlay any
     world map; `specs/examples/world-tz-overlay.spec.json` is the reference.
-  - **Raster rule**: every raster WebP (bathymetry, heatflow, shallow masks)
-    is resampled to Web Mercator row spacing with pixel-edge bounds; see
-    `prepare_europe_atlas.py` (`resample_to_mercator`, `grid_edge_bounds`).
-    Equirectangular rows drift against vector coastlines in MapLibre image
-    sources.
+  - **Raster rule**: every raster WebP (bathymetry, heatflow, shallow masks,
+    night lights) is resampled to projection row spacing with pixel-edge bounds
+    for each supported projection (`mercator`, `equirectangular`, `equal-area`);
+    see `prepare_europe_atlas.py` (`resample_to_projection`,
+    `projection_pixel_centers`). Datasets register `projectionVariants` and the
+    build copies them for runtime projection switching.
+  - **Global reusable layers (2026-12-22)**: `prepare_rivers.py` ->
+    `world-rivers-10m` (Natural Earth 1:10m rivers/lake centerlines, 0.01°
+    simplified, package `world-rivers`); `prepare_global_layers.py` ->
+    `world-night-lights` (NASA Earth at Night 2012, public domain, three raster
+    variants), `world-carbon-intensity` (OWID CO2 / Global Carbon Budget 2022
+    `co2_per_gdp` joined to Natural Earth 50m), `world-carbon-trade-flows`
+    (OWID/GCP 2024 `trade_co2` net balances distance-paired top 36 arcs —
+    illustrative, not bilateral MRIO data). Raw downloads stay in
+    `.cache/rivers/` and `.cache/global-layers/`.
   - **Bilingual data fields**: label/site/project datasets carry base Chinese
     text plus `_en` fields (`text_en`, `sub_en`, `summary_en`, `name_en`,
     `country_en`, `status_label_en`); engine resolves them when the locale is

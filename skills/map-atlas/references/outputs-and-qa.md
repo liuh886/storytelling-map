@@ -50,9 +50,10 @@ Per configured viewport (spec `qa.screenshotViewports`, default 1440×900 and
 
 10. `bilingual zh/en switch works` (title changes and `lang=en`, then restore).
 11. `style switch works` when `spec.styleSwitcher === true` (clicks an alternative style button, asserts `theme` attr + CSS variables changed, restores default).
-12. `settings, projection, basemap, graticule & north arrow work` (opens the settings panel, switches projection to globe and back, toggles graticule / compass / scale / style, closes the panel; restores defaults).
+12. `settings, projection, basemap, graticule & north arrow work` (opens the settings panel, checks 4 projection buttons / 9 style buttons, switches to globe and back, toggles graticule / compass / scale / style, closes the panel; restores defaults).
+13. `city dossier card opens on city click and closes` when `spec.cityCard` is present (projects a dossier entry clear of chrome, clicks the map, checks title / active entry / 9 stats, closes).
 
-Counts: 2-viewport specs = **31/31**; `styleSwitcher` specs = **33/33**; single-viewport specs = **17/17** (2026-12-21 map chrome upgrade).
+Counts: 2-viewport specs = **31/31** (Europe/pilots); coastal specs with `cityCard` = **35/35**; `world-tz-overlay` = **17/17**; `global-oil-gas` = **33/33** (2026-12-22).
 QA writes `ok`, `failed`, `checks` and per-viewport state details (including
 captured external request lists) to the report JSON; exit code 1 on any fail.
 
@@ -65,15 +66,15 @@ node scripts/verify-release.mjs                    # v1.0 one-command release ga
 # expands to:
 npm test --prefix atlas-engine                     # 31/31
 for s in coastal-china-overview coastal-china-people coastal-china-culture; do
-  node atlas-engine/bin/atlas.mjs qa "atlas-engine/specs/pilots/$s.spec.json" --out atlas-output   # 33/33 each
+  node atlas-engine/bin/atlas.mjs qa "atlas-engine/specs/pilots/$s.spec.json" --out atlas-output   # 35/35 each
 done
 for s in europe-geothermal europe-tz cee-ukraine-energy; do
   node atlas-engine/bin/atlas.mjs qa "atlas-engine/specs/pilots/$s.spec.json" --out atlas-output   # 31/31 each
 done
 node atlas-engine/bin/atlas.mjs qa atlas-engine/specs/examples/world-tz-overlay.spec.json --out atlas-output # 17/17
 node living-atlas/qa/interactions.mjs              # 44/44
-node scripts/check-atlas-catalog.mjs               # 22/22 catalog page (works / layers / styles / mobile)
-node scripts/check-global-oil-gas.mjs              # 30/30 global map (toggles / settings / projection / compass / graticule / mobile)
+node scripts/check-atlas-catalog.mjs               # 22/22 catalog page (46 layers / 9 styles / 44 datasets / mobile)
+node scripts/check-global-oil-gas.mjs              # 39/39 global map (9 layer toggles / 4 projections / 9 styles / source collapse / reorder / mobile)
 node --test chongzhen/tests/*.test.cjs             # 53/53
 node chongzhen/evidence/compile.cjs --check
 python tools/verify_assets.py                      # ALL CHECKS PASSED

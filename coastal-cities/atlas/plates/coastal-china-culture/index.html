@@ -18,12 +18,20 @@
   </header>
   <div class="atlas-bottom">
     <aside id="atlas-legend" class="atlas-legend" aria-label="图例"></aside>
-    <footer class="atlas-source-card">
-      <p id="atlas-source" class="atlas-source"></p>
-      <p id="atlas-source-links" class="atlas-source-links"></p>
-      <p id="atlas-notes" class="atlas-notes"></p>
-      <p id="atlas-asof" class="atlas-asof"></p>
-      <p id="atlas-disclaimer" class="atlas-disclaimer"></p>
+    <footer class="atlas-source-card" id="atlas-source-card" data-collapsed="false">
+      <div class="atlas-source-summary">
+        <span id="atlas-disclaimer" class="atlas-disclaimer"></span>
+        <button type="button" class="atlas-source-toggle" id="atlas-source-toggle" aria-expanded="true" aria-controls="atlas-source-detail">
+          <span class="atlas-source-toggle-label" id="atlas-source-toggle-label"></span>
+          <svg class="atlas-source-chevron" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3.5 6 8 10.5 12.5 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+      <div id="atlas-source-detail" class="atlas-source-detail">
+        <p id="atlas-source" class="atlas-source"></p>
+        <p id="atlas-source-links" class="atlas-source-links"></p>
+        <p id="atlas-notes" class="atlas-notes"></p>
+        <p id="atlas-asof" class="atlas-asof"></p>
+      </div>
     </footer>
   </div>
   <p id="atlas-loading" class="atlas-loading" role="status">地图载入中…</p>

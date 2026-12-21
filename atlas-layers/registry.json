@@ -163,6 +163,47 @@
       "scope": "global"
     },
     {
+      "id": "world-rivers",
+      "title": {
+        "zh": "全球河流",
+        "en": "Global rivers"
+      },
+      "description": {
+        "zh": "Natural Earth 1:10m 全球河流与湖泊中线（简化 0.01°），线色绑定 @river，可叠加到任意世界或区域地图。",
+        "en": "Natural Earth 1:10m global rivers and lake centerlines (0.01° simplified); line colour binds @river so it overlays any world or regional map."
+      },
+      "recipe": "lines",
+      "data": {
+        "dataset": "world-rivers-10m"
+      },
+      "params": {
+        "color": "@river",
+        "width": 0.9,
+        "opacity": 0.78,
+        "lineCap": "round",
+        "legendLabel": {
+          "zh": "河流 / 湖泊中线",
+          "en": "Rivers & lake centerlines"
+        }
+      },
+      "toggleable": true,
+      "legend": {
+        "title": {
+          "zh": "河流",
+          "en": "Rivers"
+        }
+      },
+      "tags": [
+        "global",
+        "rivers",
+        "hydrography",
+        "reusable",
+        "lines",
+        "showcase"
+      ],
+      "scope": "global"
+    },
+    {
       "id": "geothermal-heatflow",
       "title": {
         "zh": "地表热流密度",
@@ -2937,6 +2978,235 @@
         "reusable",
         "showcase"
       ]
+    },
+    {
+      "id": "world-night-lights",
+      "title": {
+        "zh": "全球灯光",
+        "en": "Global night lights"
+      },
+      "description": {
+        "zh": "NASA Earth at Night 2012 全球夜景栅格（暖色透明发光，预校正至墨卡托 / 等距圆柱 / 等积圆柱行距），叠在深色底图上展示人类活动与能源消费空间格局。",
+        "en": "NASA Earth at Night 2012 global glow raster (pre-warped for Mercator, Equirectangular and Equal-area rows); overlays dark basemaps to show human activity and energy use."
+      },
+      "recipe": "raster",
+      "data": {
+        "dataset": "world-night-lights"
+      },
+      "params": {
+        "opacity": 0.88
+      },
+      "toggleable": true,
+      "legend": {
+        "title": {
+          "zh": "全球灯光（NASA 2012）",
+          "en": "Global night lights (NASA 2012)"
+        },
+        "items": [
+          {
+            "label": {
+              "zh": "夜间灯光（暖色发光）",
+              "en": "Night lights (warm glow)"
+            },
+            "color": "#ffd27a",
+            "shape": "square"
+          }
+        ]
+      },
+      "tags": [
+        "global",
+        "night-lights",
+        "raster",
+        "reusable",
+        "showcase"
+      ],
+      "scope": "global"
+    },
+    {
+      "id": "world-carbon-intensity",
+      "title": {
+        "zh": "全球碳排放强度",
+        "en": "Global carbon emission intensity"
+      },
+      "description": {
+        "zh": "各国生产端 CO₂ 排放强度（kg CO₂ / 国际元购买力平价 GDP，OWID / Global Carbon Budget 2022 最新值）分级着色；可叠加到任意世界政区底图。",
+        "en": "Country production CO₂ intensity (kg CO₂ per international-$ PPP GDP, latest OWID / Global Carbon Budget 2022) as a choropleth layer; overlays any world basemap."
+      },
+      "recipe": "choropleth",
+      "data": {
+        "dataset": "world-carbon-intensity"
+      },
+      "params": {
+        "valueField": "co2_per_gdp",
+        "labelField": "country",
+        "scale": {
+          "type": "quantile",
+          "classes": 5,
+          "scheme": "warm-sand",
+          "noDataColor": "@noData",
+          "opacity": 0.86
+        },
+        "strokeColor": "@surface",
+        "strokeWidth": 0.45
+      },
+      "toggleable": true,
+      "legend": {
+        "title": {
+          "zh": "碳排放强度（kg CO₂ / 国际元，2022）",
+          "en": "Carbon intensity (kg CO₂ / int-$, 2022)"
+        }
+      },
+      "tooltip": [
+        {
+          "field": "country",
+          "label": {
+            "zh": "国家 / 地区",
+            "en": "Country / area"
+          }
+        },
+        {
+          "field": "co2_per_gdp",
+          "label": {
+            "zh": "碳排放强度（kg CO₂ / 国际元）",
+            "en": "Carbon intensity (kg CO₂ / int-$)"
+          }
+        },
+        {
+          "field": "co2_per_capita",
+          "label": {
+            "zh": "人均 CO₂（吨）",
+            "en": "CO₂ per capita (t)"
+          }
+        },
+        {
+          "field": "co2_mt",
+          "label": {
+            "zh": "CO₂ 总排放（Mt）",
+            "en": "Total CO₂ (Mt)"
+          }
+        },
+        {
+          "field": "trade_co2_mt",
+          "label": {
+            "zh": "净贸易隐含碳（Mt，正=净进口）",
+            "en": "Net embodied CO₂ in trade (Mt, + importer)"
+          }
+        }
+      ],
+      "tags": [
+        "global",
+        "carbon",
+        "emissions",
+        "intensity",
+        "choropleth",
+        "reusable",
+        "showcase"
+      ],
+      "scope": "global"
+    },
+    {
+      "id": "global-carbon-trade-flows",
+      "title": {
+        "zh": "全球碳流向（净贸易隐含碳·示意）",
+        "en": "Global carbon trade flows (net-transfer pairing)"
+      },
+      "description": {
+        "zh": "按 OWID / Global Carbon Budget 2024 各国净贸易隐含碳差额（消费端 − 生产端）配对生成的示意弧线：净出口国 → 净进口国，按距离最小化配对并分四档线宽；用于表达贸易隐含碳的总体流向，非逐双边贸易统计。",
+        "en": "Illustrative arcs pairing net exporters to net importers from OWID / Global Carbon Budget 2024 net embodied CO₂ balances (consumption minus production), matched by minimum geographic distance with four width classes; shows overall trade-embodied carbon directions, not observed bilateral flows."
+      },
+      "recipe": "lines",
+      "data": {
+        "dataset": "world-carbon-trade-flows"
+      },
+      "params": {
+        "categoryField": "flow_class",
+        "categories": {
+          "f1": {
+            "label": {
+              "zh": "< 25 Mt CO₂",
+              "en": "< 25 Mt CO₂"
+            },
+            "color": "#f6c27a",
+            "strokeWidth": 1.1,
+            "strokeOpacity": 0.72
+          },
+          "f2": {
+            "label": {
+              "zh": "25–75 Mt",
+              "en": "25–75 Mt"
+            },
+            "color": "#f2a65a",
+            "strokeWidth": 1.7,
+            "strokeOpacity": 0.78
+          },
+          "f3": {
+            "label": {
+              "zh": "75–150 Mt",
+              "en": "75–150 Mt"
+            },
+            "color": "#ef8446",
+            "strokeWidth": 2.5,
+            "strokeOpacity": 0.84
+          },
+          "f4": {
+            "label": {
+              "zh": "≥ 150 Mt",
+              "en": "≥ 150 Mt"
+            },
+            "color": "#e85d3f",
+            "strokeWidth": 3.6,
+            "strokeOpacity": 0.9
+          }
+        },
+        "lineCap": "round"
+      },
+      "toggleable": true,
+      "legend": {
+        "title": {
+          "zh": "碳流向 · 净贸易隐含碳（2024，Mt CO₂）",
+          "en": "Carbon flows · net embodied CO₂ in trade (2024, Mt CO₂)"
+        }
+      },
+      "tooltip": [
+        {
+          "field": "from",
+          "label": {
+            "zh": "净出口（生产端）",
+            "en": "Net exporter (production)"
+          }
+        },
+        {
+          "field": "to",
+          "label": {
+            "zh": "净进口（消费端）",
+            "en": "Net importer (consumption)"
+          }
+        },
+        {
+          "field": "flow_mt",
+          "label": {
+            "zh": "净贸易隐含碳（Mt CO₂）",
+            "en": "Net embodied CO₂ (Mt)"
+          }
+        },
+        {
+          "field": "year",
+          "label": {
+            "zh": "年份",
+            "en": "Year"
+          }
+        }
+      ],
+      "tags": [
+        "global",
+        "carbon",
+        "trade",
+        "flows",
+        "lines",
+        "reusable",
+        "showcase"
+      ],
+      "scope": "global"
     }
   ]
 }

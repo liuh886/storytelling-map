@@ -83,7 +83,7 @@ style instead of hard-coding hex values:
 
 ## Runtime switching & map settings
 
-Named styles are not only build-time. Every Map Atlas build stores the six map
+Named styles are not only build-time. Every Map Atlas build stores the nine map
 styles in `payload.theme.options` (default first) and precomputes
 `layer.styleVariants[styleId]` for token-bound layers. The runtime **settings
 panel** (gear button, top-right on every map, including specs without
@@ -95,9 +95,9 @@ and bubble overlay in place — no rebuild or reload.
 URL deep links: `?style=<id>&projection=globe&graticule=0&compass=0&scale=0&coords=1`.
 Embedded maps bridge style changes with their host page through
 `atlas-style` / `atlas-set-style` (and accept `atlas-set-projection`)
-postMessage events, mirroring the locale bridge. `atlas-coast` and `atlas-warm`
-are paired editorial styles; `silk`, `neutral`, `ocean-dark` and `ocean-light`
-remain available on the same data. The legacy `"styleSwitcher": true` flag is
+postMessage events, mirroring the locale bridge. `atlas-coast` and `atlas-warm` are paired editorial styles; `silk`, `neutral`,
+`blueprint`, `terrain`, `mono`, `ocean-dark` and `ocean-light` remain available
+on the same data. The legacy `"styleSwitcher": true` flag is
 retained in specs/payloads for compatibility; the settings panel is always
 available.
 

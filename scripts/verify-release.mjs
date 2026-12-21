@@ -74,6 +74,11 @@ function staticAudit() {
         const actual = crypto.createHash('sha256').update(buf).digest('hex');
         if (actual !== expected) problems.push(`dataset sha256 mismatch: ${d.id}`);
       }
+      for (const [projection, variantPath] of Object.entries(d.projectionVariants || {})) {
+        if (!fs.existsSync(path.join(ROOT, variantPath || ''))) {
+          problems.push(`projection variant missing: ${d.id} (${projection}: ${variantPath})`);
+        }
+      }
     }
   } catch (err) {
     problems.push(`registry read failed: ${err.message}`);
@@ -88,8 +93,8 @@ function staticAudit() {
     const recipes = fs.readdirSync(path.join(ROOT, 'atlas-recipes')).filter((f) => f.endsWith('.json')).map((f) => readJson(`atlas-recipes/${f}`));
     notes.push(`layers ${layers.length} · styles ${styles.length} · recipes ${recipes.length}`);
     const mapStyles = styles.filter((s) => (s.kind || 'map') === 'map').length;
-    if (layers.length !== 42) problems.push(`layer count changed: ${layers.length} (expected 42: 38 v1.0 + 4 global energy)`);
-    if (styles.length !== 8 || mapStyles !== 6) problems.push(`v1.0 style count changed: ${styles.length}/${mapStyles}`);
+    if (layers.length !== 46) problems.push(`layer count changed: ${layers.length} (expected 46: 38 v1.0 + 4 global energy + rivers + 3 global layers)`);
+    if (styles.length !== 11 || mapStyles !== 9) problems.push(`style count changed: ${styles.length}/${mapStyles} (expected 11 total / 9 map)`);
     if (recipes.length !== 7) problems.push(`v1.0 recipe count changed: ${recipes.length}`);
   } catch (err) {
     problems.push(`asset registry read failed: ${err.message}`);
@@ -133,7 +138,14 @@ function staticAudit() {
     'scripts/verify-release.mjs',
     'atlas-data/scripts/stage_coastal_atlas.py',
     'atlas-data/scripts/prepare_global_oil_gas.py',
+    'atlas-data/scripts/prepare_global_layers.py',
+    'atlas-data/scripts/prepare_rivers.py',
     'atlas-data/scripts/stage_global_oil_gas.py',
+    'atlas-data/datasets/world/rivers-10m.geojson',
+    'atlas-data/datasets/global-layers/world-carbon-trade-flows.geojson',
+    'docs/evidence/map-atlas-controls/coastal-city-card.jpg',
+    'docs/evidence/map-atlas-controls/global-carbon-flows.jpg',
+    'docs/evidence/map-atlas-controls/global-night-lights.jpg',
     'atlas-data/scripts/build_map_atlas_catalog.mjs',
     'scripts/check-atlas-catalog.mjs',
     'scripts/check-global-oil-gas.mjs',

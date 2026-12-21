@@ -104,8 +104,8 @@
   },
   "annotations": {
     "source": {
-      "zh": "城市统计、人口趋势与方言归属沿用 coastal-cities 专题公开资料汇编（2025 年统计公报/年鉴口径）；国界/省界：Natural Earth 1:50m；海底地形：NOAA ETOPO1（公共领域）",
-      "en": "City statistics, population trends and dialect groups follow the existing coastal-cities public topic dataset (2025 statistical bulletins/yearbooks); borders: Natural Earth 1:50m; bathymetry: NOAA ETOPO1 (public domain)."
+      "zh": "城市统计、人口趋势与方言归属沿用 coastal-cities 专题公开资料汇编（2025 年统计公报/年鉴口径）；国界/省界：Natural Earth 1:50m；海底地形：NOAA ETOPO1（公共领域）；台湾为 2024 年公开统计近似值的地区汇总口径",
+      "en": "City statistics, population trends and dialect groups follow the existing coastal-cities public topic dataset (2025 statistical bulletins/yearbooks); borders: Natural Earth 1:50m; bathymetry: NOAA ETOPO1 (public domain).; Taiwan is an approximate 2024 region-level aggregate"
     },
     "asOf": {
       "zh": "数据整理 2026-12-19 · Map Atlas 图集示例",
@@ -119,6 +119,10 @@
       {
         "zh": "城市边界为原专题简化几何；数据图表由同一份 map.spec.json 与图层包生成，离线运行、不请求外部瓦片。",
         "en": "City boundaries are simplified geometry from the original topic; maps come from one map.spec.json plus reusable layer packages, running offline with no external tiles."
+      },
+      {
+        "zh": "台湾为地区汇总口径（2024 年公开统计近似值），并非地级市口径，仅用于图集覆盖与对照，不代表官方统计发布。",
+        "en": "Taiwan is shown as a region-level aggregate (approximate public 2024 statistics), not a prefecture-level city; for atlas coverage and comparison only, not an official statistical release."
       }
     ],
     "disclaimer": {
@@ -150,5 +154,9 @@
     ],
     "requireNoExternalRequests": true,
     "requireDataFields": true
+  },
+  "cityCard": {
+    "dataset": "coastal-china-dossiers",
+    "matchField": "name"
   }
 }

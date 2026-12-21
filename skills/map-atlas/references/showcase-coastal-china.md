@@ -63,7 +63,27 @@ every map's **settings panel** (gear button, top-right); `?style=` deep links
 and `atlas-style` / `atlas-set-style` postMessage events let the page's style
 deck and the map settings panel stay in sync; switching never reloads the map.
 
-### 3. Offline bathymetry raster
+### 3. Offline bathymetry raster & global rivers
+
+- **Reusable rivers layer (2026-12-22)**: `prepare_rivers.py` simplifies
+  Natural Earth 1:10m rivers and lake centerlines to 0.01° (1,454 lines) into
+  dataset `world-rivers-10m`; layer package `world-rivers` uses `recipe: lines`
+  with `color: "@river"` (new theme token), toggleable legend row, and is
+  stacked above the economy choropleth in `coastal-china-overview`. It is
+  reusable on any world/regional map.
+- **Taiwan aggregate**: 54-city datasets are extended with a region-level
+  Taiwan record (geometry from Natural Earth Admin 0, added to
+  `china-provinces-50m`). Its 2024 statistics are approximate and explicitly
+  caveated as region-level, not a prefecture-level city; the dossier and
+  `cityCard` work identically for it.
+- **Interactive city cards**: spec field `cityCard: {dataset, matchField}`
+  embeds dossier records in `doc.cityCard`; clicking a city polygon / hub /
+  bubble (or within 16px) opens a right-side/bottom-sheet card with stats,
+  sector bar, fastest/slowest industries, moat, risk, figures and milestones.
+  English mode translates UI/metric labels while narrative prose stays Chinese
+  with an explicit note.
+
+### 3b. Offline bathymetry raster
 
 Source: NOAA ETOPO1 1′ via ERDDAP, subsampled 0.05° for `75..155E, 5..50N`
 and rendered to transparent-land RGBA WebP (~95 KB), **pre-warped to Web
@@ -146,9 +166,11 @@ editorial sections and dossier explorer below:
 
 ### 8. QA and evidence
 
-- Each spec: `atlas validate`, `build`, `export` (1920×1080), `qa` → **33/33**
-  (style switch check + settings panel / projection / basemap / graticule /
-  north arrow check per viewport).
+- Each spec: `atlas validate`, `build`, `export` (1920×1080), `qa` → **35/35**
+  (style switch + settings panel / projection / basemap / graticule / north
+  arrow + city-card click check per viewport; `coastal-china-overview` also
+  adds the reusable global rivers layer and Taiwan aggregate, and all three
+  specs attach `cityCard` with the `coastal-china-dossiers` dataset).
 - Unit test `styleSwitcher embeds all map styles and token-bound layer variants`
   and `all specs embed basemap style options and honor view projection` cover
   payload `theme.options`, per-style render variants and globe projection;
@@ -161,7 +183,7 @@ editorial sections and dossier explorer below:
   story expansion, EN relabel; 0 page/console errors, 0 external requests,
   0 failed requests, no horizontal overflow at 1440 and 390.
 - Portal/regression: `node living-atlas/qa/interactions.mjs` requires the
-  coastal atlas, catalog and pilots links (44/44); `europe-tz` QA 31/31 and
+  coastal atlas, catalog and pilots links (44/44); `europe-tz` QA 31/31, `global-oil-gas` QA 33/33 and
   `world-tz-overlay` QA 17/17 still pass after the engine changes.
 
 ### 9. Preserve the rich source: city dossiers, not just map stats

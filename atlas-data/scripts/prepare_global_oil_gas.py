@@ -248,28 +248,30 @@ def stage_vectors():
     lon = np.concatenate(lon_parts)
     alt = np.concatenate(arrs, axis=1)
     src_mask = ((alt < 0) & (alt >= -5)).astype(np.float32) * 255.0
-    # MapLibre image sources interpolate rows linearly in Web Mercator Y, so
-    # the equirectangular 0.1° mask must be re-warped to Mercator row spacing.
+    # Image sources map texture rows linearly in the active projection plane, so
+    # the equirectangular 0.1° mask is re-warped once per supported projection.
     bounds = pea.grid_edge_bounds(lat, lon)
     if any(abs(a - b) > 1e-6 for a, b in zip(bounds, TZ_SHALLOW_BOUNDS)):
         raise ValueError(f"shallow grid bounds mismatch: {bounds} vs {TZ_SHALLOW_BOUNDS}")
-    warped, (_, _, warped_h) = pea.resample_to_mercator(
-        src_mask, lat, lon, bounds, TZ_SHALLOW_WIDTH, order=0
-    )
-    mask = np.where(warped >= 128.0, 255, 0).astype(np.uint8)
-    h, w = mask.shape
-    rgba = np.zeros((h, w, 4), dtype=np.uint8)
-    rgba[..., 0] = 45
-    rgba[..., 1] = 190
-    rgba[..., 2] = 207
-    rgba[..., 3] = mask
-    dest_raster = OUT_DIR / "tz-shallow-water.webp"
-    Image.fromarray(rgba, "RGBA").save(dest_raster, "WEBP", lossless=True, method=6)
-    print(
-        f"[write] {dest_raster} ({int((src_mask > 0).sum())} shallow cells on "
-        f"{len(lon)}x{len(lat)} 0.1° grid -> {w}x{h} Web Mercator, "
-        f"{dest_raster.stat().st_size/1024:.1f} KB)"
-    )
+    base_raster = OUT_DIR / "tz-shallow-water.webp"
+    for projection in pea.RASTER_PROJECTIONS:
+        warped, (_, _, warped_h) = pea.resample_to_projection(
+            src_mask, lat, lon, bounds, TZ_SHALLOW_WIDTH, projection, order=0
+        )
+        mask = np.where(warped >= 128.0, 255, 0).astype(np.uint8)
+        h, w = mask.shape
+        rgba = np.zeros((h, w, 4), dtype=np.uint8)
+        rgba[..., 0] = 45
+        rgba[..., 1] = 190
+        rgba[..., 2] = 207
+        rgba[..., 3] = mask
+        dest_raster = pea.projection_raster_path(base_raster, projection)
+        Image.fromarray(rgba, "RGBA").save(dest_raster, "WEBP", lossless=True, method=6)
+        print(
+            f"[write] {dest_raster} ({int((src_mask > 0).sum())} shallow cells on "
+            f"{len(lon)}x{len(lat)} 0.1° grid -> {w}x{h} {projection}, "
+            f"{dest_raster.stat().st_size/1024:.1f} KB)"
+        )
 
     # ---- GEM Global Geothermal Power Tracker (aggregate units -> projects) --
     gem_path = pea.download(GEM_GEO_URL, CACHE_DIR / "ggpt_map_2026-03.geojson")
@@ -477,6 +479,8 @@ def raster_entry(did, title, description, path, bounds, value_range, unit, sourc
     }
     if caveats:
         entry["caveats"] = caveats
+    if str(path).endswith(".webp"):
+        entry["projectionVariants"] = pea.projection_variant_paths(entry["path"])
     return entry
 
 

@@ -112,6 +112,8 @@
 | 2026-12-21 全球油气图 | `global-oil-gas/index.html`：可开关底图（海底地形）+ GEM 油气开采区（7,454，94 国）、ETOPO1 0.1° TZ 浅水栅格、GEM 地热（483）、CCUS Policy Hub CCS（416 合并点）；4 个新全球能源图层包 + 4 个最终图层（共 42 图层包 / 39 数据集）；准备/发布脚本、tooltip 顶层优先与面板 z-index 修复；`check-global-oil-gas.mjs` 30/30、QA 33/33、联测 44/44、release gate 16/16 | `docs/evidence/map-atlas-global-oil-gas/README.md`、`skills/map-atlas/references/global-energy-map.md` |
 | 2026-12-21 地图面板升级 | 所有 Map Atlas 地图新增统一右上角工具栏与设置面板：墨卡托 / 三维地球投影、6 种底图风格（不再依赖 `styleSwitcher`）、经纬网（含无图层规格的动态经纬网）、指北针、实时比例尺、坐标读数、缩放、全屏、重置视图、恢复默认设置；深链与 `window.__atlas` API 扩展；全部栅格重采样到 Web Mercator 行距并修正像素边缘 bounds（全球海底地形升级 ETOPO1 0.1° 3601×3093；TZ 浅水掩膜 3601×1919；欧洲地形 / 热流、中国近海地形同步修正）；重建并发布 `global-oil-gas/` 与沿海三图版；单元测试 31/31、QA 31–33/33、`check-global` 30/30、`verify-release` 16/16 | `docs/evidence/map-atlas-controls/README.md`、`atlas-engine/src/engine/browser/main.js` |
 
+| 2026-12-22 面板与图层第二轮升级 | 来源/声明卡默认折叠并记忆；投影扩至 4 种（新增等距圆柱 / 等积圆柱及栅格投影变体）；底图扩至 9 种（蓝图 / 地形图志 / 素墨）并移入设置；左侧改图层/图例页签、支持拖动与键盘重排；经济海岸新增城市档案卡片、台湾地区汇总、全球复用河流图层包 `world-rivers`；全球油气图新增默认关闭的全球灯光（NASA 2012）、碳排放强度（OWID 2022）与碳流向（净贸易隐含碳配对示意） | 单测 31/31、沿海 QA 35/35、欧洲/试点 QA 31/31、全球 TZ 17/17、global QA 33/33、check-global 39/39、catalog 22/22、interactions 44/44、release 16/16 | `docs/evidence/map-atlas-controls/README.md`、`docs/evidence/map-atlas-global-oil-gas/README.md` |
+
 ### v1.0 冻结范围
 
 - 冻结：7 配方、`map.spec` v0.1 字段、v1.0 的 38 图层包（2026-12-21 因全球油气图新增 4 个全球能源包，共 42）、6+2 风格、CLI 子命令与运行时能力（双语、token、`styleSwitcher`、iframe 桥）。

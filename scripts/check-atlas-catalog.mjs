@@ -70,10 +70,10 @@ try {
   }));
   add('title & hero structure', /Map Atlas/.test(initial.title) && /资产/.test(initial.h1 || ''), `${initial.title} | ${initial.h1}`);
   add('four catalogue sections rendered', initial.sectionHeadings.length === 4, initial.sectionHeadings.join(' / '));
-  add('hero stats show 10 / 42 / 6 / 39', initial.heroStats.join('|') === '10张|42个|6种|39个', initial.heroStats.join(', '));
-  add('42 layer packages in 9 groups', initial.layerCards === 42 && initial.groups === 9, `${initial.layerCards} cards / ${initial.groups} groups · ${initial.countText}`);
-  add('filter chips cover all groups', initial.chips.length === 10 && initial.chips[0].startsWith('全部 42'), initial.chips.join(' · '));
-  add('6 map styles + 2 stage catalogue entries', initial.styleCards === 6 && /silk-stage/.test(initial.stageNote) && /silk-slip/.test(initial.stageNote), `${initial.styleCards} style cards`);
+  add('hero stats show 10 / 46 / 9 / 44', initial.heroStats.join('|') === '10张|46个|9种|44个', initial.heroStats.join(', '));
+  add('46 layer packages in 9 groups', initial.layerCards === 46 && initial.groups === 9, `${initial.layerCards} cards / ${initial.groups} groups · ${initial.countText}`);
+  add('filter chips cover all groups', initial.chips.length === 10 && initial.chips[0].startsWith('全部 46'), initial.chips.join(' · '));
+  add('9 map styles + 2 stage catalogue entries', initial.styleCards === 9 && /silk-stage/.test(initial.stageNote) && /silk-slip/.test(initial.stageNote), `${initial.styleCards} style cards`);
   add('5 works / archived cards incl. global oil & gas', initial.worksCards === 5);
   add('all images load (incl. lazy style previews)', initial.brokenImages.length === 0, `${initial.totalImages} images, broken: ${initial.brokenImages.join(', ') || 'none'}`);
   add('desktop has no horizontal overflow', initial.overflowX <= 1, `overflow=${initial.overflowX}px`);
@@ -86,7 +86,7 @@ try {
     groups: [...document.querySelectorAll('.layer-group summary h3')].map((h) => h.textContent.trim()),
     count: document.querySelector('#layer-count')?.textContent,
   }));
-  add('group filter coastal shows 13 packages', coastal.cards === 13 && coastal.groups.length === 1 && /13 \/ 42/.test(coastal.count || ''), JSON.stringify(coastal));
+  add('group filter coastal shows 13 packages', coastal.cards === 13 && coastal.groups.length === 1 && /13 \/ 46/.test(coastal.count || ''), JSON.stringify(coastal));
   await page.locator('.filter-chip[data-group="all"]').click();
   await page.waitForTimeout(150);
 
@@ -105,7 +105,7 @@ try {
   await page.locator('#layer-clear').click();
   await page.waitForTimeout(200);
   const restored = await page.evaluate(() => document.querySelectorAll('.layer-card').length);
-  add('clear filter restores 42 packages', restored === 42, `${restored} cards`);
+  add('clear filter restores 46 packages', restored === 46, `${restored} cards`);
 
   // Recipe filter
   await page.locator('#layer-recipe').selectOption('labels');
@@ -148,7 +148,7 @@ try {
     styleCards: document.querySelectorAll('.style-card').length,
     navDisplay: getComputedStyle(document.querySelector('.topnav')).display,
   }));
-  add('mobile has no horizontal overflow', mom.overflowX <= 1 && mom.layerCards === 42 && mom.styleCards === 6, JSON.stringify(mom));
+  add('mobile has no horizontal overflow', mom.overflowX <= 1 && mom.layerCards === 46 && mom.styleCards === 9, JSON.stringify(mom));
   add('mobile has no page errors', mErrors.length === 0, mErrors.join('; '));
   await mobile.close();
 } finally {

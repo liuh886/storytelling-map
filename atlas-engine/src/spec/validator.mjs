@@ -557,6 +557,30 @@ export function validateSpecFile(specPath, opts = {}) {
     checkLayerFields(layer, index, params, info, entry, errors);
   });
 
+  /* ------------------------------ cityCard ------------------------------ */
+  if (spec.cityCard && typeof spec.cityCard === 'object' && typeof spec.cityCard.dataset === 'string') {
+    const entry = registry.get(spec.cityCard.dataset);
+    if (!entry) {
+      errors.push({
+        code: 'DATASET_NOT_FOUND',
+        path: 'cityCard.dataset',
+        message: `dataset "${spec.cityCard.dataset}" is not registered in atlas-data/registry.json`,
+      });
+    } else if (entry.format !== 'geojson') {
+      errors.push({
+        code: 'CITY_CARD_DATASET_FORMAT',
+        path: 'cityCard.dataset',
+        message: `cityCard dataset "${entry.id}" must be a geojson dataset (got "${entry.format}")`,
+      });
+    } else {
+      inspectDataset(entry, { root, cache: datasetCache, errors });
+      if (!seenDatasetIds.has(entry.id)) {
+        seenDatasetIds.add(entry.id);
+        referencedDatasetIds.push(entry.id);
+      }
+    }
+  }
+
   /* ------------------------------ outputs ------------------------------- */
   const outputs = spec.outputs || {};
   const enabledOutputs = ['web', 'png', 'office'].filter((key) => outputs[key] && outputs[key].enabled === true);

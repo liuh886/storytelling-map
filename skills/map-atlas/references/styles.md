@@ -52,20 +52,26 @@ by the build from the active style:
 - Other recipes accept `@token` wherever a hex colour is allowed (schema
   patterns allow `#hex` or `@token`), so future layer packages can opt in.
 
-## Runtime style switching & map settings (2026-12-21)
+## Runtime style switching & map settings (2026-12-22)
 
-Every build embeds all renderable map styles in `payload.theme.options`
-(default style first) and precomputes `layer.styleVariants[styleId]` for layers
-whose params contain `@token` references (polygon fills/strokes, line colours,
-choropleth strokes, symbol colours, bubble bases). The browser exposes them
-through a **settings panel** (gear button, top-right on every map, regardless
-of `styleSwitcher`): projection `Mercator` / `Globe`, basemap style cards,
-graticule, north arrow, scale bar and pointer coordinates. The engine swaps CSS
-variables, base map paint, token-bound layer paints, the legend and any bubble
-overlay without rebuilding or reloading.
+Every build embeds all nine renderable map styles (`atlas-coast`, `atlas-warm`,
+`silk`, `neutral`, `blueprint`, `terrain`, `mono`, `ocean-dark`, `ocean-light`)
+in `payload.theme.options` (default style first) and precomputes
+`layer.styleVariants[styleId]` for layers whose params contain `@token`
+references (polygon fills/strokes, line colours including `@river`, choropleth
+strokes, symbol colours, bubble bases). The browser exposes them through a
+**settings panel** (gear button, top-right on every map, regardless of
+`styleSwitcher`): 4 projections (`Mercator` / `Globe` / `Equirectangular` /
+`Equal-area`), basemap style cards, basemap layer switches, graticule, north
+arrow, scale bar and pointer coordinates. The left panel has **Layers / Legend**
+tabs: Layers lists toggleable rows with drag / ↑↓ reordering; Legend shows
+swatches on demand. The source card collapses to a compact disclaimer bar
+(first visit expanded, auto-collapses and remembers state). The engine swaps
+CSS variables, base map paint, token-bound layer paints, the legend and bubble
+layers without rebuilding or reloading.
 
-- Deep links: `?style=ocean-dark`, `?projection=globe`, `?graticule=0`, `?compass=0`, `?scale=0`, `?coords=1` (combine with `?lang=en`).
-- API: `window.__atlas.getStyle() / getStyles() / setStyle(id)`, `getProjection() / setProjection(type)`, `getGraticule() / setGraticule(bool)`, `setNorthArrow`, `setScaleBar`, `setCoordinates`, `openSettings(bool)`, `getSettings()`.
+- Deep links: `?style=ocean-dark`, `?projection=globe|equirectangular|equal-area`, `?graticule=0`, `?compass=0`, `?scale=0`, `?coords=1` (combine with `?lang=en`).
+- API: `window.__atlas.getStyle() / getStyles() / setStyle(id)`, `getProjection() / setProjection(id)` (`mercator|globe|equirectangular|equal-area`), `getGraticule() / setGraticule(bool)`, `setNorthArrow`, `setScaleBar`, `setCoordinates`, `openSettings(bool)`, `getSettings()`, `getLayerOrder()`, `setSourceExpanded(bool) / getSourceExpanded()`, `openCityCard(name) / closeCityCard() / getOpenCityCard()`.
 - Map toolbar: settings, compass/north arrow (click resets north), zoom ±, fullscreen, reset view; live scale bar; optional coordinate readout.
 - Iframe bridge: the map posts `{ type: "atlas-style", styleId, specId }` to its parent and accepts `atlas-set-style`, `atlas-set-locale` and `atlas-set-projection`.
 - Data-driven colours (choropleth classes, category fills, raster ramps) stay data-bound; the style changes paper/sea/land, token-bound borders/strokes, chrome and UI surfaces.

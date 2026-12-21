@@ -4,6 +4,10 @@ Worked example: `atlas-engine/specs/pilots/global-oil-gas.spec.json`
 (page: `global-oil-gas/index.html`; evidence: `docs/evidence/map-atlas-global-oil-gas/`).
 Use when a map needs a switchable basemap plus several independent global
 overlays, all with tooltips, bilingual labels and zero external requests.
+The page now also demonstrates 3 default-off specialist layers (NASA night
+lights, OWID carbon emission intensity, paired net carbon trade flows),
+4 projections, 9 basemap styles, a Layers/Legend left panel with drag
+reordering, and a collapsible source/disclaimer card.
 
 ## 1. Data sourcing patterns
 
@@ -49,6 +53,14 @@ overlays, all with tooltips, bilingual labels and zero external requests.
   `[-180.05, -80.05, 180.05, 84.05]`, softer ocean-only relief shading). The
   previous 0.2° equirectangular raster was stretched linearly in Web Mercator
   by MapLibre's image source and drifted far from the coastline polygons.
+- **Night lights / carbon / trade-flow layers (2026-12-22)**: `prepare_global_layers.py`
+  builds `world-night-lights` from NASA Earth at Night 2012 (reuse the RGBA
+  glow + `resample_to_projection` for all three projection variants),
+  `world-carbon-intensity` from OWID `co2_per_gdp` (latest 2022) joined to
+  Natural Earth 50m countries, and `world-carbon-trade-flows` from OWID/GCP
+  2024 `trade_co2` net balances paired by minimum great-circle distance (top
+  36 arcs, split at the antimeridian). Mark all three `visible: false` in the
+  spec; caveat the flow layer as illustrative pairing, not bilateral MRIO data.
 - Keep raw downloads/gpkg exports in gitignored `atlas-data/.cache/...`; commit
   only simplified final layers under `atlas-data/datasets/...`.
 
@@ -83,15 +95,16 @@ symbols (point/symbol layers after polygons so tooltips pick them).
 
 ## 4. QA checklist for toggleable overlays
 
-`scripts/check-global-oil-gas.mjs` (30 checks):
-- 5 checkbox ids: `bathymetry`, `oil-gas`, `tz-shallow`, `geothermal`, `ccs`;
-  11 legend items fit; 6 style buttons; toolbar controls; raster/polygons/symbols stack.
+`scripts/check-global-oil-gas.mjs` (39 checks):
+- 9 toggle ids: `bathymetry`, `countries`, `night-lights`, `carbon-intensity`,
+  `oil-gas`, `tz-shallow`, `geothermal`, `ccs`, `carbon-flows`; 22 legend
+  items; 9 style buttons; toolbar controls; raster/polygons/symbols/lines stack;
+  new night-lights / carbon-intensity / carbon-flows default off.
 - For each toggle: click → `getLayerVisibility()` false and probed MapLibre
   raster/symbol layers report `visibility: none` → click again restores true.
-- Settings panel: opens/closes; Mercury/Globe projection switch and restore;
-  basemap style switch; graticule layer hide/show; compass rotates with bearing
-  and resets north; north-arrow and scale-bar toggles; coordinate readout;
-  restore-defaults clears URL params.
+- Settings panel: opens/closes; 4 projection buttons (Mercator / Globe / Equirectangular / Equal-area) with matching raster variants; 9 basemap styles; basemap layer switch; graticule; compass; scale bar; coordinate readout; restore-defaults clears URL params.
+- Left panel: Layers / Legend tabs, keyboard reorder restacks MapLibre layers;
+  source card collapses to disclaimer bar and expands again.
 - Wait for `map.once('idle')` before projecting a symbol coordinate and hovering;
   tooltip must show that symbol layer's fields.
 - Bilingual switch, no errors / external / failed requests, mobile no overflow

@@ -1,9 +1,14 @@
 import 'maplibre-gl/dist/maplibre-gl.css';
 import './style.css';
-import { Map as MapLibreMap, addProtocol } from 'maplibre-gl';
+import { Map as MapLibreMap, addProtocol, addProjection, importScriptInWorkers } from 'maplibre-gl';
 import { Protocol } from 'pmtiles';
-import { MapLibreOverlay } from '@deck.gl/maplibre';
-import { ScatterplotLayer } from '@deck.gl/layers';
+import {
+  PROJECTIONS,
+  mapLibreProjectionType,
+  projectionById,
+  projectionIdFromMapLibre,
+  registerCustomProjections,
+} from './projections.js';
 
 const byId = (id) => document.getElementById(id);
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -41,11 +46,16 @@ const UI_TEXT = {
     closeSettings: '关闭设置',
     settingsOpen: '打开地图设置',
     projection: '投影方式',
-    projectionHint: '平面墨卡托与三维地球',
+    projectionHint: '墨卡托、三维地球、等距圆柱与等积圆柱',
     projectionMercator: '墨卡托',
     projectionMercatorSub: '平面 2D',
     projectionGlobe: '三维地球',
     projectionGlobeSub: '球体 Globe',
+    projectionEquirectangular: '等距圆柱',
+    projectionEquirectangularSub: 'Equirectangular',
+    projectionEqualArea: '等积圆柱',
+    projectionEqualAreaSub: 'Gall–Peters',
+    projectionUnavailable: 'PMTiles 底图仅支持墨卡托 / 三维地球投影',
     basemap: '底图风格',
     basemapHint: '切换底图配色与面板主题',
     mapElements: '地图元素',
@@ -68,6 +78,42 @@ const UI_TEXT = {
     scaleLabel: '比例尺',
     coordinatesLabel: '鼠标坐标',
     coordinatesEmpty: '移动鼠标查看坐标',
+    layers: '图层',
+    legendTab: '图例',
+    layersPanelLabel: '地图图层与图例',
+    layerOrderHint: '拖动左侧手柄调整叠放顺序，或聚焦手柄后按 ↑ / ↓',
+    dragLayer: (title) => `拖动排序：${title}（↑ / ↓ 键移动）`,
+    basemapLayers: '底图图层',
+    basemapLayersHint: '显示或隐藏地形 / 海面底图细节',
+    sourceShow: '来源与说明',
+    sourceHide: '收起来源与说明',
+    sourceCardLabel: '来源、方法与声明',
+    cityCardTitle: '城市档案',
+    cityCardClose: '关闭城市档案',
+    cityCardOpen: (name) => `打开 ${name} 城市档案`,
+    cityPopulation: '常住人口',
+    cityGdp: 'GDP',
+    cityGrowth: 'GDP 增速',
+    cityPerCapita: '人均 GDP',
+    cityDensity: '人口密度',
+    cityArea: '面积',
+    cityLanguage: '方言',
+    cityTrend: '人口趋势',
+    cityAge: '年龄结构',
+    cityRole: '行政层级',
+    cityIndustries: '三次产业结构',
+    cityFastest: '增长较快行业',
+    citySlowest: '增长较慢行业',
+    cityMoat: '城市护城河',
+    cityRisk: '风险与收缩信号',
+    cityFigures: '代表人物',
+    cityMilestones: '重要里程碑',
+    cityFiguresEmpty: '暂无人物档案',
+    cityMilestonesEmpty: '暂无里程碑记录',
+    cityNarrativeNote: '叙述与研究原文保留中文；英文模式翻译界面与指标标签。',
+    cityNoData: '暂无该城市档案',
+    citySummary: '城市概览',
+    close: '关闭',
   },
   en: {
     legend: 'Legend',
@@ -87,11 +133,16 @@ const UI_TEXT = {
     closeSettings: 'Close settings',
     settingsOpen: 'Open map settings',
     projection: 'Projection',
-    projectionHint: 'Flat Mercator or 3D globe',
+    projectionHint: 'Mercator, Globe, Equirectangular and Equal-area',
     projectionMercator: 'Mercator',
     projectionMercatorSub: 'Flat 2D',
     projectionGlobe: 'Globe',
     projectionGlobeSub: '3D sphere',
+    projectionEquirectangular: 'Equirectangular',
+    projectionEquirectangularSub: 'Plate Carrée',
+    projectionEqualArea: 'Equal-area',
+    projectionEqualAreaSub: 'Gall–Peters',
+    projectionUnavailable: 'PMTiles basemap supports Mercator / Globe only',
     basemap: 'Basemap style',
     basemapHint: 'Switch palette and interface theme',
     mapElements: 'Map elements',
@@ -114,6 +165,42 @@ const UI_TEXT = {
     scaleLabel: 'Scale',
     coordinatesLabel: 'Pointer coordinates',
     coordinatesEmpty: 'Move pointer to read coordinates',
+    layers: 'Layers',
+    legendTab: 'Legend',
+    layersPanelLabel: 'Map layers and legend',
+    layerOrderHint: 'Drag the handle on the left to restack layers, or focus it and press ↑ / ↓',
+    dragLayer: (title) => `Reorder layer: ${title} (↑ / ↓ keys)`,
+    basemapLayers: 'Basemap layers',
+    basemapLayersHint: 'Show or hide terrain / sea detail',
+    sourceShow: 'Sources & notes',
+    sourceHide: 'Collapse sources & notes',
+    sourceCardLabel: 'Sources, method and disclaimer',
+    cityCardTitle: 'City dossier',
+    cityCardClose: 'Close city dossier',
+    cityCardOpen: (name) => `Open ${name} city dossier`,
+    cityPopulation: 'Population',
+    cityGdp: 'GDP',
+    cityGrowth: 'GDP growth',
+    cityPerCapita: 'GDP per capita',
+    cityDensity: 'Density',
+    cityArea: 'Area',
+    cityLanguage: 'Dialect',
+    cityTrend: 'Population trend',
+    cityAge: 'Age structure',
+    cityRole: 'Administrative role',
+    cityIndustries: 'Sector structure',
+    cityFastest: 'Faster-growing industries',
+    citySlowest: 'Slower-growing industries',
+    cityMoat: 'City moat',
+    cityRisk: 'Risks & contraction signals',
+    cityFigures: 'Notable figures',
+    cityMilestones: 'Milestones',
+    cityFiguresEmpty: 'No figure dossier yet',
+    cityMilestonesEmpty: 'No milestone records yet',
+    cityNarrativeNote: 'Narrative and research source text remains in Chinese; English mode translates UI and metric labels.',
+    cityNoData: 'No dossier for this city yet',
+    citySummary: 'City overview',
+    close: 'Close',
   },
 };
 
@@ -196,6 +283,10 @@ const ICONS = {
   globe:
     '<circle cx="12" cy="12" r="8.7"/><path d="M3.3 12h17.4M12 3.3c2.7 2.6 4.1 5.5 4.1 8.7s-1.4 6.1-4.1 8.7c-2.7-2.6-4.1-5.5-4.1-8.7S9.3 5.9 12 3.3Z"/>',
   flat: '<rect x="3.2" y="4.4" width="17.6" height="15.2" rx="1.2"/><path d="M3.2 9.6h17.6M8.7 4.4v15.2"/>',
+  equirect:
+    '<rect x="3.2" y="4.4" width="17.6" height="15.2" rx="1.2"/><path d="M3.2 9.5h17.6M3.2 14.5h17.6M12 4.4v15.2"/>',
+  equalArea:
+    '<path d="M4.2 5.6c4.4-1 11.2-1 15.6 0v12.8c-4.4 1-11.2 1-15.6 0Z"/><path d="M4.2 12h15.6M12 4.8v14.4"/>',
 };
 
 function iconMarkup(name, className = 'atlas-icon') {
@@ -257,9 +348,102 @@ function legendSwatch(item) {
   return swatch;
 }
 
-function renderLegend(doc, onToggle, locale, defaultLocale) {
+function isBasemapRasterLayer(layer) {
+  return layer.recipe === 'raster' && (layer.id === 'bathymetry' || /bathym|basemap/i.test(String(layer.id || '')));
+}
+
+function isGraticuleLayer(layer) {
+  return layer.recipe === 'lines' && /graticule/i.test(String(layer.id || ''));
+}
+
+function panelLayerList(doc) {
+  return doc.layers.filter((layer) => !isBasemapRasterLayer(layer) && !isGraticuleLayer(layer));
+}
+
+function layerPanelTitle(layer, locale, defaultLocale) {
+  return (
+    localize(layer.title || layer.legend?.title || layer.layerLegend?.title || layer.id, locale, defaultLocale) ||
+    layer.id
+  );
+}
+
+function wireLayerReorder(listEl, initialOrder, onReorder, locale) {
+  const rows = () => Array.from(listEl.querySelectorAll('.atlas-layer-row'));
+  const currentOrder = () => rows().map((row) => row.dataset.layerId);
+  const same = (a, b) => a.length === b.length && a.every((id, index) => id === b[index]);
+  listEl.querySelectorAll('.atlas-layer-drag').forEach((handle) => {
+    handle.addEventListener('pointerdown', (event) => {
+      if (event.button !== undefined && event.button !== 0) return;
+      event.preventDefault();
+      const row = handle.closest('.atlas-layer-row');
+      if (!row) return;
+      const state = { row, pointerId: event.pointerId };
+      row.classList.add('is-dragging');
+      listEl.classList.add('is-reordering');
+      document.body.classList.add('atlas-is-reordering');
+      try {
+        handle.setPointerCapture(event.pointerId);
+      } catch {
+        /* ignore */
+      }
+      const onMove = (moveEvent) => {
+        if (!state.row) return;
+        const y = moveEvent.clientY;
+        const others = rows().filter((item) => item !== state.row);
+        let placed = false;
+        for (const target of others) {
+          const rect = target.getBoundingClientRect();
+          if (y < rect.top + rect.height / 2) {
+            if (state.row.nextSibling !== target) listEl.insertBefore(state.row, target);
+            placed = true;
+            break;
+          }
+        }
+        if (!placed && listEl.lastElementChild !== state.row) listEl.appendChild(state.row);
+      };
+      const finish = () => {
+        row.classList.remove('is-dragging');
+        listEl.classList.remove('is-reordering');
+        document.body.classList.remove('atlas-is-reordering');
+        window.removeEventListener('pointermove', onMove);
+        window.removeEventListener('pointerup', finish);
+        window.removeEventListener('pointercancel', finish);
+        try {
+          handle.releasePointerCapture(state.pointerId);
+        } catch {
+          /* ignore */
+        }
+        state.row = null;
+        const nextOrder = currentOrder();
+        if (!same(nextOrder, initialOrder)) onReorder(nextOrder);
+      };
+      window.addEventListener('pointermove', onMove);
+      window.addEventListener('pointerup', finish);
+      window.addEventListener('pointercancel', finish);
+    });
+    handle.addEventListener('keydown', (event) => {
+      if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
+      event.preventDefault();
+      const row = handle.closest('.atlas-layer-row');
+      if (!row) return;
+      const ids = currentOrder();
+      const index = ids.indexOf(row.dataset.layerId);
+      const nextIndex = event.key === 'ArrowUp' ? index - 1 : index + 1;
+      if (nextIndex < 0 || nextIndex >= ids.length) return;
+      const target = rows()[nextIndex];
+      if (event.key === 'ArrowUp') listEl.insertBefore(row, target);
+      else listEl.insertBefore(row, target.nextSibling);
+      onReorder(currentOrder(), { focusLayerId: row.dataset.layerId });
+    });
+  });
+}
+
+function renderLegend(doc, onToggle, locale, defaultLocale, opts = {}) {
   const host = byId('atlas-legend');
   if (!host) return;
+  const activeTab = opts.activeTab === 'legend' ? 'legend' : 'layers';
+  const isVisible = (layerId) => (opts.getVisibility ? opts.getVisibility(layerId) : true);
+  const orderedLayers = panelLayerList(doc);
   const sections = doc.layers.filter((layer) => {
     if (layer.legend?.visible === false) return false;
     const legacy = layer.layerLegend || {};
@@ -270,40 +454,106 @@ function renderLegend(doc, onToggle, locale, defaultLocale) {
       Boolean(legacy.noDataColor);
     return (legacy.items && legacy.items.length > 0) || hasMissing;
   });
-  if (!sections.length) {
+  if (!orderedLayers.length && !sections.length) {
     host.hidden = true;
     return;
   }
   host.replaceChildren();
-  const head = document.createElement('p');
-  head.className = 'atlas-legend-title';
-  head.textContent = localize(doc.spec.legend?.title, locale, defaultLocale) || uiText(locale, 'legend');
-  host.appendChild(head);
+  host.setAttribute('aria-label', uiText(locale, 'layersPanelLabel'));
+  host.dataset.activeTab = activeTab;
 
+  const tabs = document.createElement('div');
+  tabs.className = 'atlas-panel-tabs';
+  tabs.setAttribute('role', 'tablist');
+  const makeTab = (id, labelKey, count, disabled = false) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'atlas-panel-tab';
+    button.dataset.panelTab = id;
+    button.setAttribute('role', 'tab');
+    button.setAttribute('aria-selected', activeTab === id ? 'true' : 'false');
+    button.disabled = disabled;
+    const label = document.createElement('span');
+    label.textContent = uiText(locale, labelKey);
+    const badge = document.createElement('span');
+    badge.className = 'atlas-panel-count';
+    badge.textContent = String(count);
+    button.append(label, badge);
+    if (!disabled) {
+      button.addEventListener('click', () => {
+        if (opts.onTabChange && activeTab !== id) opts.onTabChange(id);
+      });
+    }
+    return button;
+  };
+  tabs.appendChild(makeTab('layers', 'layers', orderedLayers.length, false));
+  const legendCount = sections.reduce((sum, layer) => {
+    const legacy = layer.layerLegend || {};
+    const missing =
+      doc.spec.legend?.showNoData !== false && legacy.missing !== undefined && legacy.missing > 0 && legacy.noDataColor ? 1 : 0;
+    return sum + (legacy.items?.length || 0) + missing;
+  }, 0);
+  tabs.appendChild(makeTab('legend', 'legendTab', legendCount, !sections.length));
+  host.appendChild(tabs);
+
+  const layersPanel = document.createElement('div');
+  layersPanel.id = 'atlas-layer-list';
+  layersPanel.className = 'atlas-layer-list';
+  layersPanel.setAttribute('role', 'tabpanel');
+  layersPanel.hidden = activeTab !== 'layers';
+  for (const layer of orderedLayers) {
+    const titleText = layerPanelTitle(layer, locale, defaultLocale);
+    const visible = isVisible(layer.id);
+    const row = document.createElement('div');
+    row.className = `atlas-layer-row${visible ? '' : ' is-off'}`;
+    row.dataset.layerId = layer.id;
+    const drag = document.createElement('button');
+    drag.type = 'button';
+    drag.className = 'atlas-layer-drag';
+    drag.setAttribute('aria-label', uiText(locale, 'dragLayer', titleText));
+    drag.setAttribute('title', uiText(locale, 'layerOrderHint'));
+    drag.innerHTML =
+      '<svg viewBox="0 0 12 16" aria-hidden="true" focusable="false"><circle cx="3.2" cy="3.2" r="1.2"/><circle cx="8.8" cy="3.2" r="1.2"/><circle cx="3.2" cy="8" r="1.2"/><circle cx="8.8" cy="8" r="1.2"/><circle cx="3.2" cy="12.8" r="1.2"/><circle cx="8.8" cy="12.8" r="1.2"/></svg>';
+    const main = document.createElement('label');
+    main.className = 'atlas-layer-main';
+    const input = document.createElement('input');
+    input.type = 'checkbox';
+    input.checked = visible;
+    input.dataset.layerToggle = layer.id;
+    input.setAttribute('aria-label', uiText(locale, 'toggleLayer', titleText));
+    input.addEventListener('change', () => onToggle(layer.id, input.checked));
+    const name = document.createElement('span');
+    name.className = 'atlas-layer-name';
+    name.textContent = titleText;
+    main.append(input, name);
+    row.append(drag, main);
+    layersPanel.appendChild(row);
+  }
+  if (!orderedLayers.length) {
+    const empty = document.createElement('p');
+    empty.className = 'atlas-panel-empty';
+    empty.textContent = uiText(locale, 'legend');
+    layersPanel.appendChild(empty);
+  }
+  host.appendChild(layersPanel);
+  wireLayerReorder(layersPanel, orderedLayers.map((layer) => layer.id), (nextOrder, meta) => {
+    if (opts.onReorder) opts.onReorder(nextOrder, meta);
+  }, locale);
+
+  const legendPanel = document.createElement('div');
+  legendPanel.id = 'atlas-legend-items';
+  legendPanel.className = 'atlas-legend-items';
+  legendPanel.setAttribute('role', 'tabpanel');
+  legendPanel.hidden = activeTab !== 'legend';
   for (const layer of sections) {
     const legacy = layer.layerLegend || {};
     const section = document.createElement('section');
-    section.className = 'atlas-legend-section';
+    section.className = `atlas-legend-section${isVisible(layer.id) ? '' : ' is-off'}`;
     section.dataset.layerId = layer.id;
-    const titleText = localize(layer.legend?.title || legacy.title || layer.title || layer.id, locale, defaultLocale) || layer.id;
-    if (layer.toggleable) {
-      const toggle = document.createElement('label');
-      toggle.className = 'atlas-legend-toggle';
-      const input = document.createElement('input');
-      input.type = 'checkbox';
-      input.checked = layer.visible !== false;
-      input.dataset.layerToggle = layer.id;
-      input.setAttribute('aria-label', uiText(locale, 'toggleLayer', titleText));
-      input.addEventListener('change', () => onToggle(layer.id, input.checked));
-      const span = document.createElement('span');
-      span.textContent = titleText;
-      toggle.append(input, span);
-      section.appendChild(toggle);
-    } else {
-      const layerHead = document.createElement('h2');
-      layerHead.textContent = titleText;
-      section.appendChild(layerHead);
-    }
+    const layerHead = document.createElement('h2');
+    layerHead.textContent =
+      localize(layer.legend?.title || legacy.title || layer.title || layer.id, locale, defaultLocale) || layer.id;
+    section.appendChild(layerHead);
     const list = document.createElement('ul');
     list.className = 'atlas-legend-list';
     for (const item of legacy.items || []) {
@@ -329,9 +579,425 @@ function renderLegend(doc, onToggle, locale, defaultLocale) {
       list.appendChild(li);
     }
     section.appendChild(list);
-    host.appendChild(section);
+    legendPanel.appendChild(section);
   }
+  host.appendChild(legendPanel);
   host.hidden = false;
+}
+
+/* ------------------------------------------------------- city dossier */
+
+function cityLocaleValue(entry, base, locale, fallback = 'zh') {
+  if (!entry) return '';
+  const altKey = `${base}_en`;
+  if (locale !== fallback && entry[altKey] !== undefined && entry[altKey] !== null && String(entry[altKey]).trim() !== '') {
+    return entry[altKey];
+  }
+  return entry[base] ?? '';
+}
+
+function formatCityPopulation(value, locale) {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return '—';
+  if (locale === 'en') return `${(value / 100).toFixed(1)}M`;
+  return `${value.toLocaleString('zh-CN')} 万`;
+}
+
+function formatCityGdp(value, locale) {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return '—';
+  if (locale === 'en') return `${(value / 10000).toFixed(2)} tn CNY`;
+  return `${Math.round(value).toLocaleString('zh-CN')} 亿元`;
+}
+
+function formatCityPerCapita(value, locale) {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return '—';
+  if (locale === 'en') return `¥${Math.round(value * 10000).toLocaleString('en-US')}`;
+  return `${value} 万元`;
+}
+
+function setupCityCard(map, doc, state, bindings, hooks = {}) {
+  const config = doc.cityCard;
+  if (!config || !Array.isArray(config.entries) || !config.entries.length) return null;
+  const app = byId('atlas-app');
+  if (!app) return null;
+  const entries = config.entries;
+  const matchField = config.matchField || 'name';
+  const localeOf = () => state.locale || 'zh';
+  const fallbackLocale = state.defaultLocale || 'zh';
+  const reduceMotion = () =>
+    typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const index = new Map();
+  for (const entry of entries) {
+    const keys = [entry[matchField], entry[`${matchField}_en`], entry.name, entry.name_en];
+    for (const key of keys) {
+      if (key === undefined || key === null || String(key).trim() === '') continue;
+      const normalized = String(key).trim();
+      if (!index.has(normalized)) index.set(normalized, entry);
+    }
+  }
+
+  const card = document.createElement('aside');
+  card.id = 'atlas-city-card';
+  card.className = 'atlas-city-card';
+  card.hidden = true;
+  card.setAttribute('role', 'dialog');
+  card.setAttribute('aria-modal', 'false');
+  card.setAttribute('aria-labelledby', 'atlas-city-card-title');
+  card.innerHTML = `
+    <header class="atlas-city-head">
+      <div class="atlas-city-heading">
+        <p class="atlas-kicker" data-city-kicker></p>
+        <h2 id="atlas-city-card-title" class="atlas-city-title"></h2>
+        <p class="atlas-city-sub" data-city-sub></p>
+      </div>
+      <button type="button" class="atlas-city-close" data-control="city-close">${iconMarkup('close')}</button>
+    </header>
+    <div class="atlas-city-body" data-city-body></div>`;
+  app.appendChild(card);
+  const kickerEl = card.querySelector('[data-city-kicker]');
+  const titleEl = card.querySelector('#atlas-city-card-title');
+  const subEl = card.querySelector('[data-city-sub]');
+  const bodyEl = card.querySelector('[data-city-body]');
+  const closeBtn = card.querySelector('[data-control="city-close"]');
+  let activeEntry = null;
+
+  function mk(tag, className, text) {
+    const el = document.createElement(tag);
+    if (className) el.className = className;
+    if (text !== undefined && text !== null) el.textContent = String(text);
+    return el;
+  }
+
+  function renderEntry(entry) {
+    const locale = localeOf();
+    const name = cityLocaleValue(entry, 'name', locale, fallbackLocale) || entry.name || '';
+    const province = cityLocaleValue(entry, 'province', locale, fallbackLocale);
+    const region = cityLocaleValue(entry, 'region', locale, fallbackLocale);
+    const role = entry.role ? entry.role[locale] || entry.role.zh || entry.role.en || '' : '';
+    kickerEl.textContent = uiText(locale, 'cityCardTitle');
+    titleEl.textContent = name;
+    subEl.textContent = [province, region, role].filter(Boolean).join(' · ');
+    closeBtn.setAttribute('aria-label', uiText(locale, 'cityCardClose'));
+    closeBtn.setAttribute('title', uiText(locale, 'cityCardClose'));
+    card.setAttribute('aria-label', `${uiText(locale, 'cityCardTitle')} · ${name}`);
+    bodyEl.replaceChildren();
+
+    const stats = document.createElement('div');
+    stats.className = 'atlas-city-stats';
+    const addStat = (labelKey, value, unit = '') => {
+      const cell = mk('div', 'atlas-city-stat');
+      cell.append(mk('span', 'atlas-city-stat-label', uiText(locale, labelKey)));
+      cell.append(mk('strong', 'atlas-city-stat-value', value || '—'));
+      if (unit) cell.append(mk('small', 'atlas-city-stat-unit', unit));
+      stats.appendChild(cell);
+    };
+    addStat('cityPopulation', formatCityPopulation(entry.population_wan, locale));
+    addStat('cityGdp', formatCityGdp(entry.gdp_yi, locale));
+    addStat('cityGrowth', typeof entry.gdp_growth_pct === 'number' ? `${entry.gdp_growth_pct}%` : '—');
+    addStat('cityPerCapita', formatCityPerCapita(entry.gdp_per_capita_wan, locale));
+    addStat('cityDensity', typeof entry.density_per_km2 === 'number' ? entry.density_per_km2.toLocaleString('en-US') : '—', locale === 'en' ? '/km²' : '人/km²');
+    addStat('cityArea', typeof entry.area_km2 === 'number' ? entry.area_km2.toLocaleString('en-US') : '—', 'km²');
+    addStat('cityLanguage', cityLocaleValue(entry, 'language', locale, fallbackLocale) || cityLocaleValue(entry, 'language_group', locale, fallbackLocale));
+    addStat('cityTrend', cityLocaleValue(entry, 'trend', locale, fallbackLocale));
+    addStat('cityAge', cityLocaleValue(entry, 'age_structure', locale, fallbackLocale));
+    bodyEl.appendChild(stats);
+
+    if (typeof entry.primary_pct === 'number' && typeof entry.secondary_pct === 'number' && typeof entry.tertiary_pct === 'number') {
+      const sector = mk('div', 'atlas-city-sectors');
+      sector.append(mk('span', 'atlas-city-sector-label', uiText(locale, 'cityIndustries')));
+      const bar = mk('div', 'atlas-city-sector-bar');
+      const parts = [
+        [entry.primary_pct, '#6d8a4a', locale === 'en' ? 'Primary' : '一产'],
+        [entry.secondary_pct, '#a5761a', locale === 'en' ? 'Secondary' : '二产'],
+        [entry.tertiary_pct, '#1f6f8a', locale === 'en' ? 'Tertiary' : '三产'],
+      ];
+      for (const [pct, color, label] of parts) {
+        const segment = mk('span', 'atlas-city-sector-seg', `${label} ${pct}%`);
+        segment.style.flex = `${Math.max(0, pct)} 0 0`;
+        segment.style.background = color;
+        bar.appendChild(segment);
+      }
+      sector.appendChild(bar);
+      bodyEl.appendChild(sector);
+    }
+
+    const addListSection = (titleKey, items, renderItem) => {
+      if (!Array.isArray(items) || !items.length) return;
+      const section = mk('section', 'atlas-city-section');
+      section.appendChild(mk('h3', 'atlas-city-section-title', uiText(locale, titleKey)));
+      const list = mk('ul', 'atlas-city-list');
+      for (const item of items) {
+        const li = mk('li', 'atlas-city-list-item');
+        renderItem(li, item);
+        list.appendChild(li);
+      }
+      section.appendChild(list);
+      bodyEl.appendChild(section);
+    };
+    addListSection('cityFastest', entry.fastest, (li, item) => {
+      li.appendChild(mk('strong', '', item.name || ''));
+      if (item.metric) li.appendChild(mk('span', 'atlas-city-metric', item.metric));
+      if (item.company) li.appendChild(mk('small', '', item.company));
+    });
+    addListSection('citySlowest', entry.slowest, (li, item) => {
+      li.appendChild(mk('strong', '', item.name || ''));
+      if (item.metric) li.appendChild(mk('span', 'atlas-city-metric', item.metric));
+      if (item.company) li.appendChild(mk('small', '', item.company));
+    });
+
+    const addTextSection = (titleKey, text, className = 'atlas-city-text') => {
+      if (!text) return;
+      const section = mk('section', 'atlas-city-section');
+      section.appendChild(mk('h3', 'atlas-city-section-title', uiText(locale, titleKey)));
+      section.appendChild(mk('p', className, text));
+      bodyEl.appendChild(section);
+    };
+    addTextSection('cityMoat', entry.moat);
+    addTextSection('cityRisk', entry.risk);
+
+    const addStorySection = (titleKey, items, emptyKey, renderSummary, renderStory) => {
+      const section = mk('section', 'atlas-city-section');
+      section.appendChild(mk('h3', 'atlas-city-section-title', uiText(locale, titleKey)));
+      if (!Array.isArray(items) || !items.length) {
+        section.appendChild(mk('p', 'atlas-city-empty', uiText(locale, emptyKey)));
+      } else {
+        for (const item of items) {
+          const details = mk('details', 'atlas-city-story');
+          const summary = document.createElement('summary');
+          renderSummary(summary, item);
+          details.appendChild(summary);
+          renderStory(details, item);
+          section.appendChild(details);
+        }
+      }
+      bodyEl.appendChild(section);
+    };
+    addStorySection(
+      'cityFigures',
+      entry.figures,
+      'cityFiguresEmpty',
+      (summary, item) => {
+        summary.appendChild(mk('strong', '', item.name || ''));
+        if (item.years) summary.appendChild(mk('span', 'atlas-city-metric', item.years));
+        if (item.summary) summary.appendChild(mk('small', '', item.summary));
+      },
+      (details, item) => {
+        if (item.story) details.appendChild(mk('p', 'atlas-city-story-text', item.story));
+      }
+    );
+    addStorySection(
+      'cityMilestones',
+      entry.milestones,
+      'cityMilestonesEmpty',
+      (summary, item) => {
+        summary.appendChild(mk('span', 'atlas-city-year', item.year || ''));
+        summary.appendChild(mk('strong', '', item.event || ''));
+      },
+      (details, item) => {
+        if (item.story) details.appendChild(mk('p', 'atlas-city-story-text', item.story));
+      }
+    );
+    if (locale !== fallbackLocale) {
+      bodyEl.appendChild(mk('p', 'atlas-city-note', uiText(locale, 'cityNarrativeNote')));
+    }
+    if (entry.aggregate_note) {
+      bodyEl.appendChild(mk('p', 'atlas-city-note', cityLocaleValue(entry, 'aggregate_note', locale, fallbackLocale)));
+    }
+    bodyEl.scrollTop = 0;
+  }
+
+  function openCard(entry, opts = {}) {
+    if (!entry) return false;
+    activeEntry = entry;
+    renderEntry(entry);
+    card.hidden = false;
+    document.documentElement.dataset.cityCard = 'open';
+    if (hooks.onOpen) hooks.onOpen(entry);
+    if (opts.focus !== false) closeBtn.focus({ preventScroll: true });
+    return true;
+  }
+
+  function closeCard(opts = {}) {
+    if (card.hidden) return false;
+    card.hidden = true;
+    delete document.documentElement.dataset.cityCard;
+    const previous = activeEntry;
+    activeEntry = null;
+    if (hooks.onClose) hooks.onClose(previous);
+    return true;
+  }
+
+  function matchEntry(props) {
+    if (!props) return null;
+    const keys = [props[matchField], props[`${matchField}_en`], props.name, props.name_en, props.label];
+    for (const key of keys) {
+      if (key === undefined || key === null) continue;
+      const found = index.get(String(key).trim());
+      if (found) return found;
+    }
+    return null;
+  }
+
+  function nearestEntry(point) {
+    let best = null;
+    let bestDist = 16;
+    for (const entry of entries) {
+      const lon = Number(entry.lon);
+      const lat = Number(entry.lat);
+      if (!Number.isFinite(lon) || !Number.isFinite(lat)) continue;
+      const projected = map.project([lon, lat]);
+      const dist = Math.hypot(projected.x - point.x, projected.y - point.y);
+      if (dist < bestDist) {
+        bestDist = dist;
+        best = entry;
+      }
+    }
+    return best;
+  }
+
+  map.on('click', (event) => {
+    if (!event || !event.point) return;
+    const interactive = [];
+    for (const [layerId, mlIds] of bindings.entries()) {
+      if (config.layers && !config.layers.includes(layerId)) continue;
+      if (state.visibility[layerId] === false) continue;
+      const layer = doc.layers.find((item) => item.id === layerId);
+      if (!layer || layer.recipe === 'raster' || layer.recipe === 'labels') continue;
+      for (const mlId of mlIds) {
+        if (map.getLayer(mlId)) interactive.push({ layerId, mlId, order: doc.layers.indexOf(layer) });
+      }
+    }
+    const byMl = new Map(interactive.map((item) => [item.mlId, item]));
+    let features = [];
+    try {
+      features = map.queryRenderedFeatures(event.point, { layers: interactive.map((item) => item.mlId) });
+    } catch {
+      features = [];
+    }
+    features = features
+      .filter((feature) => byMl.has(feature.layer?.id))
+      .sort((a, b) => byMl.get(b.layer.id).order - byMl.get(a.layer.id).order);
+    let cluster = null;
+    for (const feature of features) {
+      const props = feature.properties || {};
+      if (Number(props.clusterCount) > 1) {
+        if (!cluster) cluster = feature;
+        continue;
+      }
+      const entry = matchEntry(props);
+      if (entry) {
+        openCard(entry);
+        return;
+      }
+    }
+    if (cluster && Array.isArray(cluster.geometry?.coordinates)) {
+      const nextZoom = Math.min((doc.spec.view.maxZoom ?? 22), map.getZoom() + 1.6);
+      map.easeTo({
+        center: cluster.geometry.coordinates,
+        zoom: nextZoom,
+        duration: reduceMotion() ? 0 : 350,
+      });
+      closeCard();
+      return;
+    }
+    const nearest = nearestEntry(event.point);
+    if (nearest) {
+      openCard(nearest);
+      return;
+    }
+    closeCard();
+  });
+
+  closeBtn.addEventListener('click', () => closeCard());
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && !card.hidden) closeCard();
+  });
+
+  return {
+    open: openCard,
+    close: closeCard,
+    openByName(name) {
+      const entry = index.get(String(name || '').trim());
+      return entry ? openCard(entry) : false;
+    },
+    refresh() {
+      if (activeEntry) renderEntry(activeEntry);
+    },
+    get activeName() {
+      return activeEntry ? activeEntry.name || activeEntry.name_en || '' : null;
+    },
+  };
+}
+
+function setupSourceCard(doc) {
+  const card = byId('atlas-source-card');
+  const toggle = byId('atlas-source-toggle');
+  const detail = byId('atlas-source-detail');
+  const label = byId('atlas-source-toggle-label');
+  if (!card || !toggle || !detail) return null;
+  const storageKey = `atlas-source-collapsed:${doc.spec.id || 'map'}`;
+  let stored = null;
+  try {
+    stored = window.localStorage.getItem(storageKey);
+  } catch {
+    stored = null;
+  }
+  const firstVisit = stored === null;
+  const state = { collapsed: stored === '1' };
+  let currentLocale = 'zh';
+  let userToggled = false;
+  let autoTimer = null;
+
+  function updateCopy(locale = 'zh') {
+    if (label) label.textContent = uiText(locale, state.collapsed ? 'sourceShow' : 'sourceHide');
+    card.setAttribute('aria-label', uiText(locale, 'sourceCardLabel'));
+    toggle.setAttribute('aria-label', uiText(locale, state.collapsed ? 'sourceShow' : 'sourceHide'));
+  }
+
+  function apply(nextCollapsed, persist = true) {
+    state.collapsed = Boolean(nextCollapsed);
+    card.classList.toggle('is-collapsed', state.collapsed);
+    card.dataset.collapsed = state.collapsed ? 'true' : 'false';
+    detail.hidden = state.collapsed;
+    toggle.setAttribute('aria-expanded', state.collapsed ? 'false' : 'true');
+    if (persist) {
+      try {
+        window.localStorage.setItem(storageKey, state.collapsed ? '1' : '0');
+      } catch {
+        /* private mode / file:// */
+      }
+    }
+    updateCopy(currentLocale);
+  }
+
+  function setExpanded(expanded) {
+    userToggled = true;
+    if (autoTimer) {
+      clearTimeout(autoTimer);
+      autoTimer = null;
+    }
+    apply(!expanded, true);
+    return true;
+  }
+
+  toggle.addEventListener('click', () => setExpanded(state.collapsed));
+  apply(state.collapsed, false);
+  if (firstVisit && !state.collapsed) {
+    autoTimer = setTimeout(() => {
+      autoTimer = null;
+      if (!userToggled) apply(true, true);
+    }, 4500);
+  }
+  return {
+    get collapsed() {
+      return state.collapsed;
+    },
+    setExpanded,
+    updateText(locale) {
+      currentLocale = locale;
+      updateCopy(locale);
+    },
+  };
 }
 
 /* --------------------------------------------------------------- text */
@@ -622,20 +1288,30 @@ function addSymbolLayers(map, layer, ctx) {
   });
 }
 
-function addRasterLayer(map, layer, ctx) {
+function boundsCoordinates(bounds) {
+  const [west, south, east, north] = bounds;
+  return [
+    [west, north],
+    [east, north],
+    [east, south],
+    [west, south],
+  ];
+}
+
+function projectionImageUrl(layer, projectionId) {
+  const variants = layer.render.projectionImages || {};
+  return variants[projectionId] || layer.render.image;
+}
+
+function addRasterLayer(map, layer, ctx, state) {
   const sourceId = `atlas-src-${layer.id}`;
-  const [west, south, east, north] = layer.render.bounds;
-  const url = new URL(layer.render.image, window.location.href).href;
+  const coordinates = boundsCoordinates(layer.render.bounds);
+  const url = new URL(projectionImageUrl(layer, state?.projection || 'mercator'), window.location.href).href;
   if (!map.getSource(sourceId)) {
     map.addSource(sourceId, {
       type: 'image',
       url,
-      coordinates: [
-        [west, north],
-        [east, north],
-        [east, south],
-        [west, south],
-      ],
+      coordinates,
     });
   }
   const layerId = `atlas-raster-${layer.id}`;
@@ -653,6 +1329,32 @@ function addRasterLayer(map, layer, ctx) {
   if (Number.isFinite(layer.render.maxZoom)) rasterLayer.maxzoom = layer.render.maxZoom;
   map.addLayer(rasterLayer);
   ctx.addBinding(layer.id, layerId);
+  if (Array.isArray(ctx.rasterLayers)) {
+    ctx.rasterLayers.push({ layer, sourceId, layerId, currentUrl: url });
+  }
+}
+
+function refreshRasterProjection(map, ctx, projectionId) {
+  for (const entry of ctx.rasterLayers || []) {
+    const source = map.getSource(entry.sourceId);
+    if (!source) continue;
+    const targetUrl = new URL(projectionImageUrl(entry.layer, projectionId), window.location.href).href;
+    const coordinates = boundsCoordinates(entry.layer.render.bounds);
+    try {
+      if (entry.currentUrl !== targetUrl) {
+        entry.currentUrl = targetUrl;
+        if (typeof source.updateImage === 'function') {
+          source.updateImage({ url: targetUrl, coordinates });
+        } else if (typeof source.setCoordinates === 'function') {
+          source.setCoordinates(coordinates);
+        }
+      } else if (typeof source.setCoordinates === 'function') {
+        source.setCoordinates(coordinates);
+      }
+    } catch (error) {
+      console.warn(`[atlas] raster projection update failed for ${entry.layer.id}`, error);
+    }
+  }
 }
 
 function addChoroplethLayers(map, layer, ctx) {
@@ -690,12 +1392,12 @@ function addChoroplethLayers(map, layer, ctx) {
 function createBubbleController(map, layer, getTokens) {
   const points = layer.data.points || [];
   const clusterConfig = layer.render.cluster || { enabled: false, radius: 46, maxZoom: 6 };
-  const opacity = layer.render.opacity ?? 0.82;
-  const pointColorOf = (point) => point.color || layer.render.color || getTokens().accent;
+  const opacityOf = () => layer.render.opacity ?? 0.82;
+  const pointColorOf = (point) => layer.render.color || point.color || getTokens().accent;
 
   function computeClusters() {
     const tokens = getTokens();
-    const color = layer.render.color || tokens.accent;
+    const opacity = opacityOf();
     const zoom = map.getZoom();
     const clusterOn = clusterConfig.enabled && zoom <= clusterConfig.maxZoom;
     if (!clusterOn) {
@@ -753,7 +1455,27 @@ function createBubbleController(map, layer, getTokens) {
     return clusters;
   }
 
-  return { layer, opacity, labelElements: new Map(), clusters: [], computeClusters };
+  return { layer, opacity: opacityOf(), labelElements: new Map(), clusters: [], computeClusters };
+}
+
+function addBubbleLayers(map, layer, ctx) {
+  const sourceId = `atlas-src-bubble-${layer.id}`;
+  const layerId = `atlas-bubble-${layer.id}`;
+  map.addSource(sourceId, { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+  map.addLayer({
+    id: layerId,
+    type: 'circle',
+    source: sourceId,
+    paint: {
+      'circle-radius': ['get', 'radiusPx'],
+      'circle-color': ['get', 'color'],
+      'circle-opacity': 1,
+      'circle-stroke-color': ['get', 'strokeColor'],
+      'circle-stroke-width': 1.2,
+      'circle-stroke-opacity': 0.9,
+    },
+  });
+  ctx.addBinding(layer.id, layerId);
 }
 
 function updateClusterLabels(controller, labelsHost, map, visible) {
@@ -1097,6 +1819,7 @@ function setupMapChrome({
   getTokens,
   onStyle,
   onLayerVisibility,
+  refreshRaster,
   refreshBubbles,
   updateLabels,
 }) {
@@ -1169,6 +1892,14 @@ function setupMapChrome({
           ${iconMarkup('globe')}
           <span class="atlas-projection-copy"><strong data-i18n="projectionGlobe"></strong><small data-i18n="projectionGlobeSub"></small></span>
         </button>
+        <button type="button" class="atlas-projection-btn" data-projection="equirectangular">
+          ${iconMarkup('equirect')}
+          <span class="atlas-projection-copy"><strong data-i18n="projectionEquirectangular"></strong><small data-i18n="projectionEquirectangularSub"></small></span>
+        </button>
+        <button type="button" class="atlas-projection-btn" data-projection="equal-area">
+          ${iconMarkup('equalArea')}
+          <span class="atlas-projection-copy"><strong data-i18n="projectionEqualArea"></strong><small data-i18n="projectionEqualAreaSub"></small></span>
+        </button>
       </div>
     </section>
     <section class="atlas-settings-section" data-section="basemap">
@@ -1177,6 +1908,11 @@ function setupMapChrome({
         <p data-i18n="basemapHint"></p>
       </div>
       <div class="atlas-basemap-grid" role="group" data-i18n-aria="styleGroup"></div>
+      <div class="atlas-settings-subhead" data-basemap-layers-head>
+        <h4 data-i18n="basemapLayers"></h4>
+        <p data-i18n="basemapLayersHint"></p>
+      </div>
+      <div class="atlas-setting-rows" data-basemap-layers></div>
     </section>
     <section class="atlas-settings-section">
       <div class="atlas-settings-section-head">
@@ -1221,6 +1957,11 @@ function setupMapChrome({
   const basemapSection = panel.querySelector('[data-section="basemap"]');
   const basemapGrid = panel.querySelector('.atlas-basemap-grid');
   const projectionButtons = Array.from(panel.querySelectorAll('[data-projection]'));
+  const customProjectionBlocked = Boolean(doc.basemap && doc.basemap.mode && doc.basemap.mode !== 'none');
+  for (const btn of projectionButtons) {
+    const projection = projectionById(btn.dataset.projection);
+    if (customProjectionBlocked && projection && projection.rasterOnly) btn.disabled = true;
+  }
   const switchEls = {
     graticule: panel.querySelector('[data-setting="graticule"]'),
     compass: panel.querySelector('[data-setting="compass"]'),
@@ -1250,6 +1991,35 @@ function setupMapChrome({
     basemapGrid.appendChild(btn);
   }
   if (styleOptions.length <= 1 && basemapSection) basemapSection.hidden = true;
+
+  const basemapLayersHead = panel.querySelector('[data-basemap-layers-head]');
+  const basemapLayersHost = panel.querySelector('[data-basemap-layers]');
+  const basemapLayerRows = [];
+  for (const layer of doc.layers.filter(isBasemapRasterLayer)) {
+    const row = document.createElement('label');
+    row.className = 'atlas-setting-row';
+    const copy = document.createElement('span');
+    copy.className = 'atlas-setting-copy';
+    const titleEl = document.createElement('strong');
+    titleEl.textContent = localize(layer.title || layer.legend?.title || layer.id, state.locale, state.defaultLocale);
+    const hint = document.createElement('small');
+    hint.textContent = localize(layer.description || '', state.locale, state.defaultLocale);
+    copy.append(titleEl, hint);
+    const input = document.createElement('input');
+    input.type = 'checkbox';
+    input.className = 'atlas-switch';
+    input.setAttribute('role', 'switch');
+    input.dataset.layerToggle = layer.id;
+    input.checked = state.visibility[layer.id] !== false;
+    input.addEventListener('change', () => onLayerVisibility(layer.id, input.checked));
+    row.append(copy, input);
+    basemapLayersHost.appendChild(row);
+    basemapLayerRows.push({ layer, titleEl, hint, input });
+  }
+  if (!basemapLayerRows.length) {
+    if (basemapLayersHead) basemapLayersHead.hidden = true;
+    if (basemapLayersHost) basemapLayersHost.hidden = true;
+  }
 
   function syncUrl(name, value, defaultValue) {
     try {
@@ -1347,6 +2117,7 @@ function setupMapChrome({
   function updateProjectionButtons() {
     for (const btn of projectionButtons) {
       btn.setAttribute('aria-pressed', btn.dataset.projection === state.projection ? 'true' : 'false');
+      if (btn.disabled) btn.title = uiText(state.locale, 'projectionUnavailable');
     }
     document.documentElement.dataset.projection = state.projection;
   }
@@ -1359,17 +2130,21 @@ function setupMapChrome({
   }
 
   function setProjection(projection, opts = {}) {
-    if (projection !== 'mercator' && projection !== 'globe') return false;
+    const spec = projectionById(projection);
+    if (!spec) return false;
+    if (customProjectionBlocked && spec.rasterOnly) return false;
     const changed = state.projection !== projection;
     state.projection = projection;
     if (changed || opts.force) {
       try {
-        map.setProjection({ type: projection });
+        map.setProjection({ type: spec.mapLibre });
       } catch (error) {
         console.warn('[atlas] projection switch failed', error);
       }
+      if (refreshRaster) refreshRaster(projection);
     }
     updateProjectionButtons();
+    document.documentElement.dataset.projection = projection;
     if (!opts.silent) syncUrl('projection', projection, defaults.projection);
     requestAnimationFrame(refreshAfterViewChange);
     if (typeof map.once === 'function') map.once('idle', refreshAfterViewChange);
@@ -1430,6 +2205,9 @@ function setupMapChrome({
 
   function setPanelOpen(open, opts = {}) {
     const next = Boolean(open);
+    if (next && window.__atlas && typeof window.__atlas.closeCityCard === 'function') {
+      window.__atlas.closeCityCard();
+    }
     panel.hidden = !next;
     settingsBtn.setAttribute('aria-expanded', next ? 'true' : 'false');
     controls.classList.toggle('is-panel-open', next);
@@ -1454,7 +2232,13 @@ function setupMapChrome({
     }
     controls.setAttribute('aria-label', uiText(state.locale, 'mapControls'));
     panel.setAttribute('aria-label', uiText(state.locale, 'settings'));
+    for (const row of basemapLayerRows) {
+      row.titleEl.textContent = localize(row.layer.title || row.layer.legend?.title || row.layer.id, state.locale, state.defaultLocale);
+      row.input.checked = state.visibility[row.layer.id] !== false;
+      row.input.setAttribute('aria-label', uiText(state.locale, 'toggleLayer', row.titleEl.textContent));
+    }
     updateStyleButtons();
+    updateProjectionButtons();
     updateCompass();
     updateFullscreen();
     updateScaleBar();
@@ -1658,9 +2442,15 @@ async function boot() {
     if (/^(0|false|off|no)$/i.test(raw)) return false;
     return fallback;
   };
-  const specProjection = doc.spec.view?.projection === 'globe' ? 'globe' : 'mercator';
-  const requestedProjection = searchParams.get('projection');
-  const initialProjection = requestedProjection === 'globe' || requestedProjection === 'mercator' ? requestedProjection : specProjection;
+  const PROJECTION_IDS = PROJECTIONS.map((item) => item.id);
+  const normalizeProjection = (value) => {
+    if (PROJECTION_IDS.includes(value)) return value;
+    const byType = PROJECTIONS.find((item) => item.mapLibre === value);
+    return byType ? byType.id : null;
+  };
+  const specProjection = normalizeProjection(doc.spec.view?.projection) || 'mercator';
+  const requestedProjection = normalizeProjection(searchParams.get('projection'));
+  const initialProjection = requestedProjection || specProjection;
   const specGraticuleIds = doc.layers
     .filter((layer) => layer.recipe === 'lines' && /graticule/i.test(String(layer.id || '')))
     .map((layer) => layer.id);
@@ -1705,7 +2495,7 @@ async function boot() {
     getStyles: () => styleOptions.map((option) => ({ id: option.id, title: option.title })),
     setProjection: null,
     getProjection: () => state.projection,
-    getProjections: () => ['mercator', 'globe'],
+    getProjections: () => [...PROJECTION_IDS],
     setGraticule: null,
     getGraticule: () => state.graticule,
     getSettings: () => ({
@@ -1724,9 +2514,15 @@ async function boot() {
   const appEl = byId('atlas-app');
   if (appEl) appEl.dataset.legendPosition = doc.spec.legend?.position || 'bottom-left';
 
+  registerCustomProjections(addProjection);
+  try {
+    await importScriptInWorkers(new URL('./atlas-projection-worker.js', import.meta.url).href);
+  } catch (error) {
+    console.warn('[atlas] projection worker failed to load; extra projections will be unavailable', error);
+  }
   const map = new MapLibreMap({
     container: 'atlas-map',
-    style: buildStyle(doc, state.projection),
+    style: buildStyle(doc, 'mercator'),
     center: doc.spec.view.center,
     zoom: doc.spec.view.zoom,
     minZoom: doc.spec.view.minZoom ?? 0,
@@ -1767,6 +2563,9 @@ async function boot() {
     });
     setTimeout(done, 12000);
   });
+  if (state.projection !== 'mercator') {
+    map.setProjection({ type: mapLibreProjectionType(state.projection) });
+  }
 
   if (doc.spec.view.fit === 'bounds' && Array.isArray(doc.spec.view.bounds)) {
     const [west, south, east, north] = doc.spec.view.bounds;
@@ -1785,6 +2584,7 @@ async function boot() {
     tooltipLayers: [],
     tooltipRoot: null,
     bubbleControllers: [],
+    rasterLayers: [],
     addBinding(layerId, mlId) {
       if (!bindings.has(layerId)) bindings.set(layerId, []);
       bindings.get(layerId).push(mlId);
@@ -1802,10 +2602,11 @@ async function boot() {
     else if (layer.recipe === 'polygons') addPolygonLayers(map, layer, ctx);
     else if (layer.recipe === 'lines') addLineLayers(map, layer, ctx);
     else if (layer.recipe === 'symbols') addSymbolLayers(map, layer, ctx);
-    else if (layer.recipe === 'raster') addRasterLayer(map, layer, ctx);
+    else if (layer.recipe === 'raster') addRasterLayer(map, layer, ctx, state);
     else if (layer.recipe === 'labels') continue;
     else if (layer.recipe === 'bubble-cluster') {
       ctx.bubbleControllers.push(createBubbleController(map, layer, () => activeTokens));
+      addBubbleLayers(map, layer, ctx);
     }
   }
 
@@ -1821,36 +2622,35 @@ async function boot() {
 
   let refreshBubbles = null;
   if (ctx.bubbleControllers.length) {
-    const overlay = new MapLibreOverlay({ interleaved: false, layers: [] });
-    map.addControl(overlay);
-    window.__atlas.overlay = overlay;
     refreshBubbles = () => {
-      const deckLayers = [];
       for (const controller of ctx.bubbleControllers) {
         const visible = state.visibility[controller.layer.id] !== false;
         controller.clusters = visible ? controller.computeClusters() : [];
         updateClusterLabels(controller, labelsHost, map, visible);
-        if (!visible) continue;
-        const layer = controller.layer;
-        deckLayers.push(
-          new ScatterplotLayer({
-            id: `atlas-bubble-${layer.id}`,
-            data: controller.clusters,
-            pickable: false,
-            stroked: true,
-            filled: true,
-            radiusUnits: 'pixels',
-            getPosition: (d) => d.position,
-            getRadius: (d) => d.radiusPx,
-            getFillColor: (d) => d.fillColor,
-            getLineColor: hexToRgb(activeTokens.surface, 235),
-            lineWidthMinPixels: 1.2,
-            radiusMinPixels: 4,
-            radiusMaxPixels: 96,
-          })
-        );
+        const source = map.getSource(`atlas-src-bubble-${controller.layer.id}`);
+        if (!source || typeof source.setData !== 'function') continue;
+        const features = controller.clusters.map((cluster, index) => {
+          const single = cluster.count === 1 ? cluster.items[0] : null;
+          const props = single?.properties || {};
+          const alpha = (cluster.fillColor[3] ?? 255) / 255;
+          return {
+            type: 'Feature',
+            id: index,
+            geometry: { type: 'Point', coordinates: cluster.position },
+            properties: {
+              radiusPx: cluster.radiusPx,
+              color: `rgba(${cluster.fillColor[0]},${cluster.fillColor[1]},${cluster.fillColor[2]},${alpha.toFixed(3)})`,
+              strokeColor: activeTokens.surface || '#ffffff',
+              clusterCount: cluster.count,
+              name: single ? props.name || single.label || '' : '',
+              name_en: single ? props.name_en || single.label || '' : '',
+              label: cluster.label || '',
+              layerId: controller.layer.id,
+            },
+          };
+        });
+        source.setData({ type: 'FeatureCollection', features });
       }
-      overlay.setProps({ layers: deckLayers });
     };
     let scheduled = false;
     const schedule = () => {
@@ -1874,8 +2674,11 @@ async function boot() {
   const updateLegendState = (layerId, visible) => {
     const section = byId('atlas-legend')?.querySelector(`.atlas-legend-section[data-layer-id="${layerId}"]`);
     if (section) section.classList.toggle('is-off', !visible);
-    const toggle = document.querySelector(`input[data-layer-toggle="${layerId}"]`);
-    if (toggle) toggle.checked = visible;
+    const row = byId('atlas-legend')?.querySelector(`.atlas-layer-row[data-layer-id="${layerId}"]`);
+    if (row) row.classList.toggle('is-off', !visible);
+    for (const toggle of document.querySelectorAll(`input[data-layer-toggle="${layerId}"]`)) {
+      toggle.checked = visible;
+    }
   };
 
   const setLayerVisibility = (layerId, visible) => {
@@ -1891,9 +2694,67 @@ async function boot() {
   };
   window.__atlas.setLayerVisibility = setLayerVisibility;
 
+  const panelState = { tab: 'layers' };
+
+  function applyLayerOrder(nextIds) {
+    const byIdMap = new Map(doc.layers.map((layer) => [layer.id, layer]));
+    const nextLayers = nextIds.map((id) => byIdMap.get(id)).filter(Boolean);
+    if (nextLayers.length !== doc.layers.length) return false;
+    doc.layers = nextLayers;
+    const flat = [];
+    for (const layer of doc.layers) {
+      for (const mlId of bindings.get(layer.id) || []) flat.push(mlId);
+    }
+    for (const mlId of flat) {
+      if (map.getLayer(mlId)) map.moveLayer(mlId);
+    }
+    if (map.getLayer('atlas-graticule-dynamic')) map.moveLayer('atlas-graticule-dynamic');
+    if (refreshBubbles) refreshBubbles();
+    if (ctx.updateLabels) ctx.updateLabels();
+    return true;
+  }
+
+  function renderPanel(meta = {}) {
+    if (!byId('atlas-legend')) return;
+    renderLegend(doc, setLayerVisibility, state.locale, state.defaultLocale, {
+      activeTab: panelState.tab,
+      getVisibility: (layerId) => state.visibility[layerId] !== false,
+      onTabChange: (tab) => {
+        panelState.tab = tab;
+        renderPanel();
+      },
+      onReorder: (displayedIds, info) => {
+        const listedSet = new Set(panelLayerList(doc).map((layer) => layer.id));
+        const fullOrder = doc.layers.map((layer) => layer.id);
+        const slots = [];
+        fullOrder.forEach((id, index) => {
+          if (listedSet.has(id)) slots.push(index);
+        });
+        if (slots.length !== displayedIds.length) return;
+        displayedIds.forEach((id, index) => {
+          fullOrder[slots[index]] = id;
+        });
+        if (applyLayerOrder(fullOrder)) {
+          renderPanel({ focusLayerId: info?.focusLayerId || meta.focusLayerId });
+        }
+      },
+    });
+    if (meta.focusLayerId) {
+      requestAnimationFrame(() => {
+        const handle = byId('atlas-legend')?.querySelector(
+          `.atlas-layer-row[data-layer-id="${meta.focusLayerId}"] .atlas-layer-drag`
+        );
+        if (handle) handle.focus({ preventScroll: true });
+      });
+    }
+  }
+  window.__atlas.getLayerOrder = () => doc.layers.map((layer) => layer.id);
+
   const langButtons = [];
   let langSwitch = null;
   let chrome = null;
+  let sourceCard = null;
+  let cityCard = null;
 
   function notifyParentStyle() {
     if (window.parent && window.parent !== window) {
@@ -1999,7 +2860,7 @@ async function boot() {
       }
     }
 
-    renderLegend(doc, setLayerVisibility, state.locale, state.defaultLocale);
+    renderPanel();
     for (const layer of doc.layers) {
       if (state.visibility[layer.id] === false) updateLegendState(layer.id, false);
     }
@@ -2014,7 +2875,7 @@ async function boot() {
 
   function applyLocaleUi() {
     renderText(doc, state.locale, state.defaultLocale);
-    renderLegend(doc, setLayerVisibility, state.locale, state.defaultLocale);
+    renderPanel();
     for (const layer of doc.layers) {
       if (state.visibility[layer.id] === false) updateLegendState(layer.id, false);
     }
@@ -2023,6 +2884,8 @@ async function boot() {
       button.setAttribute('aria-pressed', active ? 'true' : 'false');
     }
     if (langSwitch) langSwitch.setAttribute('aria-label', uiText(state.locale, 'langGroup'));
+    if (sourceCard) sourceCard.updateText(state.locale);
+    if (cityCard) cityCard.refresh();
     if (chrome) chrome.updateText();
     if (ctx.updateLabels) ctx.updateLabels();
     if (ctx.hideTooltip) ctx.hideTooltip();
@@ -2068,6 +2931,7 @@ async function boot() {
     getTokens: () => activeTokens,
     onStyle: (styleId, opts) => setStyle(styleId, opts),
     onLayerVisibility: setLayerVisibility,
+    refreshRaster: (projectionId) => refreshRasterProjection(map, ctx, projectionId),
     refreshBubbles: refreshBubbles ? () => refreshBubbles() : null,
     updateLabels: ctx.updateLabels || null,
   });
@@ -2078,6 +2942,21 @@ async function boot() {
     window.__atlas.setScaleBar = chrome.setScaleBar;
     window.__atlas.setCoordinates = chrome.setCoordinates;
     window.__atlas.openSettings = chrome.setPanelOpen;
+  }
+  sourceCard = setupSourceCard(doc);
+  if (sourceCard) {
+    window.__atlas.setSourceExpanded = (expanded) => sourceCard.setExpanded(Boolean(expanded));
+    window.__atlas.getSourceExpanded = () => !sourceCard.collapsed;
+  }
+  cityCard = setupCityCard(map, doc, state, bindings, {
+    onOpen: () => {
+      if (chrome) chrome.setPanelOpen(false, { focus: false });
+    },
+  });
+  if (cityCard) {
+    window.__atlas.openCityCard = (name) => cityCard.openByName(name);
+    window.__atlas.closeCityCard = () => cityCard.close();
+    window.__atlas.getOpenCityCard = () => cityCard.activeName;
   }
 
   if (state.locales.length > 1) {

@@ -234,6 +234,14 @@
             },
             "description": "[min, max] numeric range encoded by a raster dataset"
           },
+          "projectionVariants": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "Projection id -> repo-relative pre-warped raster image path (equirectangular, equal-area). The canonical `path` is the Web Mercator/Globe image."
+          },
           "unit": {
             "type": "string",
             "maxLength": 40,

@@ -2,25 +2,25 @@
 window.MAP_ATLAS_CATALOG = {
   "version": "v1.0-catalog",
   "counts": {
-    "layers": 42,
-    "styles": 8,
-    "mapStyles": 6,
+    "layers": 46,
+    "styles": 11,
+    "mapStyles": 9,
     "stageStyles": 2,
     "recipes": 7,
-    "datasets": 39
+    "datasets": 44
   },
   "datasetFormats": {
-    "geojson": 33,
+    "geojson": 37,
     "pmtiles": 1,
-    "raster": 5
+    "raster": 6
   },
   "groups": [
     {
       "id": "base",
       "zh": "通用底图",
       "en": "Base layers",
-      "desc": "国界、陆地与经纬网；参数绑定 @land / @boundary / @muted，随风格自动换色。",
-      "count": 5
+      "desc": "国界、陆地、经纬网与全球河流；参数绑定 @land / @boundary / @muted / @river，随风格自动换色。",
+      "count": 6
     },
     {
       "id": "coastal",
@@ -33,8 +33,8 @@ window.MAP_ATLAS_CATALOG = {
       "id": "global-energy",
       "zh": "全球能源",
       "en": "Global energy",
-      "desc": "2026-12-21 全球油气与能源转型图层：GEM 全球油气开采区（7,454，覆盖 95 国）、ETOPO1 0.1° TZ 浅水栅格、GEM 全球地热项目、CCUS Policy Hub 全球 CCS 项目；均可单独开关叠加。",
-      "count": 4
+      "desc": "2026-12-21 全球油气与能源转型图层：GEM 全球油气开采区（7,454，覆盖 94 国）、ETOPO1 0.1° TZ 浅水栅格、GEM 全球地热项目、CCUS Policy Hub 全球 CCS 项目，以及默认关闭的全球灯光（NASA 2012）、全球碳排放强度（OWID 2022）与全球碳流向（净贸易隐含碳配对示意）；均可单独开关叠加。",
+      "count": 7
     },
     {
       "id": "geothermal",
@@ -169,6 +169,27 @@ window.MAP_ATLAS_CATALOG = {
         "world",
         "global",
         "reusable"
+      ],
+      "legendColors": []
+    },
+    {
+      "id": "world-rivers",
+      "group": "base",
+      "titleZh": "全球河流",
+      "titleEn": "Global rivers",
+      "descZh": "Natural Earth 1:10m 全球河流与湖泊中线（简化 0.01°），线色绑定 @river，可叠加到任意世界或区域地图。",
+      "descEn": "Natural Earth 1:10m global rivers and lake centerlines (0.01° simplified); line colour binds @river so it overlays any world or regional map.",
+      "recipe": "lines",
+      "dataset": "world-rivers-10m",
+      "toggleable": true,
+      "scope": "global",
+      "tags": [
+        "global",
+        "rivers",
+        "hydrography",
+        "reusable",
+        "lines",
+        "showcase"
       ],
       "legendColors": []
     },
@@ -918,6 +939,72 @@ window.MAP_ATLAS_CATALOG = {
       "legendColors": [
         "#2dbfd0"
       ]
+    },
+    {
+      "id": "world-night-lights",
+      "group": "global-energy",
+      "titleZh": "全球灯光",
+      "titleEn": "Global night lights",
+      "descZh": "NASA Earth at Night 2012 全球夜景栅格（暖色透明发光，预校正至墨卡托 / 等距圆柱 / 等积圆柱行距），叠在深色底图上展示人类活动与能源消费空间格局。",
+      "descEn": "NASA Earth at Night 2012 global glow raster (pre-warped for Mercator, Equirectangular and Equal-area rows); overlays dark basemaps to show human activity and energy use.",
+      "recipe": "raster",
+      "dataset": "world-night-lights",
+      "toggleable": true,
+      "scope": "global",
+      "tags": [
+        "global",
+        "night-lights",
+        "raster",
+        "reusable",
+        "showcase"
+      ],
+      "legendColors": [
+        "#ffd27a"
+      ]
+    },
+    {
+      "id": "world-carbon-intensity",
+      "group": "global-energy",
+      "titleZh": "全球碳排放强度",
+      "titleEn": "Global carbon emission intensity",
+      "descZh": "各国生产端 CO₂ 排放强度（kg CO₂ / 国际元购买力平价 GDP，OWID / Global Carbon Budget 2022 最新值）分级着色；可叠加到任意世界政区底图。",
+      "descEn": "Country production CO₂ intensity (kg CO₂ per international-$ PPP GDP, latest OWID / Global Carbon Budget 2022) as a choropleth layer; overlays any world basemap.",
+      "recipe": "choropleth",
+      "dataset": "world-carbon-intensity",
+      "toggleable": true,
+      "scope": "global",
+      "tags": [
+        "global",
+        "carbon",
+        "emissions",
+        "intensity",
+        "choropleth",
+        "reusable",
+        "showcase"
+      ],
+      "legendColors": []
+    },
+    {
+      "id": "global-carbon-trade-flows",
+      "group": "global-energy",
+      "titleZh": "全球碳流向（净贸易隐含碳·示意）",
+      "titleEn": "Global carbon trade flows (net-transfer pairing)",
+      "descZh": "按 OWID / Global Carbon Budget 2024 各国净贸易隐含碳差额（消费端 − 生产端）配对生成的示意弧线：净出口国 → 净进口国，按距离最小化配对并分四档线宽；用于表达贸易隐含碳的总体流向，非逐双边贸易统计。",
+      "descEn": "Illustrative arcs pairing net exporters to net importers from OWID / Global Carbon Budget 2024 net embodied CO₂ balances (consumption minus production), matched by minimum geographic distance with four width classes; shows overall trade-embodied carbon directions, not observed bilateral flows.",
+      "recipe": "lines",
+      "dataset": "world-carbon-trade-flows",
+      "toggleable": true,
+      "scope": "global",
+      "tags": [
+        "global",
+        "carbon",
+        "trade",
+        "flows",
+        "lines",
+        "reusable",
+        "showcase"
+      ],
+      "legendColors": []
     }
   ],
   "styles": [
@@ -987,6 +1074,57 @@ window.MAP_ATLAS_CATALOG = {
         "sea": "#dfeaf0",
         "land": "#e9e5da",
         "boundary": "#b6c1c8"
+      }
+    },
+    {
+      "id": "blueprint",
+      "kind": "map",
+      "titleZh": "蓝图",
+      "titleEn": "Blueprint",
+      "descZh": "工程蓝图风：深蓝图纸底、浅青线稿与琥珀强调；适合海洋工程、管网与基础设施专题。",
+      "descEn": "Engineering blueprint style: deep blue drafting ground, pale cyan linework and amber accent; for marine engineering, pipelines and infrastructure maps.",
+      "extends": "ocean-dark",
+      "swatches": {
+        "bg": "#0a1c33",
+        "surface": "#0f2540",
+        "accent": "#f2b134",
+        "sea": "#081a2e",
+        "land": "#10345a",
+        "boundary": "#4a76a4"
+      }
+    },
+    {
+      "id": "terrain",
+      "kind": "map",
+      "titleZh": "地形图志",
+      "titleEn": "Terrain Atlas",
+      "descZh": "自然地形图志风：暖纸陆地、雾青海面、橄榄绿强调；适合地形、流域与生态专题。",
+      "descEn": "Natural terrain-atlas style: warm paper land, misty blue sea and olive accent; for terrain, watershed and ecology maps.",
+      "extends": "neutral",
+      "swatches": {
+        "bg": "#f1ecdf",
+        "surface": "#fffdf6",
+        "accent": "#6d7f3f",
+        "sea": "#cfe2e6",
+        "land": "#e9e1c9",
+        "boundary": "#98a083"
+      }
+    },
+    {
+      "id": "mono",
+      "kind": "map",
+      "titleZh": "素墨",
+      "titleEn": "Monochrome",
+      "descZh": "极简黑白编辑风：纸白与石墨灰、低饱和海陆，专题色成为唯一视觉焦点；适合出版与报告插图。",
+      "descEn": "Minimal monochrome editorial style: paper white and graphite, muted sea/land so thematic colours are the only accent; for publication and report figures.",
+      "extends": "neutral",
+      "swatches": {
+        "bg": "#f5f5f3",
+        "surface": "#ffffff",
+        "accent": "#2b3a42",
+        "sea": "#dfe4e8",
+        "land": "#f4f2ec",
+        "boundary": "#9aa1a7"
       }
     },
     {

@@ -45,6 +45,37 @@
       "type": "boolean",
       "description": "Legacy compatibility flag from v1.0. Every built map now embeds theme.options and exposes basemap styles (plus projection, graticule, north arrow and scale bar) in the unified settings panel, so this flag is optional."
     },
+    "cityCard": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "dataset"
+      ],
+      "description": "Optional dossier cards: clicking a map feature whose matchField matches a record in the GeoJSON dataset opens an interactive city/info card.",
+      "properties": {
+        "dataset": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]{1,62}$"
+        },
+        "matchField": {
+          "type": "string",
+          "minLength": 1,
+          "default": "name"
+        },
+        "layers": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true,
+          "maxItems": 40
+        },
+        "title": {
+          "$ref": "#/$defs/localeText"
+        }
+      }
+    },
     "style": {
       "oneOf": [
         {
@@ -141,7 +172,9 @@
           "type": "string",
           "enum": [
             "mercator",
-            "globe"
+            "globe",
+            "equirectangular",
+            "equal-area"
           ]
         },
         "bounds": {

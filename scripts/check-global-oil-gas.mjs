@@ -46,40 +46,55 @@ try {
     compassHidden: document.querySelector('[data-control="compass"]')?.hidden,
     scaleLabel: document.querySelector('.atlas-scale-label')?.textContent || '',
     layers: window.__atlas.doc.layers.map((l) => [l.id, l.recipe, l.toggleable]),
+    defaultVisibility: window.__atlas.getLayerVisibility(),
     overflowX: document.documentElement.scrollWidth - window.innerWidth,
     legendBox: (() => { const r = document.querySelector('.atlas-legend').getBoundingClientRect(); return { top: Math.round(r.top), bottom: Math.round(r.bottom) }; })(),
   }));
   add('title & subtitle match global energy map', /全球油气与能源转型图/.test(initial.title) && /TZ 浅水区域/.test(initial.subtitle), initial.title);
-  add('basemap + four custom overlay toggles present', initial.toggles.length === 5 && ['bathymetry', 'oil-gas', 'tz-shallow', 'geothermal', 'ccs'].every((id) => initial.toggles.includes(id)), initial.toggles.join(', '));
-  add('legend renders 11 items and fits', initial.legendItems === 11 && initial.overflowX <= 1, `${initial.legendItems} items · legend ${initial.legendBox.top}-${initial.legendBox.bottom}`);
-  add('six basemap style buttons exposed in settings', initial.styleButtons === 6);
+  const expectedToggles = ['bathymetry', 'countries', 'night-lights', 'carbon-intensity', 'oil-gas', 'tz-shallow', 'geothermal', 'ccs', 'carbon-flows'];
+  add('nine layer toggles present (basemap + 8 map layers)', initial.toggles.length === 9 && expectedToggles.every((id) => initial.toggles.includes(id)), initial.toggles.join(', '));
+  add('new night lights / carbon intensity / carbon flows default off', ['night-lights', 'carbon-intensity', 'carbon-flows'].every((id) => initial.defaultVisibility[id] === false) && initial.defaultVisibility['oil-gas'] === true, JSON.stringify(initial.defaultVisibility));
+  add('legend tab holds 22 swatch items and panel fits', initial.legendItems === 22 && initial.overflowX <= 1, `${initial.legendItems} items · layer panel ${initial.legendBox.top}-${initial.legendBox.bottom}`);
+  add('nine basemap style buttons exposed in settings', initial.styleButtons === 9);
   add('map toolbar exposes settings, compass, zoom, fullscreen and reset', ['settings', 'compass', 'zoom-in', 'zoom-out', 'fullscreen', 'reset'].every((id) => initial.toolbarControls.includes(id)) && initial.compassHidden === false && initial.scaleLabel.trim().length > 0, `${initial.toolbarControls.join(', ')} · scale ${initial.scaleLabel}`);
   add('raster + polygons + symbols stack built', initial.layers.some((l) => l[1] === 'raster') && initial.layers.some((l) => l[1] === 'polygons') && initial.layers.some((l) => l[1] === 'symbols'), JSON.stringify(initial.layers.map((l) => l[0])));
 
-  // Toggle each layer off and verify MapLibre layer visibility + state, then restore.
+  // Toggle each layer and verify MapLibre layer visibility + state, then restore.
   const toggleProof = {};
+  const probesByLayer = {
+    bathymetry: ['atlas-raster-bathymetry'],
+    countries: ['atlas-fill-countries-0', 'atlas-outline-countries-0'],
+    'night-lights': ['atlas-raster-night-lights'],
+    'carbon-intensity': ['atlas-fill-carbon-intensity', 'atlas-outline-carbon-intensity'],
+    'oil-gas': ['atlas-symbol-oil-gas-0', 'atlas-symbol-oil-gas-1'],
+    'tz-shallow': ['atlas-raster-tz-shallow'],
+    geothermal: ['atlas-symbol-geothermal-0', 'atlas-symbol-geothermal-1'],
+    ccs: ['atlas-symbol-ccs-0', 'atlas-symbol-ccs-1'],
+    'carbon-flows': ['atlas-line-carbon-flows-0', 'atlas-line-carbon-flows-1', 'atlas-line-carbon-flows-2', 'atlas-line-carbon-flows-3'],
+  };
   for (const id of initial.toggles) {
-    toggleProof[id] = await page.evaluate(async (layerId) => {
+    toggleProof[id] = await page.evaluate(async ({ layerId, probes }) => {
       const input = document.querySelector(`input[data-layer-toggle="${layerId}"]`);
       const before = window.__atlas.getLayerVisibility()[layerId];
       input.click();
-      await new Promise((r) => setTimeout(r, 120));
+      await new Promise((r) => setTimeout(r, 180));
       const after = window.__atlas.getLayerVisibility()[layerId];
       const map = window.__atlas.map;
-      const probes = layerId === 'bathymetry' ? ['atlas-raster-bathymetry']
-        : layerId === 'tz-shallow' ? ['atlas-raster-tz-shallow']
-        : layerId === 'oil-gas' ? ['atlas-symbol-oil-gas-0', 'atlas-symbol-oil-gas-1']
-        : layerId === 'geothermal' ? ['atlas-symbol-geothermal-0', 'atlas-symbol-geothermal-1']
-        : ['atlas-symbol-ccs-0', 'atlas-symbol-ccs-1'];
-      const hidden = probes.map((layer) => (map.getLayer(layer) ? map.getLayoutProperty(layer, 'visibility') : 'missing'));
+      const visibility = probes.map((layer) => (map.getLayer(layer) ? map.getLayoutProperty(layer, 'visibility') : 'missing'));
       input.click();
-      await new Promise((r) => setTimeout(r, 120));
+      await new Promise((r) => setTimeout(r, 180));
       const restored = window.__atlas.getLayerVisibility()[layerId];
-      return { before, after, hidden, restored, probes };
-    }, id);
-    const ok = toggleProof[id].before === true && toggleProof[id].after === false &&
-      toggleProof[id].hidden.every((v) => v === 'none') && toggleProof[id].restored === true;
-    add(`toggle ${id} hides and restores map layer`, ok, JSON.stringify(toggleProof[id]));
+      const restoredVisibility = probes.map((layer) => (map.getLayer(layer) ? map.getLayoutProperty(layer, 'visibility') : 'missing'));
+      return { before, after, visibility, restored, restoredVisibility, probes };
+    }, { layerId: id, probes: probesByLayer[id] || [] });
+    const proof = toggleProof[id];
+    const expectedOff = proof.after ? 'visible' : 'none';
+    const expectedRestored = proof.before ? 'visible' : 'none';
+    const ok = proof.before !== proof.after && proof.after === !proof.before &&
+      proof.restored === proof.before &&
+      proof.visibility.every((v) => v === expectedOff) &&
+      proof.restoredVisibility.every((v) => v === expectedRestored);
+    add(`toggle ${id} switches and restores map layer`, ok, JSON.stringify(proof));
   }
 
   // Settings panel: projection, basemap, graticule, north arrow, scale, coords.
@@ -96,10 +111,10 @@ try {
       switches: panel.querySelectorAll('.atlas-switch').length,
       withinViewport: rect.left >= 0 && rect.right <= window.innerWidth && rect.top >= 0 && rect.bottom <= window.innerHeight,
       clearsGear: rect.right <= gear.left,
-      scrollFits: panel.scrollHeight <= panel.clientHeight + 1,
+      scrollable: panel.scrollHeight > panel.clientHeight ? getComputedStyle(panel).overflowY : 'fits',
     };
   });
-  add('settings button opens map settings panel', panelState.opened && panelState.projectionButtons === 2 && panelState.styleButtons === 6 && panelState.switches === 4 && panelState.withinViewport && panelState.clearsGear, JSON.stringify(panelState));
+  add('settings button opens map settings panel', panelState.opened && panelState.projectionButtons === 4 && panelState.styleButtons === 9 && panelState.switches === 5 && panelState.withinViewport && panelState.clearsGear && ['auto', 'scroll', 'fits'].includes(panelState.scrollable), JSON.stringify(panelState));
 
   const projSwitch = await page.evaluate(async () => {
     const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -113,6 +128,35 @@ try {
     return { globe, mercator };
   });
   add('projection switches to globe and back', projSwitch.globe.state === 'globe' && projSwitch.globe.map === 'globe' && projSwitch.mercator.state === 'mercator' && projSwitch.mercator.map === 'mercator', JSON.stringify(projSwitch));
+
+  const customProj = await page.evaluate(async () => {
+    const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+    const map = window.__atlas.map;
+    const out = {};
+    for (const [id, type, suffix] of [
+      ['equirectangular', 'atlas:equirectangular', '.equirectangular.webp'],
+      ['equal-area', 'atlas:equal-area', '.equal-area.webp'],
+    ]) {
+      document.querySelector(`[data-projection="${id}"]`).click();
+      await sleep(450);
+      const source = map.getSource('atlas-src-bathymetry');
+      out[id] = {
+        state: window.__atlas.getProjection(),
+        mapType: map.getProjection()?.type || '',
+        raster: source?.options?.url || '',
+        hasSuffix: String(source?.options?.url || '').includes(suffix),
+      };
+    }
+    document.querySelector('[data-projection="mercator"]').click();
+    await sleep(450);
+    out.mercator = {
+      state: window.__atlas.getProjection(),
+      mapType: map.getProjection()?.type || '',
+      raster: map.getSource('atlas-src-bathymetry')?.options?.url || '',
+    };
+    return out;
+  });
+  add('Equirectangular & Equal-area projections switch with matching raster variants', customProj.equirectangular.state === 'equirectangular' && customProj.equirectangular.mapType === 'atlas:equirectangular' && customProj.equirectangular.hasSuffix && customProj['equal-area'].state === 'equal-area' && customProj['equal-area'].mapType === 'atlas:equal-area' && customProj['equal-area'].hasSuffix && customProj.mercator.state === 'mercator' && customProj.mercator.mapType === 'mercator' && customProj.mercator.raster.endsWith('/bathymetry.webp'), JSON.stringify(customProj));
 
   await page.click('.atlas-style-btn[data-style-id="atlas-coast"]');
   await page.waitForTimeout(300);
@@ -194,6 +238,68 @@ try {
   const panelClosed = await page.evaluate(() => document.getElementById('atlas-settings-panel').hidden && document.querySelector('[data-control="settings"]').getAttribute('aria-expanded') === 'false');
   add('settings close button hides panel', panelClosed === true);
 
+  const sourceBefore = await page.evaluate(() => ({
+    collapsed: document.getElementById('atlas-source-card').dataset.collapsed,
+    detailHidden: document.getElementById('atlas-source-detail').hidden,
+    label: document.getElementById('atlas-source-toggle-label')?.textContent || '',
+  }));
+  await page.click('#atlas-source-toggle');
+  await page.waitForTimeout(180);
+  const sourceToggled = await page.evaluate(() => ({
+    collapsed: document.getElementById('atlas-source-card').dataset.collapsed,
+    detailHidden: document.getElementById('atlas-source-detail').hidden,
+    label: document.getElementById('atlas-source-toggle-label')?.textContent || '',
+    disclaimerVisible: Boolean(document.getElementById('atlas-disclaimer')?.textContent),
+  }));
+  await page.click('#atlas-source-toggle');
+  await page.waitForTimeout(180);
+  const sourceRestored = await page.evaluate(() => ({
+    collapsed: document.getElementById('atlas-source-card').dataset.collapsed,
+    detailHidden: document.getElementById('atlas-source-detail').hidden,
+    label: document.getElementById('atlas-source-toggle-label')?.textContent || '',
+  }));
+  const toggledCollapsed = sourceToggled.collapsed === 'true';
+  add(
+    'sources & notes panel collapses to compact bar and expands',
+    sourceToggled.collapsed !== sourceBefore.collapsed &&
+      sourceToggled.detailHidden === toggledCollapsed &&
+      sourceToggled.disclaimerVisible === true &&
+      sourceToggled.label === (toggledCollapsed ? '来源与说明' : '收起来源与说明') &&
+      sourceRestored.collapsed === sourceBefore.collapsed &&
+      sourceRestored.detailHidden === (sourceBefore.collapsed === 'true') &&
+      sourceRestored.label === sourceBefore.label,
+    JSON.stringify({ sourceBefore, sourceToggled, sourceRestored })
+  );
+
+  const tabsProof = await page.evaluate(async () => {
+    document.querySelector('.atlas-panel-tab[data-panel-tab="legend"]').click();
+    await new Promise((r) => setTimeout(r, 150));
+    const legend = {
+      active: document.getElementById('atlas-legend').dataset.activeTab,
+      items: document.querySelectorAll('.atlas-legend-list li').length,
+      layersHidden: document.getElementById('atlas-layer-list').hidden,
+    };
+    document.querySelector('.atlas-panel-tab[data-panel-tab="layers"]').click();
+    await new Promise((r) => setTimeout(r, 150));
+    return { legend, layers: { active: document.getElementById('atlas-legend').dataset.activeTab, rows: document.querySelectorAll('.atlas-layer-row').length } };
+  });
+  add('left panel switches between compact layers list and legend swatches', tabsProof.legend.active === 'legend' && tabsProof.legend.items === 22 && tabsProof.legend.layersHidden === true && tabsProof.layers.active === 'layers' && tabsProof.layers.rows === 8, JSON.stringify(tabsProof));
+
+  const orderBefore = await page.evaluate(() => window.__atlas.getLayerOrder());
+  await page.focus('.atlas-layer-row[data-layer-id="carbon-flows"] .atlas-layer-drag');
+  await page.keyboard.press('ArrowUp');
+  await page.waitForTimeout(250);
+  const orderAfter = await page.evaluate(() => ({
+    order: window.__atlas.getLayerOrder(),
+    mapOrder: window.__atlas.map.getStyle().layers.map((layer) => layer.id).filter((id) => id.startsWith('atlas-line-carbon-flows')),
+  }));
+  await page.keyboard.press('ArrowDown');
+  await page.waitForTimeout(250);
+  const orderRestored = await page.evaluate(() => window.__atlas.getLayerOrder());
+  const movedIndex = orderAfter.order.indexOf('carbon-flows');
+  const prevIndex = orderBefore.indexOf('carbon-flows');
+  add('layer list supports keyboard reordering and restacks MapLibre layers', movedIndex === prevIndex - 1 && orderRestored.join('|') === orderBefore.join('|') && orderAfter.mapOrder.length === 4, JSON.stringify({ before: prevIndex, after: movedIndex, restored: orderRestored.join(',') }));
+
   // Wait for the map to finish rendering symbols before hover hit-testing.
   await page.evaluate(() => new Promise((resolve) => {
     const map = window.__atlas.map;
@@ -250,7 +356,7 @@ try {
     toggles: document.querySelectorAll('input[data-layer-toggle]').length,
     legendHeight: document.querySelector('.atlas-legend')?.clientHeight || 0,
   }));
-  add('mobile has no horizontal overflow & 5 toggles', mom.overflowX <= 1 && mom.toggles === 5, JSON.stringify(mom));
+  add('mobile has no horizontal overflow & 9 layer toggles', mom.overflowX <= 1 && mom.toggles === 9, JSON.stringify(mom));
   const mobileSettings = await mobile.evaluate(async () => {
     const btn = document.querySelector('[data-control="settings"]');
     const btnRect = btn.getBoundingClientRect();
@@ -271,7 +377,7 @@ try {
     info.closed = document.getElementById('atlas-settings-panel').hidden;
     return info;
   });
-  add('mobile settings panel opens within viewport with projection, basemap & switches', mobileSettings.buttonInViewport && mobileSettings.opened && mobileSettings.panelInViewport && mobileSettings.projectionButtons === 2 && mobileSettings.styleButtons === 6 && mobileSettings.switches === 4 && mobileSettings.closed, JSON.stringify(mobileSettings));
+  add('mobile settings panel opens within viewport with projection, basemap & switches', mobileSettings.buttonInViewport && mobileSettings.opened && mobileSettings.panelInViewport && mobileSettings.projectionButtons === 4 && mobileSettings.styleButtons === 9 && mobileSettings.switches === 5 && mobileSettings.closed, JSON.stringify(mobileSettings));
   add('mobile has no page errors', mErrors.length === 0, mErrors.join('; '));
   await mobile.close();
 } finally {

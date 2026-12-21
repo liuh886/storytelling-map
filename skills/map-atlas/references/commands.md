@@ -82,8 +82,9 @@ requests, no horizontal overflow, link/anchor validity, info panels fit viewport
 without clipping, **bilingual zh/en switch works**, and **settings / projection /
 basemap / graticule / north arrow controls work** (31 checks for 2 viewports;
 17 for a single-viewport spec). Specs with `styleSwitcher: true` also run
-`style switch works` per viewport (33 checks for 2 viewports, e.g. the three
-Coastal China plates).
+`style switch works` per viewport, and specs with `cityCard` add a city-card
+click check (35 checks for the three Coastal China plates); `global-oil-gas`
+reports 33/33.
 
 ## `atlas list-templates | list-datasets | list-recipes | list-layers | list-styles [--json]`
 

@@ -816,6 +816,10 @@
       "caveats": [
         "1 arc-minute (~1.8 km) grid; display ramp is illustrative, not for navigation or engineering depth design."
       ],
+      "projectionVariants": {
+        "equirectangular": "atlas-data/datasets/europe/bathymetry-europe.equirectangular.webp",
+        "equal-area": "atlas-data/datasets/europe/bathymetry-europe.equal-area.webp"
+      },
       "sizeBytes": 377744,
       "checksum": {
         "algorithm": "sha256",
@@ -911,6 +915,10 @@
       "caveats": [
         "Interpolation is illustrative and not the official IHFC heat-flow map; local values depend on sample density."
       ],
+      "projectionVariants": {
+        "equirectangular": "atlas-data/datasets/europe/heatflow-europe.equirectangular.webp",
+        "equal-area": "atlas-data/datasets/europe/heatflow-europe.equal-area.webp"
+      },
       "sizeBytes": 168478,
       "checksum": {
         "algorithm": "sha256",
@@ -1589,6 +1597,10 @@
       "caveats": [
         "0.1° (~11 km at equator) overview grid pre-warped to Web Mercator rows; display ramp and relief shading illustrative; not for navigation or engineering siting."
       ],
+      "projectionVariants": {
+        "equirectangular": "atlas-data/datasets/europe/bathymetry-world.equirectangular.webp",
+        "equal-area": "atlas-data/datasets/europe/bathymetry-world.equal-area.webp"
+      },
       "sizeBytes": 569222,
       "checksum": {
         "algorithm": "sha256",
@@ -1849,10 +1861,10 @@
       "caveats": [
         "Trend and age structure are graded judgements from the legacy topic dataset, not census values; city boundaries are simplified illustrative cartography."
       ],
-      "sizeBytes": 191009,
+      "sizeBytes": 193018,
       "checksum": {
         "algorithm": "sha256",
-        "value": "b148b1b1caf61ac858880ca5f41fc650f34665524c442554e2cdc4f6612bdb0e"
+        "value": "323f00671831584c8eb68d44d54a2394507c79f53edee4c12b1510834bb1fa6b"
       }
     },
     {
@@ -1980,10 +1992,10 @@
         "points",
         "showcase"
       ],
-      "sizeBytes": 44532,
+      "sizeBytes": 45789,
       "checksum": {
         "algorithm": "sha256",
-        "value": "67411ed952739fd6dd3f1561f7fc73ee79834c30c44ce9823cab355b0734ba56"
+        "value": "e8f549de5ab7081207f5f360ca0b9739c5e1a8336e13cbbe85af8ea130761e0b"
       }
     },
     {
@@ -2109,10 +2121,10 @@
         "labels",
         "base"
       ],
-      "sizeBytes": 3255,
+      "sizeBytes": 3500,
       "checksum": {
         "algorithm": "sha256",
-        "value": "3adc435da6a846af8f31172c154a6d3654bffb9a648aaa22d8e17e2e272d3400"
+        "value": "769414c7fecd2243785d1c7e5dd1682dcc5d925d46c82381ff2f5d37419195bb"
       }
     },
     {
@@ -2319,7 +2331,7 @@
     {
       "id": "china-provinces-50m",
       "title": "Natural Earth 1:50m China provinces — coastal clip",
-      "description": "Provincial-level boundaries of China clipped to the atlas extent (103–130°E, 14–44°N), simplified for offline basemaps.",
+      "description": "Provincial-level boundaries of China clipped to the atlas extent (103–130°E, 14–44°N), simplified for offline basemaps; includes Taiwan island from Natural Earth Admin 0.",
       "format": "geojson",
       "path": "atlas-data/datasets/coastal-china/china-provinces-50m.geojson",
       "crs": "EPSG:4326",
@@ -2363,10 +2375,10 @@
       "caveats": [
         "Generalised 1:50m geometry; simplified tolerance 0.015°."
       ],
-      "sizeBytes": 101018,
+      "sizeBytes": 101942,
       "checksum": {
         "algorithm": "sha256",
-        "value": "e7ceb4d5b800adb56435a9c9574d7558f7407cab5b1178c3f6bec63114a3668a"
+        "value": "7ddda833f864efcfc9385b6911ac99d284d4da83a3df0fa2510c50c309441fb8"
       }
     },
     {
@@ -2456,6 +2468,10 @@
       "caveats": [
         "0.05° (~5.5 km) overview grid pre-warped to Web Mercator rows; display ramp illustrative, not for navigation or engineering siting."
       ],
+      "projectionVariants": {
+        "equirectangular": "atlas-data/datasets/coastal-china/bathymetry-china-coast.equirectangular.webp",
+        "equal-area": "atlas-data/datasets/coastal-china/bathymetry-china-coast.equal-area.webp"
+      },
       "sizeBytes": 97136,
       "checksum": {
         "algorithm": "sha256",
@@ -2745,10 +2761,346 @@
       "caveats": [
         "0.1° (~11 km at equator) raster mask of ETOPO1 cells with -5 m ≤ elevation < 0, re-warped to Web Mercator rows; crisp coastal shallow-water belt, no buffer inflation; overview only, not for navigation."
       ],
+      "projectionVariants": {
+        "equirectangular": "atlas-data/datasets/global-oil-gas/tz-shallow-water.equirectangular.webp",
+        "equal-area": "atlas-data/datasets/global-oil-gas/tz-shallow-water.equal-area.webp"
+      },
       "sizeBytes": 22230,
       "checksum": {
         "algorithm": "sha256",
         "value": "cfd54258301c2a9c811b3332b23a71af542d905f86fc485eee995c03ac71fb35"
+      }
+    },
+    {
+      "id": "world-rivers-10m",
+      "title": "World rivers & lake centerlines (Natural Earth 1:10m, simplified)",
+      "description": "Global rivers and lake centerlines from Natural Earth 1:10m, simplified to a 0.01° tolerance and trimmed to compact name / class / scalerank fields; reusable for any world or regional map.",
+      "format": "geojson",
+      "path": "atlas-data/datasets/world/rivers-10m.geojson",
+      "crs": "EPSG:4326",
+      "geometryTypes": [
+        "LineString",
+        "MultiLineString"
+      ],
+      "fields": {
+        "name": {
+          "type": "string"
+        },
+        "name_en": {
+          "type": "string"
+        },
+        "featurecla": {
+          "type": "string"
+        },
+        "featurecla_zh": {
+          "type": "string"
+        },
+        "class": {
+          "type": "string"
+        },
+        "scalerank": {
+          "type": "number"
+        }
+      },
+      "source": {
+        "title": "Natural Earth 1:10m rivers and lake centerlines",
+        "publisher": "Natural Earth",
+        "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_rivers_lake_centerlines.geojson",
+        "accessedAt": "2026-12-21"
+      },
+      "license": {
+        "name": "Public Domain",
+        "url": "https://www.naturalearthdata.com/about/terms-of-use/",
+        "attribution": "Made with Natural Earth",
+        "redistributable": true,
+        "notes": "Natural Earth 1:10m rivers and lake centerlines, simplified to 0.01° for compact offline world overlays."
+      },
+      "version": "2026-12-21",
+      "tags": [
+        "global",
+        "rivers",
+        "hydrography",
+        "reusable",
+        "lines"
+      ],
+      "caveats": [
+        "Simplified Natural Earth 1:10m overview (0.01° tolerance); major rivers and lake centerlines only — not a navigation or hydrological dataset."
+      ],
+      "sizeBytes": 1808383,
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "a49f117857628d5aeb8829b2558f0aed723dba71765ea99f1e1e9da326c08bc4"
+      }
+    },
+    {
+      "id": "coastal-china-dossiers",
+      "title": "China coastal cities — interactive dossier cards (54 cities + Taiwan aggregate)",
+      "description": "Point records carrying the full city dossier used by the interactive map city card: statistics, sectors, fastest/slowest industries, moat, risk, notable figures and milestones; includes a region-level Taiwan aggregate with an explicit caveat.",
+      "format": "geojson",
+      "path": "atlas-data/datasets/coastal-china/coastal-cities-dossiers.geojson",
+      "crs": "EPSG:4326",
+      "geometryTypes": [
+        "Point"
+      ],
+      "fields": {
+        "name": {
+          "type": "string"
+        },
+        "name_en": {
+          "type": "string"
+        },
+        "province": {
+          "type": "string"
+        },
+        "region": {
+          "type": "string"
+        },
+        "population_wan": {
+          "type": "number"
+        },
+        "gdp_yi": {
+          "type": "number"
+        },
+        "gdp_growth_pct": {
+          "type": "number"
+        },
+        "moat": {
+          "type": "string"
+        },
+        "risk": {
+          "type": "string"
+        }
+      },
+      "source": {
+        "title": "中国沿海城市专题公开资料汇编（coastal-cities 既有数据集）",
+        "publisher": "Storytelling Map / coastal-cities",
+        "url": "https://github.com/liuh886/storytelling-map/tree/main/coastal-cities",
+        "accessedAt": "2026-12-19"
+      },
+      "license": {
+        "name": "Project public dataset (existing coastal-cities page)",
+        "url": "https://github.com/liuh886/storytelling-map/tree/main/coastal-cities",
+        "attribution": "中国沿海城市专题 · Storytelling Map",
+        "redistributable": true,
+        "notes": "沿用仓库既有沿海城市专题公开页面汇编的 2025 年统计公报/年鉴数据；趋势与年龄结构为研判分级，非普查数值。"
+      },
+      "version": "2026-12-19",
+      "tags": [
+        "coastal-china",
+        "cities",
+        "dossiers",
+        "cards",
+        "showcase"
+      ],
+      "caveats": [
+        "Narrative text is the original Chinese research compilation; Taiwan is an approximate region-level aggregate for atlas coverage, not a prefecture-level city or official statistical release."
+      ],
+      "sizeBytes": 208259,
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "3f7b757b36900f48033b76651c0fa691275843350fbb834efbe37b79389ab632"
+      }
+    },
+    {
+      "id": "world-night-lights",
+      "title": "Global night lights glow (NASA Earth at Night 2012, RGBA raster)",
+      "description": "NASA Earth at Night 2012 global composite converted to a warm transparent glow raster and pre-warped to Mercator, Equirectangular and Equal-area rows with pixel-edge bounds [-180,-85,180,85]; default off in the global energy map.",
+      "format": "raster",
+      "path": "atlas-data/datasets/global-layers/night-lights.webp",
+      "crs": "EPSG:4326",
+      "geometryTypes": [],
+      "bounds": [
+        -180.0,
+        -85.0,
+        180.0,
+        85.0
+      ],
+      "valueRange": [
+        0,
+        1
+      ],
+      "unit": "intensity",
+      "source": {
+        "title": "NASA Earth Observatory — Earth at Night 2012 (Black Marble / Suomi NPP VIIRS)",
+        "publisher": "NASA Earth Observatory",
+        "url": "https://visibleearth.nasa.gov/images/79765/earth-at-night",
+        "accessedAt": "2026-12-21"
+      },
+      "license": {
+        "name": "Public Domain (NASA)",
+        "url": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+        "attribution": "NASA Earth Observatory — Earth at Night 2012 (Suomi NPP VIIRS)",
+        "redistributable": true,
+        "notes": "NASA Earth at Night 2012 global composite; converted to a warm transparent RGBA glow raster for offline display."
+      },
+      "version": "2026-12-21",
+      "tags": [
+        "global",
+        "night-lights",
+        "raster",
+        "reusable",
+        "showcase"
+      ],
+      "projectionVariants": {
+        "equirectangular": "atlas-data/datasets/global-layers/night-lights.equirectangular.webp",
+        "equal-area": "atlas-data/datasets/global-layers/night-lights.equal-area.webp"
+      },
+      "caveats": [
+        "2012 NASA Earth at Night composite (not real-time); alpha/luminance processed for display; overview only."
+      ],
+      "sizeBytes": 210884,
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "a15b3eda7f7837e64d00da61e27daccae6427a56a2f64b78f5ef43c71eb0d732"
+      }
+    },
+    {
+      "id": "world-carbon-intensity",
+      "title": "Global carbon emission intensity by country (OWID / Global Carbon Budget, 2022)",
+      "description": "Natural Earth 1:50m country polygons joined to OWID CO2 intensity (`co2_per_gdp`, kg CO2 per international-$ PPP, latest 2022), plus per-capita and total CO2 for tooltips; Taiwan included with a short Chinese label.",
+      "format": "geojson",
+      "path": "atlas-data/datasets/global-layers/world-carbon-intensity.geojson",
+      "crs": "EPSG:4326",
+      "geometryTypes": [
+        "Polygon",
+        "MultiPolygon"
+      ],
+      "fields": {
+        "country": {
+          "type": "string"
+        },
+        "country_en": {
+          "type": "string"
+        },
+        "iso_a3": {
+          "type": "string"
+        },
+        "co2_per_gdp": {
+          "type": "number",
+          "unit": "kg CO2/international-$"
+        },
+        "year_intensity": {
+          "type": "number"
+        },
+        "co2_per_capita": {
+          "type": "number",
+          "unit": "t CO2/person"
+        },
+        "co2_mt": {
+          "type": "number",
+          "unit": "Mt CO2"
+        },
+        "trade_co2_mt": {
+          "type": "number",
+          "unit": "Mt CO2"
+        }
+      },
+      "source": {
+        "title": "Our World in Data — CO2 and Greenhouse Gas Emissions (Global Carbon Budget)",
+        "publisher": "Our World in Data / Global Carbon Project",
+        "url": "https://raw.githubusercontent.com/owid/co2-data/master/owid-co2-data.csv",
+        "accessedAt": "2026-12-21"
+      },
+      "license": {
+        "name": "CC BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "Our World in Data — CO2 and Greenhouse Gas Emissions (Global Carbon Budget); Natural Earth for country geometry",
+        "redistributable": true,
+        "notes": "CO2 intensity and trade data derived from the public OWID CO2 dataset (Global Carbon Budget); Natural Earth 1:50m country geometry is public domain."
+      },
+      "version": "2026-12-21",
+      "tags": [
+        "global",
+        "carbon",
+        "emissions",
+        "intensity",
+        "choropleth",
+        "reusable",
+        "showcase"
+      ],
+      "caveats": [
+        "co2_per_gdp is the latest OWID value (2022) and is based on production emissions and GDP PPP; no-data countries/territories are shaded separately; display only."
+      ],
+      "sizeBytes": 949461,
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "ffbbbb0db8fa18b6e1d9a5675cdc5ee2137dfb6059bc3ef54b642def2d50d0d8"
+      }
+    },
+    {
+      "id": "world-carbon-trade-flows",
+      "title": "Global carbon trade flows — net-transfer pairing (OWID / GCP, 2024, illustrative)",
+      "description": "Directed arcs pairing net exporters and net importers of CO2 embodied in trade: OWID/GCP 2024 trade_co2 balances are paired by minimum geographic distance and top corridors are drawn as curved lines (split at the antimeridian). Illustrative net-transfer stylisation, not a bilateral MRIO table.",
+      "format": "geojson",
+      "path": "atlas-data/datasets/global-layers/world-carbon-trade-flows.geojson",
+      "crs": "EPSG:4326",
+      "geometryTypes": [
+        "LineString",
+        "MultiLineString"
+      ],
+      "fields": {
+        "from": {
+          "type": "string"
+        },
+        "from_en": {
+          "type": "string"
+        },
+        "from_iso": {
+          "type": "string"
+        },
+        "to": {
+          "type": "string"
+        },
+        "to_en": {
+          "type": "string"
+        },
+        "to_iso": {
+          "type": "string"
+        },
+        "flow_mt": {
+          "type": "number",
+          "unit": "Mt CO2"
+        },
+        "flow_class": {
+          "type": "string"
+        },
+        "year": {
+          "type": "number"
+        },
+        "method": {
+          "type": "string"
+        }
+      },
+      "source": {
+        "title": "Our World in Data — CO2 and Greenhouse Gas Emissions (Global Carbon Budget)",
+        "publisher": "Our World in Data / Global Carbon Project",
+        "url": "https://raw.githubusercontent.com/owid/co2-data/master/owid-co2-data.csv",
+        "accessedAt": "2026-12-21"
+      },
+      "license": {
+        "name": "CC BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "Our World in Data — CO2 and Greenhouse Gas Emissions (Global Carbon Budget); Natural Earth for country geometry",
+        "redistributable": true,
+        "notes": "CO2 intensity and trade data derived from the public OWID CO2 dataset (Global Carbon Budget); Natural Earth 1:50m country geometry is public domain."
+      },
+      "version": "2026-12-21",
+      "tags": [
+        "global",
+        "carbon",
+        "trade",
+        "flows",
+        "lines",
+        "reusable",
+        "showcase"
+      ],
+      "caveats": [
+        "Arcs are illustrative pairings derived from net trade balances and minimum distance, NOT observed bilateral trade or a full MRIO result; residual/bilateral uncertainty is significant; display only."
+      ],
+      "sizeBytes": 50382,
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "2015fb721340d3602d2131f0cf831e82ab79401effe7e01ea9e909b1911c6599"
       }
     }
   ]

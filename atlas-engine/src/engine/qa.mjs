@@ -304,7 +304,7 @@ export async function qaSpec(specPath, opts = {}) {
         const ok =
           opened &&
           closed &&
-          projectionBtns.length === 2 &&
+          projectionBtns.length === 4 &&
           styleButtons.length >= 2 &&
           afterProjection === targetProjection &&
           mapProjection === targetProjection &&
@@ -335,6 +335,47 @@ export async function qaSpec(specPath, opts = {}) {
       });
       add(`${label}: settings, projection, basemap, graticule & north arrow work`, settingsCheck.ok, JSON.stringify(settingsCheck));
       await page.waitForTimeout(240);
+      if (spec.cityCard) {
+        const probe = await page.evaluate(() => {
+          const card = window.__atlas.doc.cityCard;
+          const entries = Array.isArray(card?.entries) ? card.entries : [];
+          const map = window.__atlas.map;
+          const blockerSelector = '.atlas-title-card, .atlas-legend, .atlas-source-card, .atlas-map-controls, .atlas-city-card, .atlas-settings-panel';
+          for (const entry of entries) {
+            const lon = Number(entry.lon);
+            const lat = Number(entry.lat);
+            if (!Number.isFinite(lon) || !Number.isFinite(lat)) continue;
+            const p = map.project([lon, lat]);
+            if (p.x < 14 || p.y < 14 || p.x > window.innerWidth - 14 || p.y > window.innerHeight - 14) continue;
+            const top = document.elementFromPoint(p.x, p.y);
+            if (!top || top.closest(blockerSelector)) continue;
+            if (entry.aggregate) continue;
+            return { name: entry.name, x: Math.round(p.x), y: Math.round(p.y) };
+          }
+          return null;
+        });
+        let cityOk = false;
+        let cityDetail = { probe };
+        if (probe) {
+          await page.mouse.click(probe.x, probe.y);
+          await page.waitForTimeout(300);
+          const opened = await page.evaluate(() => {
+            const panel = document.getElementById('atlas-city-card');
+            return {
+              open: Boolean(panel && !panel.hidden),
+              title: document.querySelector('#atlas-city-card-title')?.textContent || '',
+              active: window.__atlas.getOpenCityCard?.() || null,
+              stats: document.querySelectorAll('.atlas-city-stat').length,
+            };
+          });
+          if (opened.open) await page.click('[data-control="city-close"]');
+          await page.waitForTimeout(120);
+          const closed = await page.evaluate(() => Boolean(document.getElementById('atlas-city-card')?.hidden));
+          cityOk = opened.open && opened.title === probe.name && opened.active === probe.name && opened.stats >= 6 && closed;
+          cityDetail = { probe, opened, closed };
+        }
+        add(`${label}: city dossier card opens on city click and closes`, cityOk, JSON.stringify(cityDetail));
+      }
 
       const shotPath = path.join(qaDir, `${spec.id}-${label}.png`);
       await page.screenshot({ path: shotPath, type: 'png', fullPage: false });
