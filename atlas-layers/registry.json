@@ -2526,183 +2526,6 @@
       ]
     },
     {
-      "id": "oil-gas-blocks-world",
-      "title": {
-        "zh": "全球油气区块（许可区块）",
-        "en": "Global oil & gas licence blocks"
-      },
-      "description": {
-        "zh": "来自 OGIM v2.5.1 的全球油气许可区块（2,795 个），按海上 / 陆上 / 海陆复合分类；简化到全球尺度，可叠在任意世界底图上并单独开关。",
-        "en": "Worldwide oil & gas licence blocks from OGIM v2.5.1 (2,795), classified as offshore / onshore / mixed; simplified for global overlays and independently toggleable."
-      },
-      "recipe": "polygons",
-      "data": {
-        "dataset": "global-oil-gas-blocks"
-      },
-      "params": {
-        "categoryField": "category",
-        "categories": {
-          "offshore": {
-            "label": {
-              "zh": "海上区块",
-              "en": "Offshore blocks"
-            },
-            "color": "#e1a64b",
-            "fillOpacity": 0.3,
-            "strokeColor": "#f6d28a",
-            "strokeWidth": 0.45,
-            "strokeOpacity": 0.82
-          },
-          "onshore": {
-            "label": {
-              "zh": "陆上区块",
-              "en": "Onshore blocks"
-            },
-            "color": "#bf6a36",
-            "fillOpacity": 0.3,
-            "strokeColor": "#efae81",
-            "strokeWidth": 0.45,
-            "strokeOpacity": 0.82
-          },
-          "mixed": {
-            "label": {
-              "zh": "海陆复合区块",
-              "en": "Onshore + offshore"
-            },
-            "color": "#c59164",
-            "fillOpacity": 0.26,
-            "strokeColor": "#efc9a3",
-            "strokeWidth": 0.42,
-            "strokeOpacity": 0.75
-          }
-        }
-      },
-      "toggleable": true,
-      "legend": {
-        "title": {
-          "zh": "全球油气区块（许可区块）",
-          "en": "Global oil & gas licence blocks"
-        }
-      },
-      "tooltip": [
-        {
-          "field": "name",
-          "label": {
-            "zh": "区块",
-            "en": "Block"
-          }
-        },
-        {
-          "field": "country",
-          "label": {
-            "zh": "国家/地区",
-            "en": "Country"
-          }
-        },
-        {
-          "field": "type",
-          "label": {
-            "zh": "类型",
-            "en": "Type"
-          }
-        },
-        {
-          "field": "operator",
-          "label": {
-            "zh": "作业者",
-            "en": "Operator"
-          }
-        },
-        {
-          "field": "area_km2",
-          "label": {
-            "zh": "面积（km²）",
-            "en": "Area (km²)"
-          }
-        }
-      ],
-      "scope": "global",
-      "tags": [
-        "global",
-        "oil-gas",
-        "blocks",
-        "polygons",
-        "reusable",
-        "showcase"
-      ]
-    },
-    {
-      "id": "oil-gas-basins-world",
-      "title": {
-        "zh": "全球含油气盆地",
-        "en": "Global oil & gas basins"
-      },
-      "description": {
-        "zh": "来自 OGIM v2.5.1 的全球含油气沉积盆地（不含南极洲，690 个），大范围低透明度填充，用作油气区块与能源项目的区域背景。",
-        "en": "Global oil & gas sedimentary basins from OGIM v2.5.1 (Antarctica excluded, 690), low-opacity broad context fill beneath blocks and energy project layers."
-      },
-      "recipe": "polygons",
-      "data": {
-        "dataset": "global-oil-gas-basins"
-      },
-      "params": {
-        "fillColor": "#8a6b44",
-        "fillOpacity": 0.18,
-        "strokeColor": "#b8976a",
-        "strokeWidth": 0.4,
-        "strokeOpacity": 0.32
-      },
-      "toggleable": true,
-      "legend": {
-        "title": {
-          "zh": "含油气盆地",
-          "en": "Oil & gas basins"
-        },
-        "items": [
-          {
-            "label": {
-              "zh": "含油气沉积盆地（概览）",
-              "en": "Oil & gas sedimentary basins (overview)"
-            },
-            "color": "#8a6b44",
-            "shape": "square"
-          }
-        ]
-      },
-      "tooltip": [
-        {
-          "field": "name",
-          "label": {
-            "zh": "盆地",
-            "en": "Basin"
-          }
-        },
-        {
-          "field": "country",
-          "label": {
-            "zh": "国家/地区",
-            "en": "Country"
-          }
-        },
-        {
-          "field": "area_km2",
-          "label": {
-            "zh": "面积（km²）",
-            "en": "Area (km²)"
-          }
-        }
-      ],
-      "scope": "global",
-      "tags": [
-        "global",
-        "oil-gas",
-        "basins",
-        "polygons",
-        "reusable",
-        "showcase"
-      ]
-    },
-    {
       "id": "global-geothermal-projects",
       "title": {
         "zh": "全球地热项目",
@@ -2938,6 +2761,179 @@
         "ccus",
         "ccs",
         "symbols",
+        "reusable",
+        "showcase"
+      ]
+    },
+    {
+      "id": "oil-gas-extraction-world",
+      "title": {
+        "zh": "全球油气区块（GEM 开采区）",
+        "en": "Global oil & gas blocks (GEM extraction areas)"
+      },
+      "description": {
+        "zh": "Global Energy Monitor《Global Oil & Gas Extraction Tracker》2026-03 的全球油气开采区（7,454 个，覆盖 95 个国家），按运营中、发现/开发中、停产/取消/废弃分类；南美（哥伦比亚 284、阿根廷 203、巴西 164、委内瑞拉 137）与非洲（尼日利亚 264、埃及 86、安哥拉 75、阿尔及利亚 52、利比亚 50）均有覆盖。",
+        "en": "7,454 oil & gas extraction areas from Global Energy Monitor Global Oil & Gas Extraction Tracker (March 2026) across 95 countries, categorised operating / discovered-in development / mothballed-cancelled-abandoned; strong coverage in South America and Africa."
+      },
+      "recipe": "symbols",
+      "data": {
+        "dataset": "world-oil-gas-extraction"
+      },
+      "params": {
+        "categoryField": "category",
+        "categories": {
+          "operating": {
+            "label": {
+              "zh": "运营中",
+              "en": "Operating"
+            },
+            "color": "#e7b34c",
+            "shape": "circle",
+            "sizePx": 5,
+            "strokeColor": "#fffdf8",
+            "strokeWidth": 0.6
+          },
+          "development": {
+            "label": {
+              "zh": "发现 / 开发中",
+              "en": "Discovered / in development"
+            },
+            "color": "#ffd166",
+            "shape": "diamond",
+            "sizePx": 5.5,
+            "strokeColor": "#fffdf8",
+            "strokeWidth": 0.6
+          },
+          "inactive": {
+            "label": {
+              "zh": "停产 / 取消 / 废弃",
+              "en": "Mothballed / cancelled / abandoned"
+            },
+            "color": "#9b8b70",
+            "shape": "ring",
+            "sizePx": 4.5,
+            "strokeColor": "#fffdf8",
+            "strokeWidth": 0.6
+          }
+        }
+      },
+      "toggleable": true,
+      "legend": {
+        "title": {
+          "zh": "全球油气区块 · 开采区（GEM 2026-03）",
+          "en": "Global oil & gas blocks · extraction areas (GEM 2026-03)"
+        }
+      },
+      "tooltip": [
+        {
+          "field": "name",
+          "label": {
+            "zh": "油气区",
+            "en": "Extraction area"
+          }
+        },
+        {
+          "field": "country",
+          "label": {
+            "zh": "国家/地区",
+            "en": "Country"
+          }
+        },
+        {
+          "field": "status",
+          "label": {
+            "zh": "状态",
+            "en": "Status"
+          }
+        },
+        {
+          "field": "capacity_mboe_y",
+          "label": {
+            "zh": "产能（百万桶油当量/年）",
+            "en": "Capacity (million boe/y)"
+          }
+        },
+        {
+          "field": "operator",
+          "label": {
+            "zh": "作业者",
+            "en": "Operator"
+          }
+        },
+        {
+          "field": "start_year",
+          "label": {
+            "zh": "投产年份",
+            "en": "Start year"
+          }
+        },
+        {
+          "field": "prod_year",
+          "label": {
+            "zh": "产量年份",
+            "en": "Production year"
+          }
+        },
+        {
+          "field": "accuracy",
+          "label": {
+            "zh": "定位精度",
+            "en": "Location accuracy"
+          }
+        }
+      ],
+      "scope": "global",
+      "tags": [
+        "global",
+        "oil-gas",
+        "extraction",
+        "fields",
+        "symbols",
+        "reusable",
+        "showcase"
+      ]
+    },
+    {
+      "id": "global-tz-shallow-water",
+      "title": {
+        "zh": "全球 TZ 浅水区域（0–5 m）",
+        "en": "Global TZ shallow-water areas (0–5 m)"
+      },
+      "description": {
+        "zh": "NOAA ETOPO1 0.1° 全球 0–5 m 浅水带栅格掩膜（3,601×1,351，透明底 RGBA WebP 约 21 KB），无 0.6° 聚合与缓冲扩张，精确呈现近岸浅水带；表达浅水环境，不代表项目机会或区块。",
+        "en": "NOAA ETOPO1 0.1° global 0–5 m shallow-water mask (3,601×1,351 transparent RGBA WebP, ~21 KB) without coarse aggregation or buffer inflation — shallow-water environment only, not project opportunities."
+      },
+      "recipe": "raster",
+      "data": {
+        "dataset": "world-tz-shallow-water"
+      },
+      "params": {
+        "opacity": 0.92
+      },
+      "toggleable": true,
+      "legend": {
+        "title": {
+          "zh": "TZ 浅水区域（0–5 m）",
+          "en": "TZ shallow-water areas (0–5 m)"
+        },
+        "items": [
+          {
+            "label": {
+              "zh": "全球 0–5 m 浅水带（ETOPO1 0.1°）",
+              "en": "Global 0–5 m shallow belt (ETOPO1 0.1°)"
+            },
+            "color": "#2dbfd0",
+            "shape": "square"
+          }
+        ]
+      },
+      "scope": "global",
+      "tags": [
+        "global",
+        "tz",
+        "shallow",
+        "bathymetry",
+        "raster",
         "reusable",
         "showcase"
       ]

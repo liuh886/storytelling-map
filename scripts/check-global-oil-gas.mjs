@@ -47,7 +47,7 @@ try {
     legendBox: (() => { const r = document.querySelector('.atlas-legend').getBoundingClientRect(); return { top: Math.round(r.top), bottom: Math.round(r.bottom) }; })(),
   }));
   add('title & subtitle match global energy map', /全球油气与能源转型图/.test(initial.title) && /TZ 浅水区域/.test(initial.subtitle), initial.title);
-  add('five custom overlay toggles present', initial.toggles.length === 5 && ['basins', 'tz-shallow', 'oil-blocks', 'geothermal', 'ccs'].every((id) => initial.toggles.includes(id)), initial.toggles.join(', '));
+  add('basemap + four custom overlay toggles present', initial.toggles.length === 5 && ['bathymetry', 'oil-gas', 'tz-shallow', 'geothermal', 'ccs'].every((id) => initial.toggles.includes(id)), initial.toggles.join(', '));
   add('legend renders 11 items and fits', initial.legendItems === 11 && initial.overflowX <= 1, `${initial.legendItems} items · legend ${initial.legendBox.top}-${initial.legendBox.bottom}`);
   add('six style buttons exposed', initial.styleButtons === 6);
   add('raster + polygons + symbols stack built', initial.layers.some((l) => l[1] === 'raster') && initial.layers.some((l) => l[1] === 'polygons') && initial.layers.some((l) => l[1] === 'symbols'), JSON.stringify(initial.layers.map((l) => l[0])));
@@ -62,9 +62,9 @@ try {
       await new Promise((r) => setTimeout(r, 120));
       const after = window.__atlas.getLayerVisibility()[layerId];
       const map = window.__atlas.map;
-      const probes = layerId === 'basins' ? ['atlas-fill-basins-0', 'atlas-outline-basins-0']
-        : layerId === 'tz-shallow' ? ['atlas-fill-tz-shallow-0', 'atlas-outline-tz-shallow-0']
-        : layerId === 'oil-blocks' ? ['atlas-fill-oil-blocks-0', 'atlas-outline-oil-blocks-0']
+      const probes = layerId === 'bathymetry' ? ['atlas-raster-bathymetry']
+        : layerId === 'tz-shallow' ? ['atlas-raster-tz-shallow']
+        : layerId === 'oil-gas' ? ['atlas-symbol-oil-gas-0', 'atlas-symbol-oil-gas-1']
         : layerId === 'geothermal' ? ['atlas-symbol-geothermal-0', 'atlas-symbol-geothermal-1']
         : ['atlas-symbol-ccs-0', 'atlas-symbol-ccs-1'];
       const hidden = probes.map((layer) => (map.getLayer(layer) ? map.getLayoutProperty(layer, 'visibility') : 'missing'));

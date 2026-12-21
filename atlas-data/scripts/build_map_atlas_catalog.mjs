@@ -38,8 +38,8 @@ const GROUPS = [
   },
   {
     id: 'global-energy', zh: '全球能源', en: 'Global energy',
-    desc: '2026-12-21 新增的全球油气与能源转型图层：OGIM 全球油气许可区块与含油气盆地、GEM 全球地热项目、CCUS Policy Hub 全球 CCS 项目；均可单独开关叠加。',
-    ids: ['oil-gas-blocks-world', 'oil-gas-basins-world', 'global-geothermal-projects', 'global-ccus-facilities'],
+    desc: '2026-12-21 全球油气与能源转型图层：GEM 全球油气开采区（7,454，覆盖 95 国）、ETOPO1 0.1° TZ 浅水栅格、GEM 全球地热项目、CCUS Policy Hub 全球 CCS 项目；均可单独开关叠加。',
+    ids: ['oil-gas-extraction-world', 'global-tz-shallow-water', 'global-geothermal-projects', 'global-ccus-facilities'],
   },
   {
     id: 'geothermal', zh: '地热专题', en: 'Geothermal',

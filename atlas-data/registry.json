@@ -2461,134 +2461,6 @@
       }
     },
     {
-      "id": "global-oil-gas-blocks",
-      "title": "Global oil & gas licence blocks (OGIM v2.5.1, simplified)",
-      "description": "Worldwide oil and natural gas licence blocks from the OGIM database, classified as offshore / onshore / mixed, simplified to 0.06° and rounded for global display (2,795 blocks).",
-      "format": "geojson",
-      "path": "atlas-data/datasets/global-oil-gas/oil-gas-blocks.geojson",
-      "crs": "EPSG:4326",
-      "geometryTypes": [
-        "MultiPolygon"
-      ],
-      "fields": {
-        "id": {
-          "type": "number"
-        },
-        "name": {
-          "type": "string"
-        },
-        "country": {
-          "type": "string"
-        },
-        "region": {
-          "type": "string"
-        },
-        "operator": {
-          "type": "string"
-        },
-        "area_km2": {
-          "type": "number"
-        },
-        "category": {
-          "type": "string"
-        },
-        "type": {
-          "type": "string"
-        },
-        "type_en": {
-          "type": "string"
-        }
-      },
-      "source": {
-        "title": "Oil and Gas Infrastructure Mapping (OGIM) database v2.5.1 (local D:/map_source copy)",
-        "publisher": "OGIM / Zenodo",
-        "url": "https://doi.org/10.5281/zenodo.24505991",
-        "accessedAt": "2026-12-21"
-      },
-      "license": {
-        "name": "CC BY 4.0",
-        "url": "https://creativecommons.org/licenses/by/4.0/",
-        "attribution": "Oil and Gas Infrastructure Mapping (OGIM) database — O'Brien, Omara et al. (CC BY 4.0); Zenodo 10.5281/zenodo.24505991",
-        "redistributable": true,
-        "notes": "Derived from local OGIM v2.5.1 GeoPackage license blocks / basins; simplified and rounded for global display."
-      },
-      "version": "2026-12-21",
-      "tags": [
-        "global",
-        "oil-gas",
-        "blocks",
-        "polygons",
-        "reusable",
-        "showcase"
-      ],
-      "caveats": [
-        "Simplified (0.06° tolerance) and rounded to 3 decimals for global-scale overview; not an official licence cadastre; OGIM coverage varies by country (e.g. dense offshore blocks in Norway)."
-      ],
-      "sizeBytes": 1040218,
-      "checksum": {
-        "algorithm": "sha256",
-        "value": "4f03e7b47718c17d2cd74aab0f30c3bbb7618612a6a2f08cab8f46588813ef86"
-      }
-    },
-    {
-      "id": "global-oil-gas-basins",
-      "title": "Global oil & gas sedimentary basins (OGIM v2.5.1, simplified)",
-      "description": "Oil and natural gas sedimentary basin outlines from OGIM v2.5.1 (Antarctica excluded), simplified to 0.14° for global context overlays.",
-      "format": "geojson",
-      "path": "atlas-data/datasets/global-oil-gas/oil-gas-basins.geojson",
-      "crs": "EPSG:4326",
-      "geometryTypes": [
-        "MultiPolygon"
-      ],
-      "fields": {
-        "id": {
-          "type": "number"
-        },
-        "name": {
-          "type": "string"
-        },
-        "country": {
-          "type": "string"
-        },
-        "region": {
-          "type": "string"
-        },
-        "area_km2": {
-          "type": "number"
-        }
-      },
-      "source": {
-        "title": "Oil and Gas Infrastructure Mapping (OGIM) database v2.5.1 (local D:/map_source copy)",
-        "publisher": "OGIM / Zenodo",
-        "url": "https://doi.org/10.5281/zenodo.24505991",
-        "accessedAt": "2026-12-21"
-      },
-      "license": {
-        "name": "CC BY 4.0",
-        "url": "https://creativecommons.org/licenses/by/4.0/",
-        "attribution": "Oil and Gas Infrastructure Mapping (OGIM) database — O'Brien, Omara et al. (CC BY 4.0); Zenodo 10.5281/zenodo.24505991",
-        "redistributable": true,
-        "notes": "Derived from local OGIM v2.5.1 GeoPackage license blocks / basins; simplified and rounded for global display."
-      },
-      "version": "2026-12-21",
-      "tags": [
-        "global",
-        "oil-gas",
-        "basins",
-        "polygons",
-        "reusable",
-        "showcase"
-      ],
-      "caveats": [
-        "Simplified (0.14° tolerance); broad geological provinces, not licence or production boundaries; Antarctica basins excluded."
-      ],
-      "sizeBytes": 361124,
-      "checksum": {
-        "algorithm": "sha256",
-        "value": "79cdbed9d2b75d4e4043e7e1de15e0ac1793f82cb9062d788cd17a553c0ef602"
-      }
-    },
-    {
       "id": "world-geothermal-projects",
       "title": "Global geothermal power projects (GEM GGPT 2026-03, project aggregation)",
       "description": "Project-location points aggregated from Global Energy Monitor's Global Geothermal Power Tracker (March 2026) unit records: 483 project locations with summed capacity (MW), status category, dominant technology and operator.",
@@ -2746,6 +2618,135 @@
       "checksum": {
         "algorithm": "sha256",
         "value": "8cee1fb889764a5413466188f3b351bde19e5deb13be6e6efb62003a0fa3adc8"
+      }
+    },
+    {
+      "id": "world-oil-gas-extraction",
+      "title": "Global oil & gas extraction areas (GEM GOGET 2026-03)",
+      "description": "7,454 oil and gas extraction areas from Global Energy Monitor's Global Oil & Gas Extraction Tracker (March 2026) across 95 countries, classified operating / discovered-in development / mothballed-cancelled-abandoned; global coverage includes Colombia, Brazil, Argentina, Nigeria, Angola, Algeria, Libya and Egypt.",
+      "format": "geojson",
+      "path": "atlas-data/datasets/global-oil-gas/oil-gas-extraction.geojson",
+      "crs": "EPSG:4326",
+      "geometryTypes": [
+        "Point"
+      ],
+      "fields": {
+        "name": {
+          "type": "string"
+        },
+        "country": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "status_en": {
+          "type": "string"
+        },
+        "category": {
+          "type": "string"
+        },
+        "capacity_mboe_y": {
+          "type": "number",
+          "unit": "million boe/y"
+        },
+        "operator": {
+          "type": "string"
+        },
+        "start_year": {
+          "type": "string"
+        },
+        "prod_year": {
+          "type": "string"
+        },
+        "accuracy": {
+          "type": "string"
+        },
+        "accuracy_en": {
+          "type": "string"
+        }
+      },
+      "source": {
+        "title": "Global Oil & Gas Extraction Tracker — interim map snapshot 2026-03",
+        "publisher": "Global Energy Monitor",
+        "url": "https://globalenergymonitor.org/projects/global-oil-gas-extraction-tracker/",
+        "accessedAt": "2026-12-21"
+      },
+      "license": {
+        "name": "CC BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "Global Energy Monitor — Global Oil & Gas Extraction Tracker (March 2026), CC BY 4.0",
+        "redistributable": true,
+        "notes": "Each point represents an oil & gas extraction area; capacity is reported in million boe/y where available; 213 'not found' and 6 underground gas storage records excluded."
+      },
+      "version": "2026-12-21",
+      "tags": [
+        "global",
+        "oil-gas",
+        "extraction",
+        "fields",
+        "symbols",
+        "reusable",
+        "showcase"
+      ],
+      "caveats": [
+        "One point per extraction area; 213 'not found' and 6 underground gas storage records excluded; capacity is reported production in million boe/y where available; point accuracy varies (exact / approximate / country-level)."
+      ],
+      "sizeBytes": 2872495,
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "d9440c41e5bee3b863b7ac962e01d43ef92bbddd9a2fce036f6d2f20e75e5ffb"
+      }
+    },
+    {
+      "id": "world-tz-shallow-water",
+      "title": "Global TZ shallow water 0–5 m (ETOPO1 0.1°, RGBA mask)",
+      "description": "Crisp 0.1° global shallow-water mask (water depth 0–5 m) rendered from NOAA ETOPO1 at 3,601×1,351 pixels as a transparent RGBA WebP (~21 KB); replaces the coarse 0.6° rounded shallow belt for accurate TZ shallow-water display.",
+      "format": "raster",
+      "path": "atlas-data/datasets/global-oil-gas/tz-shallow-water.webp",
+      "crs": "EPSG:4326",
+      "geometryTypes": [],
+      "bounds": [
+        -180.05,
+        -60.05,
+        180.05,
+        75.05
+      ],
+      "valueRange": [
+        0,
+        1
+      ],
+      "unit": "mask",
+      "source": {
+        "title": "NOAA ETOPO1 0.1° relief subset — global 60°S–75°N (four longitude tiles)",
+        "publisher": "NOAA National Centers for Environmental Information",
+        "url": "https://coastwatch.pfeg.noaa.gov/erddap/griddap/etopo180",
+        "accessedAt": "2026-12-21"
+      },
+      "license": {
+        "name": "Public Domain (U.S. Government work)",
+        "url": "https://www.ngdc.noaa.gov/mgg/global/global.html",
+        "attribution": "NOAA National Centers for Environmental Information (ETOPO1)",
+        "redistributable": true,
+        "notes": "0.1° global subset assembled from four ERDDAP tiles; 0–5 m mask only for world-scale shallow-water overlay."
+      },
+      "version": "2026-12-21",
+      "tags": [
+        "global",
+        "tz",
+        "shallow",
+        "bathymetry",
+        "raster",
+        "reusable",
+        "showcase"
+      ],
+      "caveats": [
+        "0.1° (~11 km at equator) raster mask of ETOPO1 cells with -5 m ≤ elevation < 0; crisp coastal shallow-water belt, no buffer inflation; overview only, not for navigation."
+      ],
+      "sizeBytes": 21608,
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "c5d2111fa705c8c146c2641384f1c737564c34b15983418bb23565a41ebadbdb"
       }
     }
   ]

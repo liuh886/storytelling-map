@@ -47,7 +47,7 @@
 
 ```text
 atlas-data/
-  registry.json             39 个数据集（Natural Earth / ETOPO1 / WDI / PMTiles / 专题公开汇编 / OGIM / GEM / CCUS Policy Hub 等）
+  registry.json             39 个数据集（Natural Earth / ETOPO1 / WDI / PMTiles / 专题公开汇编 / GEM GOGET & GGPT / CCUS Policy Hub 等）
   datasets/                 本地数据文件（含 coastal-china、europe、world 等）
   scripts/                  prepare_europe_atlas.py、prepare_coastal_china.py、
                             prepare_global_oil_gas.py、stage_global_oil_gas.py、
@@ -73,7 +73,7 @@ coastal-cities/
   atlas/                    旗舰 Showcase：index.html、plates/（3 图版）、data/dossiers.json、exports/、thumbs/、assets/
   index.html                城市档案版（归档）
 map-atlas/                  Map Atlas 作品与资产目录：作品 / 图层 / 风格 / 配方与数据（catalog-data.js + 预览图）
-global-oil-gas/             全球油气与能源转型图（5 个可开关图层：油气区块/盆地/TZ浅水/地热/CCS）
+global-oil-gas/             全球油气与能源转型图（可开关底图 + 4 图层：GEM 油气开采区 / TZ 0.1°浅水栅格 / GEM 地热 / CCUS）
 atlas-pilots/               早期试点与能力说明（归档）
 scripts/verify-release.mjs  v1.0 一键回归（测试 + 金标准 QA + 联测 + 目录页检查 + 链接/数据完整性）
 scripts/check-atlas-catalog.mjs  目录页 22 项浏览器检查

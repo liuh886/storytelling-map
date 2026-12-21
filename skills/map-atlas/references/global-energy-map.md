@@ -2,99 +2,99 @@
 
 Worked example: `atlas-engine/specs/pilots/global-oil-gas.spec.json`
 (page: `global-oil-gas/index.html`; evidence: `docs/evidence/map-atlas-global-oil-gas/`).
-Use when a map needs several independent, user-toggleable global overlays
-rather than a single thematic fill.
+Use when a map needs a switchable basemap plus several independent global
+overlays, all with tooltips, bilingual labels and zero external requests.
 
 ## 1. Data sourcing patterns
 
-- **Local GeoPackage (OGIM)**: query the 3 GB `.gpkg` with `ogr2ogr` directly to
-  a small cache export; never copy the source into the repo.
-  ```bash
-  ogr2ogr -f GeoJSON -t_srs EPSG:4326 -nlt PROMOTE_TO_MULTI \
-    -simplify 0.06 -select "OGIM_ID,COUNTRY,REGION,ON_OFFSHORE,NAME,OPERATOR,AREA_KM2,CATEGORY" \
-    atlas-data/.cache/global-oil-gas/ogim-blocks-simplified.geojson \
-    D:/map_source/OGIM_v2.5.1.gpkg Oil_and_Natural_Gas_License_Blocks
-  ```
-  Then round polygon coordinates (3 decimals for blocks, 2 for basins), drop
-  invalid rings, drop Antarctica basins, map fields to bilingual
-  `type`/`type_en`, and write compact GeoJSON into
-  `atlas-data/datasets/global-oil-gas/` (~1.8 MB total for 4 layers).
-- **GEM tractable trackers**: GEM's official interim maps publish their data URL
-  in `.../trackers/<id>/config.js` — e.g. Global Geothermal Power Tracker
-  `https://publicgemdata.nyc3.cdn.digitaloceanspaces.com/interim_maps/ggpt_map_2026-03.geojson`
-  (CC BY 4.0). Aggregate unit rows by `project-id`: mean coordinates, summed
-  `capacity-scaled`, priority status (operating > construction/planned >
-  inactive), dominant technology translated to zh + `_en`.
-- **CCUS Policy Hub**: facility geodata `https://liuh886.github.io/ccus-policy-hub/data/facilities.json`
-  (public JSON, 2026-Q2, updates periodically; cached locally). Cross-check totals with
-  the public summary endpoints `data/summary/index.json` and
-  `data/summary/facilities-distribution.json` (`policies-index.json`,
-  `countries-brief.json` are policy/country rollups); use the summary capacity rule
-  (`estimated_capacity` > 0 else midpoint of `announced_capacity_min/max`). Many records
-  share state/country centroid coordinates, so merge by rounded coordinate:
-  keep representative name, `project_count`, summed `estimated_capacity` (Mtpa),
-  category active/planned/inactive, and best coordinate precision
-  (`exact > state > country`). Put precision in tooltip with zh base + `_en`.
-- **TZ shallow water**: user requirement here was shallow-water *environment*,
-  not project opportunities. Reuse existing `tz-shallow-world` package
-  (dataset `world-shallow-0-5m`, ETOPO1 0–5 m, public domain) and override
-  title/legend/params in the spec; no new dataset needed.
+- **GEM oil & gas extraction tracker (GOGET)** — preferred global oil & gas
+  coverage over sparse licence-only sources (OGIM blocks/basins severely
+  under-covered South America and Africa). GEM interim-map configs expose the
+  official GeoJSON:
+  - `https://globalenergymonitor.github.io/interim-maps/trackers/goget/config.js`
+    → `goget_map_2026-03.geojson` (7,673 areas, 95 countries, CC BY 4.0)
+  - `.../trackers/ggpt/config.js` → `ggpt_map_2026-03.geojson` (geothermal units)
+  Keep operating / discovered-in-development / mothballed-cancelled-abandoned
+  as three categories; exclude `not found` and underground gas storage from an
+  oil & gas extraction map; trim properties (name, country, status zh/_en,
+  category, capacity million boe/y, operator, start/prod year, accuracy zh/_en)
+  to keep the final layer compact (~2.8 MB for 7,454 points).
+- **GEM geothermal tracker**: aggregate unit records by `project-id`: mean
+  coordinates, summed `capacity-scaled`, priority status (operating >
+  construction/planned > inactive), dominant technology translated zh + `_en`.
+- **CCUS Policy Hub**: facility geodata
+  `https://liuh886.github.io/ccus-policy-hub/data/facilities.json` (2026-Q2).
+  Cross-check totals with the public summary endpoints
+  `data/summary/index.json` and `data/summary/facilities-distribution.json`
+  (`policies-index.json`, `countries-brief.json` are policy/country rollups).
+  Merge records by rounded coordinate: representative name, `project_count`,
+  summed capacity (Mtpa, using summary rule: `estimated_capacity` > 0 else
+  midpoint of announced bounds), category active/planned/inactive and best
+  coordinate precision (`exact > state > country`). Labels localized via base
+  zh field + `_en` twin (e.g. `precision` / `precision_en`).
+- **TZ shallow water, fine resolution**: avoid the old 0.6° cells + 0.35°
+  buffer inflation (visually too coarse/large). Download ETOPO1 0.1° as four
+  longitude tiles:
+  `https://coastwatch.pfeg.noaa.gov/erddap/griddap/etopo180.nc?altitude[(-60):6:(75)][(lon0):6:(lon1)]`
+  with lon ranges ±180..90, 90..0, 0..90, 90..180; drop duplicated boundary
+  column for tiles 2–4; mask `-5 <= alt < 0`, flip north-up, render RGBA WebP
+  losslessly (3,601×1,351, ~21 KB), bounds
+  `[-180.05, -60.05, 180.05, 75.05]`. Use a `raster` layer package, toggleable,
+  explicitly labelled shallow-water environment (not project opportunities).
+- Keep raw downloads/gpkg exports in gitignored `atlas-data/.cache/...`; commit
+  only simplified final layers under `atlas-data/datasets/...`.
 
-## 2. Composition & legend budget
+## 2. Composition, basemap switching & legend budget
 
-Layer stack (draw order): background raster (`tz-bathymetry-world`,
-non-toggleable + legend hidden) → countries → graticule → basins → TZ shallow →
-oil & gas blocks → geothermal symbols → CCUS symbols. Only data/toggleable
-layers appear in the legend.
+Layer stack: bathymetry raster (toggleable, 1-item legend) → countries →
+graticule → oil & gas symbols → TZ shallow raster → geothermal symbols → CCUS
+symbols (point/symbol layers after polygons so tooltips pick them).
 
-- Keep legend at **≤ 11 items / 5 sections** for the default 1440×900 QA check
-  (54vh max-height ≈ 486 px without scrollbar; the worked example is 480 px).
-- Toggleable checkbox = spec/package `toggleable: true`; base layers and
-  background raster set `toggleable: false` and `legend.visible: false`.
-- Use category keys in data (`category`) and `{zh,en}` labels in package
-  `params.categories`; colors: oil/gas warm gold, basins muted brown low
-  opacity, TZ shallow aqua fill with near-zero stroke (avoids noisy outlines at
-  global zoom), geothermal orange/amber, CCUS cyan/blue/gray.
-- Avoid heavy strokes on dense coastal polygons at world zoom; fill-only or
-  `strokeOpacity ≤ 0.2` reads much cleaner.
+- **Make the basemap switchable**: override `tz-bathymetry-world` with
+  `toggleable: true` and a compact 1-item legend (`底图 · 海底地形`). Off = pure
+  style sea/land colours; on = ETOPO1 relief. Combined with the title-card
+  6-style switcher this gives clear basemap control instead of a static raster.
+- Keep the legend at **≤ 11 items / 5 sections** for 1440×900. With 5 sections
+  (bathymetry 1 + oil & gas 3 + TZ 1 + geothermal 3 + CCUS 3 = 11) height is
+  ~498 px; engine `.atlas-legend` max-height is 60vh (540 px) so it fits.
+- Colors: oil/gas amber/gold points small (operating circle 5px, development
+  diamond 5.5px, inactive ring 4.5px), TZ shallow aqua raster, geothermal
+  orange, CCUS cyan/blue/gray. Avoid large stroke outlines on dense coastal
+  polygons at global zoom.
 
-## 3. Bilingual tooltip fields
+## 3. Panel z-index & tooltip precedence
 
-Engine tooltip localization reads `field` for zh/default and `${field}_en` for
-EN. Therefore store base field in Chinese (or neutral key) and an `_en` twin
-when the value itself is a label — e.g. CCUS `precision` (zh) +
-`precision_en`, not `precision_code`. Proper nouns (project/country names) can
-stay in their original language; translate the *labels* and categorical values.
+- Tooltip title/source/notes panels must never be covered by hover tips:
+  engine sets `.atlas-title-card` and `.atlas-bottom` z-index 8, tooltip 6.
+  Source card, notes and disclaimer badge remain always visible/expanded.
+- `setupTooltips` ranks hits by spec layer order (later = topmost) so a
+  geothermal/CCUS/oil-gas symbol is not shadowed by an underlying polygon.
+- Bilingual tooltip fields: engine reads `field` for zh and `${field}_en` for
+  EN; store categorical values as zh base + `_en` twin.
 
-## 4. Tooltip precedence (engine fix)
+## 4. QA checklist for toggleable overlays
 
-Before 2026-12-21 `setupTooltips` showed `features[0]`, so a basin polygon
-under a geothermal dot won the hover. Engine now ranks hits by spec layer order
-(later = topmost), so point symbols correctly take priority over polygon
-underlays. Keep point/symbol layers after polygons in `spec.layers`.
+`scripts/check-global-oil-gas.mjs` (19 checks):
+- 5 checkbox ids: `bathymetry`, `oil-gas`, `tz-shallow`, `geothermal`, `ccs`;
+  11 legend items fit; 6 style buttons; raster/polygons/symbols stack.
+- For each toggle: click → `getLayerVisibility()` false and probed MapLibre
+  raster/symbol layers report `visibility: none` → click again restores true.
+- Wait for `map.once('idle')` before projecting a symbol coordinate and hovering;
+  tooltip must show that symbol layer's fields.
+- Bilingual switch, style switch, no errors / external / failed requests,
+  mobile no overflow + 5 toggles.
 
-## 5. QA checklist for toggleable overlays
+## 5. Publishing & evidence
 
-`scripts/check-global-oil-gas.mjs` (19 checks) asserts:
-- 5 checkbox ids present; 11 legend items fit; 6 style buttons; layer recipes
-  include raster + polygons + symbols.
-- For each toggleable layer: click checkbox → `getLayerVisibility()` false and
-  probed MapLibre fill/outline/symbol layers report `visibility: none` → click
-  again restores true.
-- Wait for `map.once('idle')` (or `map.loaded()`) before projecting a symbol
-  coordinate and hovering; tooltip must show that symbol layer's fields.
-- Bilingual switch, style switch, zero errors/external/failed requests, mobile
-  no overflow + 5 toggles.
+`atlas-data/scripts/stage_global_oil_gas.py` stages
+`atlas-output/global-oil-gas/web` to top-level `global-oil-gas/` plus PNG export
+and thumbnail. Register the work card in `map-atlas/index.html`; catalog builder
+group `global-energy` references the four packages
+(`oil-gas-extraction-world`, `global-tz-shallow-water`,
+`global-geothermal-projects`, `global-ccus-facilities`). Add QA + toggle checks
+to `verify-release`.
 
-## 6. Publishing & evidence
-
-`atlas-data/scripts/stage_global_oil_gas.py` stages `atlas-output/global-oil-gas/web`
-to top-level `global-oil-gas/` plus export PNG and 1200×675 thumbnail.
-Register the new work card in `map-atlas/index.html` (and `catalog-data.js` via
-the catalog builder group `global-energy`), link it from the portal / archive
-page, and add the QA + toggle scripts to `verify-release`.
-
-Attribution/disclaimers are mandatory: OGIM CC BY 4.0 (not a complete cadastre;
-coverage varies by country), GEM CC BY 4.0, CCUS Policy Hub + IEA attribution
-and coordinate precision caveat, ETOPO1 public domain, and the explicit note
-that TZ shallow water is not a project-opportunity layer.
+Attribution/disclaimers: GEM GOGET & GGPT (CC BY 4.0), NOAA ETOPO1 (public
+domain), CCUS Policy Hub + IEA attribution and coordinate precision caveat,
+and explicit note that TZ shallow water is an environment layer, not project
+opportunities.

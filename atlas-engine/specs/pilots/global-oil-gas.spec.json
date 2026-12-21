@@ -17,12 +17,12 @@
     "en": "Global Oil, Gas & Energy Transition Map"
   },
   "subtitle": {
-    "zh": "油气区块 · 含油气盆地 · TZ 浅水区域 · 全球地热 · 全球 CCS 项目（可开关叠加）",
-    "en": "Oil & gas blocks · basins · TZ shallow water · geothermal · CCUS facilities (toggleable overlays)"
+    "zh": "全球油气区块（GEM 开采区）· TZ 浅水区域（0.1°）· 全球地热 · 全球 CCS 项目（可开关叠加）",
+    "en": "Global oil & gas blocks (GEM extraction) · TZ shallow water (0.1°) · global geothermal · global CCUS (toggleable overlays)"
   },
   "description": {
-    "zh": "一张可自由开关图层的全球能源图：叠加 OGIM 全球油气许可区块与含油气盆地、ETOPO1 0–5 m TZ 浅水区域、Global Energy Monitor 全球地热项目，以及 CCUS Policy Hub 全球 CCS 项目；支持中英文与 6 种底图风格实时切换。",
-    "en": "A global energy map with independently toggleable overlays: OGIM oil & gas licence blocks and basins, ETOPO1 0–5 m TZ shallow-water areas, Global Energy Monitor geothermal projects and CCUS Policy Hub CCUS facilities; bilingual with six switchable map styles."
+    "zh": "一张可自由开关底图与图层的全球能源图：GEM 全球油气开采区（7,454 个）、ETOPO1 0.1° TZ 浅水区域（0–5 m 细栅格）、GEM 全球地热项目（483）与 CCUS Policy Hub 全球 CCS 项目（416 合并点）；可关闭海底地形底图，支持中英文与 6 种底图风格实时切换。",
+    "en": "A global energy map with independently toggleable basemap and overlays: GEM oil & gas extraction areas (7,454), ETOPO1 0.1° TZ shallow-water mask (0–5 m), GEM geothermal projects (483) and CCUS Policy Hub CCUS facilities (416 merged points); bathymetry basemap toggle, bilingual with six switchable styles."
   },
   "tags": [
     "showcase",
@@ -61,12 +61,25 @@
       "use": "tz-bathymetry-world",
       "id": "bathymetry",
       "title": {
-        "zh": "全球海底地形",
-        "en": "Global bathymetry"
+        "zh": "底图 · 海底地形（ETOPO1 0.2°）",
+        "en": "Basemap · Bathymetry (ETOPO1 0.2°)"
       },
-      "toggleable": false,
+      "toggleable": true,
       "legend": {
-        "visible": false
+        "title": {
+          "zh": "底图 · 海底地形",
+          "en": "Basemap · Bathymetry"
+        },
+        "items": [
+          {
+            "label": {
+              "zh": "全球海底地形（ETOPO1 0.2°）",
+              "en": "Global bathymetry (ETOPO1 0.2°)"
+            },
+            "color": "#2f78ae",
+            "shape": "square"
+          }
+        ]
       }
     },
     {
@@ -78,43 +91,12 @@
       "id": "graticule"
     },
     {
-      "use": "oil-gas-basins-world",
-      "id": "basins"
+      "use": "oil-gas-extraction-world",
+      "id": "oil-gas"
     },
     {
-      "use": "tz-shallow-world",
-      "id": "tz-shallow",
-      "title": {
-        "zh": "TZ 浅水区域（0–5 m）",
-        "en": "TZ shallow-water areas (0–5 m)"
-      },
-      "params": {
-        "fillColor": "#23b5c9",
-        "fillOpacity": 0.34,
-        "strokeColor": "#7fe3d4",
-        "strokeWidth": 0.4,
-        "strokeOpacity": 0.15
-      },
-      "legend": {
-        "title": {
-          "zh": "TZ 浅水区域（0–5 m）",
-          "en": "TZ shallow-water areas (0–5 m)"
-        },
-        "items": [
-          {
-            "label": {
-              "zh": "全球 0–5 m 浅水带（0.6° 概览）",
-              "en": "Global 0–5 m shallow belt (0.6° overview)"
-            },
-            "color": "#23b5c9",
-            "shape": "square"
-          }
-        ]
-      }
-    },
-    {
-      "use": "oil-gas-blocks-world",
-      "id": "oil-blocks"
+      "use": "global-tz-shallow-water",
+      "id": "tz-shallow"
     },
     {
       "use": "global-geothermal-projects",
@@ -128,15 +110,15 @@
   "legend": {
     "position": "bottom-left",
     "title": {
-      "zh": "图例 · 点击复选框开关图层",
-      "en": "Legend · toggle layers with checkboxes"
+      "zh": "图例 · 点击复选框开关底图与图层",
+      "en": "Legend · toggle basemap and overlays with checkboxes"
     },
     "showNoData": true
   },
   "annotations": {
     "source": {
-      "zh": "油气区块与含油气盆地：OGIM v2.5.1（Oil and Gas Infrastructure Mapping database，CC BY 4.0）；TZ 浅水区域与水深：NOAA ETOPO1（公共领域）；地热项目：Global Energy Monitor — Global Geothermal Power Tracker 2026-03（CC BY 4.0）；CCS 项目：CCUS Policy Hub 2026-Q2 设施数据（数据截至 2026-10-28，基于 IEA CCUS Projects Database 2026 + 人工整理）；国界：Natural Earth 1:50m（公共领域）",
-      "en": "Oil & gas blocks and basins: OGIM v2.5.1 (Oil and Gas Infrastructure Mapping database, CC BY 4.0); TZ shallow water & bathymetry: NOAA ETOPO1 (public domain); geothermal: Global Energy Monitor Global Geothermal Power Tracker 2026-03 (CC BY 4.0); CCUS: CCUS Policy Hub 2026-Q2 facilities (as of 2026-10-28, based on IEA CCUS Projects Database 2026 + manual curation); borders: Natural Earth 1:50m (public domain)."
+      "zh": "油气区块（开采区）：Global Energy Monitor — Global Oil & Gas Extraction Tracker 2026-03（CC BY 4.0）；地热项目：Global Energy Monitor — Global Geothermal Power Tracker 2026-03（CC BY 4.0）；TZ 浅水区域与海底地形：NOAA ETOPO1（公共领域，0.1° / 0.2°）；CCS 项目：CCUS Policy Hub 2026-Q2 设施数据（数据截至 2026-10-28，基于 IEA CCUS Projects Database 2026 + 人工整理）；国界：Natural Earth 1:50m（公共领域）",
+      "en": "Oil & gas extraction areas: Global Energy Monitor Global Oil & Gas Extraction Tracker 2026-03 (CC BY 4.0); geothermal: Global Energy Monitor Global Geothermal Power Tracker 2026-03 (CC BY 4.0); TZ shallow water & bathymetry: NOAA ETOPO1 (public domain, 0.1° / 0.2°); CCUS: CCUS Policy Hub 2026-Q2 facilities (as of 2026-10-28, based on IEA CCUS Projects Database 2026 + manual curation); borders: Natural Earth 1:50m (public domain)."
     },
     "asOf": {
       "zh": "数据整理 2026-12-21 · Map Atlas 全球能源图示例",
@@ -144,20 +126,20 @@
     },
     "notes": [
       {
-        "zh": "油气区块与盆地来自 OGIM v2.5.1 并做简化（0.06° / 0.14°）与坐标舍入，仅用于全球尺度概览；许可证区块覆盖随来源国而异，不是完整矿权登记。",
-        "en": "Oil & gas blocks and basins are simplified (0.06° / 0.14°) and rounded from OGIM v2.5.1 for global overview; licence coverage varies by country and is not a complete cadastre."
+        "zh": "全球油气区块为 GEM 2026-03 油气开采区点位（7,454 个，覆盖 95 个国家；排除 213 条状态未找到与 6 条地下储气库记录）；南美、非洲、中东与北美均有覆盖；点位与产能口径见 tooltip，不代表完整矿权登记。",
+        "en": "Oil & gas blocks are GEM 2026-03 extraction-area points (7,454 across 95 countries; 213 not-found and 6 underground gas storage records excluded); coverage spans South America, Africa, Middle East and North America; see tooltip for point/capacity caveats; not a complete licence cadastre."
       },
       {
-        "zh": "TZ 浅水区域为 ETOPO1 0–5 m 浅水带 0.6° 概览聚合，表示浅滩/浅水环境，不代表任何项目机会或已批准区块。",
-        "en": "TZ shallow water is the ETOPO1 0–5 m belt aggregated to 0.6° overview — shallow-water environment only, not a project opportunity or approved block layer."
+        "zh": "TZ 浅水区域为 ETOPO1 0.1° 原始格网 0–5 m 掩膜（无 0.6° 粗聚合与缓冲扩张），仅表示浅水环境，不代表任何项目机会或已批准区块。",
+        "en": "TZ shallow water is the raw ETOPO1 0.1° 0–5 m mask (no 0.6° aggregation or buffer inflation) — shallow-water environment only, not a project opportunity or approved block layer."
       },
       {
-        "zh": "全球地热为追踪器机组记录按项目位置聚合（483 个），容量为机组容量合计；全球 CCS 为 CCUS Policy Hub 1,110 条设施记录按同一坐标合并的 416 个代表点，定位精度分精确 / 州省近似 / 国家近似，估算产能单位为 Mtpa。",
-        "en": "Geothermal points aggregate tracker unit records to 483 project locations (capacity summed); CCUS merges 1,110 CCUS Policy Hub facility records into 416 coordinate points with exact / state / country precision and estimated capacity in Mtpa."
+        "zh": "全球地热为 GGPT 机组记录按项目位置聚合（483 个；834 条机组），容量为机组容量合计；全球 CCS 为 CCUS Policy Hub 1,110 条设施记录按同一坐标合并的 416 个代表点，定位精度分精确 / 州省近似 / 国家近似，估算产能单位为 Mtpa。",
+        "en": "Geothermal points aggregate GGPT unit records to 483 project locations (834 units; capacity summed); CCUS merges 1,110 CCUS Policy Hub facility records into 416 coordinate points with exact / state / country precision and estimated capacity in Mtpa."
       },
       {
-        "zh": "所有图层均可在图例中单独开关；图层数据为公开来源整理与示意汇总，不构成投资、许可或工程选址依据。",
-        "en": "Every overlay can be toggled in the legend; data are compiled from public sources and are not investment, licensing or engineering siting advice."
+        "zh": "底图海底地形可在图例中开关；关闭后使用当前风格的海面 / 陆地纯色底图，并可在标题卡切换 6 种风格。所有图层均可单独开关；数据为公开来源整理展示，不构成投资、许可或工程选址依据。",
+        "en": "The bathymetry basemap can be toggled in the legend; when off, the current style sea/land colours form the basemap and six styles remain switchable in the title card. All overlays toggle independently; showcase data only, not investment, licensing or siting advice."
       }
     ],
     "disclaimer": {

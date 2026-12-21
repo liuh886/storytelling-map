@@ -1,20 +1,20 @@
 Map Atlas v1.0 release gate
 
-PASS  engine unit tests  (9.0s) — 30 passed, 0 failed
-PASS  qa coastal-china-overview  (8.2s) — QA PASS coastal-china-overview · 31/31 checks · report: D:\Documents\GitHub\storytelling-map\atlas-output\coastal-china-overview\qa\coastal-china-overview-qa-report.json
-PASS  qa coastal-china-people  (8.3s) — QA PASS coastal-china-people · 31/31 checks · report: D:\Documents\GitHub\storytelling-map\atlas-output\coastal-china-people\qa\coastal-china-people-qa-report.json
-PASS  qa coastal-china-culture  (8.1s) — QA PASS coastal-china-culture · 31/31 checks · report: D:\Documents\GitHub\storytelling-map\atlas-output\coastal-china-culture\qa\coastal-china-culture-qa-report.json
-PASS  qa europe-geothermal  (7.9s) — QA PASS europe-geothermal · 29/29 checks · report: D:\Documents\GitHub\storytelling-map\atlas-output\europe-geothermal\qa\europe-geothermal-qa-report.json
-PASS  qa europe-tz  (7.5s) — QA PASS europe-tz · 29/29 checks · report: D:\Documents\GitHub\storytelling-map\atlas-output\europe-tz\qa\europe-tz-qa-report.json
-PASS  qa cee-ukraine-energy  (7.3s) — QA PASS cee-ukraine-energy · 29/29 checks · report: D:\Documents\GitHub\storytelling-map\atlas-output\cee-ukraine-energy\qa\cee-ukraine-energy-qa-report.json
-PASS  qa world-tz-overlay  (6.0s) — QA PASS world-tz-overlay · 16/16 checks · report: D:\Documents\GitHub\storytelling-map\atlas-output\world-tz-overlay\qa\world-tz-overlay-qa-report.json
-PASS  qa global-oil-gas  (9.1s) — QA PASS global-oil-gas · 31/31 checks · report: D:\Documents\GitHub\storytelling-map\atlas-output\global-oil-gas\qa\global-oil-gas-qa-report.json
+PASS  engine unit tests  (8.3s) — 30 passed, 0 failed
+PASS  qa coastal-china-overview  (9.2s) — QA PASS coastal-china-overview · 31/31 checks · report: D:\Documents\GitHub\storytelling-map\atlas-output\coastal-china-overview\qa\coastal-china-overview-qa-report.json
+PASS  qa coastal-china-people  (8.2s) — QA PASS coastal-china-people · 31/31 checks · report: D:\Documents\GitHub\storytelling-map\atlas-output\coastal-china-people\qa\coastal-china-people-qa-report.json
+PASS  qa coastal-china-culture  (7.9s) — QA PASS coastal-china-culture · 31/31 checks · report: D:\Documents\GitHub\storytelling-map\atlas-output\coastal-china-culture\qa\coastal-china-culture-qa-report.json
+PASS  qa europe-geothermal  (7.6s) — QA PASS europe-geothermal · 29/29 checks · report: D:\Documents\GitHub\storytelling-map\atlas-output\europe-geothermal\qa\europe-geothermal-qa-report.json
+PASS  qa europe-tz  (7.7s) — QA PASS europe-tz · 29/29 checks · report: D:\Documents\GitHub\storytelling-map\atlas-output\europe-tz\qa\europe-tz-qa-report.json
+PASS  qa cee-ukraine-energy  (6.7s) — QA PASS cee-ukraine-energy · 29/29 checks · report: D:\Documents\GitHub\storytelling-map\atlas-output\cee-ukraine-energy\qa\cee-ukraine-energy-qa-report.json
+PASS  qa world-tz-overlay  (5.6s) — QA PASS world-tz-overlay · 16/16 checks · report: D:\Documents\GitHub\storytelling-map\atlas-output\world-tz-overlay\qa\world-tz-overlay-qa-report.json
+PASS  qa global-oil-gas  (8.4s) — QA PASS global-oil-gas · 31/31 checks · report: D:\Documents\GitHub\storytelling-map\atlas-output\global-oil-gas\qa\global-oil-gas-qa-report.json
 PASS  living-atlas interactions  (29.5s) — Interaction checks: 44 passed, 0 failed
-PASS  atlas catalog page checks  (8.5s) — Catalog checks: 22/22 passed
-PASS  global oil & gas layer toggle checks  (8.5s) — Global oil & gas checks: 19/19 passed
-PASS  chongzhen unit tests  (1.8s) — 53 passed, 0 failed
+PASS  atlas catalog page checks  (8.6s) — Catalog checks: 22/22 passed
+PASS  global oil & gas layer toggle checks  (9.4s) — Global oil & gas checks: 19/19 passed
+PASS  chongzhen unit tests  (2.0s) — 53 passed, 0 failed
 PASS  chongzhen evidence compile --check  (0.1s)
-PASS  verify living-atlas assets  (0.9s) — RESULT: ALL CHECKS PASSED
+PASS  verify living-atlas assets  (1.0s) — RESULT: ALL CHECKS PASSED
 PASS  static audit (data · links · brief)  (0.4s) — datasets 39 · layers 42 · styles 8 · recipes 7 · local links 91 · catalog in sync
 
-Release gate: PASS · 16/16 steps passed · 121.2s
+Release gate: PASS · 16/16 steps passed · 120.4s

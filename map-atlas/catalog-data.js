@@ -10,9 +10,9 @@ window.MAP_ATLAS_CATALOG = {
     "datasets": 39
   },
   "datasetFormats": {
-    "geojson": 34,
+    "geojson": 33,
     "pmtiles": 1,
-    "raster": 4
+    "raster": 5
   },
   "groups": [
     {
@@ -33,7 +33,7 @@ window.MAP_ATLAS_CATALOG = {
       "id": "global-energy",
       "zh": "全球能源",
       "en": "Global energy",
-      "desc": "2026-12-21 新增的全球油气与能源转型图层：OGIM 全球油气许可区块与含油气盆地、GEM 全球地热项目、CCUS Policy Hub 全球 CCS 项目；均可单独开关叠加。",
+      "desc": "2026-12-21 全球油气与能源转型图层：GEM 全球油气开采区（7,454，覆盖 95 国）、ETOPO1 0.1° TZ 浅水栅格、GEM 全球地热项目、CCUS Policy Hub 全球 CCS 项目；均可单独开关叠加。",
       "count": 4
     },
     {
@@ -832,50 +832,6 @@ window.MAP_ATLAS_CATALOG = {
       "legendColors": []
     },
     {
-      "id": "oil-gas-blocks-world",
-      "group": "global-energy",
-      "titleZh": "全球油气区块（许可区块）",
-      "titleEn": "Global oil & gas licence blocks",
-      "descZh": "来自 OGIM v2.5.1 的全球油气许可区块（2,795 个），按海上 / 陆上 / 海陆复合分类；简化到全球尺度，可叠在任意世界底图上并单独开关。",
-      "descEn": "Worldwide oil & gas licence blocks from OGIM v2.5.1 (2,795), classified as offshore / onshore / mixed; simplified for global overlays and independently toggleable.",
-      "recipe": "polygons",
-      "dataset": "global-oil-gas-blocks",
-      "toggleable": true,
-      "scope": "global",
-      "tags": [
-        "global",
-        "oil-gas",
-        "blocks",
-        "polygons",
-        "reusable",
-        "showcase"
-      ],
-      "legendColors": []
-    },
-    {
-      "id": "oil-gas-basins-world",
-      "group": "global-energy",
-      "titleZh": "全球含油气盆地",
-      "titleEn": "Global oil & gas basins",
-      "descZh": "来自 OGIM v2.5.1 的全球含油气沉积盆地（不含南极洲，690 个），大范围低透明度填充，用作油气区块与能源项目的区域背景。",
-      "descEn": "Global oil & gas sedimentary basins from OGIM v2.5.1 (Antarctica excluded, 690), low-opacity broad context fill beneath blocks and energy project layers.",
-      "recipe": "polygons",
-      "dataset": "global-oil-gas-basins",
-      "toggleable": true,
-      "scope": "global",
-      "tags": [
-        "global",
-        "oil-gas",
-        "basins",
-        "polygons",
-        "reusable",
-        "showcase"
-      ],
-      "legendColors": [
-        "#8a6b44"
-      ]
-    },
-    {
       "id": "global-geothermal-projects",
       "group": "global-energy",
       "titleZh": "全球地热项目",
@@ -916,6 +872,52 @@ window.MAP_ATLAS_CATALOG = {
         "showcase"
       ],
       "legendColors": []
+    },
+    {
+      "id": "oil-gas-extraction-world",
+      "group": "global-energy",
+      "titleZh": "全球油气区块（GEM 开采区）",
+      "titleEn": "Global oil & gas blocks (GEM extraction areas)",
+      "descZh": "Global Energy Monitor《Global Oil & Gas Extraction Tracker》2026-03 的全球油气开采区（7,454 个，覆盖 95 个国家），按运营中、发现/开发中、停产/取消/废弃分类；南美（哥伦比亚 284、阿根廷 203、巴西 164、委内瑞拉 137）与非洲（尼日利亚 264、埃及 86、安哥拉 75、阿尔及利亚 52、利比亚 50）均有覆盖。",
+      "descEn": "7,454 oil & gas extraction areas from Global Energy Monitor Global Oil & Gas Extraction Tracker (March 2026) across 95 countries, categorised operating / discovered-in development / mothballed-cancelled-abandoned; strong coverage in South America and Africa.",
+      "recipe": "symbols",
+      "dataset": "world-oil-gas-extraction",
+      "toggleable": true,
+      "scope": "global",
+      "tags": [
+        "global",
+        "oil-gas",
+        "extraction",
+        "fields",
+        "symbols",
+        "reusable",
+        "showcase"
+      ],
+      "legendColors": []
+    },
+    {
+      "id": "global-tz-shallow-water",
+      "group": "global-energy",
+      "titleZh": "全球 TZ 浅水区域（0–5 m）",
+      "titleEn": "Global TZ shallow-water areas (0–5 m)",
+      "descZh": "NOAA ETOPO1 0.1° 全球 0–5 m 浅水带栅格掩膜（3,601×1,351，透明底 RGBA WebP 约 21 KB），无 0.6° 聚合与缓冲扩张，精确呈现近岸浅水带；表达浅水环境，不代表项目机会或区块。",
+      "descEn": "NOAA ETOPO1 0.1° global 0–5 m shallow-water mask (3,601×1,351 transparent RGBA WebP, ~21 KB) without coarse aggregation or buffer inflation — shallow-water environment only, not project opportunities.",
+      "recipe": "raster",
+      "dataset": "world-tz-shallow-water",
+      "toggleable": true,
+      "scope": "global",
+      "tags": [
+        "global",
+        "tz",
+        "shallow",
+        "bathymetry",
+        "raster",
+        "reusable",
+        "showcase"
+      ],
+      "legendColors": [
+        "#2dbfd0"
+      ]
     }
   ],
   "styles": [

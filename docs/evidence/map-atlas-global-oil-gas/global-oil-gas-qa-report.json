@@ -45,7 +45,7 @@
     {
       "name": "1440x900: source annotation visible",
       "pass": true,
-      "detail": "来源：油气区块与含油气盆地：OGIM v2.5.1（Oil and Gas Infrastructure Mapping database，CC BY 4.0）"
+      "detail": "来源：油气区块（开采区）：Global Energy Monitor — Global Oil & Gas Extraction Tracker 2026-03"
     },
     {
       "name": "1440x900: legend rendered",
@@ -80,7 +80,7 @@
     {
       "name": "1440x900: info panels fit without clipping",
       "pass": true,
-      "detail": "[\"atlas-legend:480/480@385-868\",\"atlas-source-card:361/361@506-868\"]"
+      "detail": "[\"atlas-legend:498/498@367-868\",\"atlas-source-card:396/396@471-868\"]"
     },
     {
       "name": "1440x900: bilingual zh/en switch works",
@@ -100,7 +100,7 @@
     {
       "name": "1440x900: state",
       "pass": true,
-      "detail": "{\"specId\":\"global-oil-gas\",\"layers\":[{\"id\":\"bathymetry\",\"recipe\":\"raster\",\"stats\":{\"format\":\"raster\",\"bounds\":[-180,-80,180,84],\"valueRange\":[-5556,0],\"unit\":\"m\"}},{\"id\":\"countries\",\"recipe\":\"polygons\",\"stats\":{\"features\":241,\"groups\":1,\"missingCategory\":0}},{\"id\":\"graticule\",\"recipe\":\"lines\",\"stats\":{\"features\":18,\"groups\":1}},{\"id\":\"basins\",\"recipe\":\"polygons\",\"stats\":{\"features\":690,\"groups\":1,\"missingCategory\":0}},{\"id\":\"tz-shallow\",\"recipe\":\"polygons\",\"stats\":{\"features\":683,\"groups\":1,\"missingCategory\":0}},{\"id\":\"oil-blocks\",\"recipe\":\"polygons\",\"stats\":{\"features\":2795,\"groups\":3,\"missingCategory\":0}},{\"id\":\"geothermal\",\"recipe\":\"symbols\",\"stats\":{\"features\":483,\"groups\":3,\"shapes\":[\"circle\",\"diamond\",\"ring\"]}},{\"id\":\"ccs\",\"recipe\":\"symbols\",\"stats\":{\"features\":416,\"groups\":3,\"shapes\":[\"circle\",\"diamond\",\"ring\"]}}],\"externalRequests\":[],\"pageErrors\":[],\"consoleErrors\":[]}"
+      "detail": "{\"specId\":\"global-oil-gas\",\"layers\":[{\"id\":\"bathymetry\",\"recipe\":\"raster\",\"stats\":{\"format\":\"raster\",\"bounds\":[-180,-80,180,84],\"valueRange\":[-5556,0],\"unit\":\"m\"}},{\"id\":\"countries\",\"recipe\":\"polygons\",\"stats\":{\"features\":241,\"groups\":1,\"missingCategory\":0}},{\"id\":\"graticule\",\"recipe\":\"lines\",\"stats\":{\"features\":18,\"groups\":1}},{\"id\":\"oil-gas\",\"recipe\":\"symbols\",\"stats\":{\"features\":7454,\"groups\":3,\"shapes\":[\"circle\",\"diamond\",\"ring\"]}},{\"id\":\"tz-shallow\",\"recipe\":\"raster\",\"stats\":{\"format\":\"raster\",\"bounds\":[-180.05,-60.05,180.05,75.05],\"valueRange\":[0,1],\"unit\":\"mask\"}},{\"id\":\"geothermal\",\"recipe\":\"symbols\",\"stats\":{\"features\":483,\"groups\":3,\"shapes\":[\"circle\",\"diamond\",\"ring\"]}},{\"id\":\"ccs\",\"recipe\":\"symbols\",\"stats\":{\"features\":416,\"groups\":3,\"shapes\":[\"circle\",\"diamond\",\"ring\"]}}],\"externalRequests\":[],\"pageErrors\":[],\"consoleErrors\":[]}"
     },
     {
       "name": "390x844: HTTP 200",
@@ -120,7 +120,7 @@
     {
       "name": "390x844: source annotation visible",
       "pass": true,
-      "detail": "来源：油气区块与含油气盆地：OGIM v2.5.1（Oil and Gas Infrastructure Mapping database，CC BY 4.0）"
+      "detail": "来源：油气区块（开采区）：Global Energy Monitor — Global Oil & Gas Extraction Tracker 2026-03"
     },
     {
       "name": "390x844: legend rendered",
@@ -155,7 +155,7 @@
     {
       "name": "390x844: info panels fit without clipping",
       "pass": true,
-      "detail": "[\"atlas-legend:373/373@254-630\",\"atlas-source-card:195/195@636-832\"]"
+      "detail": "[\"atlas-legend:373/373@217-593\",\"atlas-source-card:232/232@599-832\"]"
     },
     {
       "name": "390x844: bilingual zh/en switch works",
@@ -175,9 +175,9 @@
     {
       "name": "390x844: state",
       "pass": true,
-      "detail": "{\"specId\":\"global-oil-gas\",\"layers\":[{\"id\":\"bathymetry\",\"recipe\":\"raster\",\"stats\":{\"format\":\"raster\",\"bounds\":[-180,-80,180,84],\"valueRange\":[-5556,0],\"unit\":\"m\"}},{\"id\":\"countries\",\"recipe\":\"polygons\",\"stats\":{\"features\":241,\"groups\":1,\"missingCategory\":0}},{\"id\":\"graticule\",\"recipe\":\"lines\",\"stats\":{\"features\":18,\"groups\":1}},{\"id\":\"basins\",\"recipe\":\"polygons\",\"stats\":{\"features\":690,\"groups\":1,\"missingCategory\":0}},{\"id\":\"tz-shallow\",\"recipe\":\"polygons\",\"stats\":{\"features\":683,\"groups\":1,\"missingCategory\":0}},{\"id\":\"oil-blocks\",\"recipe\":\"polygons\",\"stats\":{\"features\":2795,\"groups\":3,\"missingCategory\":0}},{\"id\":\"geothermal\",\"recipe\":\"symbols\",\"stats\":{\"features\":483,\"groups\":3,\"shapes\":[\"circle\",\"diamond\",\"ring\"]}},{\"id\":\"ccs\",\"recipe\":\"symbols\",\"stats\":{\"features\":416,\"groups\":3,\"shapes\":[\"circle\",\"diamond\",\"ring\"]}}],\"externalRequests\":[],\"pageErrors\":[],\"consoleErrors\":[]}"
+      "detail": "{\"specId\":\"global-oil-gas\",\"layers\":[{\"id\":\"bathymetry\",\"recipe\":\"raster\",\"stats\":{\"format\":\"raster\",\"bounds\":[-180,-80,180,84],\"valueRange\":[-5556,0],\"unit\":\"m\"}},{\"id\":\"countries\",\"recipe\":\"polygons\",\"stats\":{\"features\":241,\"groups\":1,\"missingCategory\":0}},{\"id\":\"graticule\",\"recipe\":\"lines\",\"stats\":{\"features\":18,\"groups\":1}},{\"id\":\"oil-gas\",\"recipe\":\"symbols\",\"stats\":{\"features\":7454,\"groups\":3,\"shapes\":[\"circle\",\"diamond\",\"ring\"]}},{\"id\":\"tz-shallow\",\"recipe\":\"raster\",\"stats\":{\"format\":\"raster\",\"bounds\":[-180.05,-60.05,180.05,75.05],\"valueRange\":[0,1],\"unit\":\"mask\"}},{\"id\":\"geothermal\",\"recipe\":\"symbols\",\"stats\":{\"features\":483,\"groups\":3,\"shapes\":[\"circle\",\"diamond\",\"ring\"]}},{\"id\":\"ccs\",\"recipe\":\"symbols\",\"stats\":{\"features\":416,\"groups\":3,\"shapes\":[\"circle\",\"diamond\",\"ring\"]}}],\"externalRequests\":[],\"pageErrors\":[],\"consoleErrors\":[]}"
     }
   ],
   "failed": [],
-  "generatedAt": "2026-12-21T07:52:11.179Z"
+  "generatedAt": "2026-12-21T09:13:51.258Z"
 }
