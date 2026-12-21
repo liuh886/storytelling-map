@@ -42,7 +42,7 @@ export async function qaSpec(specPath, opts = {}) {
   const server = await startStaticServer(build.webDir);
   let browser;
   try {
-    browser = await chromium.launch({ channel: 'chrome', headless: true, args: CHROME_ARGS });
+    browser = await chromium.launch({ channel: process.env.ATLAS_BROWSER_CHANNEL || 'chrome', headless: true, args: CHROME_ARGS });
     for (const viewport of viewports) {
       const label = `${viewport.width}x${viewport.height}`;
       const context = await browser.newContext({
@@ -304,7 +304,7 @@ export async function qaSpec(specPath, opts = {}) {
         const ok =
           opened &&
           closed &&
-          projectionBtns.length === 4 &&
+          projectionBtns.length === window.__atlas.getProjections().length &&
           styleButtons.length >= 2 &&
           afterProjection === targetProjection &&
           mapProjection === targetProjection &&
@@ -335,6 +335,20 @@ export async function qaSpec(specPath, opts = {}) {
       });
       add(`${label}: settings, projection, basemap, graticule & north arrow work`, settingsCheck.ok, JSON.stringify(settingsCheck));
       await page.waitForTimeout(240);
+      if (spec.infoCard) {
+        const genericCard = await page.evaluate(async () => {
+          const api = window.__atlas;
+          const card = api.doc.infoCard;
+          const key = card.entries.find(row => row[card.matchField] != null)?.[card.matchField];
+          if (key == null || !api.openInfoCard(String(key))) return false;
+          const limit = performance.now() + 10000;
+          while (card.detailsUrl && performance.now() < limit) await new Promise(resolve => setTimeout(resolve, 50));
+          const ok = !card.detailsUrl && api.getOpenInfoCard() === key;
+          api.closeInfoCard();
+          return ok && api.getOpenInfoCard() === null;
+        });
+        add(`${label}: info card loads and closes`, genericCard);
+      }
       if (spec.cityCard) {
         const probe = await page.evaluate(() => {
           const card = window.__atlas.doc.cityCard;
@@ -358,20 +372,24 @@ export async function qaSpec(specPath, opts = {}) {
         let cityDetail = { probe };
         if (probe) {
           await page.mouse.click(probe.x, probe.y);
-          await page.waitForTimeout(300);
+          await page.waitForSelector('#atlas-city-card .atlas-city-stat', { timeout: 10000 });
           const opened = await page.evaluate(() => {
             const panel = document.getElementById('atlas-city-card');
+            const card = window.__atlas.doc.cityCard || window.__atlas.doc.infoCard;
             return {
               open: Boolean(panel && !panel.hidden),
               title: document.querySelector('#atlas-city-card-title')?.textContent || '',
               active: window.__atlas.getOpenCityCard?.() || null,
               stats: document.querySelectorAll('.atlas-city-stat').length,
+              barSegments: document.querySelectorAll('.atlas-city-sector-seg').length,
+              expectedBar: card?.layout?.bar?.parts?.length || 0,
             };
           });
           if (opened.open) await page.click('[data-control="city-close"]');
           await page.waitForTimeout(120);
           const closed = await page.evaluate(() => Boolean(document.getElementById('atlas-city-card')?.hidden));
-          cityOk = opened.open && opened.title === probe.name && opened.active === probe.name && opened.stats >= 6 && closed;
+          cityOk = opened.open && opened.title === probe.name && opened.active === probe.name &&
+            opened.stats >= 6 && (!opened.expectedBar || opened.barSegments === opened.expectedBar) && closed;
           cityDetail = { probe, opened, closed };
         }
         add(`${label}: city dossier card opens on city click and closes`, cityOk, JSON.stringify(cityDetail));

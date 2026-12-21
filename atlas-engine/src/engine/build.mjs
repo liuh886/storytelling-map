@@ -1,11 +1,14 @@
 import fs from 'node:fs';
+import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { splitLayers, writeChunk, pruneProperties } from './chunks.mjs';
 import esbuild from 'esbuild';
 import { validateSpecFile } from '../spec/validator.mjs';
 import { loadRegistry, resolveDatasetPath } from '../data/registry.mjs';
 import { readJsonFile } from '../spec/ajv.mjs';
-import { DATA_ROOT, LAYERS_ROOT, REPO_ROOT, STYLES_ROOT } from '../paths.mjs';
+import { CARD_LAYOUTS_ROOT, DATA_ROOT, LAYERS_ROOT, REPO_ROOT, STYLES_ROOT } from '../paths.mjs';
+import { RASTER_VARIANT_PROJECTIONS, projectionById, supportsBasemap } from './browser/projections.js';
 import { resolveSpecLayers } from '../layers.mjs';
 import { collectTokenRefs, loadStyles, resolveParamTokens, resolveSpecTheme, tokenMap } from '../styles.mjs';
 import { resolveTheme, themeCssVariables } from './themes.mjs';
@@ -46,7 +49,19 @@ function cssVarsBlock(theme) {
     .join('')}}`;
 }
 
-function renderHtml(spec, theme) {
+function fingerprint(file) {
+  return createHash('sha256').update(fs.readFileSync(file)).digest('hex').slice(0, 16);
+}
+
+function versionAsset(webDir, name) {
+  const file = path.join(webDir, 'assets', name);
+  const { name: stem, ext } = path.parse(name);
+  const versioned = `${stem}.${fingerprint(file)}${ext}`;
+  fs.renameSync(file, path.join(webDir, 'assets', versioned));
+  return './assets/' + versioned;
+}
+
+function renderHtml(spec, theme, assets) {
   const title = htmlEscape(displayText(spec.title, spec.i18n?.default || 'zh'));
   return `<!doctype html>
 <html lang="zh-CN">
@@ -56,7 +71,7 @@ function renderHtml(spec, theme) {
 <link rel="icon" href="data:,">
 <title>${title} · Map Atlas</title>
 <style>${cssVarsBlock(theme)}</style>
-<link rel="stylesheet" href="./assets/engine.css">
+<link rel="stylesheet" href="${assets.css}">
 </head>
 <body>
 <div id="atlas-app" class="atlas-app">
@@ -87,8 +102,8 @@ function renderHtml(spec, theme) {
   <p id="atlas-loading" class="atlas-loading" role="status">地图载入中…</p>
 </div>
 <noscript>此地图需要启用 JavaScript。</noscript>
-<script>window.__ATLAS_BOOT__ = "./data/map.json";</script>
-<script type="module" src="./assets/engine.js"></script>
+<script>window.__ATLAS_BOOT__ = "./data/map.json"; window.__ATLAS_WORKERS__ = ${JSON.stringify(assets.workers)};</script>
+<script type="module" src="${assets.js}"></script>
 </body>
 </html>
 `;
@@ -129,7 +144,7 @@ function prepareBasemap({ spec, registry, root, webDir, theme }) {
 /**
  * Build one map.spec into a static web bundle plus a map.json payload.
  * @param {string} specPath
- * @param {{outRoot?:string, root?:string, dataRoot?:string, recipesRoot?:string}} [opts]
+ * @param {{outRoot?:string, root?:string, dataRoot?:string, recipesRoot?:string, compact?:boolean}} [opts]
  */
 export async function buildSpec(specPath, opts = {}) {
   const layersRoot = opts.layersRoot ? path.resolve(opts.layersRoot) : opts.root ? path.join(path.resolve(opts.root), 'atlas-layers') : LAYERS_ROOT;
@@ -177,6 +192,12 @@ export async function buildSpec(specPath, opts = {}) {
     return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
   });
   const effectiveBasemap = rawSpec.basemap || (resolvedTheme.style && resolvedTheme.style.basemap) || { mode: 'none' };
+  const declaredProjection = rawSpec.view?.projection || 'mercator';
+  if (!supportsBasemap(projectionById(declaredProjection), effectiveBasemap.mode || 'none')) {
+    const error = new Error(`projection "${declaredProjection}" is not supported with basemap mode "${effectiveBasemap.mode || 'none'}"`);
+    error.code = 'PROJECTION_BASEMAP_INCOMPATIBLE';
+    throw error;
+  }
   const outRoot = opts.outRoot ? path.resolve(opts.outRoot) : path.join(REPO_ROOT, 'atlas-output');
   const webDir = path.join(outRoot, spec.id, 'web');
   fs.rmSync(webDir, { recursive: true, force: true });
@@ -260,6 +281,7 @@ export async function buildSpec(specPath, opts = {}) {
     const common = {
       id: layer.id,
       recipe: layer.recipe,
+      role: layer.role || (layer.recipe === 'labels' ? 'annotation' : 'theme'),
       title: layer.title || layer.id,
       description: layer.description || '',
       visible: layer.visible !== false,
@@ -274,21 +296,28 @@ export async function buildSpec(specPath, opts = {}) {
       }
       const sourcePath = resolveDatasetPath(entry, root);
       const ext = path.extname(sourcePath).toLowerCase() || '.png';
-      const imageName = `${layer.id}${ext}`;
+      const imageName = `${layer.id}.${fingerprint(sourcePath)}${ext}`;
       fs.copyFileSync(sourcePath, path.join(webDir, 'data', imageName));
       const projectionImages = {};
+      const missingVariants = RASTER_VARIANT_PROJECTIONS.filter(
+        (projectionId) => !Object.hasOwn(entry.projectionVariants || {}, projectionId)
+      );
+      if (missingVariants.length) {
+        throw new Error(`raster dataset "${entry.id}" is missing projection variants: ${missingVariants.join(', ')}`);
+      }
       for (const [projectionId, variantRel] of Object.entries(entry.projectionVariants || {})) {
         const variantSource = path.isAbsolute(variantRel) ? variantRel : path.resolve(root, variantRel);
         if (!fs.existsSync(variantSource)) {
           throw new Error(`raster projection variant missing for ${entry.id} (${projectionId}): ${variantRel}`);
         }
         const variantExt = path.extname(variantSource).toLowerCase() || ext;
-        const variantName = `${layer.id}.${projectionId}${variantExt}`;
+        const variantName = `${layer.id}.${fingerprint(variantSource)}.${projectionId}${variantExt}`;
         fs.copyFileSync(variantSource, path.join(webDir, 'data', variantName));
         projectionImages[projectionId] = `./data/${variantName}`;
       }
       layersPayload.push({
         ...common,
+        ...(layer.visible === false ? { deferred: true } : {}),
         data: null,
         layerLegend: resolveLegend(
           { title: layer.legend?.title || layer.title || layer.id, items: [] },
@@ -410,30 +439,39 @@ export async function buildSpec(specPath, opts = {}) {
     }
   }
 
-  let cityCardPayload = null;
-  if (rawSpec.cityCard && typeof rawSpec.cityCard.dataset === 'string') {
-    const entry = registry.get(rawSpec.cityCard.dataset);
-    if (!entry) throw new Error(`cityCard dataset "${rawSpec.cityCard.dataset}" not found`);
-    if (entry.format !== 'geojson') throw new Error(`cityCard dataset "${entry.id}" must be geojson`);
+  const cardSpec = rawSpec.infoCard || rawSpec.cityCard;
+  let cardPayload = null;
+  if (cardSpec && typeof cardSpec.dataset === 'string') {
+    const entry = registry.get(cardSpec.dataset);
+    if (!entry) throw new Error(`card dataset "${cardSpec.dataset}" not found`);
+    if (entry.format !== 'geojson') throw new Error(`card dataset "${entry.id}" must be geojson`);
     const dataset = readJsonFile(resolveDatasetPath(entry, root));
-    const matchField = rawSpec.cityCard.matchField || 'name';
+    const matchField = cardSpec.matchField || 'name';
     const cardFeatures = dataset.features || [];
     if (!cardFeatures.some((f) => f?.properties && (f.properties[matchField] !== undefined || f.properties[`${matchField}_en`] !== undefined))) {
-      throw new Error(`cityCard dataset "${entry.id}" has no "${matchField}" field`);
+      throw new Error(`card dataset "${entry.id}" has no "${matchField}" field`);
     }
     sourceEntries.set(entry.id, entry);
-    cityCardPayload = {
+    const details = cardFeatures.map(f => f.properties || {});
+    const layout = cardSpec.layout || readJsonFile(path.join(CARD_LAYOUTS_ROOT, 'coastal-city.json'));
+    const titleField = layout.titleField || matchField;
+    const indexFields = [matchField, matchField + '_en', titleField, titleField + '_en', 'lon', 'lat', 'aggregate'];
+    cardPayload = {
       dataset: entry.id,
       matchField,
-      layers: Array.isArray(rawSpec.cityCard.layers) && rawSpec.cityCard.layers.length ? rawSpec.cityCard.layers : null,
-      title: rawSpec.cityCard.title || null,
-      entries: cardFeatures.map((f) => ({ ...(f.properties || {}) })),
+      layout,
+      layers: Array.isArray(cardSpec.layers) && cardSpec.layers.length ? cardSpec.layers : null,
+      title: cardSpec.title || null,
+      entries: details.map(item => Object.fromEntries(indexFields.map(key => [key, item[key]]))),
+      detailsUrl: writeChunk(webDir, 'cards-' + entry.id, details),
     };
   }
 
   const payload = {
     specVersion: spec.specVersion,
-    generatedAt: new Date().toISOString(),
+    ...(process.env.SOURCE_DATE_EPOCH ? {
+      generatedAt: new Date(Number(process.env.SOURCE_DATE_EPOCH) * 1000).toISOString(),
+    } : {}),
     spec: {
       id: spec.id,
       title: spec.title,
@@ -452,7 +490,7 @@ export async function buildSpec(specPath, opts = {}) {
     },
     theme: { name: theme.name, tokens: theme, defaultStyle: resolvedTheme.name, options: styleOptions },
     basemap: basemapPayload,
-    cityCard: cityCardPayload,
+    [rawSpec.infoCard ? 'infoCard' : 'cityCard']: cardPayload,
     layers: layersPayload,
     sources: [...sourceEntries.values()].map((entry) => ({
       id: entry.id,
@@ -464,8 +502,11 @@ export async function buildSpec(specPath, opts = {}) {
     })),
   };
 
+  if (opts.compact) {
+    for (const layer of layersPayload) pruneProperties(layer, cardPayload, spec.i18n?.locales || ['zh', 'en']);
+  }
+  splitLayers(webDir, layersPayload);
   writeJson(path.join(webDir, 'data/map.json'), payload);
-  fs.writeFileSync(path.join(webDir, 'index.html'), renderHtml(spec, theme), 'utf8');
 
   await esbuild.build({
     entryPoints: [BROWSER_ENTRY],
@@ -503,6 +544,16 @@ export async function buildSpec(specPath, opts = {}) {
     target: ['chrome100', 'safari15'],
     logLevel: 'silent',
   });
+
+  const assets = {
+    js: versionAsset(webDir, 'engine.js'),
+    css: versionAsset(webDir, 'engine.css'),
+    workers: {
+      map: versionAsset(webDir, 'maplibre-gl-worker.mjs'),
+      projection: versionAsset(webDir, 'atlas-projection-worker.js'),
+    },
+  };
+  fs.writeFileSync(path.join(webDir, 'index.html'), renderHtml(spec, theme, assets), 'utf8');
 
   return {
     ok: true,

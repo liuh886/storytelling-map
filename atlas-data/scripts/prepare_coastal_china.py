@@ -24,14 +24,17 @@ import json
 import math
 import subprocess
 import sys
-from collections import defaultdict
 from pathlib import Path
 
 from scipy.io import netcdf_file
-from shapely.geometry import LineString, Point, Polygon, box, mapping, shape
+from shapely.geometry import LineString, Point, box, mapping, shape
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import prepare_europe_atlas as pea  # noqa: E402
+from lib.geojson import write_geojson, feature
+from lib.projections import render_bathymetry_variants
+from lib.sources import download, NE_COUNTRIES_URL
+from lib.licenses import CURATED_LICENSE, NE_LICENSE, ETOPO_LICENSE
+from lib.registry import entry_builders, update_registry
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DATA_ROOT = REPO_ROOT / "atlas-data"
@@ -186,13 +189,13 @@ def taiwan_properties() -> dict:
 
 def load_taiwan_geometry():
     """Taiwan island geometry from Natural Earth 1:50m Admin 0 (public domain)."""
-    raw_path = pea.download(pea.NE_COUNTRIES_URL, CACHE_DIR / "ne_50m_admin_0_countries.geojson")
+    raw_path = download(NE_COUNTRIES_URL, CACHE_DIR / "ne_50m_admin_0_countries.geojson")
     raw = json.loads(raw_path.read_text(encoding="utf-8"))
     from shapely.geometry import shape
-    for feature in raw.get("features", []):
-        props = feature.get("properties") or {}
+    for item in raw.get("features", []):
+        props = item.get("properties") or {}
         if (props.get("ADMIN") or props.get("NAME")) in ("Taiwan", "Taiwan, Province of China"):
-            geom = shape(feature["geometry"])
+            geom = shape(item["geometry"])
             if not geom.is_valid:
                 geom = geom.buffer(0)
             return geom.simplify(0.02, preserve_topology=True)
@@ -229,7 +232,7 @@ def _pop_text(pop_wan):
 
 
 def _label_feature(lon, lat, llon, llat, text, text_en, sub, sub_en, tone="blue", fid="label"):
-    return pea.feature(
+    return feature(
         Point(lon, lat),
         {
             "id": fid,
@@ -252,7 +255,7 @@ def _label_feature(lon, lat, llon, llat, text, text_en, sub, sub_en, tone="blue"
 
 def _plain_label(px, py, text, text_en, tone="plain"):
     lon, lat = pixel_to_lonlat(px, py)
-    return pea.feature(
+    return feature(
         Point(lon, lat),
         {
             "id": f"region-{text_en.replace(' ', '-')}", "text": text, "text_en": text_en,
@@ -277,7 +280,6 @@ CITY_BY_NAME = {}
 
 
 def stage_vectors():
-    pea.ensure_dirs()
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
     legacy = _load_legacy()
@@ -354,7 +356,7 @@ def stage_vectors():
     poly_features.append(
         {"type": "Feature", "id": taiwan_props["name_en"], "geometry": mapping(taiwan_geom), "properties": taiwan_props}
     )
-    pea.write_geojson(OUT_DIR / "coastal-cities-china.geojson", poly_features)
+    write_geojson(OUT_DIR / "coastal-cities-china.geojson", poly_features)
 
     point_features = [
         {
@@ -365,7 +367,7 @@ def stage_vectors():
         }
         for p in list(props_by_idx.values()) + [taiwan_props]
     ]
-    pea.write_geojson(OUT_DIR / "coastal-cities-points.geojson", point_features)
+    write_geojson(OUT_DIR / "coastal-cities-points.geojson", point_features)
 
     # curved migration arcs (quadratic Bezier densified to LineStrings)
     flow_features = []
@@ -386,7 +388,7 @@ def stage_vectors():
         strength_zh = {"moderate": "一般联系", "strong": "较强联系"}[strength]
         strength_en = {"moderate": "Moderate", "strong": "Strong"}[strength]
         flow_features.append(
-            pea.feature(
+            feature(
                 LineString(coords),
                 {
                     "id": f"flow-{i + 1:02d}",
@@ -402,7 +404,7 @@ def stage_vectors():
                 f"flow-{i + 1:02d}",
             )
         )
-    pea.write_geojson(OUT_DIR / "coastal-china-flows.geojson", flow_features)
+    write_geojson(OUT_DIR / "coastal-china-flows.geojson", flow_features)
 
     # ---- base labels (shared by all three plates)
     base_labels = [
@@ -420,7 +422,7 @@ def stage_vectors():
         _plain_label(1220, 285, "太平洋", "Pacific Ocean", "sea"),
     ]
     base_labels.append(
-        pea.feature(
+        feature(
             Point(121.0, 23.75),
             {
                 "id": "region-Taiwan", "text": "台湾", "text_en": "Taiwan",
@@ -429,7 +431,7 @@ def stage_vectors():
             },
         )
     )
-    pea.write_geojson(OUT_DIR / "coastal-china-base-labels.geojson", base_labels)
+    write_geojson(OUT_DIR / "coastal-china-base-labels.geojson", base_labels)
 
     # ---- economy callouts
     econ_cities = [
@@ -444,7 +446,7 @@ def stage_vectors():
         sub_zh = f"GDP {gdp_zh} · 增长 +{p['gdp_growth_pct']}%"
         sub_en = f"GDP {gdp_en} · +{p['gdp_growth_pct']}%"
         econ_labels.append(_callout(city, px, py, sub_zh, sub_en, tone))
-    pea.write_geojson(OUT_DIR / "coastal-china-economy-labels.geojson", econ_labels)
+    write_geojson(OUT_DIR / "coastal-china-economy-labels.geojson", econ_labels)
 
     # ---- people callouts: strong inflow / inflow / ageing sentinels
     people_cities = [
@@ -464,7 +466,7 @@ def stage_vectors():
         sub_zh = f"{pop_zh} · {p['trend']} · {p['age_structure']}"
         sub_en = f"{pop_en} · {p['trend_en']} · {p['age_structure_en']}"
         people_labels.append(_callout(city, px, py, sub_zh, sub_en, tone))
-    pea.write_geojson(OUT_DIR / "coastal-china-people-labels.geojson", people_labels)
+    write_geojson(OUT_DIR / "coastal-china-people-labels.geojson", people_labels)
 
     # ---- culture callouts: one anchor per dialect group
     culture_cities = [
@@ -479,14 +481,13 @@ def stage_vectors():
         sub_zh = p["language"]
         sub_en = p["language_group_en"]
         culture_labels.append(_callout(city, px, py, sub_zh, sub_en, tone))
-    pea.write_geojson(OUT_DIR / "coastal-china-culture-labels.geojson", culture_labels)
+    write_geojson(OUT_DIR / "coastal-china-culture-labels.geojson", culture_labels)
     print(f"[vectors] {len(poly_features)} cities, {len(flow_features)} flows, labels base/econ/people/culture")
 
 
 def stage_base():
-    pea.ensure_dirs()
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    raw_path = pea.download(NE_ADM1_URL, CACHE_DIR / "ne_50m_admin_1_states_provinces.geojson")
+    raw_path = download(NE_ADM1_URL, CACHE_DIR / "ne_50m_admin_1_states_provinces.geojson")
     raw = json.loads(raw_path.read_text(encoding="utf-8"))
     clip = box(*MAP_BBOX)
     features = []
@@ -506,7 +507,7 @@ def stage_base():
                 continue
             simplified = clipped.simplify(0.015, preserve_topology=True)
             features.append(
-                pea.feature(
+                feature(
                     simplified,
                     {
                         "name": p.get("name_en") or p.get("name") or "",
@@ -521,77 +522,35 @@ def stage_base():
             print(f"[skip province] {p.get('name')}: {exc}")
     taiwan_geom = load_taiwan_geometry()
     features.append(
-        pea.feature(
+        feature(
             taiwan_geom,
             {"name": "Taiwan", "name_zh": "台湾", "name_en": "Taiwan", "iso_3166_2": "TW"},
             "TW",
         )
     )
-    pea.write_geojson(OUT_DIR / "china-provinces-50m.geojson", features)
+    write_geojson(OUT_DIR / "china-provinces-50m.geojson", features)
 
     west, south, east, north = MAP_BBOX
     lines = []
     for lon in range(int(math.ceil(west / 2) * 2), int(east) + 1, 2):
-        lines.append(pea.feature(LineString([(lon, south), (lon, north)]), {"axis": "meridian", "value": lon}, f"meridian-{lon}"))
+        lines.append(feature(LineString([(lon, south), (lon, north)]), {"axis": "meridian", "value": lon}, f"meridian-{lon}"))
     for lat in range(int(math.ceil(south / 2) * 2), int(north) + 1, 2):
-        lines.append(pea.feature(LineString([(west, lat), (east, lat)]), {"axis": "parallel", "value": lat}, f"parallel-{lat}"))
-    pea.write_geojson(OUT_DIR / "china-coast-graticule-2deg.geojson", lines)
+        lines.append(feature(LineString([(west, lat), (east, lat)]), {"axis": "parallel", "value": lat}, f"parallel-{lat}"))
+    write_geojson(OUT_DIR / "china-coast-graticule-2deg.geojson", lines)
 
 
 def stage_bathymetry():
-    pea.ensure_dirs()
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    nc_path = pea.download(ETOPO_CHINA_URL, CACHE_DIR / "etopo1-china-coast-005deg.nc")
+    nc_path = download(ETOPO_CHINA_URL, CACHE_DIR / "etopo1-china-coast-005deg.nc")
     nc = netcdf_file(str(nc_path), "r", mmap=False)
     lat = nc.variables["latitude"].data.astype(float)
     lon = nc.variables["longitude"].data.astype(float)
     alt = nc.variables["altitude"].data.astype(float)
     nc.close()
-    pea.render_bathymetry_variants(lat, lon, alt, OUT_DIR / "bathymetry-china-coast.webp")
+    render_bathymetry_variants(lat, lon, alt, OUT_DIR / "bathymetry-china-coast.webp")
 
 
-def geojson_entry(did, title, description, path, geometry_types, fields, source, license_obj, tags, caveats=None):
-    entry = {
-        "id": did,
-        "title": title,
-        "description": description,
-        "format": "geojson",
-        "path": f"atlas-data/datasets/coastal-china/{path}",
-        "crs": "EPSG:4326",
-        "geometryTypes": geometry_types,
-        "fields": fields,
-        "source": source,
-        "license": license_obj,
-        "version": "2026-12-19",
-        "tags": tags,
-    }
-    if caveats:
-        entry["caveats"] = caveats
-    return entry
-
-
-def raster_entry(did, title, description, path, bounds, value_range, unit, source, license_obj, tags, caveats=None):
-    entry = {
-        "id": did,
-        "title": title,
-        "description": description,
-        "format": "raster",
-        "path": f"atlas-data/datasets/coastal-china/{path}",
-        "crs": "EPSG:4326",
-        "geometryTypes": [],
-        "bounds": bounds,
-        "valueRange": value_range,
-        "unit": unit,
-        "source": source,
-        "license": license_obj,
-        "version": "2026-12-19",
-        "tags": tags,
-    }
-    if caveats:
-        entry["caveats"] = caveats
-    if str(path).endswith(".webp"):
-        entry["projectionVariants"] = pea.projection_variant_paths(entry["path"])
-    return entry
+geojson_entry, raster_entry = entry_builders("coastal-china", "2026-12-19")
 
 
 def stage_dossiers():
@@ -685,6 +644,9 @@ def stage_dossiers():
             "gdp_growth_pct": growth,
             "approx": name in approx_names,
             "sectors": sectors,
+            "primary_pct": sectors[0],
+            "secondary_pct": sectors[1],
+            "tertiary_pct": sectors[2],
             "gdp_per_capita_wan": round(gdp / pop_wan, 1),
             "density_per_km2": round(pop_wan * 10000 / area),
             "language": language,
@@ -727,6 +689,9 @@ def stage_dossiers():
         "aggregate_note": TAIWAN_AGGREGATE_NOTE,
         "aggregate_note_en": TAIWAN_AGGREGATE_NOTE_EN,
         "sectors": [tw["primary_pct"], tw["secondary_pct"], tw["tertiary_pct"]],
+        "primary_pct": tw["primary_pct"],
+        "secondary_pct": tw["secondary_pct"],
+        "tertiary_pct": tw["tertiary_pct"],
         "gdp_per_capita_wan": tw["gdp_per_capita_wan"],
         "density_per_km2": tw["density_per_km2"],
         "language": tw["language"],
@@ -783,7 +748,7 @@ def stage_dossiers():
         }
         for city in out_cities
     ]
-    pea.write_geojson(OUT_DIR / "coastal-cities-dossiers.geojson", dossier_features)
+    write_geojson(OUT_DIR / "coastal-cities-dossiers.geojson", dossier_features)
     print(f"[dossiers] {len(out_cities)} cities, {total_figures} figures, {total_milestones} milestones -> {target} ({target.stat().st_size // 1024} KB)")
 
 
@@ -908,14 +873,14 @@ def registry_definitions():
                 "url": "https://github.com/liuh886/storytelling-map/tree/main/atlas-data/scripts/prepare_coastal_china.py",
                 "accessedAt": "2026-12-19",
             },
-            pea.CURATED_LICENSE, ["graticule", "china", "coastal", "reusable"],
+            CURATED_LICENSE, ["graticule", "china", "coastal", "reusable"],
         ),
         raster_entry(
             "china-coast-bathymetry",
             "China coast bathymetry raster (ETOPO1 0.05°, Web Mercator rows, sqrt-depth ramp)",
             "Offline ocean-depth raster for the China coastal seas rendered from a 0.05° ETOPO1 subset and pre-warped to Web Mercator row spacing so shelves align with vector coastlines; ocean only (land transparent), with hillshade and sqrt-depth ramp.",
             "bathymetry-china-coast.webp", list(BATHY_BOUNDS), [-7000, 0], "m",
-            etopo_source, pea.ETOPO_LICENSE, ["raster", "bathymetry", "china", "coastal", "showcase", "web-mercator"],
+            etopo_source, ETOPO_LICENSE, ["raster", "bathymetry", "china", "coastal", "showcase", "web-mercator"],
             ["0.05° (~5.5 km) overview grid pre-warped to Web Mercator rows; display ramp illustrative, not for navigation or engineering siting."],
         ),
         geojson_entry(
@@ -936,33 +901,14 @@ def registry_definitions():
             "Provincial-level boundaries of China clipped to the atlas extent (103–130°E, 14–44°N), simplified for offline basemaps; includes Taiwan island from Natural Earth Admin 0.",
             "china-provinces-50m.geojson", ["Polygon", "MultiPolygon"],
             {"name": {"type": "string"}, "name_zh": {"type": "string"}, "name_en": {"type": "string"}, "iso_3166_2": {"type": "string"}},
-            ne_source, pea.NE_LICENSE, ["basemap", "china", "provinces", "natural-earth"],
+            ne_source, NE_LICENSE, ["basemap", "china", "provinces", "natural-earth"],
             ["Generalised 1:50m geometry; simplified tolerance 0.015°."],
         ),
     ]
 
 
 def stage_registry():
-    import hashlib
-
-    registry_path = DATA_ROOT / "registry.json"
-    registry = json.loads(registry_path.read_text(encoding="utf-8"))
-    defs = registry_definitions()
-    by_id = {entry["id"]: i for i, entry in enumerate(registry["datasets"])}
-    for entry in defs:
-        file_path = REPO_ROOT / entry["path"]
-        if not file_path.exists():
-            raise FileNotFoundError(f"dataset file missing, run preparation first: {entry['path']}")
-        data = file_path.read_bytes()
-        entry["sizeBytes"] = len(data)
-        entry["checksum"] = {"algorithm": "sha256", "value": hashlib.sha256(data).hexdigest()}
-        if entry["id"] in by_id:
-            registry["datasets"][by_id[entry["id"]]] = entry
-        else:
-            by_id[entry["id"]] = len(registry["datasets"])
-            registry["datasets"].append(entry)
-    registry_path.write_text(json.dumps(registry, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
-    print(f"[registry] updated {len(defs)} coastal-china datasets in {registry_path}")
+    update_registry(REPO_ROOT, registry_definitions())
 
 
 def main():

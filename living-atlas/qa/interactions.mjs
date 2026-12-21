@@ -109,7 +109,7 @@ const base = `http://127.0.0.1:${server.address().port}`;
 let browser;
 try {
   browser = await chromium.launch({
-    channel: 'chrome',
+    channel: process.env.ATLAS_BROWSER_CHANNEL || 'chrome',
     headless: true,
     args: ['--use-gl=angle', '--enable-webgl', '--ignore-gpu-blocklist'],
   });

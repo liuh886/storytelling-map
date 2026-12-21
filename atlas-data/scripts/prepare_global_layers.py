@@ -22,7 +22,6 @@ Run:
 from __future__ import annotations
 
 import csv
-import hashlib
 import json
 import math
 import sys
@@ -31,11 +30,14 @@ from pathlib import Path
 
 import numpy as np
 from PIL import Image
-from shapely.geometry import LineString, MultiLineString, Point, shape
+from shapely.geometry import LineString, MultiLineString, shape
 from shapely.geometry import mapping
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import prepare_europe_atlas as pea  # noqa: E402
+from lib.geojson import write_geojson
+from lib.projections import RASTER_PROJECTIONS, projection_raster_path, resample_to_projection
+from lib.sources import download
+from lib.registry import entry_builders, update_registry
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DATA_ROOT = REPO_ROOT / "atlas-data"
@@ -101,7 +103,7 @@ def country_name_zh(iso, fallback):
 
 
 def load_owid():
-    csv_path = pea.download(OWID_URL, CACHE_DIR / "owid-co2-data.csv")
+    csv_path = download(OWID_URL, CACHE_DIR / "owid-co2-data.csv")
     by_iso = defaultdict(dict)
     names = {}
     with open(csv_path, encoding="utf-8", newline="") as fh:
@@ -147,7 +149,7 @@ def latest_metric(by_iso, iso, key, max_year=2024, min_year=1990):
 # stage: night lights
 # --------------------------------------------------------------------------
 def night_lights_rgba():
-    src = pea.download(NASA_NIGHT_URL, CACHE_DIR / "nasa-earth-at-night-2012.jpg")
+    src = download(NASA_NIGHT_URL, CACHE_DIR / "nasa-earth-at-night-2012.jpg")
     rgb = np.asarray(Image.open(src).convert("RGB"), dtype=np.float32) / 255.0
     r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
     lum = 0.299 * r + 0.587 * g + 0.114 * b
@@ -172,11 +174,11 @@ def stage_night_lights():
     lon = -180.0 + (np.arange(w, dtype=np.float64) + 0.5) * (360.0 / w)
     rgba_south = rgba_north[::-1, :, :]
     base = OUT_DIR / "night-lights.webp"
-    for projection in pea.RASTER_PROJECTIONS:
-        target = pea.projection_raster_path(base, projection)
+    for projection in RASTER_PROJECTIONS:
+        target = projection_raster_path(base, projection)
         channels = []
         for c in range(4):
-            warped, _ = pea.resample_to_projection(
+            warped, _ = resample_to_projection(
                 rgba_south[:, :, c].astype(np.float32),
                 lat,
                 lon,
@@ -241,7 +243,7 @@ def stage_carbon_intensity():
             }
         )
     target = OUT_DIR / "world-carbon-intensity.geojson"
-    pea.write_geojson(target, enriched)
+    write_geojson(target, enriched)
     print(f"[carbon-intensity] {with_intensity}/{len(enriched)} countries with co2_per_gdp (matched OWID {matched})")
 
 
@@ -386,7 +388,7 @@ def stage_carbon_flows():
         }
         features.append({"type": "Feature", "id": props["id"], "geometry": mapping(geom), "properties": props})
     target = OUT_DIR / "world-carbon-trade-flows.geojson"
-    pea.write_geojson(target, features)
+    write_geojson(target, features)
     print(f"[carbon-flows] {len(flows)} paired corridors, top {len(features)} drawn; top 10:")
     for amount, ex, im, dist in top[:10]:
         print(f"   {ex['en']} -> {im['en']}: {amount:.1f} Mt ({dist:.0f} km)")
@@ -398,45 +400,7 @@ def stage_carbon_flows():
 # --------------------------------------------------------------------------
 # registry
 # --------------------------------------------------------------------------
-def geojson_entry(did, title, description, path, geometry_types, fields, source, license_obj, tags, caveats=None):
-    return {
-        "id": did,
-        "title": title,
-        "description": description,
-        "format": "geojson",
-        "path": f"atlas-data/datasets/global-layers/{path}",
-        "crs": "EPSG:4326",
-        "geometryTypes": geometry_types,
-        "fields": fields,
-        "source": source,
-        "license": license_obj,
-        "version": "2026-12-21",
-        "tags": tags,
-        **({"caveats": caveats} if caveats else {}),
-    }
-
-
-def raster_entry(did, title, description, path, bounds, value_range, unit, source, license_obj, tags, caveats=None):
-    entry = {
-        "id": did,
-        "title": title,
-        "description": description,
-        "format": "raster",
-        "path": f"atlas-data/datasets/global-layers/{path}",
-        "crs": "EPSG:4326",
-        "geometryTypes": [],
-        "bounds": bounds,
-        "valueRange": value_range,
-        "unit": unit,
-        "source": source,
-        "license": license_obj,
-        "version": "2026-12-21",
-        "tags": tags,
-        "projectionVariants": pea.projection_variant_paths(f"atlas-data/datasets/global-layers/{path}"),
-    }
-    if caveats:
-        entry["caveats"] = caveats
-    return entry
+geojson_entry, raster_entry = entry_builders("global-layers", "2026-12-21")
 
 
 def registry_definitions():
@@ -494,24 +458,7 @@ def registry_definitions():
 
 
 def stage_registry():
-    registry_path = DATA_ROOT / "registry.json"
-    registry = json.loads(registry_path.read_text(encoding="utf-8"))
-    defs = registry_definitions()
-    by_id = {d["id"]: i for i, d in enumerate(registry.get("datasets", []))}
-    for entry in defs:
-        file_path = REPO_ROOT / entry["path"]
-        if not file_path.exists():
-            raise FileNotFoundError(f"dataset missing, run vectors first: {entry['path']}")
-        data = file_path.read_bytes()
-        entry["sizeBytes"] = len(data)
-        entry["checksum"] = {"algorithm": "sha256", "value": hashlib.sha256(data).hexdigest()}
-        if entry["id"] in by_id:
-            registry["datasets"][by_id[entry["id"]]] = entry
-        else:
-            by_id[entry["id"]] = len(registry["datasets"])
-            registry["datasets"].append(entry)
-    registry_path.write_text(json.dumps(registry, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
-    print(f"[registry] updated {len(defs)} global layered datasets (total {len(registry['datasets'])} datasets)")
+    update_registry(REPO_ROOT, registry_definitions())
 
 
 if __name__ == "__main__":

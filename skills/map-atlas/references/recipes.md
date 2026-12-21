@@ -35,7 +35,7 @@ Missing / non-numeric values get `noDataColor`; legend reports `无数据（N）
 
 ## `bubble-cluster`
 
-Point / MultiPoint proportional bubbles with optional screen-pixel clustering via deck.gl `ScatterplotLayer`.
+Point / MultiPoint proportional bubbles with optional deterministic screen-pixel clustering rendered as a native MapLibre circle layer plus DOM cluster labels (deck.gl removed).
 
 - `valueField` (required), `latField?` / `lonField?` (for non-point datasets or property coords), `labelField?`, `groupField?`, `colorField?`
 - `color` (`#hex`), `opacity`, `radiusScale`: `{ "min", "max", "mode": "sqrt"|"linear" }`, `cluster`: `{ "enabled", "radius", "maxZoom" }`.

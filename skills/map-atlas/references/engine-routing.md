@@ -5,9 +5,9 @@
 | Layer | Choice | Notes |
 | --- | --- | --- |
 | MapLibre | **6.22.0** exact | 2D/vector basemap + choropleth fill/line; worker copied beside bundle so no CDN request |
-| deck.gl | **9.4.2** (`@deck.gl/core`, `@deck.gl/layers`, `@deck.gl/maplibre`) | `MapLibreOverlay` + `ScatterplotLayer` for bubble-cluster overlay; screen-pixel clustering is deterministic in browser |
+| Bubbles | Native MapLibre | Deterministic screen-pixel clustering with DOM labels |
 | PMTiles | **4.5.0** | `pmtiles://` protocol; local static server must support Range requests (206) |
-| Build | esbuild 0.28.2 via CLI | Bundles ESM `assets/engine.js` + CSS; copies `maplibre-gl-worker.mjs` |
+| Build | esbuild 0.28.2 via CLI | Bundles ESM `assets/engine.<hash>.js` + CSS and two content-hashed workers |
 | Export/QA | Playwright Core 1.66.1 + local Chrome (`channel: 'chrome'`) | Same engine/page as web; no maplibre-gl-native |
 | Validator | Ajv 8.20.0 (draft 2020-12) | JSON Schema + semantic checks in `atlas-engine/src/spec/validator.mjs` |
 

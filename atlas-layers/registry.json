@@ -3,6 +3,7 @@
   "layers": [
     {
       "id": "europe-countries-outline",
+      "catalogGroup": "base",
       "title": {
         "zh": "国界与海岸线",
         "en": "Borders & coastline"
@@ -34,6 +35,7 @@
     },
     {
       "id": "europe-countries-land",
+      "catalogGroup": "base",
       "title": {
         "zh": "欧洲陆地",
         "en": "Europe land"
@@ -65,6 +67,7 @@
     },
     {
       "id": "world-countries-land",
+      "catalogGroup": "base",
       "title": {
         "zh": "世界陆地",
         "en": "World land"
@@ -97,6 +100,8 @@
     },
     {
       "id": "europe-graticule",
+      "catalogGroup": "base",
+      "role": "graticule",
       "title": {
         "zh": "经纬网",
         "en": "Graticule"
@@ -130,6 +135,8 @@
     },
     {
       "id": "world-graticule",
+      "catalogGroup": "base",
+      "role": "graticule",
       "title": {
         "zh": "世界经纬网",
         "en": "World graticule"
@@ -164,6 +171,7 @@
     },
     {
       "id": "world-rivers",
+      "catalogGroup": "base",
       "title": {
         "zh": "全球河流",
         "en": "Global rivers"
@@ -205,6 +213,7 @@
     },
     {
       "id": "geothermal-heatflow",
+      "catalogGroup": "geothermal",
       "title": {
         "zh": "地表热流密度",
         "en": "Surface heat flow"
@@ -278,6 +287,7 @@
     },
     {
       "id": "geothermal-basins",
+      "catalogGroup": "geothermal",
       "title": {
         "zh": "主要沉积盆地",
         "en": "Major sedimentary basins"
@@ -353,6 +363,7 @@
     },
     {
       "id": "geothermal-sites",
+      "catalogGroup": "geothermal",
       "title": {
         "zh": "地热项目与重点靶区",
         "en": "Geothermal projects & target areas"
@@ -435,6 +446,7 @@
     },
     {
       "id": "geothermal-labels",
+      "catalogGroup": "geothermal",
       "title": {
         "zh": "引线标注",
         "en": "Leader callouts"
@@ -467,6 +479,8 @@
     },
     {
       "id": "tz-bathymetry-europe",
+      "catalogGroup": "tz-europe",
+      "role": "basemap",
       "title": {
         "zh": "欧洲周边水深",
         "en": "Europe bathymetry"
@@ -541,6 +555,7 @@
     },
     {
       "id": "tz-shallow-europe",
+      "catalogGroup": "tz-europe",
       "title": {
         "zh": "0–5 m 极浅滩涂带（欧洲细版）",
         "en": "0–5 m shallow-water belt (Europe detail)"
@@ -603,6 +618,7 @@
     },
     {
       "id": "tz-projects-europe",
+      "catalogGroup": "tz-europe",
       "title": {
         "zh": "TZ 项目区块（欧洲）",
         "en": "TZ project blocks (Europe)"
@@ -699,6 +715,7 @@
     },
     {
       "id": "tz-labels-europe",
+      "catalogGroup": "tz-europe",
       "title": {
         "zh": "TZ 引线标注（欧洲）",
         "en": "TZ leader callouts (Europe)"
@@ -731,6 +748,8 @@
     },
     {
       "id": "tz-bathymetry-world",
+      "catalogGroup": "tz-world",
+      "role": "basemap",
       "title": {
         "zh": "全球水深（TZ 世界图层）",
         "en": "Global bathymetry (TZ world layer)"
@@ -807,6 +826,7 @@
     },
     {
       "id": "tz-shallow-world",
+      "catalogGroup": "tz-world",
       "title": {
         "zh": "全球 0–5 m 浅水带（TZ 世界图层）",
         "en": "Global 0–5 m shallow-water belt (TZ world layer)"
@@ -877,6 +897,7 @@
     },
     {
       "id": "tz-projects-world",
+      "catalogGroup": "tz-world",
       "title": {
         "zh": "全球 TZ 项目区块（TZ 世界图层）",
         "en": "Global TZ project blocks (TZ world layer)"
@@ -974,6 +995,7 @@
     },
     {
       "id": "cee-basins",
+      "catalogGroup": "cee",
       "title": {
         "zh": "含油气盆地",
         "en": "Oil & gas basins"
@@ -1081,6 +1103,7 @@
     },
     {
       "id": "cee-pipelines",
+      "catalogGroup": "cee",
       "title": {
         "zh": "主干输气走廊",
         "en": "Trunk gas corridors"
@@ -1147,6 +1170,7 @@
     },
     {
       "id": "cee-points",
+      "catalogGroup": "cee",
       "title": {
         "zh": "油气田 · 储气库 · 3D 区块",
         "en": "Fields · UGS · 3D blocks"
@@ -1232,6 +1256,7 @@
     },
     {
       "id": "cee-labels",
+      "catalogGroup": "cee",
       "title": {
         "zh": "引线标注",
         "en": "Leader callouts"
@@ -1265,6 +1290,7 @@
     },
     {
       "id": "oceanhub-opportunity-countries",
+      "catalogGroup": "legacy",
       "title": {
         "zh": "国家在跟机会数",
         "en": "Countries by open opportunities"
@@ -1359,6 +1385,7 @@
     },
     {
       "id": "oceanhub-opportunity-points",
+      "catalogGroup": "legacy",
       "title": {
         "zh": "机会点气泡",
         "en": "Opportunity bubbles"
@@ -1439,6 +1466,7 @@
     },
     {
       "id": "me-market-score",
+      "catalogGroup": "legacy",
       "title": {
         "zh": "资源市场示意分（指数为示意）",
         "en": "Illustrative resource market score (not an official index)"
@@ -1520,6 +1548,7 @@
     },
     {
       "id": "me-market-anchors",
+      "catalogGroup": "legacy",
       "title": {
         "zh": "国家标注点气泡（人均 GDP）",
         "en": "Country anchor bubbles (GDP per capita)"
@@ -1597,6 +1626,7 @@
     },
     {
       "id": "world-population-choropleth",
+      "catalogGroup": "demo",
       "title": {
         "zh": "世界人口估算（示例层）",
         "en": "World population estimate (demo layer)"
@@ -1662,6 +1692,8 @@
     },
     {
       "id": "coastal-china-bathymetry",
+      "catalogGroup": "coastal",
+      "role": "basemap",
       "title": {
         "zh": "中国近海海底地形",
         "en": "China Coast Bathymetry"
@@ -1720,6 +1752,7 @@
     },
     {
       "id": "china-provinces-base",
+      "catalogGroup": "coastal",
       "title": {
         "zh": "省级行政边界",
         "en": "Provincial boundaries"
@@ -1751,6 +1784,8 @@
     },
     {
       "id": "coastal-china-graticule",
+      "catalogGroup": "coastal",
+      "role": "graticule",
       "title": {
         "zh": "沿海经纬网",
         "en": "Coastal graticule"
@@ -1784,6 +1819,7 @@
     },
     {
       "id": "coastal-china-city-economy",
+      "catalogGroup": "coastal",
       "title": {
         "zh": "城市经济版图",
         "en": "City economic map"
@@ -1871,6 +1907,7 @@
     },
     {
       "id": "coastal-china-city-trend",
+      "catalogGroup": "coastal",
       "title": {
         "zh": "人口增减趋势",
         "en": "Population trends"
@@ -2000,6 +2037,7 @@
     },
     {
       "id": "coastal-china-city-language",
+      "catalogGroup": "coastal",
       "title": {
         "zh": "沿海汉语方言",
         "en": "Coastal Chinese dialects"
@@ -2186,6 +2224,7 @@
     },
     {
       "id": "coastal-china-population-bubbles",
+      "catalogGroup": "coastal",
       "title": {
         "zh": "人口规模气泡",
         "en": "Population bubbles"
@@ -2255,6 +2294,7 @@
     },
     {
       "id": "coastal-china-hubs",
+      "catalogGroup": "coastal",
       "title": {
         "zh": "区域中心城市",
         "en": "Regional hub cities"
@@ -2363,6 +2403,7 @@
     },
     {
       "id": "coastal-china-flows",
+      "catalogGroup": "coastal",
       "title": {
         "zh": "人口流入联系",
         "en": "Migration inflows"
@@ -2436,6 +2477,7 @@
     },
     {
       "id": "coastal-china-base-labels",
+      "catalogGroup": "coastal",
       "title": {
         "zh": "片区与海域标注",
         "en": "Region & sea labels"
@@ -2469,6 +2511,7 @@
     },
     {
       "id": "coastal-china-economy-callouts",
+      "catalogGroup": "coastal",
       "title": {
         "zh": "经济城市引线标注",
         "en": "Economy city callouts"
@@ -2502,6 +2545,7 @@
     },
     {
       "id": "coastal-china-people-callouts",
+      "catalogGroup": "coastal",
       "title": {
         "zh": "人口城市引线标注",
         "en": "Population city callouts"
@@ -2535,6 +2579,7 @@
     },
     {
       "id": "coastal-china-culture-callouts",
+      "catalogGroup": "coastal",
       "title": {
         "zh": "方言城市引线标注",
         "en": "Dialect city callouts"
@@ -2568,6 +2613,7 @@
     },
     {
       "id": "global-geothermal-projects",
+      "catalogGroup": "global-energy",
       "title": {
         "zh": "全球地热项目",
         "en": "Global geothermal projects"
@@ -2695,6 +2741,7 @@
     },
     {
       "id": "global-ccus-facilities",
+      "catalogGroup": "global-energy",
       "title": {
         "zh": "全球 CCS 项目",
         "en": "Global CCUS facilities"
@@ -2808,6 +2855,7 @@
     },
     {
       "id": "oil-gas-extraction-world",
+      "catalogGroup": "global-energy",
       "title": {
         "zh": "全球油气区块（GEM 开采区）",
         "en": "Global oil & gas blocks (GEM extraction areas)"
@@ -2936,6 +2984,7 @@
     },
     {
       "id": "global-tz-shallow-water",
+      "catalogGroup": "global-energy",
       "title": {
         "zh": "全球 TZ 浅水区域（0–5 m）",
         "en": "Global TZ shallow-water areas (0–5 m)"
@@ -2981,6 +3030,7 @@
     },
     {
       "id": "world-night-lights",
+      "catalogGroup": "global-energy",
       "title": {
         "zh": "全球灯光",
         "en": "Global night lights"
@@ -3024,6 +3074,7 @@
     },
     {
       "id": "world-carbon-intensity",
+      "catalogGroup": "global-energy",
       "title": {
         "zh": "全球碳排放强度",
         "en": "Global carbon emission intensity"
@@ -3106,6 +3157,7 @@
     },
     {
       "id": "global-carbon-trade-flows",
+      "catalogGroup": "global-energy",
       "title": {
         "zh": "全球碳流向（净贸易隐含碳·示意）",
         "en": "Global carbon trade flows (net-transfer pairing)"

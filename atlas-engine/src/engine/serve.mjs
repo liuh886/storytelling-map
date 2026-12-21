@@ -11,8 +11,10 @@ const MIME = {
   '.geojson': 'application/geo+json; charset=utf-8',
   '.pmtiles': 'application/octet-stream',
   '.png': 'image/png',
+  '.webp': 'image/webp',
   '.jpg': 'image/jpeg',
   '.jpeg': 'image/jpeg',
+  '.gif': 'image/gif',
   '.svg': 'image/svg+xml',
   '.woff2': 'font/woff2',
   '.pbf': 'application/x-protobuf',
@@ -55,7 +57,7 @@ export function startStaticServer(rootDir) {
       const url = new URL(req.url, 'http://127.0.0.1');
       const urlPath = decodeURIComponent(url.pathname);
       let filePath = path.resolve(root, `.${urlPath}`);
-      if (!filePath.startsWith(root)) {
+      if (filePath !== root && !filePath.startsWith(root + path.sep)) {
         res.writeHead(403);
         res.end('forbidden');
         return;

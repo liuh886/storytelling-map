@@ -10,9 +10,10 @@ const CHROME_ARGS = ['--use-gl=angle', '--enable-webgl', '--ignore-gpu-blocklist
 
 async function waitForAtlas(page, timeout = 45000) {
   await page.waitForFunction(() => window.__atlas && window.__atlas.ready === true, null, { timeout });
+  await page.evaluate(() => window.__atlas.whenLayersReady());
   await page.evaluate(
     () =>
-      new Promise((resolve) => {
+      new Promise((resolve, reject) => {
         const map = window.__atlas && window.__atlas.map;
         let done = false;
         const finish = () => {
@@ -25,7 +26,9 @@ async function waitForAtlas(page, timeout = 45000) {
           return;
         }
         map.once('idle', () => setTimeout(finish, 250));
-        setTimeout(finish, 8000);
+        setTimeout(() => {
+          if (!done) reject(new Error('Map did not reach idle before export'));
+        }, 15000);
       })
   );
 }
@@ -52,7 +55,7 @@ export async function exportSpec(specPath, opts = {}) {
   const server = await startStaticServer(build.webDir);
   let browser;
   try {
-    browser = await chromium.launch({ channel: 'chrome', headless: true, args: CHROME_ARGS });
+    browser = await chromium.launch({ channel: process.env.ATLAS_BROWSER_CHANNEL || 'chrome', headless: true, args: CHROME_ARGS });
     const context = await browser.newContext({
       viewport: { width, height },
       deviceScaleFactor: scale,

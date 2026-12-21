@@ -1,0 +1,292 @@
+{
+  "title": {
+    "zh": "城市档案",
+    "en": "City dossier"
+  },
+  "close": {
+    "zh": "关闭城市档案",
+    "en": "Close city dossier"
+  },
+  "titleField": "name",
+  "subtitle": [
+    "province",
+    "region",
+    "role"
+  ],
+  "stats": [
+    {
+      "label": {
+        "zh": "常住人口",
+        "en": "Population"
+      },
+      "field": "population_wan",
+      "number": {
+        "zh": {
+          "group": true,
+          "suffix": " 万"
+        },
+        "en": {
+          "scale": 0.01,
+          "digits": 1,
+          "suffix": "M"
+        }
+      }
+    },
+    {
+      "label": {
+        "zh": "GDP",
+        "en": "GDP"
+      },
+      "field": "gdp_yi",
+      "number": {
+        "zh": {
+          "digits": 0,
+          "group": true,
+          "suffix": " 亿元"
+        },
+        "en": {
+          "scale": 0.0001,
+          "digits": 2,
+          "suffix": " tn CNY"
+        }
+      }
+    },
+    {
+      "label": {
+        "zh": "GDP 增速",
+        "en": "GDP growth"
+      },
+      "field": "gdp_growth_pct",
+      "number": {
+        "zh": {
+          "suffix": "%"
+        },
+        "en": {
+          "suffix": "%"
+        }
+      }
+    },
+    {
+      "label": {
+        "zh": "人均 GDP",
+        "en": "GDP per capita"
+      },
+      "field": "gdp_per_capita_wan",
+      "number": {
+        "zh": {
+          "suffix": " 万元"
+        },
+        "en": {
+          "scale": 10000,
+          "digits": 0,
+          "group": true,
+          "prefix": "¥"
+        }
+      }
+    },
+    {
+      "label": {
+        "zh": "人口密度",
+        "en": "Density"
+      },
+      "field": "density_per_km2",
+      "number": {
+        "zh": {
+          "group": true
+        },
+        "en": {
+          "group": true
+        }
+      },
+      "unit": {
+        "zh": "人/km²",
+        "en": "/km²"
+      }
+    },
+    {
+      "label": {
+        "zh": "面积",
+        "en": "Area"
+      },
+      "field": "area_km2",
+      "number": {
+        "zh": {
+          "group": true
+        },
+        "en": {
+          "group": true
+        }
+      },
+      "unit": "km²"
+    },
+    {
+      "label": {
+        "zh": "方言",
+        "en": "Dialect"
+      },
+      "field": "language",
+      "fallback": "language_group"
+    },
+    {
+      "label": {
+        "zh": "人口趋势",
+        "en": "Population trend"
+      },
+      "field": "trend"
+    },
+    {
+      "label": {
+        "zh": "年龄结构",
+        "en": "Age structure"
+      },
+      "field": "age_structure"
+    }
+  ],
+  "bar": {
+    "label": {
+      "zh": "三次产业结构",
+      "en": "Sector structure"
+    },
+    "parts": [
+      {
+        "field": "primary_pct",
+        "label": {
+          "zh": "一产",
+          "en": "Primary"
+        },
+        "color": "#6d8a4a"
+      },
+      {
+        "field": "secondary_pct",
+        "label": {
+          "zh": "二产",
+          "en": "Secondary"
+        },
+        "color": "#a5761a"
+      },
+      {
+        "field": "tertiary_pct",
+        "label": {
+          "zh": "三产",
+          "en": "Tertiary"
+        },
+        "color": "#1f6f8a"
+      }
+    ]
+  },
+  "lists": [
+    {
+      "label": {
+        "zh": "增长较快行业",
+        "en": "Faster-growing industries"
+      },
+      "field": "fastest",
+      "columns": [
+        {
+          "field": "name",
+          "style": "strong"
+        },
+        {
+          "field": "metric",
+          "style": "metric"
+        },
+        {
+          "field": "company",
+          "style": "small"
+        }
+      ]
+    },
+    {
+      "label": {
+        "zh": "增长较慢行业",
+        "en": "Slower-growing industries"
+      },
+      "field": "slowest",
+      "columns": [
+        {
+          "field": "name",
+          "style": "strong"
+        },
+        {
+          "field": "metric",
+          "style": "metric"
+        },
+        {
+          "field": "company",
+          "style": "small"
+        }
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "label": {
+        "zh": "城市护城河",
+        "en": "City moat"
+      },
+      "field": "moat"
+    },
+    {
+      "label": {
+        "zh": "风险与收缩信号",
+        "en": "Risks & contraction signals"
+      },
+      "field": "risk"
+    }
+  ],
+  "stories": [
+    {
+      "label": {
+        "zh": "代表人物",
+        "en": "Notable figures"
+      },
+      "field": "figures",
+      "empty": {
+        "zh": "暂无人物档案",
+        "en": "No figure dossier yet"
+      },
+      "columns": [
+        {
+          "field": "name",
+          "style": "strong"
+        },
+        {
+          "field": "years",
+          "style": "metric"
+        },
+        {
+          "field": "summary",
+          "style": "small"
+        }
+      ],
+      "body": "story"
+    },
+    {
+      "label": {
+        "zh": "重要里程碑",
+        "en": "Milestones"
+      },
+      "field": "milestones",
+      "empty": {
+        "zh": "暂无里程碑记录",
+        "en": "No milestone records yet"
+      },
+      "columns": [
+        {
+          "field": "year",
+          "style": "year"
+        },
+        {
+          "field": "event",
+          "style": "strong"
+        }
+      ],
+      "body": "story"
+    }
+  ],
+  "translatedNote": {
+    "zh": "叙述与研究原文保留中文；英文模式翻译界面与指标标签。",
+    "en": "Narrative and research source text remains in Chinese; English mode translates UI and metric labels."
+  },
+  "noteField": "aggregate_note"
+}

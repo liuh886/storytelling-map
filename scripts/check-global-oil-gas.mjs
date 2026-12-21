@@ -16,8 +16,9 @@ const add = (name, pass, detail = '') => {
   console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? ` — ${detail}` : ''}`);
 };
 
-const server = await startStaticServer(ROOT);
-const browser = await chromium.launch({ channel: 'chrome', headless: true, args: ['--use-gl=angle', '--enable-webgl', '--ignore-gpu-blocklist', '--no-sandbox'] });
+const server = await startStaticServer(process.env.ATLAS_WEB_DIR || ROOT);
+const pagePath = process.env.ATLAS_WEB_DIR ? '/index.html' : '/global-oil-gas/index.html';
+const browser = await chromium.launch({ channel: process.env.ATLAS_BROWSER_CHANNEL || 'chrome', headless: true, args: ['--use-gl=angle', '--enable-webgl', '--ignore-gpu-blocklist', '--no-sandbox'] });
 try {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
   const errors = [];
@@ -31,7 +32,7 @@ try {
     if (url.hostname !== '127.0.0.1' && !request.url().startsWith('data:')) external.push(request.url());
   });
 
-  const res = await page.goto(`${server.url}/global-oil-gas/index.html`, { waitUntil: 'load', timeout: 60000 });
+  const res = await page.goto(`${server.url}${pagePath}`, { waitUntil: 'load', timeout: 60000 });
   add('global map responds 200', res && res.status() === 200);
   await page.waitForFunction(() => window.__atlas && window.__atlas.ready === true, null, { timeout: 45000 });
   await page.waitForTimeout(800);
@@ -47,15 +48,25 @@ try {
     scaleLabel: document.querySelector('.atlas-scale-label')?.textContent || '',
     layers: window.__atlas.doc.layers.map((l) => [l.id, l.recipe, l.toggleable]),
     defaultVisibility: window.__atlas.getLayerVisibility(),
+    styles: window.__atlas.getStyles().length,
+    projections: window.__atlas.getProjections().length,
+    expectedRows: window.__atlas.doc.layers.filter(layer =>
+      layer.role ? !['graticule', 'basemap'].includes(layer.role) : !['graticule', 'bathymetry'].includes(layer.id)).length,
+    expectedLegend: window.__atlas.doc.layers.reduce((total, layer) => {
+      if (layer.legend?.visible === false) return total;
+      const legend = layer.layerLegend || {};
+      const missing = window.__atlas.doc.spec.legend?.showNoData !== false && legend.missing > 0 && legend.noDataColor;
+      return total + (legend.items?.length || 0) + (missing ? 1 : 0);
+    }, 0),
     overflowX: document.documentElement.scrollWidth - window.innerWidth,
     legendBox: (() => { const r = document.querySelector('.atlas-legend').getBoundingClientRect(); return { top: Math.round(r.top), bottom: Math.round(r.bottom) }; })(),
   }));
   add('title & subtitle match global energy map', /全球油气与能源转型图/.test(initial.title) && /TZ 浅水区域/.test(initial.subtitle), initial.title);
   const expectedToggles = ['bathymetry', 'countries', 'night-lights', 'carbon-intensity', 'oil-gas', 'tz-shallow', 'geothermal', 'ccs', 'carbon-flows'];
-  add('nine layer toggles present (basemap + 8 map layers)', initial.toggles.length === 9 && expectedToggles.every((id) => initial.toggles.includes(id)), initial.toggles.join(', '));
+  add('core global layers exposed', initial.toggles.length === initial.expectedRows + 1 && expectedToggles.every((id) => initial.toggles.includes(id)), initial.toggles.join(', '));
   add('new night lights / carbon intensity / carbon flows default off', ['night-lights', 'carbon-intensity', 'carbon-flows'].every((id) => initial.defaultVisibility[id] === false) && initial.defaultVisibility['oil-gas'] === true, JSON.stringify(initial.defaultVisibility));
-  add('legend tab holds 22 swatch items and panel fits', initial.legendItems === 22 && initial.overflowX <= 1, `${initial.legendItems} items · layer panel ${initial.legendBox.top}-${initial.legendBox.bottom}`);
-  add('nine basemap style buttons exposed in settings', initial.styleButtons === 9);
+  add('legend matches planned swatches and panel fits', initial.legendItems === initial.expectedLegend && initial.overflowX <= 1, `${initial.legendItems} items · layer panel ${initial.legendBox.top}-${initial.legendBox.bottom}`);
+  add('registered style buttons exposed in settings', initial.styleButtons === initial.styles);
   add('map toolbar exposes settings, compass, zoom, fullscreen and reset', ['settings', 'compass', 'zoom-in', 'zoom-out', 'fullscreen', 'reset'].every((id) => initial.toolbarControls.includes(id)) && initial.compassHidden === false && initial.scaleLabel.trim().length > 0, `${initial.toolbarControls.join(', ')} · scale ${initial.scaleLabel}`);
   add('raster + polygons + symbols stack built', initial.layers.some((l) => l[1] === 'raster') && initial.layers.some((l) => l[1] === 'polygons') && initial.layers.some((l) => l[1] === 'symbols'), JSON.stringify(initial.layers.map((l) => l[0])));
 
@@ -114,7 +125,7 @@ try {
       scrollable: panel.scrollHeight > panel.clientHeight ? getComputedStyle(panel).overflowY : 'fits',
     };
   });
-  add('settings button opens map settings panel', panelState.opened && panelState.projectionButtons === 4 && panelState.styleButtons === 9 && panelState.switches === 5 && panelState.withinViewport && panelState.clearsGear && ['auto', 'scroll', 'fits'].includes(panelState.scrollable), JSON.stringify(panelState));
+  add('settings button opens map settings panel', panelState.opened && panelState.projectionButtons === initial.projections && panelState.styleButtons === initial.styles && panelState.switches === 5 && panelState.withinViewport && panelState.clearsGear && ['auto', 'scroll', 'fits'].includes(panelState.scrollable), JSON.stringify(panelState));
 
   const projSwitch = await page.evaluate(async () => {
     const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -156,7 +167,7 @@ try {
     };
     return out;
   });
-  add('Equirectangular & Equal-area projections switch with matching raster variants', customProj.equirectangular.state === 'equirectangular' && customProj.equirectangular.mapType === 'atlas:equirectangular' && customProj.equirectangular.hasSuffix && customProj['equal-area'].state === 'equal-area' && customProj['equal-area'].mapType === 'atlas:equal-area' && customProj['equal-area'].hasSuffix && customProj.mercator.state === 'mercator' && customProj.mercator.mapType === 'mercator' && customProj.mercator.raster.endsWith('/bathymetry.webp'), JSON.stringify(customProj));
+  add('Equirectangular & Equal-area projections switch with matching raster variants', customProj.equirectangular.state === 'equirectangular' && customProj.equirectangular.mapType === 'atlas:equirectangular' && customProj.equirectangular.hasSuffix && customProj['equal-area'].state === 'equal-area' && customProj['equal-area'].mapType === 'atlas:equal-area' && customProj['equal-area'].hasSuffix && customProj.mercator.state === 'mercator' && customProj.mercator.mapType === 'mercator' && /\/bathymetry(?:\.[a-f0-9]{16})?\.webp$/.test(customProj.mercator.raster), JSON.stringify(customProj));
 
   await page.click('.atlas-style-btn[data-style-id="atlas-coast"]');
   await page.waitForTimeout(300);
@@ -283,7 +294,7 @@ try {
     await new Promise((r) => setTimeout(r, 150));
     return { legend, layers: { active: document.getElementById('atlas-legend').dataset.activeTab, rows: document.querySelectorAll('.atlas-layer-row').length } };
   });
-  add('left panel switches between compact layers list and legend swatches', tabsProof.legend.active === 'legend' && tabsProof.legend.items === 22 && tabsProof.legend.layersHidden === true && tabsProof.layers.active === 'layers' && tabsProof.layers.rows === 8, JSON.stringify(tabsProof));
+  add('left panel switches between compact layers list and legend swatches', tabsProof.legend.active === 'legend' && tabsProof.legend.items === initial.expectedLegend && tabsProof.legend.layersHidden === true && tabsProof.layers.active === 'layers' && tabsProof.layers.rows === initial.expectedRows, JSON.stringify(tabsProof));
 
   const orderBefore = await page.evaluate(() => window.__atlas.getLayerOrder());
   await page.focus('.atlas-layer-row[data-layer-id="carbon-flows"] .atlas-layer-drag');
@@ -348,7 +359,7 @@ try {
   const mErrors = [];
   mobile.on('pageerror', (error) => mErrors.push(String(error)));
   mobile.on('console', (message) => { if (message.type() === 'error') mErrors.push('console: ' + message.text()); });
-  await mobile.goto(`${server.url}/global-oil-gas/index.html`, { waitUntil: 'load', timeout: 60000 });
+  await mobile.goto(`${server.url}${pagePath}`, { waitUntil: 'load', timeout: 60000 });
   await mobile.waitForFunction(() => window.__atlas && window.__atlas.ready === true, null, { timeout: 45000 });
   await mobile.waitForTimeout(500);
   const mom = await mobile.evaluate(() => ({
@@ -356,7 +367,7 @@ try {
     toggles: document.querySelectorAll('input[data-layer-toggle]').length,
     legendHeight: document.querySelector('.atlas-legend')?.clientHeight || 0,
   }));
-  add('mobile has no horizontal overflow & 9 layer toggles', mom.overflowX <= 1 && mom.toggles === 9, JSON.stringify(mom));
+  add('mobile has no horizontal overflow and matches desktop toggles', mom.overflowX <= 1 && mom.toggles === initial.toggles.length, JSON.stringify(mom));
   const mobileSettings = await mobile.evaluate(async () => {
     const btn = document.querySelector('[data-control="settings"]');
     const btnRect = btn.getBoundingClientRect();
@@ -377,7 +388,7 @@ try {
     info.closed = document.getElementById('atlas-settings-panel').hidden;
     return info;
   });
-  add('mobile settings panel opens within viewport with projection, basemap & switches', mobileSettings.buttonInViewport && mobileSettings.opened && mobileSettings.panelInViewport && mobileSettings.projectionButtons === 4 && mobileSettings.styleButtons === 9 && mobileSettings.switches === 5 && mobileSettings.closed, JSON.stringify(mobileSettings));
+  add('mobile settings panel opens within viewport with projection, basemap & switches', mobileSettings.buttonInViewport && mobileSettings.opened && mobileSettings.panelInViewport && mobileSettings.projectionButtons === initial.projections && mobileSettings.styleButtons === initial.styles && mobileSettings.switches === 5 && mobileSettings.closed, JSON.stringify(mobileSettings));
   add('mobile has no page errors', mErrors.length === 0, mErrors.join('; '));
   await mobile.close();
 } finally {

@@ -153,8 +153,8 @@
         "en": "Geothermal points aggregate GGPT unit records to 483 project locations (834 units; capacity summed); CCUS merges 1,110 CCUS Policy Hub facility records into 416 coordinate points with exact / state / country precision and estimated capacity in Mtpa."
       },
       {
-        "zh": "底图海底地形（ETOPO1 0.1°，按 Web Mercator 行距预校正，与海岸线对齐）可在图例中开关；关闭后使用当前风格的海面 / 陆地纯色底图，并可在标题卡切换 6 种风格。所有图层均可单独开关；数据为公开来源整理展示，不构成投资、许可或工程选址依据。",
-        "en": "The bathymetry basemap (ETOPO1 0.1°, pre-warped to Web Mercator rows for coastline alignment) can be toggled in the legend; when off, the current style sea/land colours form the basemap and six styles remain switchable in the title card. All overlays toggle independently; showcase data only, not investment, licensing or siting advice."
+        "zh": "底图海底地形（ETOPO1 0.1°，按 Web Mercator 行距预校正，与海岸线对齐）可在图例中开关；关闭后使用当前风格的海面 / 陆地纯色底图，并可在设置面板切换 9 种风格。所有图层均可单独开关；数据为公开来源整理展示，不构成投资、许可或工程选址依据。",
+        "en": "The bathymetry basemap (ETOPO1 0.1°, pre-warped to Web Mercator rows for coastline alignment) can be toggled in the legend; when off, the current style sea/land colours form the basemap and nine styles remain switchable in the settings panel. All overlays toggle independently; showcase data only, not investment, licensing or siting advice."
       },
       {
         "zh": "全球灯光为 NASA Earth at Night 2012 全球合成影像（暖色发光处理，非实时），默认关闭；开启后可叠在深色底图上观察人类活动与能源消费空间格局。",

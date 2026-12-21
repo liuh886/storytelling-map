@@ -27,7 +27,28 @@ code or layer definitions:
   `atlas-layers/registry.json`; missing ids raise `LAYER_PACKAGE_NOT_FOUND`.
 - Discover packages with `node atlas-engine/bin/atlas.mjs list-layers [--json]`.
 
-## Packages (46 packages · v1.0 38 + 4 global energy + rivers + 3 global layers added 2026-12-21/22)
+## Maintaining the catalog
+
+Set `catalogGroup` on each public package in [registry.json](registry.json).
+The catalog generator checks group names, datasets, recipes and the map specs
+listed in each work card's `data-plates`. Group labels and ordering live in
+`atlas-data/scripts/build_map_atlas_catalog.mjs`. The optional `role` field
+controls map behavior independently of catalog grouping.
+
+Run from the repository root after editing packages, styles, works or datasets.
+
+```sh
+node atlas-data/scripts/build_map_atlas_catalog.mjs
+node atlas-data/scripts/build_map_atlas_catalog.mjs --check
+node scripts/check-atlas-catalog.mjs
+```
+
+The first command updates [catalog data](../map-atlas/catalog-data.js) and the
+[current audit](../atlas-data/DATA_AUDIT.md). Review changes to raster variant
+digests alongside the inputs before committing. The quick release gate checks
+both outputs without writing files.
+
+## Package examples
 
 | Scope | Packages | Notes |
 | --- | --- | --- |
@@ -41,7 +62,7 @@ code or layer definitions:
 | Coastal China showcase | `coastal-china-bathymetry`, `china-provinces-base`, `coastal-china-graticule`, `coastal-china-city-economy`, `coastal-china-city-trend`, `coastal-china-city-language`, `coastal-china-population-bubbles`, `coastal-china-hubs`, `coastal-china-flows`, `coastal-china-base-labels`, `coastal-china-economy-callouts`, `coastal-china-people-callouts`, `coastal-china-culture-callouts` | 13 packages from one 54-city coastal dataset; stacked in three plates (`coastal-china-overview` / `-people` / `-culture`); `china-provinces-base` and `coastal-china-graticule` are token-bound (`@land`/`@boundary`/`@muted`) for reuse under any style |
 | Demo | `world-population-choropleth` | Natural Earth 1:110m population choropleth example layer |
 
-## 分组速查（46 个包 = v1.0 38 + 4 全球能源 + 1 全球河流 + 3 全球图层）
+## 分组速查（2026-12-22 快照）
 
 | 分组 | 数量 | 代表包 / 适用场景 |
 | --- | --- | --- |
