@@ -15,8 +15,10 @@ def read(t):
     if '赵率教' in t: ph=ph.replace('ㄓㄠ4ㄌㄩ4','ㄓㄠ4ㄕㄨㄞ4').replace('ㄓㄠ4/ㄌㄩ4','ㄓㄠ4/ㄕㄨㄞ4')
     if id=='s06' and '降' in t:
         ph=ph.replace('ㄐ阳4','ㄒ阳2')
-    if id=='s08' and '汗' in t:
+    if id in ('s08','s09') and '汗' in t:
         ph=ph.replace('ㄏㄢ4','ㄏㄢ2')
+    if id=='s11' and '名分' in t:
+        ph=ph.replace('ㄇ应2ㄈㄣ1','ㄇ应2ㄈㄣ4').replace('ㄇ应2/ㄈㄣ1','ㄇ应2/ㄈㄣ4')
     return ph,None
 s.g2p=read
 rows=[]

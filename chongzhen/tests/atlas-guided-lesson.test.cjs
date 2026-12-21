@@ -4,7 +4,7 @@ const fs=require('node:fs');
 const timeline=require('../atlas-film-timeline.js');
 const moduleSource=fs.readFileSync(require('node:path').join(__dirname,'../atlas-guided-lesson.js'));
 const lesson=import('data:text/javascript;base64,'+moduleSource.toString('base64'));
-const geo={北京:[116.4,39.9],'大凌河城一带':[121.4,41.17],凤阳:[117.567,32.865],'归化（今呼和浩特一带）':[111.65,40.82],遵化:[117.965,40.192],山海关:[119.7,40], '宁远（今兴城）':[120.72,40.62], 沈阳:[123.45,41.8], 太原:[112.5,37.8], 锦州:[121.127,41.09], 延安:[109.5,36.6], '皮岛（椵岛一带）':[124.6,39.6], '双岛一带':[121.2,38.8]};
+const geo={'盛京（沈阳）':[123.45,41.8],'盩厔（今周至）':[108.22,34.16],'巨鹿一带':[115.03,37.22],北京:[116.4,39.9],'大凌河城一带':[121.4,41.17],凤阳:[117.567,32.865],'归化（今呼和浩特一带）':[111.65,40.82],遵化:[117.965,40.192],山海关:[119.7,40], '宁远（今兴城）':[120.72,40.62], 沈阳:[123.45,41.8], 太原:[112.5,37.8], 锦州:[121.127,41.09], 延安:[109.5,36.6], '皮岛（椵岛一带）':[124.6,39.6], '双岛一带':[121.2,38.8]};
 function entry(...names){
   return {render:{places:names.map(name=>({name,lon:geo[name][0],lat:geo[name][1]})),camera:{zoom:8},claimIds:['external']},visibleCards:[{claimId:'external'}]};
 }
@@ -122,7 +122,7 @@ test('Fengyang and the northern grasslands are distinct times and stakes, not an
   assert.equal(v('two-horizons').guidedCities.find(c=>c.name==='北京').side,'ming');
   for(const p of lessonPhases.s08){assert.deepEqual(v(p).routes,[]);assert.deepEqual(v(p).claimIds,[]);}
 });
-for(const id of ['s01','s02','s03','s04','s05','s06','s08','s18'])test(id+' score preserves named boundaries both ways',async()=>{
+for(const id of ['s01','s02','s03','s04','s05','s06','s08','s09','s11','s18'])test(id+' score preserves named boundaries both ways',async()=>{
   const score=require('../assets/guided/'+id+'.json');
   const {lessonPhases}=await lesson;
   const t=timeline.create(score);
@@ -134,4 +134,49 @@ for(const id of ['s01','s02','s03','s04','s05','s06','s08','s18'])test(id+' scor
     assert.equal(t.sample(s.atMs+1).shot.id,s.id);
     assert.notEqual(t.sample(s.atMs-1).shot.id,s.id);
   }
+});
+test('1636 changes the state name in the same city; captivity is not territorial change', async()=>{
+  const {lessonView,lessonPhases}=await lesson;
+  const city='盛京（沈阳）', area='盩厔（今周至）';
+  const views=new Map([['parallel',entry(city,area)],['dynasty',entry(city)],
+    ['shaanxi',entry(area)],['s08-overview',entry('北京')]]);
+  const v=p=>lessonView('s09',p,views);
+  assert(!v('intro').render.guidedCities.some(c=>/大清|被擒/.test(c.label)));
+  const [beijing, old]=v('court').render.guidedCities;
+  const [beijingAfter, renamed]=v('qing').render.guidedCities;
+  assert.deepEqual(beijingAfter,beijing);
+  assert.deepEqual([old.lon,old.lat,old.name],[renamed.lon,renamed.lat,renamed.name]);
+  assert.equal(old.side,'jin');
+  assert.equal(renamed.side,'qing');
+  assert(renamed.changed&&!beijingAfter.changed);
+  assert.match(v('qing').render.guidedDate,/四月/);
+  const [before]=v('shaanxi').render.guidedCities;
+  const [after]=v('capture').render.guidedCities;
+  assert(before.approximate&&after.approximate&&!after.changed&&after.side==='neutral');
+  assert(!before.label.includes('被擒')&&after.label.includes('被擒'));
+  assert.match(v('capture').render.guidedDate,/七月/);
+  for(const p of lessonPhases.s09){
+    assert.deepEqual(v(p).visibleCards,[]);
+    assert.deepEqual(v(p).render.routes,[]);
+    assert.deepEqual(v(p).render.claimIds,[]);
+  }
+});
+test('Lu has a bounded geographic result and command comparison, not a Gao-location marker',async()=>{
+  const {lessonView,lessonPhases,proposalCards}=await lesson;
+  const views=new Map([['summons',entry('北京')],['julu',entry('巨鹿一带')]]);
+  const v=p=>lessonView('s11',p,views);
+  assert.deepEqual(v('division').render.guidedCities.map(c=>c.name),['北京']);
+  assert.deepEqual(proposalCards('s11','division').map(x=>[x.name,x.detail]),
+    [['卢象升','宣府、大同、山西'],['高起潜','关宁诸路']]);
+  assert.deepEqual(proposalCards('s11','julu'),[]);
+  assert(!v('julu').render.guidedCities[1].label.includes('兵败'));
+  assert.match(v('result').render.guidedCities[1].label,/兵败/);
+  for(const p of lessonPhases.s11){
+    assert(v(p).render.guidedCities.every(c=>['北京','巨鹿一带'].includes(c.name)&&!c.changed));
+    assert.deepEqual(v(p).visibleCards,[]);
+    assert.deepEqual(v(p).render.routes,[]);
+    assert.deepEqual(v(p).render.claimIds,[]);
+  }
+  assert.equal(v('result').render.guidedCities[0].side,'ming');
+  assert(v('result').render.guidedCities[1].approximate);
 });

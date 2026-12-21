@@ -8,7 +8,7 @@ import {lessonPhases,lessonView,proposalCards} from './atlas-guided-lesson.js';
 const $=id=>document.getElementById(id);
 const stamp=ms=>Math.floor(ms/60000)+':'+String(Math.floor(ms/1000)%60).padStart(2,'0');
 export function mount({rail,session,compiled,story,evidence,windows,stage,reduced,show,restore}){
-  const chapters=new Set(['s01','s02','s03','s04','s05','s06','s08','s18','s07','s10','s14','s19']);
+  const chapters=new Set(['s01','s02','s03','s04','s05','s06','s08','s09','s11','s18','s07','s10','s14','s19']);
   if(window.storymapOfflineHas)for(const id of chapters){
     if(!window.storymapOfflineHas('assets/guided/'+id+'.json'))chapters.delete(id);
   }
@@ -83,6 +83,11 @@ export function mount({rail,session,compiled,story,evidence,windows,stage,reduce
       reader.select('s04');
       const alarm=reader.seek(0);
       if(!alarm.render.captionWithheld&&alarm.render.places.some(p=>p.name==='遵化'))available.set('s04-alarm',alarm);
+    }
+    if(id==='s09'){
+      reader.select('s08');
+      const overview=reader.seek(2);
+      if(!overview.render.captionWithheld&&overview.render.places.some(p=>p.name==='北京'))available.set('s08-overview',overview);
     }
     reader.destroy();
     if(phaseOrder[id]){
@@ -267,6 +272,7 @@ export function mount({rail,session,compiled,story,evidence,windows,stage,reduce
       const v=explore?behindInsert.get(shot.id):views.get(shot.id);
       show(v.render,v.visibleCards);
       const notes=proposalCards(chapter,shot.stage);
+      proposals.setAttribute('aria-label',chapter==='s11'?'援军分属对照':'南迁提议对照');
       proposals.hidden=!notes.length;
       proposals.replaceChildren(...notes.map(({name,detail,result})=>{
         const card=document.createElement('section');

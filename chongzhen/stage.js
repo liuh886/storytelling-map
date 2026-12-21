@@ -638,7 +638,7 @@
     node.hidden=true;
     $('markers').append(node);
     const regional=['place','hub'].includes(type)&&((film&&params.get('film')==='s07')||
-      (document.body.classList.contains('guiding')&&['s01','s02','s03','s06','s07','s08','s10','s14','s18','s19'].includes(scenes[index].id)));
+      (document.body.classList.contains('guiding')&&['s01','s02','s03','s06','s07','s08','s09','s10','s11','s14','s18','s19'].includes(scenes[index].id)));
     const approximate=node.dataset.regionalAnchor==='true';
     const anchor=regional?svg('circle',{class:'film-region-anchor'+(approximate?' film-region-approx':''),r:approximate?'10':'4.5'}):null;
     const guide=type==='person'||regional?svg('line',{class:'marker-guide',stroke:node.style.getPropertyValue('--side')||'#c3b08c'}):null;

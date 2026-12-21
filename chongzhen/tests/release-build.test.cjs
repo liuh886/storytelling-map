@@ -77,8 +77,8 @@ try{
  assert.ok(guided.sha256['chongzhen/atlas-guided.js']);
  assert.ok(guided.sha256['chongzhen/atlas-guided-lesson.js']);
  assert.ok(!unified.sha256['chongzhen/atlas-guided-lesson.js']);
- assert.equal(guided.version,'2.1.0-guided.6');
- const paths=['s01','s02','s03','s04','s05','s06','s08','s07','s10','s14','s18','s19'].flatMap(id=>['json','mp3'].map(ext=>'chongzhen/assets/guided/'+id+'.'+ext));
+ assert.equal(guided.version,'2.1.0-guided.7');
+ const paths=['s01','s02','s03','s04','s05','s06','s08','s09','s11','s07','s10','s14','s18','s19'].flatMap(id=>['json','mp3'].map(ext=>'chongzhen/assets/guided/'+id+'.'+ext));
  for(const a of [...paths,'chongzhen/assets/film/s14-empty-grain.webp','chongzhen/assets/film/s19-gray-eaves.webp']){
    assert.ok(guided.sha256[a],a);
    assert.equal(createHash('sha256').update(fs.readFileSync(path.join(tmp,'dist',a))).digest('hex'),guided.sha256[a]);
