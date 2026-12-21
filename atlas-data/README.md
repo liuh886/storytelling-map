@@ -85,15 +85,15 @@ python atlas-data/scripts/prepare_europe_atlas.py world registry   # 世界底�
 | --- | --- | --- |
 | `europe-countries-50m` | GeoJSON Polygon/MultiPolygon | Natural Earth 1:50m，裁到欧洲范围并简化，含中英文名 |
 | `europe-graticule-2deg` | GeoJSON LineString | 2° 经纬网线（可复用 `lines` 图层） |
-| `europe-bathymetry` | raster WebP（`bounds: -14,33,42,65`） | NOAA ETOPO1 1′ 水深，平方根深度色阶，陆地透明（约 300 KB） |
+| `europe-bathymetry` | raster WebP（`bounds: -14.0083,32.9917,42.0083,65.0083`，3361×3081） | NOAA ETOPO1 1′ 水深，平方根深度色阶，陆地透明，已重采样到 Web Mercator 行距（约 369 KB） |
 | `europe-shallow-0-5m` | GeoJSON Polygon/MultiPolygon | 由 ETOPO1 水深 0–5 m 像元 2′ 聚合提取的极浅水带 |
-| `europe-heatflow` | raster WebP（`bounds: -14,34,42,65`） | IHFC R2024 样点本地 32 邻域 IDW + 高斯平滑，陆地显示、海洋透明（示意，非官方图，约 140 KB） |
+| `europe-heatflow` | raster WebP（`bounds: -14.0167,33.9833,42.0167,65.0167`，1681×1505） | IHFC R2024 样点本地 32 邻域 IDW + 高斯平滑，陆地显示、海洋透明，已重采样到 Web Mercator 行距（示意，非官方图，约 165 KB） |
 | `europe-geothermal-basins` / `-sites` / `-labels` | GeoJSON 面/点/点 | 地热盆地、项目点位与引线标注（示意几何，公开资料整理） |
 | `europe-tz-projects` / `europe-tz-labels` | GeoJSON 面/点 | 丹麦 TZ 项目示意多边形 + 欧洲扩展候选区与标注 |
 | `cee-basins` / `cee-pipelines` / `cee-points` / `cee-labels` | GeoJSON 面/线/点/点 | 中东欧与乌克兰盆地、管廊、油气田/储气库/3D 区块与标注 |
 | `world-countries-50m` / `world-graticule-30deg` | GeoJSON 面/线 | Natural Earth 1:50m 全球国界（简化 0.03°，不含南极）与 30° 经纬网 |
-| `world-bathymetry` | raster WebP（`bounds: -180,-80,180,84`） | NOAA ETOPO1 0.2° 全球水深，海洋显示、陆地透明（约 160 KB） |
-| `world-shallow-0-5m` | GeoJSON 面 | 由 ETOPO1 0–5 m 格点聚合为 0.6° 并圆角合并的全球浅水带概览（683 个面） |
+| `world-bathymetry` | raster WebP（`bounds: -180.05,-80.05,180.05,84.05`，3601×3093） | NOAA ETOPO1 0.1° 全球水深（四块经度瓦片拼接），平方根深度色阶 + 柔和地形晕渲，海洋显示、陆地透明，已重采样到 Web Mercator 行距（约 556 KB） |
+| `world-shallow-0-5m` | GeoJSON 面 | 由 ETOPO1 0–5 m 格点聚合为 0.6° 并圆角合并的全球浅水带概览（683 个面，仍取自 0.2° 概览格网） |
 | `world-tz-projects` | GeoJSON 面 | 丹麦 TZ/CCS 项目区块 + 欧洲扩展候选 + 27 个全球扩展候选区（共 44 个，示意） |
 
 各数据集在基础中文字段外附带 `_en` 字段（如 `text_en`、`sub_en`、`summary_en`、`name_en`、`country_en`、`status_label_en`），供地图中英文切换使用；缺少时回退中文。
@@ -118,7 +118,9 @@ python atlas-data/scripts/prepare_coastal_china.py dossiers  # 重算图集页�
 | `coastal-china-economy-labels` / `-people-labels` / `-culture-labels` | GeoJSON 点（9 / 9 / 12） | 引线标注：GDP、人口、年龄与方言代表城市；标签位置由 1440×900 设计像素反算为经纬度 |
 | `china-provinces-50m` | GeoJSON 面（29） | Natural Earth 1:50m 中国省级边界，供 token 绑定底图图层 |
 | `china-coast-graticule-2deg` | GeoJSON 线（30） | 2° 经纬网 |
-| `china-coast-bathymetry` | raster WebP（`bounds: 75,5,155,50`） | NOAA ETOPO1 0.05° 中国近海与西太平洋水深，海洋着色、陆地透明（约 95 KB） |
+| `china-coast-bathymetry` | raster WebP（`bounds: 74.975,4.975,155.025,50.025`，1601×1059） | NOAA ETOPO1 0.05° 中国近海与西太平洋水深，海洋着色、陆地透明，已重采样到 Web Mercator 行距（约 95 KB） |
+
+> **栅格投影约定（2026-12-21 修正）**：MapLibre `image` source 会在四角之间按 Web Mercator 线性插值贴图行；若直接使用等距纬度行（equirectangular）的 ETOPO 栅格，高纬与跨纬度范围会出现明显漂移（0.2° 全球范围下 30°N 会落到约 55°N）。所有 `prepare_*` 脚本现在先把栅格重采样到 **Web Mercator 行距**，并用像素边缘的经纬度作为 `bounds`（`grid_edge_bounds` / `resample_to_mercator`），使海底地形、浅水掩膜与矢量海岸线逐像素对齐；三维地球投影下同样有效。新增栅格图层必须遵循这一约定。
 
 另由 `dossiers` 阶段生成 `coastal-cities/atlas/data/dossiers.json`（约 196 KB，非 atlas 注册数据集）：保留原专题 54 城完整档案——产业结构、增速最快/最慢细分行业与代表企业、护城河、风险、111 位人物与 125 件里程碑（含故事原文）及英文名称/标签字段；供图集页城市档案浏览器使用。
 
@@ -144,12 +146,12 @@ python atlas-data/scripts/prepare_global_oil_gas.py vectors  # 只重算 4 个�
 
 | 数据集 | 格式 / 几何 | 说明 |
 | --- | --- | --- |
-| `world-oil-gas-extraction` | GeoJSON Point（7,454） | Global Energy Monitor《Global Oil & Gas Extraction Tracker》2026-03 官方 interim map：7,673 条 → 7,454 个油气开采区（排除 213 条 not found、6 条地下储气库），覆盖 95 国（哥伦比亚 284、尼日利亚 264、阿根廷 203、巴西 164、安哥拉 75 等）；按运营中 / 发现·开发中 / 停产·取消·废弃分类（CC BY 4.0）；替代南美/非洲覆盖不足的 OGIM 许可区块/盆地图层 |
-| `world-tz-shallow-water` | raster WebP（`bounds: -180.05,-60.05,180.05,75.05`） | NOAA ETOPO1 0.1° 四瓦片拼接的 3,601×1,351 RGBA 0–5 m 浅水掩膜（公共领域，约 21 KB）；无 0.6° 聚合与缓冲扩张；仅表达浅水环境，不是项目机会 |
+| `world-oil-gas-extraction` | GeoJSON Point（7,454） | Global Energy Monitor《Global Oil & Gas Extraction Tracker》2026-03 官方 interim map：7,673 条 → 7,454 个油气开采区（排除 213 条 not found、6 条地下储气库），覆盖 94 国（哥伦比亚 284、尼日利亚 264、阿根廷 203、巴西 164、安哥拉 75 等）；按运营中 / 发现·开发中 / 停产·取消·废弃分类（CC BY 4.0）；替代南美/非洲覆盖不足的 OGIM 许可区块/盆地图层 |
+| `world-tz-shallow-water` | raster WebP（`bounds: -180.05,-60.05,180.05,75.05`，3601×1919） | NOAA ETOPO1 0.1° 四瓦片拼接的 RGBA 0–5 m 浅水掩膜，已重采样到 Web Mercator 行距（公共领域，无损约 22 KB）；无 0.6° 聚合与缓冲扩张；仅表达浅水环境，不是项目机会 |
 | `world-geothermal-projects` | GeoJSON Point（483） | Global Energy Monitor《Global Geothermal Power Tracker》2026-03 官方 interim map：834 机组 → 483 项目点；容量合计 MW、状态分类、技术类型（CC BY 4.0） |
 | `world-ccus-facilities` | GeoJSON Point（416） | CCUS Policy Hub 2026-Q2 设施数据（截至 2026-10-28，1,110 记录）按同坐标合并；代表项目、项目数、合计估算产能 Mtpa、定位精度；产能规则与总量核对照 `data/summary/facilities-distribution.json`（`summary/index.json` 为索引；`policies-index.json`、`countries-brief.json` 为政策/国家摘要）；附 Zenodo DOI 10.5281/zenodo.21110615 与 IEA 归属 |
 
-所有最终图层字段带 `_en` 或分类 key，供中英文 tooltip 切换；口径与限制见 `docs/evidence/map-atlas-global-oil-gas/README.md`。海底地形与国界/经纬网复用既有 `world-bathymetry`、`world-countries-50m`、`world-graticule-30deg`。
+所有最终图层字段带 `_en` 或分类 key，供中英文 tooltip 切换；口径与限制见 `docs/evidence/map-atlas-global-oil-gas/README.md`。海底地形与国界/经纬网复用既有 `world-bathymetry`（ETOPO1 0.1°、Web Mercator 行距预校正）、`world-countries-50m`、`world-graticule-30deg`。
 
 ## 新增数据流程
 

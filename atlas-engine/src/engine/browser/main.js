@@ -35,6 +35,39 @@ const UI_TEXT = {
     styleGroup: '底图风格',
     styleLabel: '底图风格',
     colon: '：',
+    mapControls: '地图控制',
+    settings: '地图设置',
+    settingsShort: '设置',
+    closeSettings: '关闭设置',
+    settingsOpen: '打开地图设置',
+    projection: '投影方式',
+    projectionHint: '平面墨卡托与三维地球',
+    projectionMercator: '墨卡托',
+    projectionMercatorSub: '平面 2D',
+    projectionGlobe: '三维地球',
+    projectionGlobeSub: '球体 Globe',
+    basemap: '底图风格',
+    basemapHint: '切换底图配色与面板主题',
+    mapElements: '地图元素',
+    graticule: '经纬网',
+    graticuleHint: '显示经纬线',
+    northArrow: '指北针',
+    northArrowHint: '显示指北针并可点击回正北',
+    scaleBar: '比例尺',
+    scaleBarHint: '显示随缩放变化的距离比例尺',
+    coordinates: '坐标读数',
+    coordinatesHint: '悬停时显示经纬度坐标',
+    resetView: '重置视图',
+    resetSettings: '恢复默认设置',
+    zoomIn: '放大',
+    zoomOut: '缩小',
+    fullscreen: '全屏',
+    exitFullscreen: '退出全屏',
+    compassReset: '指北针 · 点击回正北',
+    compassLabel: (deg) => `指北针 · 当前朝向 ${deg}° · 点击回正北`,
+    scaleLabel: '比例尺',
+    coordinatesLabel: '鼠标坐标',
+    coordinatesEmpty: '移动鼠标查看坐标',
   },
   en: {
     legend: 'Legend',
@@ -48,6 +81,39 @@ const UI_TEXT = {
     styleGroup: 'Map style',
     styleLabel: 'Map style',
     colon: ': ',
+    mapControls: 'Map controls',
+    settings: 'Map settings',
+    settingsShort: 'Settings',
+    closeSettings: 'Close settings',
+    settingsOpen: 'Open map settings',
+    projection: 'Projection',
+    projectionHint: 'Flat Mercator or 3D globe',
+    projectionMercator: 'Mercator',
+    projectionMercatorSub: 'Flat 2D',
+    projectionGlobe: 'Globe',
+    projectionGlobeSub: '3D sphere',
+    basemap: 'Basemap style',
+    basemapHint: 'Switch palette and interface theme',
+    mapElements: 'Map elements',
+    graticule: 'Graticule',
+    graticuleHint: 'Show latitude / longitude lines',
+    northArrow: 'North arrow',
+    northArrowHint: 'Show compass; click to reset north',
+    scaleBar: 'Scale bar',
+    scaleBarHint: 'Show live distance scale',
+    coordinates: 'Coordinates',
+    coordinatesHint: 'Show pointer coordinates on hover',
+    resetView: 'Reset view',
+    resetSettings: 'Restore defaults',
+    zoomIn: 'Zoom in',
+    zoomOut: 'Zoom out',
+    fullscreen: 'Fullscreen',
+    exitFullscreen: 'Exit fullscreen',
+    compassReset: 'North arrow · click to reset north',
+    compassLabel: (deg) => `North arrow · heading ${deg}° · click to reset north`,
+    scaleLabel: 'Scale',
+    coordinatesLabel: 'Pointer coordinates',
+    coordinatesEmpty: 'Move pointer to read coordinates',
   },
 };
 
@@ -116,6 +182,35 @@ function svgNode(tag, attrs = {}) {
   const el = document.createElementNS(SVG_NS, tag);
   for (const [key, value] of Object.entries(attrs)) el.setAttribute(key, String(value));
   return el;
+}
+
+const ICONS = {
+  gear:
+    '<circle cx="12" cy="12" r="3.1"/><path d="M19.2 14.8a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1.08-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 8.92a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.08a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  minus: '<path d="M5 12h14"/>',
+  expand: '<path d="M8 3H3v5M16 3h5v5M21 16v5h-5M3 16v5h5"/>',
+  collapse: '<path d="M3 8h5V3M21 8h-5V3M21 16h-5v5M3 16h5v5"/>',
+  home: '<path d="M3 11.4 12 4l9 7.4"/><path d="M5.6 9.8V20h12.8V9.8"/><path d="M10 20v-5.6h4V20"/>',
+  close: '<path d="M5.2 5.2 18.8 18.8M18.8 5.2 5.2 18.8"/>',
+  globe:
+    '<circle cx="12" cy="12" r="8.7"/><path d="M3.3 12h17.4M12 3.3c2.7 2.6 4.1 5.5 4.1 8.7s-1.4 6.1-4.1 8.7c-2.7-2.6-4.1-5.5-4.1-8.7S9.3 5.9 12 3.3Z"/>',
+  flat: '<rect x="3.2" y="4.4" width="17.6" height="15.2" rx="1.2"/><path d="M3.2 9.6h17.6M8.7 4.4v15.2"/>',
+};
+
+function iconMarkup(name, className = 'atlas-icon') {
+  return `<svg class="${className}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${ICONS[name] || ''}</svg>`;
+}
+
+function compassMarkup() {
+  return `<svg class="atlas-compass-svg" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+    <circle class="atlas-compass-ring" cx="16" cy="16" r="13.3"/>
+    <g class="atlas-compass-rotor">
+      <text class="atlas-compass-n" x="16" y="8.9" text-anchor="middle">N</text>
+      <path class="atlas-compass-north" d="M16 10.6 19.3 18.6 16 17.2 12.7 18.6Z"/>
+      <path class="atlas-compass-south" d="M16 27.4 12.7 19.4 16 20.8 19.3 19.4Z"/>
+    </g>
+  </svg>`;
 }
 
 /* --------------------------------------------------------------- legend */
@@ -303,14 +398,18 @@ function renderText(doc, locale = 'zh', defaultLocale = 'zh') {
 
 /* --------------------------------------------------------------- style */
 
-function buildStyle(doc) {
+function buildStyle(doc, projection = 'mercator') {
   const tokens = doc.theme.tokens;
   const basemap = doc.basemap || { mode: 'none' };
-  if (basemap.mode === 'local-style' && basemap.style) return basemap.style;
+  const projectionSpec = { type: projection === 'globe' ? 'globe' : 'mercator' };
+  if (basemap.mode === 'local-style' && basemap.style) {
+    return { ...basemap.style, projection: projectionSpec };
+  }
   if (basemap.mode === 'pmtiles' && basemap.file) {
     const pmtilesUrl = new URL(basemap.file, window.location.href).href;
     return {
       version: 8,
+      projection: projectionSpec,
       sources: {
         basemap: {
           type: 'vector',
@@ -360,6 +459,7 @@ function buildStyle(doc) {
   }
   return {
     version: 8,
+    projection: projectionSpec,
     sources: {},
     layers: [{ id: 'atlas-bg', type: 'background', paint: { 'background-color': tokens.sea } }],
   };
@@ -939,6 +1039,602 @@ function setupTooltips(map, ctx, state, doc) {
   };
 }
 
+/* --------------------------------------------------------- map chrome */
+
+function graticuleStepForZoom(zoom) {
+  if (zoom < 2.2) return 30;
+  if (zoom < 3.5) return 10;
+  if (zoom < 4.7) return 5;
+  if (zoom < 6.2) return 2;
+  if (zoom < 8.2) return 1;
+  return 0.5;
+}
+
+function buildGraticuleData(step) {
+  const features = [];
+  const maxLat = 80;
+  const dense = 5;
+  for (let lon = -180 + step; lon < 180 - 1e-9; lon += step) {
+    const coords = [];
+    for (let lat = -maxLat; lat <= maxLat; lat += dense) coords.push([lon, lat]);
+    features.push({
+      type: 'Feature',
+      properties: { axis: 'meridian', value: lon },
+      geometry: { type: 'LineString', coordinates: coords },
+    });
+  }
+  const startLat = Math.ceil(-maxLat / step) * step;
+  for (let lat = startLat; lat <= maxLat + 1e-9; lat += step) {
+    const coords = [];
+    for (let lon = -180; lon <= 180; lon += dense) coords.push([lon, lat]);
+    features.push({
+      type: 'Feature',
+      properties: { axis: 'parallel', value: lat },
+      geometry: { type: 'LineString', coordinates: coords },
+    });
+  }
+  return { type: 'FeatureCollection', features };
+}
+
+function formatScaleDistance(meters, locale) {
+  const fmt = new Intl.NumberFormat(locale === 'zh' ? 'zh-CN' : 'en-US', { maximumFractionDigits: 1 });
+  if (meters >= 1000) return `${fmt.format(meters / 1000)} km`;
+  return `${fmt.format(meters)} m`;
+}
+
+function formatLngLat(lngLat) {
+  const fmt = (value, pos, neg) => `${Math.abs(value).toFixed(3)}°${value >= 0 ? pos : neg}`;
+  return `${fmt(lngLat.lng, 'E', 'W')} · ${fmt(lngLat.lat, 'N', 'S')}`;
+}
+
+function setupMapChrome({
+  map,
+  doc,
+  state,
+  defaults,
+  specGraticuleIds,
+  styleOptions,
+  getTokens,
+  onStyle,
+  onLayerVisibility,
+  refreshBubbles,
+  updateLabels,
+}) {
+  const app = byId('atlas-app');
+  if (!app) return null;
+  const reduceMotion = () =>
+    typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const initialCamera = {
+    center: map.getCenter(),
+    zoom: map.getZoom(),
+    bearing: map.getBearing(),
+    pitch: map.getPitch(),
+  };
+  const hasSpecGraticule = specGraticuleIds.length > 0;
+  const dynamicSourceId = 'atlas-src-graticule-dynamic';
+  const dynamicLayerId = 'atlas-graticule-dynamic';
+  let dynamicStep = null;
+
+  const controls = document.createElement('div');
+  controls.id = 'atlas-map-controls';
+  controls.className = 'atlas-map-controls';
+  controls.setAttribute('role', 'group');
+  controls.innerHTML = `
+    <div class="atlas-control-stack">
+      <button type="button" class="atlas-settings-btn" data-control="settings" aria-controls="atlas-settings-panel" aria-expanded="false" data-i18n-aria="settingsOpen" data-i18n-title="settings">
+        ${iconMarkup('gear')}<span class="atlas-settings-label" data-i18n="settingsShort"></span>
+      </button>
+      <div class="atlas-control-group">
+        <button type="button" class="atlas-ctrl atlas-compass" data-control="compass">${compassMarkup()}</button>
+        <button type="button" class="atlas-ctrl" data-control="zoom-in" data-i18n-aria="zoomIn" data-i18n-title="zoomIn">${iconMarkup('plus')}</button>
+        <button type="button" class="atlas-ctrl" data-control="zoom-out" data-i18n-aria="zoomOut" data-i18n-title="zoomOut">${iconMarkup('minus')}</button>
+        <button type="button" class="atlas-ctrl" data-control="fullscreen">${iconMarkup('expand')}</button>
+        <button type="button" class="atlas-ctrl" data-control="reset" data-i18n-aria="resetView" data-i18n-title="resetView">${iconMarkup('home')}</button>
+      </div>
+    </div>
+    <div class="atlas-map-meta">
+      <div class="atlas-scale" data-i18n-aria="scaleLabel" data-i18n-title="scaleLabel">
+        <span class="atlas-scale-bar" aria-hidden="true"></span><span class="atlas-scale-label"></span>
+      </div>
+      <div class="atlas-coord" hidden data-i18n-aria="coordinatesLabel" data-i18n-title="coordinatesLabel"></div>
+    </div>`;
+  app.appendChild(controls);
+
+  const panel = document.createElement('aside');
+  panel.id = 'atlas-settings-panel';
+  panel.className = 'atlas-settings-panel';
+  panel.hidden = true;
+  panel.setAttribute('role', 'dialog');
+  panel.setAttribute('aria-modal', 'false');
+  panel.setAttribute('aria-labelledby', 'atlas-settings-title');
+  panel.innerHTML = `
+    <header class="atlas-settings-head">
+      <div>
+        <p class="atlas-kicker">MAP ATLAS</p>
+        <h2 id="atlas-settings-title" class="atlas-settings-title" data-i18n="settings"></h2>
+      </div>
+      <button type="button" class="atlas-settings-close" data-control="settings-close" data-i18n-aria="closeSettings" data-i18n-title="closeSettings">${iconMarkup('close')}</button>
+    </header>
+    <section class="atlas-settings-section">
+      <div class="atlas-settings-section-head">
+        <h3 data-i18n="projection"></h3>
+        <p data-i18n="projectionHint"></p>
+      </div>
+      <div class="atlas-projection-options" role="group" data-i18n-aria="projection">
+        <button type="button" class="atlas-projection-btn" data-projection="mercator">
+          ${iconMarkup('flat')}
+          <span class="atlas-projection-copy"><strong data-i18n="projectionMercator"></strong><small data-i18n="projectionMercatorSub"></small></span>
+        </button>
+        <button type="button" class="atlas-projection-btn" data-projection="globe">
+          ${iconMarkup('globe')}
+          <span class="atlas-projection-copy"><strong data-i18n="projectionGlobe"></strong><small data-i18n="projectionGlobeSub"></small></span>
+        </button>
+      </div>
+    </section>
+    <section class="atlas-settings-section" data-section="basemap">
+      <div class="atlas-settings-section-head">
+        <h3 data-i18n="basemap"></h3>
+        <p data-i18n="basemapHint"></p>
+      </div>
+      <div class="atlas-basemap-grid" role="group" data-i18n-aria="styleGroup"></div>
+    </section>
+    <section class="atlas-settings-section">
+      <div class="atlas-settings-section-head">
+        <h3 data-i18n="mapElements"></h3>
+      </div>
+      <div class="atlas-setting-rows">
+        <label class="atlas-setting-row">
+          <span class="atlas-setting-copy"><strong data-i18n="graticule"></strong><small data-i18n="graticuleHint"></small></span>
+          <input type="checkbox" class="atlas-switch" role="switch" data-setting="graticule" data-i18n-aria="graticule">
+        </label>
+        <label class="atlas-setting-row">
+          <span class="atlas-setting-copy"><strong data-i18n="northArrow"></strong><small data-i18n="northArrowHint"></small></span>
+          <input type="checkbox" class="atlas-switch" role="switch" data-setting="compass" data-i18n-aria="northArrow">
+        </label>
+        <label class="atlas-setting-row">
+          <span class="atlas-setting-copy"><strong data-i18n="scaleBar"></strong><small data-i18n="scaleBarHint"></small></span>
+          <input type="checkbox" class="atlas-switch" role="switch" data-setting="scale" data-i18n-aria="scaleBar">
+        </label>
+        <label class="atlas-setting-row">
+          <span class="atlas-setting-copy"><strong data-i18n="coordinates"></strong><small data-i18n="coordinatesHint"></small></span>
+          <input type="checkbox" class="atlas-switch" role="switch" data-setting="coords" data-i18n-aria="coordinates">
+        </label>
+      </div>
+    </section>
+    <footer class="atlas-settings-foot">
+      <button type="button" class="atlas-settings-reset" data-control="reset-settings" data-i18n="resetSettings"></button>
+    </footer>`;
+  app.appendChild(panel);
+
+  const settingsBtn = controls.querySelector('[data-control="settings"]');
+  const compassBtn = controls.querySelector('[data-control="compass"]');
+  const zoomInBtn = controls.querySelector('[data-control="zoom-in"]');
+  const zoomOutBtn = controls.querySelector('[data-control="zoom-out"]');
+  const fullscreenBtn = controls.querySelector('[data-control="fullscreen"]');
+  const resetBtn = controls.querySelector('[data-control="reset"]');
+  const closeBtn = panel.querySelector('[data-control="settings-close"]');
+  const resetSettingsBtn = panel.querySelector('[data-control="reset-settings"]');
+  const scaleEl = controls.querySelector('.atlas-scale');
+  const scaleBarEl = controls.querySelector('.atlas-scale-bar');
+  const scaleLabelEl = controls.querySelector('.atlas-scale-label');
+  const coordEl = controls.querySelector('.atlas-coord');
+  const basemapSection = panel.querySelector('[data-section="basemap"]');
+  const basemapGrid = panel.querySelector('.atlas-basemap-grid');
+  const projectionButtons = Array.from(panel.querySelectorAll('[data-projection]'));
+  const switchEls = {
+    graticule: panel.querySelector('[data-setting="graticule"]'),
+    compass: panel.querySelector('[data-setting="compass"]'),
+    scale: panel.querySelector('[data-setting="scale"]'),
+    coords: panel.querySelector('[data-setting="coords"]'),
+  };
+
+  for (const option of styleOptions) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'atlas-style-btn';
+    btn.dataset.styleId = option.id;
+    const tokens = option.tokens || {};
+    btn.style.setProperty('--swatch-sea', tokens.sea || '#dfeaf0');
+    btn.style.setProperty('--swatch-land', tokens.land || '#e9e5da');
+    btn.style.setProperty('--swatch-accent', tokens.accent || '#0f6f7a');
+    const swatch = document.createElement('span');
+    swatch.className = 'atlas-style-swatch';
+    if (tokens.line) swatch.style.borderColor = tokens.line;
+    const copy = document.createElement('span');
+    copy.className = 'atlas-style-copy';
+    const titleEl = document.createElement('span');
+    titleEl.className = 'atlas-style-title';
+    copy.appendChild(titleEl);
+    btn.append(swatch, copy);
+    btn.addEventListener('click', () => onStyle(option.id));
+    basemapGrid.appendChild(btn);
+  }
+  if (styleOptions.length <= 1 && basemapSection) basemapSection.hidden = true;
+
+  function syncUrl(name, value, defaultValue) {
+    try {
+      const url = new URL(window.location.href);
+      if (String(value) === String(defaultValue)) url.searchParams.delete(name);
+      else url.searchParams.set(name, value);
+      window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
+    } catch {
+      /* file:// or sandboxed iframe: ignore */
+    }
+  }
+
+  function syncSwitch(name, value) {
+    const el = switchEls[name];
+    if (el) el.checked = Boolean(value);
+  }
+
+  function updateCompass() {
+    const bearing = Number(map.getBearing()) || 0;
+    const rotor = compassBtn.querySelector('.atlas-compass-rotor');
+    if (rotor) rotor.style.transform = `rotate(${-bearing}deg)`;
+    compassBtn.dataset.bearing = String(Math.round(bearing));
+    const label = uiText(state.locale, 'compassLabel', Math.round(((bearing % 360) + 360) % 360));
+    compassBtn.setAttribute('aria-label', label);
+    compassBtn.setAttribute('title', label);
+    compassBtn.setAttribute('aria-pressed', Math.abs(bearing) < 0.05 ? 'true' : 'false');
+  }
+
+  function updateFullscreen() {
+    const active = Boolean(document.fullscreenElement);
+    fullscreenBtn.innerHTML = iconMarkup(active ? 'collapse' : 'expand');
+    const key = active ? 'exitFullscreen' : 'fullscreen';
+    fullscreenBtn.setAttribute('aria-label', uiText(state.locale, key));
+    fullscreenBtn.setAttribute('title', uiText(state.locale, key));
+  }
+
+  function updateZoomButtons() {
+    const zoom = map.getZoom();
+    const maxZoom = Number.isFinite(doc.spec.view.maxZoom) ? doc.spec.view.maxZoom : 22;
+    const minZoom = Number.isFinite(doc.spec.view.minZoom) ? doc.spec.view.minZoom : 0;
+    zoomInBtn.disabled = zoom >= maxZoom - 0.01;
+    zoomOutBtn.disabled = zoom <= minZoom + 0.01;
+  }
+
+  function updateCoordPlaceholder() {
+    if (!state.coordinates) return;
+    if (!coordEl.textContent) coordEl.textContent = '—';
+  }
+
+  function updateScaleBar() {
+    if (!state.scaleBar) return;
+    try {
+      const bounds = map.getContainer().getBoundingClientRect();
+      const cx = bounds.width / 2;
+      const cy = bounds.height / 2;
+      const target = 96;
+      const a = map.unproject([cx - target / 2, cy]);
+      const b = map.unproject([cx + target / 2, cy]);
+      let meters = typeof map.distance === 'function' ? map.distance(a, b) : 0;
+      if (!Number.isFinite(meters) || meters <= 0) {
+        const p = map.unproject([cx, cy]);
+        const mpp = (156543.03392 * Math.max(0.05, Math.cos((p.lat * Math.PI) / 180))) / Math.pow(2, map.getZoom());
+        meters = mpp * target;
+      }
+      const pow = Math.pow(10, Math.floor(Math.log10(meters)));
+      const candidates = [1, 2, 5, 10].map((k) => k * pow);
+      let nice = candidates[0];
+      for (const candidate of candidates) {
+        if (candidate <= meters * 1.001) nice = candidate;
+      }
+      const px = Math.max(28, Math.min(130, (nice / meters) * target));
+      scaleBarEl.style.width = `${px.toFixed(1)}px`;
+      scaleLabelEl.textContent = formatScaleDistance(nice, state.locale);
+      scaleEl.hidden = false;
+    } catch {
+      scaleEl.hidden = true;
+    }
+  }
+
+  function updateStyleButtons() {
+    for (const button of basemapGrid.querySelectorAll('.atlas-style-btn')) {
+      const option = styleOptions.find((item) => item.id === button.dataset.styleId);
+      const active = button.dataset.styleId === state.style;
+      button.setAttribute('aria-pressed', active ? 'true' : 'false');
+      if (option) {
+        const titleEl = button.querySelector('.atlas-style-title');
+        if (titleEl) titleEl.textContent = localize(option.title, state.locale, state.defaultLocale) || option.id;
+        const description = localize(option.description, state.locale, state.defaultLocale);
+        if (description) button.title = description;
+      }
+    }
+    basemapGrid.setAttribute('aria-label', uiText(state.locale, 'styleGroup'));
+  }
+
+  function updateProjectionButtons() {
+    for (const btn of projectionButtons) {
+      btn.setAttribute('aria-pressed', btn.dataset.projection === state.projection ? 'true' : 'false');
+    }
+    document.documentElement.dataset.projection = state.projection;
+  }
+
+  function refreshAfterViewChange() {
+    if (refreshBubbles) refreshBubbles();
+    if (updateLabels) updateLabels();
+    updateScaleBar();
+    updateZoomButtons();
+  }
+
+  function setProjection(projection, opts = {}) {
+    if (projection !== 'mercator' && projection !== 'globe') return false;
+    const changed = state.projection !== projection;
+    state.projection = projection;
+    if (changed || opts.force) {
+      try {
+        map.setProjection({ type: projection });
+      } catch (error) {
+        console.warn('[atlas] projection switch failed', error);
+      }
+    }
+    updateProjectionButtons();
+    if (!opts.silent) syncUrl('projection', projection, defaults.projection);
+    requestAnimationFrame(refreshAfterViewChange);
+    if (typeof map.once === 'function') map.once('idle', refreshAfterViewChange);
+    return true;
+  }
+
+  function ensureDynamicGraticule(force = false) {
+    if (hasSpecGraticule || !state.graticule) return;
+    const source = map.getSource(dynamicSourceId);
+    if (!source || typeof source.setData !== 'function') return;
+    const step = graticuleStepForZoom(map.getZoom());
+    if (!force && step === dynamicStep) return;
+    dynamicStep = step;
+    source.setData(buildGraticuleData(step));
+  }
+
+  function setGraticule(enabled, opts = {}) {
+    const next = Boolean(enabled);
+    state.graticule = next;
+    if (hasSpecGraticule) {
+      for (const layerId of specGraticuleIds) onLayerVisibility(layerId, next);
+    } else {
+      if (map.getLayer(dynamicLayerId)) {
+        map.setLayoutProperty(dynamicLayerId, 'visibility', next ? 'visible' : 'none');
+      }
+      if (next) ensureDynamicGraticule(true);
+    }
+    syncSwitch('graticule', next);
+    if (!opts.silent) syncUrl('graticule', next ? '1' : '0', defaults.graticule ? '1' : '0');
+    return true;
+  }
+
+  function setNorthArrow(enabled, opts = {}) {
+    state.northArrow = Boolean(enabled);
+    compassBtn.hidden = !state.northArrow;
+    syncSwitch('compass', state.northArrow);
+    if (!opts.silent) syncUrl('compass', state.northArrow ? '1' : '0', defaults.northArrow ? '1' : '0');
+    return true;
+  }
+
+  function setScaleBar(enabled, opts = {}) {
+    state.scaleBar = Boolean(enabled);
+    scaleEl.hidden = !state.scaleBar;
+    syncSwitch('scale', state.scaleBar);
+    if (state.scaleBar) updateScaleBar();
+    if (!opts.silent) syncUrl('scale', state.scaleBar ? '1' : '0', defaults.scaleBar ? '1' : '0');
+    return true;
+  }
+
+  function setCoordinates(enabled, opts = {}) {
+    state.coordinates = Boolean(enabled);
+    coordEl.hidden = !state.coordinates;
+    if (state.coordinates) updateCoordPlaceholder();
+    syncSwitch('coords', state.coordinates);
+    if (!opts.silent) syncUrl('coords', state.coordinates ? '1' : '0', defaults.coordinates ? '1' : '0');
+    return true;
+  }
+
+  function setPanelOpen(open, opts = {}) {
+    const next = Boolean(open);
+    panel.hidden = !next;
+    settingsBtn.setAttribute('aria-expanded', next ? 'true' : 'false');
+    controls.classList.toggle('is-panel-open', next);
+    if (next) {
+      if (opts.focus !== false) closeBtn.focus({ preventScroll: true });
+    } else if (opts.focus !== false) {
+      settingsBtn.focus({ preventScroll: true });
+    }
+  }
+
+  function updateText() {
+    for (const root of [controls, panel]) {
+      root.querySelectorAll('[data-i18n]').forEach((el) => {
+        el.textContent = uiText(state.locale, el.dataset.i18n);
+      });
+      root.querySelectorAll('[data-i18n-aria]').forEach((el) => {
+        el.setAttribute('aria-label', uiText(state.locale, el.dataset.i18nAria));
+      });
+      root.querySelectorAll('[data-i18n-title]').forEach((el) => {
+        el.setAttribute('title', uiText(state.locale, el.dataset.i18nTitle));
+      });
+    }
+    controls.setAttribute('aria-label', uiText(state.locale, 'mapControls'));
+    panel.setAttribute('aria-label', uiText(state.locale, 'settings'));
+    updateStyleButtons();
+    updateCompass();
+    updateFullscreen();
+    updateScaleBar();
+    updateCoordPlaceholder();
+    if (state.coordinates && coordEl.textContent === '—') {
+      coordEl.setAttribute('title', uiText(state.locale, 'coordinatesEmpty'));
+    }
+  }
+
+  function onStyleChanged(styleId, opts = {}) {
+    updateStyleButtons();
+    const tokens = getTokens();
+    if (!hasSpecGraticule && map.getLayer(dynamicLayerId)) {
+      map.setPaintProperty(dynamicLayerId, 'line-color', tokens.muted || tokens.boundary || '#8a9ca6');
+      map.setPaintProperty(dynamicLayerId, 'line-opacity', 0.34);
+    }
+    if (!opts.silent) syncUrl('style', styleId, defaults.style);
+  }
+
+  function resetSettings() {
+    setProjection(defaults.projection, { silent: true });
+    onStyle(defaults.style, { silent: true });
+    setGraticule(defaults.graticule, { silent: true });
+    setNorthArrow(defaults.northArrow, { silent: true });
+    setScaleBar(defaults.scaleBar, { silent: true });
+    setCoordinates(defaults.coordinates, { silent: true });
+    try {
+      const url = new URL(window.location.href);
+      for (const key of ['projection', 'style', 'graticule', 'compass', 'scale', 'coords']) url.searchParams.delete(key);
+      window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
+    } catch {
+      /* ignore */
+    }
+  }
+
+  if (!hasSpecGraticule) {
+    map.addSource(dynamicSourceId, { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+    map.addLayer({
+      id: dynamicLayerId,
+      type: 'line',
+      source: dynamicSourceId,
+      layout: { visibility: 'none' },
+      paint: {
+        'line-color': (getTokens().muted || getTokens().boundary) !== undefined ? getTokens().muted || getTokens().boundary : '#8a9ca6',
+        'line-width': 0.65,
+        'line-opacity': 0.34,
+      },
+    });
+  }
+
+  const scheduleScale = (() => {
+    let scheduled = false;
+    return () => {
+      if (scheduled) return;
+      scheduled = true;
+      requestAnimationFrame(() => {
+        scheduled = false;
+        updateScaleBar();
+        updateZoomButtons();
+        updateCompass();
+      });
+    };
+  })();
+
+  settingsBtn.addEventListener('click', () => setPanelOpen(panel.hidden));
+  closeBtn.addEventListener('click', () => setPanelOpen(false));
+  resetSettingsBtn.addEventListener('click', resetSettings);
+  compassBtn.addEventListener('click', () => {
+    map.easeTo({ bearing: 0, pitch: 0, duration: reduceMotion() ? 0 : 360 });
+  });
+  zoomInBtn.addEventListener('click', () => map.zoomIn({ duration: reduceMotion() ? 0 : 220 }));
+  zoomOutBtn.addEventListener('click', () => map.zoomOut({ duration: reduceMotion() ? 0 : 220 }));
+  resetBtn.addEventListener('click', () => {
+    map.easeTo({
+      center: initialCamera.center,
+      zoom: initialCamera.zoom,
+      bearing: initialCamera.bearing,
+      pitch: initialCamera.pitch,
+      duration: reduceMotion() ? 0 : 420,
+    });
+  });
+  fullscreenBtn.addEventListener('click', async () => {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else if (app.requestFullscreen) await app.requestFullscreen();
+    } catch {
+      /* user agent may reject fullscreen */
+    }
+  });
+  if (typeof app.requestFullscreen !== 'function') fullscreenBtn.hidden = true;
+  document.addEventListener('fullscreenchange', updateFullscreen);
+
+  for (const btn of projectionButtons) {
+    btn.addEventListener('click', () => setProjection(btn.dataset.projection));
+  }
+  switchEls.graticule.addEventListener('change', () => setGraticule(switchEls.graticule.checked));
+  switchEls.compass.addEventListener('change', () => setNorthArrow(switchEls.compass.checked));
+  switchEls.scale.addEventListener('change', () => setScaleBar(switchEls.scale.checked));
+  switchEls.coords.addEventListener('change', () => setCoordinates(switchEls.coords.checked));
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && !panel.hidden) setPanelOpen(false);
+  });
+  document.addEventListener('pointerdown', (event) => {
+    if (panel.hidden) return;
+    if (panel.contains(event.target) || controls.contains(event.target)) return;
+    setPanelOpen(false, { focus: false });
+  });
+
+  map.on('move', scheduleScale);
+  map.on('zoom', scheduleScale);
+  map.on('rotate', updateCompass);
+  map.on('resize', scheduleScale);
+  map.on('moveend', () => {
+    updateZoomButtons();
+    updateCompass();
+    updateScaleBar();
+    if (!hasSpecGraticule && state.graticule) ensureDynamicGraticule();
+  });
+  map.on('mousemove', (event) => {
+    if (state.coordinates && event?.lngLat) coordEl.textContent = formatLngLat(event.lngLat);
+  });
+  map.on('mouseout', () => {
+    if (state.coordinates) coordEl.textContent = '—';
+  });
+
+  let resizeObserver = null;
+  const syncMobileControlsPosition = () => {
+    if (window.innerWidth > 700) {
+      controls.style.removeProperty('--atlas-controls-top');
+      return;
+    }
+    const titleCard = document.querySelector('.atlas-title-card');
+    if (!titleCard) return;
+    const gap = 8;
+    const top = Math.max(76, Math.round(titleCard.getBoundingClientRect().bottom + gap));
+    controls.style.setProperty('--atlas-controls-top', `${top}px`);
+  };
+  if (typeof ResizeObserver === 'function') {
+    const titleCard = document.querySelector('.atlas-title-card');
+    if (titleCard) {
+      resizeObserver = new ResizeObserver(syncMobileControlsPosition);
+      resizeObserver.observe(titleCard);
+    }
+  }
+  window.addEventListener('resize', syncMobileControlsPosition);
+
+  updateProjectionButtons();
+  updateText();
+  setNorthArrow(state.northArrow, { silent: true });
+  setScaleBar(state.scaleBar, { silent: true });
+  setCoordinates(state.coordinates, { silent: true });
+  syncSwitch('graticule', state.graticule);
+  if (hasSpecGraticule) {
+    for (const layerId of specGraticuleIds) onLayerVisibility(layerId, state.graticule);
+  } else {
+    const layer = map.getLayer(dynamicLayerId);
+    if (layer) map.setLayoutProperty(dynamicLayerId, 'visibility', state.graticule ? 'visible' : 'none');
+    if (state.graticule) ensureDynamicGraticule(true);
+  }
+  updateCompass();
+  updateFullscreen();
+  updateZoomButtons();
+  updateScaleBar();
+  syncMobileControlsPosition();
+
+  return {
+    setProjection,
+    setGraticule,
+    setNorthArrow,
+    setScaleBar,
+    setCoordinates,
+    setPanelOpen,
+    updateText,
+    updateStyleButtons,
+    onStyleChanged,
+    resetSettings,
+  };
+}
+
 /* --------------------------------------------------------------- boot */
 
 async function boot() {
@@ -955,6 +1651,22 @@ async function boot() {
   const styleOptions = Array.isArray(doc.theme?.options) ? doc.theme.options : [];
   const defaultStyleId = doc.theme?.defaultStyle || doc.theme?.name || (styleOptions[0] && styleOptions[0].id) || 'neutral';
   const requestedStyle = searchParams.get('style');
+  const boolParam = (name, fallback) => {
+    const raw = searchParams.get(name);
+    if (raw === null) return fallback;
+    if (/^(1|true|on|yes)$/i.test(raw)) return true;
+    if (/^(0|false|off|no)$/i.test(raw)) return false;
+    return fallback;
+  };
+  const specProjection = doc.spec.view?.projection === 'globe' ? 'globe' : 'mercator';
+  const requestedProjection = searchParams.get('projection');
+  const initialProjection = requestedProjection === 'globe' || requestedProjection === 'mercator' ? requestedProjection : specProjection;
+  const specGraticuleIds = doc.layers
+    .filter((layer) => layer.recipe === 'lines' && /graticule/i.test(String(layer.id || '')))
+    .map((layer) => layer.id);
+  const specGraticuleDefault = specGraticuleIds.length
+    ? doc.layers.filter((layer) => specGraticuleIds.includes(layer.id)).every((layer) => layer.visible !== false)
+    : false;
   const state = {
     visibility: {},
     locale: initialLocale,
@@ -962,6 +1674,19 @@ async function boot() {
     locales,
     localeLabels: i18n.labels || {},
     style: defaultStyleId,
+    projection: initialProjection,
+    graticule: boolParam('graticule', specGraticuleDefault),
+    northArrow: boolParam('compass', true),
+    scaleBar: boolParam('scale', true),
+    coordinates: boolParam('coords', false),
+  };
+  const defaults = {
+    projection: specProjection,
+    style: defaultStyleId,
+    graticule: specGraticuleDefault,
+    northArrow: true,
+    scaleBar: true,
+    coordinates: false,
   };
   let activeTokens = { ...(doc.theme?.tokens || {}) };
   for (const layer of doc.layers) state.visibility[layer.id] = layer.visible !== false;
@@ -978,16 +1703,30 @@ async function boot() {
     setStyle: null,
     getStyle: () => state.style,
     getStyles: () => styleOptions.map((option) => ({ id: option.id, title: option.title })),
+    setProjection: null,
+    getProjection: () => state.projection,
+    getProjections: () => ['mercator', 'globe'],
+    setGraticule: null,
+    getGraticule: () => state.graticule,
+    getSettings: () => ({
+      projection: state.projection,
+      style: state.style,
+      graticule: state.graticule,
+      northArrow: state.northArrow,
+      scaleBar: state.scaleBar,
+      coordinates: state.coordinates,
+    }),
   };
   applyTheme(doc.theme.tokens);
   document.documentElement.dataset.theme = state.style;
   document.documentElement.dataset.style = state.style;
+  document.documentElement.dataset.projection = state.projection;
   const appEl = byId('atlas-app');
   if (appEl) appEl.dataset.legendPosition = doc.spec.legend?.position || 'bottom-left';
 
   const map = new MapLibreMap({
     container: 'atlas-map',
-    style: buildStyle(doc),
+    style: buildStyle(doc, state.projection),
     center: doc.spec.view.center,
     zoom: doc.spec.view.zoom,
     minZoom: doc.spec.view.minZoom ?? 0,
@@ -1153,25 +1892,8 @@ async function boot() {
   window.__atlas.setLayerVisibility = setLayerVisibility;
 
   const langButtons = [];
-  const styleButtons = [];
   let langSwitch = null;
-  let styleSwitchEl = null;
-  let styleLabelEl = null;
-
-  function updateStyleButtons() {
-    for (const button of styleButtons) {
-      const option = styleOptions.find((item) => item.id === button.dataset.styleId);
-      const active = button.dataset.styleId === state.style;
-      button.setAttribute('aria-pressed', active ? 'true' : 'false');
-      if (option) {
-        button.textContent = localize(option.title, state.locale, defaultLocale) || option.id;
-        const description = localize(option.description, state.locale, defaultLocale);
-        if (description) button.title = description;
-      }
-    }
-    if (styleSwitchEl) styleSwitchEl.setAttribute('aria-label', uiText(state.locale, 'styleGroup'));
-    if (styleLabelEl) styleLabelEl.textContent = uiText(state.locale, 'styleLabel');
-  }
+  let chrome = null;
 
   function notifyParentStyle() {
     if (window.parent && window.parent !== window) {
@@ -1284,7 +2006,7 @@ async function boot() {
     if (refreshBubbles) refreshBubbles();
     if (ctx.updateLabels) ctx.updateLabels();
     if (ctx.hideTooltip) ctx.hideTooltip();
-    updateStyleButtons();
+    if (chrome) chrome.onStyleChanged(styleId, opts);
     if (changed && !opts.silent) notifyParentStyle();
     return true;
   }
@@ -1301,7 +2023,7 @@ async function boot() {
       button.setAttribute('aria-pressed', active ? 'true' : 'false');
     }
     if (langSwitch) langSwitch.setAttribute('aria-label', uiText(state.locale, 'langGroup'));
-    updateStyleButtons();
+    if (chrome) chrome.updateText();
     if (ctx.updateLabels) ctx.updateLabels();
     if (ctx.hideTooltip) ctx.hideTooltip();
   }
@@ -1331,8 +2053,32 @@ async function boot() {
       setLocale(data.locale);
     } else if (data && data.type === 'atlas-set-style' && typeof data.styleId === 'string') {
       setStyle(data.styleId);
+    } else if (data && data.type === 'atlas-set-projection' && typeof data.projection === 'string') {
+      if (chrome) chrome.setProjection(data.projection);
     }
   });
+
+  chrome = setupMapChrome({
+    map,
+    doc,
+    state,
+    defaults,
+    specGraticuleIds,
+    styleOptions,
+    getTokens: () => activeTokens,
+    onStyle: (styleId, opts) => setStyle(styleId, opts),
+    onLayerVisibility: setLayerVisibility,
+    refreshBubbles: refreshBubbles ? () => refreshBubbles() : null,
+    updateLabels: ctx.updateLabels || null,
+  });
+  if (chrome) {
+    window.__atlas.setProjection = chrome.setProjection;
+    window.__atlas.setGraticule = chrome.setGraticule;
+    window.__atlas.setNorthArrow = chrome.setNorthArrow;
+    window.__atlas.setScaleBar = chrome.setScaleBar;
+    window.__atlas.setCoordinates = chrome.setCoordinates;
+    window.__atlas.openSettings = chrome.setPanelOpen;
+  }
 
   if (state.locales.length > 1) {
     const titleCard = document.querySelector('.atlas-title-card');
@@ -1355,28 +2101,6 @@ async function boot() {
         langSwitch.appendChild(button);
       }
       titleCard.appendChild(langSwitch);
-    }
-  }
-
-  if (doc.spec.styleSwitcher === true && styleOptions.length > 1) {
-    const titleCard = document.querySelector('.atlas-title-card');
-    if (titleCard) {
-      styleSwitchEl = document.createElement('div');
-      styleSwitchEl.className = 'atlas-style-switch';
-      styleSwitchEl.setAttribute('role', 'group');
-      styleLabelEl = document.createElement('span');
-      styleLabelEl.className = 'atlas-style-label';
-      styleSwitchEl.appendChild(styleLabelEl);
-      for (const option of styleOptions) {
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.className = 'atlas-style-btn';
-        button.dataset.styleId = option.id;
-        button.addEventListener('click', () => setStyle(option.id));
-        styleButtons.push(button);
-        styleSwitchEl.appendChild(button);
-      }
-      titleCard.appendChild(styleSwitchEl);
     }
   }
 

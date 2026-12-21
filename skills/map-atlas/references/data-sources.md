@@ -72,12 +72,19 @@ node skills/map-atlas/scripts/atlas.mjs add-data ./file.geojson \
     (`basemap`, `bathymetry`, `heatflow`, `vectors`, `world`, `registry`) and
     refresh checksums with the `registry` stage.
   - **World TZ layers (global capability)**: `world-countries-50m`,
-    `world-graticule-30deg`, `world-bathymetry` (ETOPO1 0.2°, ocean-only WebP),
-    `world-shallow-0-5m` (0–5 m cells aggregated to rounded 0.6° coastal
-    patches, 683 polygons) and `world-tz-projects` (44 polygons: Denmark 8 +
-    Europe candidates 9 + 27 global candidate zones). Reusable packages
+    `world-graticule-30deg`, `world-bathymetry` (ETOPO1 0.1° four-tile subset
+    80°S–84°N, pre-warped to Web Mercator rows, ocean-only WebP,
+    `bounds -180.05,-80.05,180.05,84.05`), `world-shallow-0-5m` (0–5 m cells
+    aggregated to rounded 0.6° coastal patches from the 0.2° overview, 683
+    polygons) and `world-tz-projects` (44 polygons: Denmark 8 + Europe
+    candidates 9 + 27 global candidate zones). Reusable packages
     `tz-bathymetry-world`, `tz-shallow-world`, `tz-projects-world` overlay any
     world map; `specs/examples/world-tz-overlay.spec.json` is the reference.
+  - **Raster rule**: every raster WebP (bathymetry, heatflow, shallow masks)
+    is resampled to Web Mercator row spacing with pixel-edge bounds; see
+    `prepare_europe_atlas.py` (`resample_to_mercator`, `grid_edge_bounds`).
+    Equirectangular rows drift against vector coastlines in MapLibre image
+    sources.
   - **Bilingual data fields**: label/site/project datasets carry base Chinese
     text plus `_en` fields (`text_en`, `sub_en`, `summary_en`, `name_en`,
     `country_en`, `status_label_en`); engine resolves them when the locale is

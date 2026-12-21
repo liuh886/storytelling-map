@@ -491,8 +491,8 @@
         </div>
         <div>
           <p>
-            <span class="zh-only">三张图版使用同一份城市数据集与命名风格 <code>atlas-coast</code>，通过不同图层包与配方重新组合。图例中的复选框可开关专题图层，悬停可查看城市详情；<strong>下方风格条或地图标题卡内可实时切换 6 种底图风格</strong>，标题卡右上角可切换中英文；也可以全屏打开或下载 1920×1080 报告图。</span>
-            <span class="en-only">All three plates share one city dataset and the named style <code>atlas-coast</code>, recomposed through different layer packages and recipes. Use legend checkboxes to toggle layers, hover for details, <strong>switch between six map styles live from the style bar below or the map title card</strong>, switch ZH/EN in the title card, or open full screen / download the 1920×1080 report PNG.</span>
+            <span class="zh-only">三张图版使用同一份城市数据集与命名风格 <code>atlas-coast</code>，通过不同图层包与配方重新组合。图例中的复选框可开关专题图层，悬停可查看城市详情；<strong>下方风格条或地图右上角「设置」面板可实时切换 6 种底图风格，并切换墨卡托 / 三维地球投影、经纬网、指北针、比例尺与坐标读数</strong>，标题卡右上角可切换中英文；也可以全屏打开或下载 1920×1080 报告图。</span>
+            <span class="en-only">All three plates share one city dataset and the named style <code>atlas-coast</code>, recomposed through different layer packages and recipes. Use legend checkboxes to toggle layers, hover for details, <strong>switch between six map styles live from the style bar below or the map settings panel, and switch Mercator / Globe projection, graticule, north arrow, scale bar and coordinates</strong>, switch ZH/EN in the title card, or open full screen / download the 1920×1080 report PNG.</span>
           </p>
         </div>
       </div>
@@ -765,7 +765,7 @@
         <article class="craft-card">
           <span class="no">05 · BRIDGE</span>
           <h3><span class="zh-only">双语 + 风格的 iframe 桥</span><span class="en-only">Locale + style iframe bridge</span></h3>
-          <p><span class="zh-only">规格强制声明 <code>zh / en</code>，数据用 <code>_en</code> 字段回退。图版内标题卡可切换语言与风格，本页把选择经 <code>postMessage</code>（<code>atlas-set-locale</code> / <code>atlas-set-style</code>）下发，并接收图版回传同步按钮与深链，全程不重载页面；<code>?lang=en&style=ocean-dark</code> 可直接分享。</span><span class="en-only">Specs require <code>zh / en</code> with <code>_en</code> fallbacks. The map title card switches language and style; the page pushes both via <code>postMessage</code> (<code>atlas-set-locale</code> / <code>atlas-set-style</code>) and listens for reverse events to sync controls and deep links — no reload; <code>?lang=en&style=ocean-dark</code> is shareable.</span></p>
+          <p><span class="zh-only">规格强制声明 <code>zh / en</code>，数据用 <code>_en</code> 字段回退。图版设置面板可切换风格、投影与地图元素，本页把语言与风格选择经 <code>postMessage</code>（<code>atlas-set-locale</code> / <code>atlas-set-style</code>）下发，并接收图版回传同步按钮与深链，全程不重载页面；<code>?lang=en&amp;style=ocean-dark</code> 可直接分享。</span><span class="en-only">Specs require <code>zh / en</code> with <code>_en</code> fallbacks. The map settings panel switches style, projection and map elements; the page pushes locale and style via <code>postMessage</code> (<code>atlas-set-locale</code> / <code>atlas-set-style</code>) and listens for reverse events to sync controls and deep links — no reload; <code>?lang=en&amp;style=ocean-dark</code> is shareable.</span></p>
         </article>
         <article class="craft-card">
           <span class="no">06 · NO DATA LOSS</span>

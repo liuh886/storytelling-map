@@ -18,6 +18,32 @@ const MIME = {
   '.pbf': 'application/x-protobuf',
 };
 
+// Ports Chromium refuses to navigate to (ERR_UNSAFE_PORT); an ephemeral
+// allocation can land on one of them (5060 was hit during release QA).
+const CHROME_RESTRICTED_PORTS = new Set([
+  1, 7, 9, 11, 13, 15, 17, 19, 20, 21, 22, 23, 25, 37, 42, 43, 53, 69, 77, 79, 87, 95,
+  101, 102, 103, 104, 109, 110, 111, 113, 115, 117, 119, 123, 135, 137, 139, 143, 161,
+  179, 389, 427, 465, 512, 513, 514, 515, 526, 530, 531, 532, 540, 548, 554, 556, 563,
+  587, 601, 636, 989, 990, 993, 995, 1719, 1720, 1723, 2049, 3659, 4045, 4190, 5060,
+  5061, 6000, 6566, 6665, 6666, 6667, 6668, 6669, 6697, 10080,
+]);
+
+function listenEphemeral(server) {
+  return new Promise((resolve, reject) => {
+    const onError = (error) => {
+      server.off('listening', onListening);
+      reject(error);
+    };
+    const onListening = () => {
+      server.off('error', onError);
+      resolve(server.address().port);
+    };
+    server.once('error', onError);
+    server.once('listening', onListening);
+    server.listen(0, '127.0.0.1');
+  });
+}
+
 /**
  * Serve a built web directory on an ephemeral localhost port.
  * Supports HTTP Range requests so the PMTiles protocol works offline.
@@ -89,17 +115,23 @@ export function startStaticServer(rootDir) {
       res.end(String(error && error.message));
     }
   });
-  return new Promise((resolve, reject) => {
-    server.once('error', reject);
-    server.listen(0, '127.0.0.1', () => {
-      const { port } = server.address();
-      resolve({
-        url: `http://127.0.0.1:${port}`,
-        port,
-        close: () => new Promise((done) => server.close(() => done())),
-      });
-    });
-  });
+  return (async () => {
+    let port = 0;
+    for (let attempt = 0; attempt < 8; attempt += 1) {
+      port = await listenEphemeral(server);
+      if (!CHROME_RESTRICTED_PORTS.has(port)) break;
+      await new Promise((done) => server.close(() => done()));
+      port = 0;
+    }
+    if (!port || CHROME_RESTRICTED_PORTS.has(port)) {
+      throw new Error('could not bind a Chrome-safe localhost port');
+    }
+    return {
+      url: `http://127.0.0.1:${port}`,
+      port,
+      close: () => new Promise((done) => server.close(() => done())),
+    };
+  })();
 }
 
 export function readPngSize(filePath) {

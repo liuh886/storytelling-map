@@ -37,9 +37,9 @@
 | D2 | 目录与包管理 | 顶层分层目录 + 单一 npm 包 `atlas-engine/`；根不恢复 `package.json`；构建产物 `atlas-output/`（gitignored） |
 | D3 | 静图导出 | Playwright + 本机 Chrome 无头渲染同一 Web 引擎（1920×1080）；web 与 PNG 同源 |
 | D4 | Skill 命名 | `map-atlas`（`skills/map-atlas/`），本机 junction 指向仓库 |
-| D5 | 风格与复用 | 命名风格 `atlas-styles/registry.json` + `@token` 参数绑定；`atlas-layers/registry.json` 以 `{"use": "<id>"}` 组合；可选 `"styleSwitcher": true` 运行时切换（`theme.options` + `layer.styleVariants`） |
+| D5 | 风格与复用 | 命名风格 `atlas-styles/registry.json` + `@token` 参数绑定；`atlas-layers/registry.json` 以 `{"use": "<id>"}` 组合；每份构建嵌入 6 种风格（`theme.options` + `layer.styleVariants`），统一由右上角**设置面板**切换底图 / 投影 / 辅助元素（`styleSwitcher` 保留兼容） |
 | D6 | 双语 | 每份 spec 强制声明 `i18n`（zh/en）；UI 与数据字段 `_en` 约定；`?lang=en`、`window.__atlas.setLocale()`；历史叙述保留中文并加说明 |
-| D7 | 内嵌图版 | 静态 Showcase 页以 iframe 嵌入构建产物；引擎与宿主通过 `postMessage` 同步 `atlas-set-locale` / `atlas-locale`、`atlas-set-style` / `atlas-style` 与 `atlas-ready` |
+| D7 | 内嵌图版 | 静态 Showcase 页以 iframe 嵌入构建产物；引擎与宿主通过 `postMessage` 同步 `atlas-set-locale` / `atlas-locale`、`atlas-set-style` / `atlas-style`、`atlas-set-projection` 与 `atlas-ready` |
 | D8 | Showcase 复用 | 编辑式图集页不做重框架：沉淀参考文档 + 最小骨架（`skills/map-atlas/templates/showcase-atlas.html`），旗舰页作为范例 |
 | D9 | 离线与合规 | 不依赖商业底图/密钥，不热链外部瓦片；静态产物 0 外部请求；仅公开或确认脱敏数据入库 |
 
@@ -100,9 +100,9 @@ living-atlas/ chongzhen/    叙事案例（冻结；不改写）
 ### 4.3 配方 / 图层包 / 风格 / 双语
 
 - **配方（7）**：`choropleth`、`bubble-cluster`、`polygons`、`lines`、`symbols`、`raster`、`labels`。
-- **图层包（38）**：基础底图 5、地热 4、TZ 欧洲 4、TZ 全球 3、CEE 4、早期试点核心 4、沿海展示 13、示例 1；全部支持 `{ "use": "…" }`。
+- **图层包（42）**：基础底图 5、地热 4、TZ 欧洲 4、TZ 全球 3、CEE 4、全球能源 4、早期试点核心 4、沿海展示 13、示例 1；全部支持 `{ "use": "…" }`。
 - **风格（6+2）**：可渲染 `silk`、`neutral`、`ocean-dark`、`ocean-light`、`atlas-warm`、`atlas-coast`；舞台目录 `silk-stage`、`silk-slip` 仅供命名一致性，不可选入 2D spec。支持 `extends`、`{preset, overrides}` 与 `@token`（`@land`、`@boundary`、`@muted`、`@surface` 等；未知 token 报 `STYLE_TOKEN_UNKNOWN`）。
-- **运行时风格切换**：`styleSwitcher: true` 时构建嵌入全部可渲染风格到 `theme.options`（默认风格在前），并为含 `@token` 参数的图层预计算 `styleVariants[styleId]`；浏览器切换时更新 CSS 变量、底图/底图面、token 绑定图层、图例与气泡描边。`?style=<id>` 深链；`window.__atlas.getStyle()/getStyles()/setStyle()`。
+- **运行时风格与地图设置面板（2026-12-21）**：所有构建始终嵌入 6 种可渲染风格到 `theme.options`（默认风格在前），并为含 `@token` 参数的图层预计算 `styleVariants[styleId]`。浏览器为每张地图生成右上角工具栏（设置齿轮、指北针、缩放 ±、全屏、重置视图、实时比例尺）与**设置面板**：墨卡托 / 三维地球投影（MapLibre `setProjection`）、6 种底图风格卡片、经纬网（复用规格 `graticule` 图层或生成自适应 `atlas-graticule-dynamic`）、指北针显隐与回正北、比例尺、坐标读数、恢复默认设置；`?style= / ?projection= / ?graticule=0 / ?compass=0 / ?scale=0 / ?coords=1` 深链，`window.__atlas.getStyle()/setStyle()`、`getProjection()/setProjection()`、`getGraticule()/setGraticule()`、`getSettings()` 等 API。**栅格约定**：所有 raster WebP 由数据脚本重采样到 Web Mercator 行距并使用像素边缘 `bounds`，否则 MapLibre `image` source 会沿墨卡托线性拉伸导致与矢量海岸线错位。
 - **双语**：规格 UI 文本与图层包文本用 `{zh,en}`；数据字段 `_en` 回退；QA 必须验证 `bilingual zh/en switch works`；页面层城市档案的原始叙述保留中文并明确提示。
 
 ## 5. CLI

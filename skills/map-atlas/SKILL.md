@@ -96,18 +96,18 @@ error. All failures print structured `[CODE] path — message` diagnostics; see
    core data layer must also exist as a named package in `atlas-layers/registry.json`
    so other maps can overlay it with `{ "use": "<package-id>" }` (see
    `atlas-layers/README.md`; global TZ packages `tz-bathymetry-world`,
-   `tz-shallow-world`, `tz-projects-world` cover the whole world). Choose a
-   named style with `"style": "<id>"` (`silk`, `neutral`, `ocean-dark`,
-   `ocean-light`, `atlas-warm`, `atlas-coast`; see
-   `skills/map-atlas/references/styles.md`) and bind base-layer colours with
-   `@land` / `@boundary` / `@muted` token references instead of hard-coded hex
-   so the same package recolours across styles. Add `"styleSwitcher": true`
-   when the map should expose a runtime style picker (title-card pills,
-   `?style=<id>`, `setStyle()`, iframe `atlas-set-style` bridge); builds
-   precompute render variants for token-bound layers. Add engine
-   capability only when a recipe or schema truly lacks it (new recipe =
-   `atlas-recipes/*.json` contract + `src/engine/recipes/*.mjs` + validator +
-   tests + docs).
+   `tz-shallow-world`, `tz-projects-world` cover the whole world).
+   Bind base-layer colours with `@land` / `@boundary` / `@muted` token
+   references instead of hard-coded hex so the same package recolours across
+   styles (`silk`, `neutral`, `ocean-dark`, `ocean-light`, `atlas-warm`,
+   `atlas-coast`; see `skills/map-atlas/references/styles.md`). Every built map
+   automatically gets the right-top toolbar and **settings panel** (Mercator /
+   Globe projection,
+   6 basemap styles, graticule, north arrow, live scale bar, optional pointer
+   coordinates, fullscreen, reset view); builds precompute render variants for
+   token-bound layers. `"styleSwitcher": true` is still accepted for
+   compatibility. Add engine capability only when a recipe or schema truly
+   lacks it (new recipe = `atlas-recipes/*.json` contract + `src/engine/recipes/*.mjs` + validator + tests + docs).
 2. **Traceability.** Every dataset has `source / license / version / crs /
    attribution / checksum`; every spec has `annotations.source`. Unknown data is
    `null` / omitted with a legend or note — never invented, never shown as `0`.

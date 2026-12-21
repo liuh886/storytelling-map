@@ -52,19 +52,22 @@ by the build from the active style:
 - Other recipes accept `@token` wherever a hex colour is allowed (schema
   patterns allow `#hex` or `@token`), so future layer packages can opt in.
 
-## Runtime style switching (`styleSwitcher`)
+## Runtime style switching & map settings (2026-12-21)
 
-Add `"styleSwitcher": true` to a spec to expose a live style picker inside the
-map title card. The build embeds every renderable map style in
-`payload.theme.options` (default style first) and precomputes
-`layer.styleVariants[styleId]` for layers whose params contain `@token`
-references (polygon fills/strokes, line colours, choropleth strokes, symbol
-colours, bubble bases). At runtime the engine swaps CSS variables, base map
-paint, token-bound layer paints, the legend and any bubble overlay without
-rebuilding or reloading.
+Every build embeds all renderable map styles in `payload.theme.options`
+(default style first) and precomputes `layer.styleVariants[styleId]` for layers
+whose params contain `@token` references (polygon fills/strokes, line colours,
+choropleth strokes, symbol colours, bubble bases). The browser exposes them
+through a **settings panel** (gear button, top-right on every map, regardless
+of `styleSwitcher`): projection `Mercator` / `Globe`, basemap style cards,
+graticule, north arrow, scale bar and pointer coordinates. The engine swaps CSS
+variables, base map paint, token-bound layer paints, the legend and any bubble
+overlay without rebuilding or reloading.
 
-- Deep link: `?style=ocean-dark` opens a built map in that style; `?lang=en&style=atlas-warm` combines with language switching.
-- API: `window.__atlas.getStyle()`, `getStyles()`, `setStyle(id)`.
-- Iframe bridge: the map posts `{ type: "atlas-style", styleId, specId }` to its parent and accepts `{ type: "atlas-set-style", styleId }` from the parent (alongside the existing locale messages).
+- Deep links: `?style=ocean-dark`, `?projection=globe`, `?graticule=0`, `?compass=0`, `?scale=0`, `?coords=1` (combine with `?lang=en`).
+- API: `window.__atlas.getStyle() / getStyles() / setStyle(id)`, `getProjection() / setProjection(type)`, `getGraticule() / setGraticule(bool)`, `setNorthArrow`, `setScaleBar`, `setCoordinates`, `openSettings(bool)`, `getSettings()`.
+- Map toolbar: settings, compass/north arrow (click resets north), zoom ±, fullscreen, reset view; live scale bar; optional coordinate readout.
+- Iframe bridge: the map posts `{ type: "atlas-style", styleId, specId }` to its parent and accepts `atlas-set-style`, `atlas-set-locale` and `atlas-set-projection`.
 - Data-driven colours (choropleth classes, category fills, raster ramps) stay data-bound; the style changes paper/sea/land, token-bound borders/strokes, chrome and UI surfaces.
-- Specs without `styleSwitcher: true` render exactly as before (no picker UI), though `?style=` and `setStyle()` still work when the styles registry is available.
+- The legacy `"styleSwitcher": true` flag is still accepted for compatibility, but no longer gates the picker; all specs now expose basemap switching, projection and map elements in the settings panel.
+- Specs without a graticule layer get a generated adaptive graticule (`atlas-graticule-dynamic`) when the setting is enabled; specs with a `graticule` lines layer reuse it.

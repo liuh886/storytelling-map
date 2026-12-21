@@ -50,8 +50,9 @@ Per configured viewport (spec `qa.screenshotViewports`, default 1440×900 and
 
 10. `bilingual zh/en switch works` (title changes and `lang=en`, then restore).
 11. `style switch works` when `spec.styleSwitcher === true` (clicks an alternative style button, asserts `theme` attr + CSS variables changed, restores default).
+12. `settings, projection, basemap, graticule & north arrow work` (opens the settings panel, switches projection to globe and back, toggles graticule / compass / scale / style, closes the panel; restores defaults).
 
-Counts: 2-viewport specs = **29/29**; `styleSwitcher` specs = **31/31**; single-viewport specs = **16/16**.
+Counts: 2-viewport specs = **31/31**; `styleSwitcher` specs = **33/33**; single-viewport specs = **17/17** (2026-12-21 map chrome upgrade).
 QA writes `ok`, `failed`, `checks` and per-viewport state details (including
 captured external request lists) to the report JSON; exit code 1 on any fail.
 
@@ -62,17 +63,17 @@ After any Map Atlas change, run and record:
 ```bash
 node scripts/verify-release.mjs                    # v1.0 one-command release gate
 # expands to:
-npm test --prefix atlas-engine                     # 30/30
+npm test --prefix atlas-engine                     # 31/31
 for s in coastal-china-overview coastal-china-people coastal-china-culture; do
-  node atlas-engine/bin/atlas.mjs qa "atlas-engine/specs/pilots/$s.spec.json" --out atlas-output   # 31/31 each
+  node atlas-engine/bin/atlas.mjs qa "atlas-engine/specs/pilots/$s.spec.json" --out atlas-output   # 33/33 each
 done
 for s in europe-geothermal europe-tz cee-ukraine-energy; do
-  node atlas-engine/bin/atlas.mjs qa "atlas-engine/specs/pilots/$s.spec.json" --out atlas-output   # 29/29 each
+  node atlas-engine/bin/atlas.mjs qa "atlas-engine/specs/pilots/$s.spec.json" --out atlas-output   # 31/31 each
 done
-node atlas-engine/bin/atlas.mjs qa atlas-engine/specs/examples/world-tz-overlay.spec.json --out atlas-output # 16/16
+node atlas-engine/bin/atlas.mjs qa atlas-engine/specs/examples/world-tz-overlay.spec.json --out atlas-output # 17/17
 node living-atlas/qa/interactions.mjs              # 44/44
 node scripts/check-atlas-catalog.mjs               # 22/22 catalog page (works / layers / styles / mobile)
-node scripts/check-global-oil-gas.mjs              # 19/19 global map (5 toggles / tooltip / style / mobile)
+node scripts/check-global-oil-gas.mjs              # 30/30 global map (toggles / settings / projection / compass / graticule / mobile)
 node --test chongzhen/tests/*.test.cjs             # 53/53
 node chongzhen/evidence/compile.cjs --check
 python tools/verify_assets.py                      # ALL CHECKS PASSED
@@ -124,16 +125,29 @@ screenshots, QA reports). M3 reproduction log: `docs/evidence/map-atlas-m3/`.
   locale before taking the screenshot.
 
 
-## Runtime style switch, iframe bridge & v1.0 policy (2026-12-20)
+## Map settings panel & projection controls (2026-12-21)
 
-- `styleSwitcher: true` renders a pill row in the map title card
-  (`.atlas-style-btn`); `window.__atlas.getStyle()/getStyles()/setStyle(id)`
-  expose the state; `?style=<id>` deep-links it. Base map, token-bound layers,
-  legend and deck.gl bubble outlines recolour without a rebuild.
+- Every map gets a right-top toolbar: **settings**, compass/north arrow
+  (rotates with bearing, click resets north), zoom ±, fullscreen and reset
+  view; a live scale bar sits under the toolbar; pointer coordinates are
+  optional. The settings panel exposes projection (`Mercator` / `Globe`),
+  basemap style cards (`.atlas-style-btn`, 6 styles for every spec),
+  graticule, north arrow, scale bar and coordinates.
+- Deep links: `?style=`, `?projection=globe`, `?graticule=0`, `?compass=0`,
+  `?scale=0`, `?coords=1`; settings changes update the URL via
+  `history.replaceState`; "restore defaults" clears them.
+- `window.__atlas.getProjection()/setProjection()`, `getGraticule()/setGraticule()`,
+  `setNorthArrow()`, `setScaleBar()`, `setCoordinates()`, `openSettings()`,
+  `getSettings()`; iframe message `atlas-set-projection` is accepted.
+- Specs with a `graticule` lines layer reuse it; others get an adaptive
+  generated `atlas-graticule-dynamic` layer when enabled.
 - Iframe bridge messages: engine → parent `atlas-locale`,
   `atlas-style`, `atlas-ready`; parent → engine `atlas-set-locale`,
-  `atlas-set-style`. Host pages should compare `event.origin` and resend their
-  desired state on `atlas-ready`.
+  `atlas-set-style`, `atlas-set-projection`. Host pages should compare `event.origin`
+  and resend their desired state on `atlas-ready`.
+- Raster datasets must be pre-warped to Web Mercator row spacing with
+  pixel-edge bounds (`prepare_europe_atlas.py` helpers) so image sources align
+  with vector coastlines. See `docs/evidence/map-atlas-controls/README.md`.
 - Bilingual policy: all specs/UI/layer package text carry zh/en; data fields
   use `_en` with Chinese fallback; legacy narrative content (e.g. city dossiers)
   stays in its original Chinese wording with an explicit note in EN mode.

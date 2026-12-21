@@ -33,12 +33,14 @@ import shutil
 import struct
 import subprocess
 import sys
+import time
 import urllib.request
 from pathlib import Path
 
 import numpy as np
 from PIL import Image, ImageDraw
 from scipy.io import netcdf_file
+from scipy.ndimage import gaussian_filter, map_coordinates
 from scipy.spatial import cKDTree
 from shapely.geometry import LineString, MultiLineString, Point, Polygon, box, mapping
 from shapely.ops import unary_union
@@ -62,8 +64,17 @@ IHFC_RAR_URL = (
 )
 
 EUROPE_BBOX = (-32.0, 24.0, 62.0, 74.0)  # basemap clip [west, south, east, north]
-BATHY_BOUNDS = (-14.0, 33.0, 42.0, 65.0)
+# Raster datasets use pixel-centre extents shifted by half a cell so MapLibre
+# image-source corner bounds are the true edges of the georeferenced image.
+BATHY_BOUNDS = (-14.0 - 1 / 120, 33.0 - 1 / 120, 42.0 + 1 / 120, 65.0 + 1 / 120)
 HEATFLOW_BOUNDS = (-14.0, 34.0, 42.0, 65.0)
+HEATFLOW_CELL = 1.0 / 30.0
+HEATFLOW_RASTER_BOUNDS = (
+    HEATFLOW_BOUNDS[0] - HEATFLOW_CELL / 2,
+    HEATFLOW_BOUNDS[1] - HEATFLOW_CELL / 2,
+    HEATFLOW_BOUNDS[2] + HEATFLOW_CELL / 2,
+    HEATFLOW_BOUNDS[3] + HEATFLOW_CELL / 2,
+)
 
 
 # --------------------------------------------------------------------------
@@ -74,17 +85,27 @@ def ensure_dirs():
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
 
 
-def download(url: str, target: Path) -> Path:
+def download(url: str, target: Path, attempts: int = 3) -> Path:
     if target.exists() and target.stat().st_size > 0:
         return target
     target.parent.mkdir(parents=True, exist_ok=True)
     print(f"[download] {url} -> {target}")
     req = urllib.request.Request(url, headers={"User-Agent": "storytelling-map-europe-atlas/0.1"})
     tmp = target.with_suffix(target.suffix + ".part")
-    with urllib.request.urlopen(req, timeout=180) as resp, open(tmp, "wb") as fh:
-        shutil.copyfileobj(resp, fh)
-    tmp.replace(target)
-    return target
+    last_error = None
+    for attempt in range(attempts):
+        try:
+            with urllib.request.urlopen(req, timeout=180) as resp, open(tmp, "wb") as fh:
+                shutil.copyfileobj(resp, fh)
+            tmp.replace(target)
+            return target
+        except Exception as exc:  # ERDDAP occasionally drops a chunked response
+            last_error = exc
+            if tmp.exists():
+                tmp.unlink()
+            if attempt + 1 < attempts:
+                time.sleep(2 * (attempt + 1))
+    raise last_error
 
 
 def write_geojson(path: Path, features: list[dict]):
@@ -115,6 +136,79 @@ def color_ramp(values: np.ndarray, stops: list[tuple[float, str]]) -> np.ndarray
     for c in range(3):
         out[..., c] = np.interp(values, xs, cols[:, c])
     return out
+
+
+# --------------------------------------------------------------------------
+# Web Mercator raster helpers
+# --------------------------------------------------------------------------
+# MapLibre's `image` source maps the texture linearly in Web Mercator Y
+# between the four corner coordinates.  Georeferenced rasters stored with
+# rows equally spaced in latitude (equirectangular / EPSG:4326 grids, as
+# delivered by ETOPO1) are therefore stretched non-linearly on screen: at
+# 0.2° world bounds spanning 80°S–84°N the row for 30°N would render near
+# 55°N, making shelves and shallow-water masks drift far away from the vector
+# coastlines.  Every raster dataset is pre-warped to rows that are equally
+# spaced in Web Mercator Y with pixel-edge bounds, so the image source is
+# pixel-accurate against vector geometry.
+def mercator_y(lat):
+    return np.log(np.tan(np.pi / 4.0 + np.radians(lat) / 2.0))
+
+
+def mercator_lat(y):
+    return np.degrees(2.0 * np.arctan(np.exp(y)) - np.pi / 2.0)
+
+
+def grid_edge_bounds(lat, lon):
+    """Pixel-edge bounds (west, south, east, north) of ascending lat/lon centres."""
+    dlat = float(lat[1] - lat[0])
+    dlon = float(lon[1] - lon[0])
+    return (
+        float(lon[0] - dlon / 2.0),
+        float(lat[0] - dlat / 2.0),
+        float(lon[-1] + dlon / 2.0),
+        float(lat[-1] + dlat / 2.0),
+    )
+
+
+def mercator_pixel_centers(bounds, width):
+    """Pixel-centre lons (west→east) and lats (north→south) for a Web Mercator
+    row-spaced image covering the geographic pixel-edge `bounds`."""
+    west, south, east, north = [float(v) for v in bounds]
+    y_north, y_south = float(mercator_y(north)), float(mercator_y(south))
+    span_x = math.radians(east - west)
+    height = max(1, int(round((y_north - y_south) / (span_x / width))))
+    lons = west + (np.arange(width, dtype=np.float64) + 0.5) * (east - west) / width
+    ys = y_north - (np.arange(height, dtype=np.float64) + 0.5) * (y_north - y_south) / height
+    lats = mercator_lat(ys)
+    return lons, lats, height
+
+
+def resample_to_mercator(data, lat, lon, bounds, width, order=1):
+    """Resample an ascending-lat/lon raster to Web Mercator rows (north at top)."""
+    lons, lats, height = mercator_pixel_centers(bounds, width)
+    dlat = float(lat[1] - lat[0])
+    dlon = float(lon[1] - lon[0])
+    yy = np.repeat(((lats - lat[0]) / dlat).astype(np.float32)[:, None], width, axis=1)
+    xx = np.repeat(((lons - lon[0]) / dlon).astype(np.float32)[None, :], height, axis=0)
+    warped = map_coordinates(data, [yy, xx], order=order, mode="nearest")
+    return warped, (lons, lats, height)
+
+
+def warp_rgba_to_mercator(rgba_north, lat, lon, bounds=None, width=None):
+    """Re-warp a north-at-top RGBA equirectangular raster to Web Mercator rows."""
+    source_south = rgba_north[::-1, :, :]
+    bounds = grid_edge_bounds(lat, lon) if bounds is None else bounds
+    width = int(width or len(lon))
+    _, _, height = mercator_pixel_centers(bounds, width)
+    out = np.empty((height, width, 4), dtype=np.float32)
+    for c in range(3):
+        out[:, :, c], _ = resample_to_mercator(
+            source_south[:, :, c].astype(np.float32), lat, lon, bounds, width, order=1
+        )
+    out[:, :, 3], _ = resample_to_mercator(
+        source_south[:, :, 3].astype(np.float32), lat, lon, bounds, width, order=0
+    )
+    return np.clip(out, 0, 255).astype(np.uint8), bounds
 
 
 # --------------------------------------------------------------------------
@@ -194,10 +288,32 @@ def load_etopo():
     return lat, lon, alt
 
 
-def render_bathymetry(lat, lon, alt, target: Path):
-    # north at top row
-    depth = np.minimum(alt, 0.0)  # <= 0
-    ocean = alt < 0.0
+def render_bathymetry(
+    lat,
+    lon,
+    alt,
+    target: Path,
+    width: int | None = None,
+    bounds=None,
+    shade_low: float = 0.90,
+    shade_gain: float = 0.18,
+    shade_sigma: float = 2.2,
+    shade_k: float = 0.012,
+):
+    """Render ocean depth as an RGBA WebP warped to Web Mercator row spacing.
+
+    `lat`/`lon` are ascending pixel-centre coordinates.  The output rows are
+    equally spaced in Web Mercator Y and the stored corner bounds are pixel
+    edges, so MapLibre's `image` source overlays the raster exactly on vector
+    coastlines (see the Web Mercator raster helpers above).  Row 0 is north.
+    """
+    bounds = grid_edge_bounds(lat, lon) if bounds is None else tuple(bounds)
+    width = int(width or len(lon))
+    alt_m, (_, _, height) = resample_to_mercator(
+        alt.astype(np.float32), lat, lon, bounds, width, order=1
+    )
+    depth = np.minimum(alt_m, 0.0)  # <= 0
+    ocean = alt_m < 0.0
     # sqrt-of-depth ramp keeps the shelf and Danish straits legible instead of
     # collapsing the upper 100 m into one navy tone.
     depth_stops = [
@@ -214,25 +330,25 @@ def render_bathymetry(lat, lon, alt, target: Path):
     ]
     stops = [(math.sqrt(d), c) for d, c in depth_stops]
     rgb = color_ramp(np.sqrt(-depth), stops)
-    # soft NW hillshade from smoothed elevation
-    from scipy.ndimage import gaussian_filter
-
-    smooth = gaussian_filter(alt, sigma=2.2)
-    gy, gx = np.gradient(smooth)
-    # light from NW
-    shade = np.clip(0.5 + (-gx + gy) * 0.012, 0.0, 1.0)
-    factor = 0.90 + 0.18 * shade
+    # soft NW hillshade from smoothed ocean depth only: clamping land to 0
+    # avoids artificial dark/bright halos along the coast.
+    smooth = gaussian_filter(depth, sigma=shade_sigma)
+    dnorth = -np.gradient(smooth, axis=0)
+    deast = np.gradient(smooth, axis=1)
+    shade = np.clip(0.5 + (-deast + dnorth) * shade_k, 0.0, 1.0)
+    factor = shade_low + shade_gain * shade
     rgb = np.clip(rgb * factor[..., None], 0, 255)
     alpha = np.where(ocean, 255.0, 0.0)
     rgba = np.dstack([rgb, alpha]).astype(np.uint8)
-    # flip vertically so row 0 = north
-    rgba = rgba[::-1, :, :]
     img = Image.fromarray(rgba, mode="RGBA")
     if target.suffix.lower() == ".webp":
         img.save(target, quality=86, method=6)
     else:
         img.save(target, optimize=True)
-    print(f"[write] {target} ({target.stat().st_size/1024:.1f} KB)")
+    print(
+        f"[write] {target} ({width}x{height} Web Mercator, bounds "
+        f"{[round(v, 4) for v in bounds]}, {target.stat().st_size/1024:.1f} KB)"
+    )
 
 
 def extract_shallow_polygons(lat, lon, alt):
@@ -354,7 +470,7 @@ def render_heatflow(target: Path):
     print(f"[heatflow] {len(pts)} IHFC samples in Europe bbox (q 20–160 mW/m²)")
 
     w, s, e, n = HEATFLOW_BOUNDS
-    cell = 1.0 / 30.0  # 0.0333° ≈ 2 arc-minutes
+    cell = HEATFLOW_CELL  # 0.0333° ≈ 2 arc-minutes
     gw = int(round((e - w) / cell)) + 1
     gh = int(round((n - s) / cell)) + 1
     glon = np.linspace(w, e, gw)
@@ -367,8 +483,6 @@ def render_heatflow(target: Path):
     vals = pts[idx, 2]
     qgrid = (weights * vals).sum(axis=1) / weights.sum(axis=1)
     qgrid = qgrid.reshape(gh, gw)
-    from scipy.ndimage import gaussian_filter
-
     qgrid = gaussian_filter(qgrid, sigma=1.4)
 
     stops = [
@@ -384,8 +498,6 @@ def render_heatflow(target: Path):
     ]
     rgb = color_ramp(qgrid, stops)
     # subtle relief shading from ETOPO
-    from scipy.ndimage import map_coordinates
-
     # sample ETOPO at heat-flow grid (nearest index)
     dlat = lat[1] - lat[0]
     dlon = lon[1] - lon[0]
@@ -397,14 +509,19 @@ def render_heatflow(target: Path):
     shade = np.clip(0.5 + (-gx2 + gy2) * 0.03, 0.0, 1.0)
     rgb = np.clip(rgb * (0.93 + 0.14 * shade)[..., None], 0, 255)
     alpha = np.where(land, 255.0, 0.0)
-    rgba = np.dstack([rgb, alpha]).astype(np.uint8)[::-1, :, :]
+    rgba_north = np.dstack([rgb, alpha]).astype(np.uint8)[::-1, :, :]
+    rgba, out_bounds = warp_rgba_to_mercator(
+        rgba_north, glat, glon, bounds=HEATFLOW_RASTER_BOUNDS, width=gw
+    )
     img = Image.fromarray(rgba, mode="RGBA")
     if target.suffix.lower() == ".webp":
         img.save(target, quality=86, method=6)
     else:
         img.save(target, optimize=True)
     print(
-        f"[write] {target} ({target.stat().st_size/1024:.1f} KB, "
+        f"[write] {target} ({rgba.shape[1]}x{rgba.shape[0]} Web Mercator, "
+        f"bounds {[round(v, 4) for v in out_bounds]}, "
+        f"{target.stat().st_size/1024:.1f} KB, "
         f"q range {qgrid.min():.1f}–{qgrid.max():.1f} mW/m²)"
     )
     # Optional sample catalogue for provenance/reuse (public points).
@@ -1066,7 +1183,12 @@ def apply_english_fields():
 # --------------------------------------------------------------------------
 # stage: global TZ layer datasets (world basemap, bathymetry, shallow, projects)
 # --------------------------------------------------------------------------
-WORLD_BATHY_BOUNDS = (-180.0, -80.0, 180.0, 84.0)
+WORLD_BATHY_BOUNDS = (-180.05, -80.05, 180.05, 84.05)
+ETOPO_WORLD_BATHY_TILE_URL = (
+    "https://coastwatch.pfeg.noaa.gov/erddap/griddap/etopo180.nc"
+    "?altitude%5B(-80):6:(84)%5D%5B({lon0}):6:({lon1})%5D"
+)
+# 0.2° world subset kept only for the 0.6° aggregated shallow-overview vector.
 ETOPO_WORLD_NC_URL = (
     "https://coastwatch.pfeg.noaa.gov/erddap/griddap/etopo180.nc"
     "?altitude%5B(-80):12:(84)%5D%5B(-180):12:(180)%5D"
@@ -1101,6 +1223,32 @@ GLOBAL_TZ_CANDIDATES = [
     ("za-south", "南非南部陆架", "South Africa south coast", "南非", "South Africa", 22.5, -34.3, 1.3, 0.4, 0),
     ("is-shelf", "冰岛西南近岸", "SW Iceland shelf", "冰岛", "Iceland", -22.5, 63.8, 1.0, 0.5, 0),
 ]
+
+
+def load_world_bathy_etopo():
+    """Load the 0.1° global ETOPO1 grid (80°S–84°N) from four ERDDAP tiles."""
+    lon_ranges = [(-180, -90), (-90, 0), (0, 90), (90, 180)]
+    parts = []
+    lat = lon = None
+    for i, (lon0, lon1) in enumerate(lon_ranges):
+        url = ETOPO_WORLD_BATHY_TILE_URL.format(lon0=lon0, lon1=lon1)
+        nc_path = download(url, CACHE_DIR / f"etopo1-world-bathy-01deg-lon{i}.nc")
+        nc = netcdf_file(str(nc_path), "r", mmap=False)
+        tile_lat = np.asarray(nc.variables["latitude"].data, dtype=np.float64)
+        tile_lon = np.asarray(nc.variables["longitude"].data, dtype=np.float64)
+        tile_alt = np.asarray(nc.variables["altitude"].data, dtype=np.float32)
+        nc.close()
+        if i == 0:
+            lat, lon = tile_lat, tile_lon
+            parts.append(tile_alt)
+        else:
+            if not np.allclose(tile_lat, lat):
+                raise ValueError(f"ETOPO tile {i} latitude grid mismatch")
+            parts.append(tile_alt[:, 1:])
+            lon = np.concatenate([lon, tile_lon[1:]])
+    alt = np.concatenate(parts, axis=1)
+    print(f"[etopo] world bathymetry grid {alt.shape} ({lon[0]}–{lon[-1]}°E, {lat[0]}–{lat[-1]}°N)")
+    return lat, lon, alt
 
 
 def stage_world():
@@ -1148,13 +1296,30 @@ def stage_world():
         lines.append(feature(LineString([(-180, lat), (180, lat)]), {"axis": "parallel", "value": lat}, f"parallel-{lat}"))
     write_geojson(OUT_DIR / "graticule-30deg-world.geojson", lines)
 
+    # 0.1° bathymetry pre-warped to Web Mercator rows so shelves hug the vector
+    # coastlines; softer relief shading avoids "shadow" halos at global scale.
+    bathy_lat, bathy_lon, bathy_alt = load_world_bathy_etopo()
+    render_bathymetry(
+        bathy_lat,
+        bathy_lon,
+        bathy_alt,
+        OUT_DIR / "bathymetry-world.webp",
+        width=3601,
+        bounds=WORLD_BATHY_BOUNDS,
+        shade_low=0.94,
+        shade_gain=0.11,
+        shade_sigma=3.2,
+        shade_k=0.020,
+    )
+
+    # 0.6° shallow-overview vector still comes from the coarse 0.2° subset;
+    # the global-oil-gas map uses its own 0.1° Web Mercator raster mask.
     nc_path = download(ETOPO_WORLD_NC_URL, CACHE_DIR / "etopo1-world-02deg.nc")
     nc = netcdf_file(str(nc_path), "r", mmap=False)
     lat = np.asarray(nc.variables["latitude"].data, dtype=np.float64)
     lon = np.asarray(nc.variables["longitude"].data, dtype=np.float64)
     alt = np.asarray(nc.variables["altitude"].data, dtype=np.float64)
     nc.close()
-    render_bathymetry(lat, lon, alt, OUT_DIR / "bathymetry-world.webp")
 
     mask = (alt < 0) & (alt >= -5)
     factor = 3
@@ -1294,10 +1459,16 @@ def registry_definitions():
         "accessedAt": ACCESSED_AT,
     }
     etopo_source = {
-        "title": "NOAA ETOPO1 relief subsets — Europe 1′ (33–65°N, 14°W–42°E) and world 0.2° (80°S–84°N)",
+        "title": "NOAA ETOPO1 relief subsets — Europe 1′ (33–65°N, 14°W–42°E) and world 0.2° (80°S–84°N) for 0.6° shallow overview",
         "publisher": "NOAA National Centers for Environmental Information",
         "url": "https://coastwatch.pfeg.noaa.gov/erddap/griddap/etopo180",
         "accessedAt": ACCESSED_AT,
+    }
+    etopo_world_source = {
+        "title": "NOAA ETOPO1 0.1° relief subset — global 80°S–84°N (four longitude tiles, Web Mercator rows)",
+        "publisher": "NOAA National Centers for Environmental Information",
+        "url": "https://coastwatch.pfeg.noaa.gov/erddap/griddap/etopo180",
+        "accessedAt": "2026-12-21",
     }
     ihfc_source = {
         "title": "IHFC Global Heat Flow Database R2024",
@@ -1340,8 +1511,8 @@ def registry_definitions():
         ),
         raster_entry(
             "europe-bathymetry",
-            "Europe bathymetry raster (ETOPO1, sqrt-depth ramp)",
-            "Local georeferenced ocean-depth raster rendered from NOAA ETOPO1 1' cells; ocean only (land transparent), with a square-root depth ramp so shelf seas and Danish straits stay legible.",
+            "Europe bathymetry raster (ETOPO1, Web Mercator rows, sqrt-depth ramp)",
+            "Local georeferenced ocean-depth raster rendered from NOAA ETOPO1 1' cells and pre-warped to Web Mercator row spacing so it aligns with vector coastlines; ocean only (land transparent), with a square-root depth ramp so shelf seas and Danish straits stay legible.",
             "bathymetry-europe.webp",
             list(BATHY_BOUNDS),
             [-5556, 0],
@@ -1365,10 +1536,10 @@ def registry_definitions():
         ),
         raster_entry(
             "europe-heatflow",
-            "Europe heat-flow surface (IHFC data, local IDW interpolation)",
-            "Demonstrative land heat-flow surface interpolated locally from IHFC R2024 samples (q 20–160 mW/m²) with 32-neighbour inverse-distance weighting and Gaussian smoothing; transparent over sea.",
+            "Europe heat-flow surface (IHFC data, local IDW interpolation, Web Mercator rows)",
+            "Demonstrative land heat-flow surface interpolated locally from IHFC R2024 samples (q 20–160 mW/m²) with 32-neighbour inverse-distance weighting and Gaussian smoothing, pre-warped to Web Mercator row spacing for coastline alignment; transparent over sea.",
             "heatflow-europe.webp",
-            list(HEATFLOW_BOUNDS),
+            list(HEATFLOW_RASTER_BOUNDS),
             [20, 160],
             "mW/m²",
             ihfc_source,
@@ -1575,16 +1746,16 @@ def registry_definitions():
         ),
         raster_entry(
             "world-bathymetry",
-            "World bathymetry raster (ETOPO1 0.2°, sqrt-depth ramp)",
-            "Global offline ocean-depth raster rendered from a 0.2° ETOPO1 subset; ocean only (land transparent), ready to overlay on any world map.",
+            "World bathymetry raster (ETOPO1 0.1°, Web Mercator rows, sqrt-depth ramp)",
+            "Global offline ocean-depth raster rendered from a 0.1° ETOPO1 subset (four longitude tiles, 80°S–84°N) and pre-warped to Web Mercator row spacing so shelves and ridges align with vector coastlines; ocean only (land transparent), softer relief shading, ready to overlay on any world map.",
             "bathymetry-world.webp",
             list(WORLD_BATHY_BOUNDS),
-            [-5556, 0],
+            [-10714, 0],
             "m",
-            etopo_source,
+            etopo_world_source,
             ETOPO_LICENSE,
-            ["raster", "bathymetry", "world", "tz", "global"],
-            ["0.2° (~22 km) overview grid; display ramp illustrative; not for navigation or engineering siting."],
+            ["raster", "bathymetry", "world", "tz", "global", "web-mercator"],
+            ["0.1° (~11 km at equator) overview grid pre-warped to Web Mercator rows; display ramp and relief shading illustrative; not for navigation or engineering siting."],
         ),
         geojson_entry(
             "world-shallow-0-5m",

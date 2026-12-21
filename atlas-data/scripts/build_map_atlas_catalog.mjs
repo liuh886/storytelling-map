@@ -53,7 +53,7 @@ const GROUPS = [
   },
   {
     id: 'tz-world', zh: 'TZ 全球', en: 'TZ World',
-    desc: '可叠到任意世界地图的全球 TZ 能力：0.2° 水深、0.6° 浅水带与 44 个示意项目多边形。',
+    desc: '可叠到任意世界地图的全球 TZ 能力：0.1° 水深（Web Mercator 行距预校正）、0.6° 浅水带与 44 个示意项目多边形。',
     ids: ['tz-bathymetry-world', 'tz-shallow-world', 'tz-projects-world'],
   },
   {

@@ -53,6 +53,8 @@ CCUS_URL = "https://liuh886.github.io/ccus-policy-hub/data/facilities.json"
 CCUS_SUMMARY_URL = "https://liuh886.github.io/ccus-policy-hub/data/summary/facilities-distribution.json"
 ETOPO_TILE_URL = "https://coastwatch.pfeg.noaa.gov/erddap/griddap/etopo180.nc?altitude%5B(-60):6:(75)%5D%5B({lon0}):6:({lon1})%5D"
 TZ_SHALLOW_BOUNDS = [-180.05, -60.05, 180.05, 75.05]
+TZ_SHALLOW_WIDTH = 3601
+TZ_SHALLOW_HEIGHT = pea.mercator_pixel_centers(TZ_SHALLOW_BOUNDS, TZ_SHALLOW_WIDTH)[2]
 
 ACCESSED_AT = "2026-12-21"
 
@@ -226,17 +228,35 @@ def stage_vectors():
         url = ETOPO_TILE_URL.format(lon0=lon0, lon1=lon1)
         tiles.append(pea.download(url, CACHE_DIR / f"etopo1-world-01deg-lon{i}.nc"))
     arrs = []
+    lon_parts = []
+    lat = None
     for i, tile in enumerate(tiles):
         nc = netcdf_file(str(tile), "r", mmap=False)
+        tile_lat = np.asarray(nc.variables["latitude"].data, dtype=np.float64)
+        tile_lon = np.asarray(nc.variables["longitude"].data, dtype=np.float64)
         alt = np.asarray(nc.variables["altitude"].data, dtype=np.float32)
         nc.close()
         if i == 0:
+            lat = tile_lat
+            lon_parts.append(tile_lon)
             arrs.append(alt)
         else:
+            if not np.allclose(tile_lat, lat):
+                raise ValueError(f"ETOPO tile {i} latitude grid mismatch")
+            lon_parts.append(tile_lon[1:])
             arrs.append(alt[:, 1:])
+    lon = np.concatenate(lon_parts)
     alt = np.concatenate(arrs, axis=1)
-    mask = ((alt < 0) & (alt >= -5)).astype(np.uint8) * 255
-    mask = np.flipud(mask)  # north at top for image sources
+    src_mask = ((alt < 0) & (alt >= -5)).astype(np.float32) * 255.0
+    # MapLibre image sources interpolate rows linearly in Web Mercator Y, so
+    # the equirectangular 0.1° mask must be re-warped to Mercator row spacing.
+    bounds = pea.grid_edge_bounds(lat, lon)
+    if any(abs(a - b) > 1e-6 for a, b in zip(bounds, TZ_SHALLOW_BOUNDS)):
+        raise ValueError(f"shallow grid bounds mismatch: {bounds} vs {TZ_SHALLOW_BOUNDS}")
+    warped, (_, _, warped_h) = pea.resample_to_mercator(
+        src_mask, lat, lon, bounds, TZ_SHALLOW_WIDTH, order=0
+    )
+    mask = np.where(warped >= 128.0, 255, 0).astype(np.uint8)
     h, w = mask.shape
     rgba = np.zeros((h, w, 4), dtype=np.uint8)
     rgba[..., 0] = 45
@@ -245,7 +265,11 @@ def stage_vectors():
     rgba[..., 3] = mask
     dest_raster = OUT_DIR / "tz-shallow-water.webp"
     Image.fromarray(rgba, "RGBA").save(dest_raster, "WEBP", lossless=True, method=6)
-    print(f"[write] {dest_raster} ({int((mask > 0).sum())} shallow cells on {w}x{h} 0.1° grid, {dest_raster.stat().st_size/1024:.1f} KB)")
+    print(
+        f"[write] {dest_raster} ({int((src_mask > 0).sum())} shallow cells on "
+        f"{len(lon)}x{len(lat)} 0.1° grid -> {w}x{h} Web Mercator, "
+        f"{dest_raster.stat().st_size/1024:.1f} KB)"
+    )
 
     # ---- GEM Global Geothermal Power Tracker (aggregate units -> projects) --
     gem_path = pea.download(GEM_GEO_URL, CACHE_DIR / "ggpt_map_2026-03.geojson")
@@ -461,7 +485,7 @@ def registry_definitions():
         geojson_entry(
             "world-oil-gas-extraction",
             "Global oil & gas extraction areas (GEM GOGET 2026-03)",
-            "7,454 oil and gas extraction areas from Global Energy Monitor's Global Oil & Gas Extraction Tracker (March 2026) across 95 countries, classified operating / discovered-in development / mothballed-cancelled-abandoned; global coverage includes Colombia, Brazil, Argentina, Nigeria, Angola, Algeria, Libya and Egypt.",
+            "7,454 oil and gas extraction areas from Global Energy Monitor's Global Oil & Gas Extraction Tracker (March 2026) across 94 countries, classified operating / discovered-in development / mothballed-cancelled-abandoned; global coverage includes Colombia, Brazil, Argentina, Nigeria, Angola, Algeria, Libya and Egypt.",
             "oil-gas-extraction.geojson", ["Point"],
             {
                 "name": {"type": "string"}, "country": {"type": "string"},
@@ -475,11 +499,11 @@ def registry_definitions():
         ),
         raster_entry(
             "world-tz-shallow-water",
-            "Global TZ shallow water 0–5 m (ETOPO1 0.1°, RGBA mask)",
-            "Crisp 0.1° global shallow-water mask (water depth 0–5 m) rendered from NOAA ETOPO1 at 3,601×1,351 pixels as a transparent RGBA WebP (~21 KB); replaces the coarse 0.6° rounded shallow belt for accurate TZ shallow-water display.",
+            "Global TZ shallow water 0–5 m (ETOPO1 0.1°, Web Mercator rows, RGBA mask)",
+            f"Crisp 0.1° global shallow-water mask (water depth 0–5 m) rendered from NOAA ETOPO1 at {TZ_SHALLOW_WIDTH:,}×{TZ_SHALLOW_HEIGHT:,} pixels (pre-warped to Web Mercator row spacing for coastline alignment) as a transparent RGBA WebP; replaces the coarse 0.6° rounded shallow belt for accurate TZ shallow-water display.",
             "tz-shallow-water.webp", TZ_SHALLOW_BOUNDS, [0, 1], "mask",
             ETOPO_SOURCE, ETOPO_LICENSE, ["global", "tz", "shallow", "bathymetry", "raster", "reusable", "showcase"],
-            ["0.1° (~11 km at equator) raster mask of ETOPO1 cells with -5 m ≤ elevation < 0; crisp coastal shallow-water belt, no buffer inflation; overview only, not for navigation."],
+            ["0.1° (~11 km at equator) raster mask of ETOPO1 cells with -5 m ≤ elevation < 0, re-warped to Web Mercator rows; crisp coastal shallow-water belt, no buffer inflation; overview only, not for navigation."],
         ),
         geojson_entry(
             "world-geothermal-projects",

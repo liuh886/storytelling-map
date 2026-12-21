@@ -37,10 +37,18 @@ overlays, all with tooltips, bilingual labels and zero external requests.
   longitude tiles:
   `https://coastwatch.pfeg.noaa.gov/erddap/griddap/etopo180.nc?altitude[(-60):6:(75)][(lon0):6:(lon1)]`
   with lon ranges ±180..90, 90..0, 0..90, 90..180; drop duplicated boundary
-  column for tiles 2–4; mask `-5 <= alt < 0`, flip north-up, render RGBA WebP
-  losslessly (3,601×1,351, ~21 KB), bounds
-  `[-180.05, -60.05, 180.05, 75.05]`. Use a `raster` layer package, toggleable,
-  explicitly labelled shallow-water environment (not project opportunities).
+  column for tiles 2–4; mask `-5 <= alt < 0`; **re-warp the equirectangular mask
+  to Web Mercator row spacing** (`prepare_europe_atlas.resample_to_mercator`,
+  nearest neighbour) and render RGBA WebP losslessly (3,601×1,919, ~22 KB),
+  bounds `[-180.05, -60.05, 180.05, 75.05]`. Use a `raster` layer package,
+  toggleable, explicitly labelled shallow-water environment (not project
+  opportunities).
+- **Global bathymetry (2026-12-21 fix)**: upgrade `world-bathymetry` to four
+  0.1° ETOPO1 longitude tiles covering 80°S–84°N, pre-warped to Web Mercator
+  rows (3,601×3,093, ~556 KB, bounds
+  `[-180.05, -80.05, 180.05, 84.05]`, softer ocean-only relief shading). The
+  previous 0.2° equirectangular raster was stretched linearly in Web Mercator
+  by MapLibre's image source and drifted far from the coastline polygons.
 - Keep raw downloads/gpkg exports in gitignored `atlas-data/.cache/...`; commit
   only simplified final layers under `atlas-data/datasets/...`.
 
@@ -52,8 +60,9 @@ symbols (point/symbol layers after polygons so tooltips pick them).
 
 - **Make the basemap switchable**: override `tz-bathymetry-world` with
   `toggleable: true` and a compact 1-item legend (`底图 · 海底地形`). Off = pure
-  style sea/land colours; on = ETOPO1 relief. Combined with the title-card
-  6-style switcher this gives clear basemap control instead of a static raster.
+  style sea/land colours; on = ETOPO1 relief. Combined with the settings panel's
+  6-style basemap grid and Mercator/Globe projection switch this gives clear
+  basemap control instead of a static raster.
 - Keep the legend at **≤ 11 items / 5 sections** for 1440×900. With 5 sections
   (bathymetry 1 + oil & gas 3 + TZ 1 + geothermal 3 + CCUS 3 = 11) height is
   ~498 px; engine `.atlas-legend` max-height is 60vh (540 px) so it fits.
@@ -74,15 +83,19 @@ symbols (point/symbol layers after polygons so tooltips pick them).
 
 ## 4. QA checklist for toggleable overlays
 
-`scripts/check-global-oil-gas.mjs` (19 checks):
+`scripts/check-global-oil-gas.mjs` (30 checks):
 - 5 checkbox ids: `bathymetry`, `oil-gas`, `tz-shallow`, `geothermal`, `ccs`;
-  11 legend items fit; 6 style buttons; raster/polygons/symbols stack.
+  11 legend items fit; 6 style buttons; toolbar controls; raster/polygons/symbols stack.
 - For each toggle: click → `getLayerVisibility()` false and probed MapLibre
   raster/symbol layers report `visibility: none` → click again restores true.
+- Settings panel: opens/closes; Mercury/Globe projection switch and restore;
+  basemap style switch; graticule layer hide/show; compass rotates with bearing
+  and resets north; north-arrow and scale-bar toggles; coordinate readout;
+  restore-defaults clears URL params.
 - Wait for `map.once('idle')` before projecting a symbol coordinate and hovering;
   tooltip must show that symbol layer's fields.
-- Bilingual switch, style switch, no errors / external / failed requests,
-  mobile no overflow + 5 toggles.
+- Bilingual switch, no errors / external / failed requests, mobile no overflow
+  + 5 toggles + settings panel inside viewport.
 
 ## 5. Publishing & evidence
 

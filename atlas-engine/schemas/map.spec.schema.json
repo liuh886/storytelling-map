@@ -43,7 +43,7 @@
     },
     "styleSwitcher": {
       "type": "boolean",
-      "description": "Expose a runtime map-style picker in the map title card (switches between renderable atlas-styles presets without rebuilding)"
+      "description": "Legacy compatibility flag from v1.0. Every built map now embeds theme.options and exposes basemap styles (plus projection, graticule, north arrow and scale bar) in the unified settings panel, so this flag is optional."
     },
     "style": {
       "oneOf": [

@@ -170,7 +170,12 @@ test('the three Europe pilots validate and build as composable layer stacks', as
     ['raster', 'polygons', 'lines', 'polygons', 'symbols', 'labels']
   );
   const raster = payload.layers.find((layer) => layer.id === 'heatflow');
-  assert.deepEqual(raster.render.bounds, [-14, 34, 42, 65]);
+  // Raster corners are pixel-edge bounds (half a 2′ cell outside the grid centres)
+  // because every raster is pre-warped to Web Mercator row spacing.
+  const expected = [-14.016666666666667, 33.983333333333334, 42.016666666666666, 65.01666666666667];
+  raster.render.bounds.forEach((value, index) => {
+    assert.ok(Math.abs(value - expected[index]) < 1e-9, `heatflow bound ${index}: ${value}`);
+  });
   assert.ok(fs.existsSync(path.join(geo.webDir, 'data', path.basename(raster.render.image))));
   assert.ok(raster.toggleable);
   assert.equal(payload.layers.find((layer) => layer.id === 'sites').render.groups.length, 3);
@@ -283,7 +288,8 @@ test('world TZ overlay example builds from global layer packages and combines ac
   const built = await buildSpec(WORLD_TZ, { outRoot });
   const payload = JSON.parse(fs.readFileSync(path.join(built.webDir, 'data/map.json'), 'utf8'));
   assert.deepEqual(payload.layers.map((l) => l.recipe), ['polygons', 'lines', 'raster', 'polygons', 'polygons']);
-  assert.equal(payload.layers[2].render.bounds[0], -180);
+  assert.equal(payload.layers[2].render.bounds[0], -180.05);
+  assert.equal(payload.layers[2].render.bounds[3], 84.05);
   assert.equal(payload.layers[3].stats.features, 683);
   assert.equal(payload.layers[4].stats.features, 44);
   assert.equal(payload.layers[4].render.groups.length, 3);

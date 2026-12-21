@@ -221,7 +221,120 @@ export async function qaSpec(specPath, opts = {}) {
         });
         add(`${label}: style switch works`, styleCheck.ok, JSON.stringify(styleCheck));
       }
-      await page.waitForTimeout(180);
+
+      const settingsCheck = await page.evaluate(async () => {
+        const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+        const settingsBtn = document.querySelector('[data-control="settings"]');
+        const panel = document.getElementById('atlas-settings-panel');
+        if (!settingsBtn || !panel) return { ok: false, reason: 'missing settings button or panel' };
+        settingsBtn.click();
+        await sleep(30);
+        const opened = !panel.hidden && settingsBtn.getAttribute('aria-expanded') === 'true';
+        const projectionBtns = Array.from(panel.querySelectorAll('[data-projection]'));
+        const styleButtons = Array.from(panel.querySelectorAll('.atlas-style-btn'));
+        const graticule = panel.querySelector('[data-setting="graticule"]');
+        const compass = panel.querySelector('[data-setting="compass"]');
+        const scale = panel.querySelector('[data-setting="scale"]');
+        const coord = panel.querySelector('[data-setting="coords"]');
+        const initialProjection = window.__atlas.getProjection();
+        const targetProjection = initialProjection === 'globe' ? 'mercator' : 'globe';
+        const targetBtn = projectionBtns.find((b) => b.dataset.projection === targetProjection);
+        const backBtn = projectionBtns.find((b) => b.dataset.projection === initialProjection);
+        if (targetBtn) targetBtn.click();
+        await sleep(120);
+        const afterProjection = window.__atlas.getProjection();
+        const mapProjection = window.__atlas.map.getProjection()?.type || '';
+        if (backBtn) backBtn.click();
+        await sleep(120);
+        const restoredProjection = window.__atlas.getProjection();
+
+        let graticuleOk = false;
+        if (graticule) {
+          const before = window.__atlas.getGraticule();
+          graticule.click();
+          await sleep(60);
+          const after = window.__atlas.getGraticule();
+          graticule.click();
+          await sleep(60);
+          graticuleOk = after !== before && window.__atlas.getGraticule() === before;
+        }
+        const compassBtnEl = document.querySelector('[data-control="compass"]');
+        let compassOk = false;
+        if (compass && compassBtnEl) {
+          const beforeHidden = compassBtnEl.hidden;
+          compass.click();
+          await sleep(30);
+          const afterHidden = compassBtnEl.hidden;
+          compass.click();
+          await sleep(30);
+          compassOk = afterHidden !== beforeHidden && compassBtnEl.hidden === beforeHidden;
+        }
+        const scaleEl = document.querySelector('.atlas-scale');
+        const scaleOk = Boolean(
+          scale &&
+            scaleEl &&
+            !scaleEl.hidden &&
+            (document.querySelector('.atlas-scale-label')?.textContent || '').trim().length > 0
+        );
+        let styleOk = false;
+        let styleTarget = '';
+        const initialStyle = window.__atlas.getStyle();
+        const targetStyleBtn = styleButtons.find((b) => b.dataset.styleId !== initialStyle);
+        const backStyleBtn = styleButtons.find((b) => b.dataset.styleId === initialStyle);
+        if (targetStyleBtn) {
+          const readVars = () =>
+            ['--atlas-bg', '--atlas-surface', '--atlas-accent', '--atlas-ink']
+              .map((name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim())
+              .join('|');
+          const before = readVars();
+          styleTarget = targetStyleBtn.dataset.styleId;
+          targetStyleBtn.click();
+          await sleep(80);
+          styleOk =
+            window.__atlas.getStyle() === styleTarget &&
+            readVars() !== before &&
+            document.documentElement.dataset.theme === styleTarget;
+          if (backStyleBtn) backStyleBtn.click();
+          await sleep(80);
+          styleOk = styleOk && window.__atlas.getStyle() === initialStyle;
+        }
+        settingsBtn.click();
+        await sleep(30);
+        const closed = panel.hidden;
+        const ok =
+          opened &&
+          closed &&
+          projectionBtns.length === 2 &&
+          styleButtons.length >= 2 &&
+          afterProjection === targetProjection &&
+          mapProjection === targetProjection &&
+          restoredProjection === initialProjection &&
+          graticuleOk &&
+          compassOk &&
+          scaleOk &&
+          styleOk &&
+          Boolean(coord);
+        return {
+          ok,
+          opened,
+          closed,
+          projectionBtns: projectionBtns.length,
+          styleButtons: styleButtons.length,
+          initialProjection,
+          targetProjection,
+          afterProjection,
+          mapProjection,
+          restoredProjection,
+          graticuleOk,
+          compassOk,
+          scaleOk,
+          styleOk,
+          styleTarget,
+          coordToggle: Boolean(coord),
+        };
+      });
+      add(`${label}: settings, projection, basemap, graticule & north arrow work`, settingsCheck.ok, JSON.stringify(settingsCheck));
+      await page.waitForTimeout(240);
 
       const shotPath = path.join(qaDir, `${spec.id}-${label}.png`);
       await page.screenshot({ path: shotPath, type: 'png', fullPage: false });

@@ -79,9 +79,10 @@ Builds and loads the page at `qa.screenshotViewports` (default 1440×900 and
 `<out>/<spec-id>/qa/`. Checks per viewport: HTTP 200, map ready, title, source
 annotation, legend DOM count vs build plan, no page/console errors, no external
 requests, no horizontal overflow, link/anchor validity, info panels fit viewport
-without clipping, and **bilingual zh/en switch works** (29 checks for 2
-viewports; 16 for a single-viewport spec). Specs with `styleSwitcher: true` add
-`style switch works` per viewport (31 checks for 2 viewports, e.g. the three
+without clipping, **bilingual zh/en switch works**, and **settings / projection /
+basemap / graticule / north arrow controls work** (31 checks for 2 viewports;
+17 for a single-viewport spec). Specs with `styleSwitcher: true` also run
+`style switch works` per viewport (33 checks for 2 viewports, e.g. the three
 Coastal China plates).
 
 ## `atlas list-templates | list-datasets | list-recipes | list-layers | list-styles [--json]`

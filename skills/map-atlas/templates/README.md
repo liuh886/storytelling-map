@@ -17,9 +17,9 @@ a topic needs them.
 3. Copy `showcase-atlas.html` to your site entry `index.html`.
 4. Replace `PLATES`, `STYLES` and `DEFAULT_STYLE` in the inline script with
    your spec ids, localized labels, and the renderable style ids you want to
-   offer. Specs must set `"styleSwitcher": true` for the in-map title-card
-   style pills; the host style deck works through the engine's
-   `atlas-set-style` message regardless.
+   offer. Every map now exposes basemap styles, projection and map elements in
+   its settings panel; `"styleSwitcher": true` is optional/compatibility.
+   The host style deck works through the engine's `atlas-set-style` message.
 5. Serve locally and verify: plate tabs load each iframe, style deck and map
    title-card pills stay in sync, language switch syncs both ways, `?lang=en&style=ocean-dark`
    deep links work, mobile falls back to a thumbnail link and there are zero

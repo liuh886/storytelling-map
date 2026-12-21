@@ -46,7 +46,7 @@ ETOPO_CHINA_URL = (
     "https://coastwatch.pfeg.noaa.gov/erddap/griddap/etopo180.nc"
     "?altitude%5B(5):3:(50)%5D%5B(75):3:(155)%5D"
 )
-BATHY_BOUNDS = (75.0, 5.0, 155.0, 50.0)
+BATHY_BOUNDS = (74.975, 4.975, 155.025, 50.025)  # pixel edges of the 0.05° ETOPO1 grid (75–155°E, 5–50°N)
 MAP_BBOX = (103.0, 14.0, 130.0, 44.0)
 
 # Fixed atlas view used to convert pixel-authored callout positions to lon/lat.
@@ -771,11 +771,11 @@ def registry_definitions():
         ),
         raster_entry(
             "china-coast-bathymetry",
-            "China coast bathymetry raster (ETOPO1 0.05°, sqrt-depth ramp)",
-            "Offline ocean-depth raster for the China coastal seas rendered from a 0.05° ETOPO1 subset; ocean only (land transparent), with hillshade and sqrt-depth ramp.",
+            "China coast bathymetry raster (ETOPO1 0.05°, Web Mercator rows, sqrt-depth ramp)",
+            "Offline ocean-depth raster for the China coastal seas rendered from a 0.05° ETOPO1 subset and pre-warped to Web Mercator row spacing so shelves align with vector coastlines; ocean only (land transparent), with hillshade and sqrt-depth ramp.",
             "bathymetry-china-coast.webp", list(BATHY_BOUNDS), [-7000, 0], "m",
-            etopo_source, pea.ETOPO_LICENSE, ["raster", "bathymetry", "china", "coastal", "showcase"],
-            ["0.05° (~5.5 km) overview grid; display ramp illustrative, not for navigation or engineering siting."],
+            etopo_source, pea.ETOPO_LICENSE, ["raster", "bathymetry", "china", "coastal", "showcase", "web-mercator"],
+            ["0.05° (~5.5 km) overview grid pre-warped to Web Mercator rows; display ramp illustrative, not for navigation or engineering siting."],
         ),
     ]
 

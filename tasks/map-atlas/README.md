@@ -109,7 +109,8 @@
 | v1.0-W3 | 文档真源收口：PRD、架构、看板、README、Skill references、`atlas-layers` 分组说明、轻量 Showcase 模板、`scripts/verify-release.mjs` | `docs/MAP_ATLAS_ARCHITECTURE.md`、`skills/map-atlas/`、`scripts/verify-release.mjs` |
 | v1.0-W4 | 35 数据集审计、双语政策、证据汇总、全量回归、发布 tag `map-atlas-v1.0` | `docs/evidence/map-atlas-v1/` |
 | 2026-12-21 追加 | Map Atlas 作品与资产目录页 `map-atlas/index.html`：作品卡（含后续新增全球油气图）、42 图层包（9 组筛选 / 搜索 / 配方筛选 / 复制引用）、6 风格真实预览、7 配方与 39 数据集概况；`catalog-data.js` 由 `build_map_atlas_catalog.mjs` 生成；门户与试点页接入；`check-atlas-catalog.mjs` 22/22 纳入回归 | `map-atlas/`、`docs/evidence/map-atlas-v1/CATALOG_PAGE.md` |
-| 2026-12-21 全球油气图 | `global-oil-gas/index.html`：可开关底图（海底地形）+ GEM 油气开采区（7,454，95 国）、ETOPO1 0.1° TZ 浅水栅格、GEM 地热（483）、CCUS Policy Hub CCS（416 合并点）；4 个新全球能源图层包 + 4 个最终图层（共 42 图层包 / 39 数据集）；准备/发布脚本、tooltip 顶层优先与面板 z-index 修复、`check-global-oil-gas.mjs` 19/19、QA 31/31、联测 44/44、release gate 16/16 | `docs/evidence/map-atlas-global-oil-gas/README.md`、`skills/map-atlas/references/global-energy-map.md` |
+| 2026-12-21 全球油气图 | `global-oil-gas/index.html`：可开关底图（海底地形）+ GEM 油气开采区（7,454，94 国）、ETOPO1 0.1° TZ 浅水栅格、GEM 地热（483）、CCUS Policy Hub CCS（416 合并点）；4 个新全球能源图层包 + 4 个最终图层（共 42 图层包 / 39 数据集）；准备/发布脚本、tooltip 顶层优先与面板 z-index 修复；`check-global-oil-gas.mjs` 30/30、QA 33/33、联测 44/44、release gate 16/16 | `docs/evidence/map-atlas-global-oil-gas/README.md`、`skills/map-atlas/references/global-energy-map.md` |
+| 2026-12-21 地图面板升级 | 所有 Map Atlas 地图新增统一右上角工具栏与设置面板：墨卡托 / 三维地球投影、6 种底图风格（不再依赖 `styleSwitcher`）、经纬网（含无图层规格的动态经纬网）、指北针、实时比例尺、坐标读数、缩放、全屏、重置视图、恢复默认设置；深链与 `window.__atlas` API 扩展；全部栅格重采样到 Web Mercator 行距并修正像素边缘 bounds（全球海底地形升级 ETOPO1 0.1° 3601×3093；TZ 浅水掩膜 3601×1919；欧洲地形 / 热流、中国近海地形同步修正）；重建并发布 `global-oil-gas/` 与沿海三图版；单元测试 31/31、QA 31–33/33、`check-global` 30/30、`verify-release` 16/16 | `docs/evidence/map-atlas-controls/README.md`、`atlas-engine/src/engine/browser/main.js` |
 
 ### v1.0 冻结范围
 

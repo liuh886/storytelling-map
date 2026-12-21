@@ -170,3 +170,24 @@ test('styleSwitcher embeds all map styles and token-bound layer variants', async
   assert.equal(variants['ocean-dark'].render.groups[0].color, '#12283d');
   assert.equal(variants['atlas-warm'].render.groups[0].strokeColor, '#8a9ca6');
 });
+
+test('all specs embed basemap style options and honor view projection', async () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'atlas-map-chrome-'));
+  const base = JSON.parse(fs.readFileSync(PILOT_GEO, 'utf8'));
+  const spec = {
+    ...base,
+    id: 'projection-fixture',
+    view: { ...base.view, projection: 'globe' },
+  };
+  delete spec.styleSwitcher;
+  const specPath = path.join(tmp, 'projection.spec.json');
+  writeJson(specPath, spec);
+  const validation = validateSpecFile(specPath, { root: REPO_ROOT });
+  assert.equal(validation.ok, true, JSON.stringify(validation.errors));
+  const built = await buildSpec(specPath, { outRoot: path.join(tmp, 'out') });
+  const payload = JSON.parse(fs.readFileSync(path.join(built.webDir, 'data/map.json'), 'utf8'));
+  assert.equal(payload.spec.view.projection, 'globe');
+  assert.equal(payload.spec.styleSwitcher, false);
+  assert.equal(payload.theme.options.length, 6, 'basemap styles are available to the settings panel even without styleSwitcher');
+  assert.ok(payload.layers.some((layer) => layer.styleVariants && Object.keys(layer.styleVariants).length === 6));
+});

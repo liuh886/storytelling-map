@@ -1,0 +1,20 @@
+Map Atlas v1.0 release gate
+
+PASS  engine unit tests  (9.0s) — 31 passed, 0 failed
+PASS  qa coastal-china-overview  (16.0s) — QA PASS coastal-china-overview · 33/33 checks · report: D:\Documents\GitHub\storytelling-map\atlas-output\coastal-china-overview\qa\coastal-china-overview-qa-report.json
+PASS  qa coastal-china-people  (14.5s) — QA PASS coastal-china-people · 33/33 checks · report: D:\Documents\GitHub\storytelling-map\atlas-output\coastal-china-people\qa\coastal-china-people-qa-report.json
+PASS  qa coastal-china-culture  (14.7s) — QA PASS coastal-china-culture · 33/33 checks · report: D:\Documents\GitHub\storytelling-map\atlas-output\coastal-china-culture\qa\coastal-china-culture-qa-report.json
+PASS  qa europe-geothermal  (15.0s) — QA PASS europe-geothermal · 31/31 checks · report: D:\Documents\GitHub\storytelling-map\atlas-output\europe-geothermal\qa\europe-geothermal-qa-report.json
+PASS  qa europe-tz  (14.3s) — QA PASS europe-tz · 31/31 checks · report: D:\Documents\GitHub\storytelling-map\atlas-output\europe-tz\qa\europe-tz-qa-report.json
+PASS  qa cee-ukraine-energy  (14.1s) — QA PASS cee-ukraine-energy · 31/31 checks · report: D:\Documents\GitHub\storytelling-map\atlas-output\cee-ukraine-energy\qa\cee-ukraine-energy-qa-report.json
+PASS  qa world-tz-overlay  (8.2s) — QA PASS world-tz-overlay · 17/17 checks · report: D:\Documents\GitHub\storytelling-map\atlas-output\world-tz-overlay\qa\world-tz-overlay-qa-report.json
+PASS  qa global-oil-gas  (17.3s) — QA PASS global-oil-gas · 33/33 checks · report: D:\Documents\GitHub\storytelling-map\atlas-output\global-oil-gas\qa\global-oil-gas-qa-report.json
+PASS  living-atlas interactions  (32.5s) — Interaction checks: 44 passed, 0 failed
+PASS  atlas catalog page checks  (9.8s) — Catalog checks: 22/22 passed
+PASS  global oil & gas layer toggle checks  (19.1s) — Global oil & gas checks: 30/30 passed
+PASS  chongzhen unit tests  (2.2s) — 53 passed, 0 failed
+PASS  chongzhen evidence compile --check  (0.3s)
+PASS  verify living-atlas assets  (1.2s) — RESULT: ALL CHECKS PASSED
+PASS  static audit (data · links · brief)  (0.6s) — datasets 39 · layers 42 · styles 8 · recipes 7 · local links 91 · catalog in sync
+
+Release gate: PASS · 16/16 steps passed · 188.8s

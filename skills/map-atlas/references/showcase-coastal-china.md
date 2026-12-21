@@ -57,15 +57,19 @@ the iframe plates and the page read as one printed atlas.
 `layer.styleVariants[styleId]` for layers with `@token` params (provinces,
 graticule, city economy/trend/language strokes, world land). The browser swaps
 CSS variables, `atlas-bg` / basemap paint, token-bound layer paints, legend
-and bubble outlines in place. `?style=` deep links and `atlas-style` /
-`atlas-set-style` postMessage events let the page's style deck and the map
-title-card pills stay in sync; switching never reloads the map.
+and bubble outlines in place. Since 2026-12-21, basemap styles, projection
+(Mercator / Globe), graticule, north arrow, scale bar and coordinates live in
+every map's **settings panel** (gear button, top-right); `?style=` deep links
+and `atlas-style` / `atlas-set-style` postMessage events let the page's style
+deck and the map settings panel stay in sync; switching never reloads the map.
 
 ### 3. Offline bathymetry raster
 
 Source: NOAA ETOPO1 1′ via ERDDAP, subsampled 0.05° for `75..155E, 5..50N`
-and rendered to transparent-land RGBA WebP (~95 KB) with bounds
-`75,5,155,50`. No external tiles, no keys. Register with
+and rendered to transparent-land RGBA WebP (~95 KB), **pre-warped to Web
+Mercator row spacing** with pixel-edge bounds `74.975,4.975,155.025,50.025`
+(1,601×1,059) so it aligns with the province/city vectors under MapLibre's
+image source. No external tiles, no keys. Register with
 `format: "raster"` + `bounds`; the `raster` recipe handles local image sources.
 
 ### 4. Author callouts in pixels, store lon/lat
@@ -142,12 +146,13 @@ editorial sections and dossier explorer below:
 
 ### 8. QA and evidence
 
-- Each spec: `atlas validate`, `build`, `export` (1920×1080), `qa` → **31/31**
-  (the extra check clicks an alternative style button, asserts the theme attr
-  and CSS variables changed, then restores the default).
+- Each spec: `atlas validate`, `build`, `export` (1920×1080), `qa` → **33/33**
+  (style switch check + settings panel / projection / basemap / graticule /
+  north arrow check per viewport).
 - Unit test `styleSwitcher embeds all map styles and token-bound layer variants`
-  covers payload `theme.options` ordering and per-style render variants;
-  `npm test --prefix atlas-engine` → **30/30**.
+  and `all specs embed basemap style options and honor view projection` cover
+  payload `theme.options`, per-style render variants and globe projection;
+  `npm test --prefix atlas-engine` → **31/31**.
 - Page verification (`atlas-output/coastal-atlas-work/verify_page_v2.mjs`, local
   Chrome): page style chip → iframe `getStyle()` / theme / CSS vars; map
   title-card pill → page chip + `?style=` URL sync; locale sync both ways;
@@ -156,8 +161,8 @@ editorial sections and dossier explorer below:
   story expansion, EN relabel; 0 page/console errors, 0 external requests,
   0 failed requests, no horizontal overflow at 1440 and 390.
 - Portal/regression: `node living-atlas/qa/interactions.mjs` requires the
-  coastal atlas, catalog and pilots links (42/42); `europe-tz` QA 29/29 and
-  `world-tz-overlay` QA 16/16 still pass after the engine changes.
+  coastal atlas, catalog and pilots links (44/44); `europe-tz` QA 31/31 and
+  `world-tz-overlay` QA 17/17 still pass after the engine changes.
 
 ### 9. Preserve the rich source: city dossiers, not just map stats
 

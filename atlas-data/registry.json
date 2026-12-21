@@ -777,17 +777,17 @@
     },
     {
       "id": "europe-bathymetry",
-      "title": "Europe bathymetry raster (ETOPO1, sqrt-depth ramp)",
-      "description": "Local georeferenced ocean-depth raster rendered from NOAA ETOPO1 1' cells; ocean only (land transparent), with a square-root depth ramp so shelf seas and Danish straits stay legible.",
+      "title": "Europe bathymetry raster (ETOPO1, Web Mercator rows, sqrt-depth ramp)",
+      "description": "Local georeferenced ocean-depth raster rendered from NOAA ETOPO1 1' cells and pre-warped to Web Mercator row spacing so it aligns with vector coastlines; ocean only (land transparent), with a square-root depth ramp so shelf seas and Danish straits stay legible.",
       "format": "raster",
       "path": "atlas-data/datasets/europe/bathymetry-europe.webp",
       "crs": "EPSG:4326",
       "geometryTypes": [],
       "bounds": [
-        -14.0,
-        33.0,
-        42.0,
-        65.0
+        -14.008333333333333,
+        32.99166666666667,
+        42.00833333333333,
+        65.00833333333334
       ],
       "valueRange": [
         -5556,
@@ -795,7 +795,7 @@
       ],
       "unit": "m",
       "source": {
-        "title": "NOAA ETOPO1 relief subsets — Europe 1′ (33–65°N, 14°W–42°E) and world 0.2° (80°S–84°N)",
+        "title": "NOAA ETOPO1 relief subsets — Europe 1′ (33–65°N, 14°W–42°E) and world 0.2° (80°S–84°N) for 0.6° shallow overview",
         "publisher": "NOAA National Centers for Environmental Information",
         "url": "https://coastwatch.pfeg.noaa.gov/erddap/griddap/etopo180",
         "accessedAt": "2026-12-18"
@@ -816,10 +816,10 @@
       "caveats": [
         "1 arc-minute (~1.8 km) grid; display ramp is illustrative, not for navigation or engineering depth design."
       ],
-      "sizeBytes": 303766,
+      "sizeBytes": 377744,
       "checksum": {
         "algorithm": "sha256",
-        "value": "f57918fd986901b607b1c986df3d72c4adf55727cbf752e02753a8801f73dfb1"
+        "value": "8ab3bca9b05fef1a406ac48606737d67e329a6e6007dbbbe9b4a88521163899e"
       }
     },
     {
@@ -842,7 +842,7 @@
         }
       },
       "source": {
-        "title": "NOAA ETOPO1 relief subsets — Europe 1′ (33–65°N, 14°W–42°E) and world 0.2° (80°S–84°N)",
+        "title": "NOAA ETOPO1 relief subsets — Europe 1′ (33–65°N, 14°W–42°E) and world 0.2° (80°S–84°N) for 0.6° shallow overview",
         "publisher": "NOAA National Centers for Environmental Information",
         "url": "https://coastwatch.pfeg.noaa.gov/erddap/griddap/etopo180",
         "accessedAt": "2026-12-18"
@@ -863,25 +863,25 @@
       "caveats": [
         "Derived from 2' cell union; approximate coastal outline suitable for thematic overview only."
       ],
-      "sizeBytes": 437340,
+      "sizeBytes": 437602,
       "checksum": {
         "algorithm": "sha256",
-        "value": "922ff60851f1bb298a348fc8f534334a8894e6f651fd0dcb781c09ff3fffc26e"
+        "value": "da1be5ca9c2083d38802d8e83160ef9e1b1c5cd25a8d2f62bb5deac16a0292f4"
       }
     },
     {
       "id": "europe-heatflow",
-      "title": "Europe heat-flow surface (IHFC data, local IDW interpolation)",
-      "description": "Demonstrative land heat-flow surface interpolated locally from IHFC R2024 samples (q 20–160 mW/m²) with 32-neighbour inverse-distance weighting and Gaussian smoothing; transparent over sea.",
+      "title": "Europe heat-flow surface (IHFC data, local IDW interpolation, Web Mercator rows)",
+      "description": "Demonstrative land heat-flow surface interpolated locally from IHFC R2024 samples (q 20–160 mW/m²) with 32-neighbour inverse-distance weighting and Gaussian smoothing, pre-warped to Web Mercator row spacing for coastline alignment; transparent over sea.",
       "format": "raster",
       "path": "atlas-data/datasets/europe/heatflow-europe.webp",
       "crs": "EPSG:4326",
       "geometryTypes": [],
       "bounds": [
-        -14.0,
-        34.0,
-        42.0,
-        65.0
+        -14.016666666666667,
+        33.983333333333334,
+        42.016666666666666,
+        65.01666666666667
       ],
       "valueRange": [
         20,
@@ -911,10 +911,10 @@
       "caveats": [
         "Interpolation is illustrative and not the official IHFC heat-flow map; local values depend on sample density."
       ],
-      "sizeBytes": 141768,
+      "sizeBytes": 168478,
       "checksum": {
         "algorithm": "sha256",
-        "value": "021606a3149b4a63bec34f832ef269ad64b061b21d348d25a5f63842970f5e53"
+        "value": "40188732d9d203811a0e2cc9899c73956da9a9d6aa32b7bf94e9759c1a5d7475"
       }
     },
     {
@@ -1548,28 +1548,28 @@
     },
     {
       "id": "world-bathymetry",
-      "title": "World bathymetry raster (ETOPO1 0.2°, sqrt-depth ramp)",
-      "description": "Global offline ocean-depth raster rendered from a 0.2° ETOPO1 subset; ocean only (land transparent), ready to overlay on any world map.",
+      "title": "World bathymetry raster (ETOPO1 0.1°, Web Mercator rows, sqrt-depth ramp)",
+      "description": "Global offline ocean-depth raster rendered from a 0.1° ETOPO1 subset (four longitude tiles, 80°S–84°N) and pre-warped to Web Mercator row spacing so shelves and ridges align with vector coastlines; ocean only (land transparent), softer relief shading, ready to overlay on any world map.",
       "format": "raster",
       "path": "atlas-data/datasets/europe/bathymetry-world.webp",
       "crs": "EPSG:4326",
       "geometryTypes": [],
       "bounds": [
-        -180.0,
-        -80.0,
-        180.0,
-        84.0
+        -180.05,
+        -80.05,
+        180.05,
+        84.05
       ],
       "valueRange": [
-        -5556,
+        -10714,
         0
       ],
       "unit": "m",
       "source": {
-        "title": "NOAA ETOPO1 relief subsets — Europe 1′ (33–65°N, 14°W–42°E) and world 0.2° (80°S–84°N)",
+        "title": "NOAA ETOPO1 0.1° relief subset — global 80°S–84°N (four longitude tiles, Web Mercator rows)",
         "publisher": "NOAA National Centers for Environmental Information",
         "url": "https://coastwatch.pfeg.noaa.gov/erddap/griddap/etopo180",
-        "accessedAt": "2026-12-18"
+        "accessedAt": "2026-12-21"
       },
       "license": {
         "name": "Public Domain (U.S. Government work)",
@@ -1583,15 +1583,16 @@
         "bathymetry",
         "world",
         "tz",
-        "global"
+        "global",
+        "web-mercator"
       ],
       "caveats": [
-        "0.2° (~22 km) overview grid; display ramp illustrative; not for navigation or engineering siting."
+        "0.1° (~11 km at equator) overview grid pre-warped to Web Mercator rows; display ramp and relief shading illustrative; not for navigation or engineering siting."
       ],
-      "sizeBytes": 163996,
+      "sizeBytes": 569222,
       "checksum": {
         "algorithm": "sha256",
-        "value": "b1ac1561287b36164402ca000c379ce0250fc9a834a62697346547405dd66618"
+        "value": "c6c7d1e873d36a5da9f7e396326f5c9346762c5ff988d430f2e6267f210fe4fc"
       }
     },
     {
@@ -1617,7 +1618,7 @@
         }
       },
       "source": {
-        "title": "NOAA ETOPO1 relief subsets — Europe 1′ (33–65°N, 14°W–42°E) and world 0.2° (80°S–84°N)",
+        "title": "NOAA ETOPO1 relief subsets — Europe 1′ (33–65°N, 14°W–42°E) and world 0.2° (80°S–84°N) for 0.6° shallow overview",
         "publisher": "NOAA National Centers for Environmental Information",
         "url": "https://coastwatch.pfeg.noaa.gov/erddap/griddap/etopo180",
         "accessedAt": "2026-12-18"
@@ -2414,17 +2415,17 @@
     },
     {
       "id": "china-coast-bathymetry",
-      "title": "China coast bathymetry raster (ETOPO1 0.05°, sqrt-depth ramp)",
-      "description": "Offline ocean-depth raster for the China coastal seas rendered from a 0.05° ETOPO1 subset; ocean only (land transparent), with hillshade and sqrt-depth ramp.",
+      "title": "China coast bathymetry raster (ETOPO1 0.05°, Web Mercator rows, sqrt-depth ramp)",
+      "description": "Offline ocean-depth raster for the China coastal seas rendered from a 0.05° ETOPO1 subset and pre-warped to Web Mercator row spacing so shelves align with vector coastlines; ocean only (land transparent), with hillshade and sqrt-depth ramp.",
       "format": "raster",
       "path": "atlas-data/datasets/coastal-china/bathymetry-china-coast.webp",
       "crs": "EPSG:4326",
       "geometryTypes": [],
       "bounds": [
-        75.0,
-        5.0,
-        155.0,
-        50.0
+        74.975,
+        4.975,
+        155.025,
+        50.025
       ],
       "valueRange": [
         -7000,
@@ -2449,15 +2450,16 @@
         "bathymetry",
         "china",
         "coastal",
-        "showcase"
+        "showcase",
+        "web-mercator"
       ],
       "caveats": [
-        "0.05° (~5.5 km) overview grid; display ramp illustrative, not for navigation or engineering siting."
+        "0.05° (~5.5 km) overview grid pre-warped to Web Mercator rows; display ramp illustrative, not for navigation or engineering siting."
       ],
-      "sizeBytes": 95512,
+      "sizeBytes": 97136,
       "checksum": {
         "algorithm": "sha256",
-        "value": "63c4ffe2309d6072f375f9822a2b89ecb86f52d17589598d398da2f08d028b4e"
+        "value": "2f22b89f8699fb0708f124727224402c5317ae54096a73e56835c3390c69fc87"
       }
     },
     {
@@ -2623,7 +2625,7 @@
     {
       "id": "world-oil-gas-extraction",
       "title": "Global oil & gas extraction areas (GEM GOGET 2026-03)",
-      "description": "7,454 oil and gas extraction areas from Global Energy Monitor's Global Oil & Gas Extraction Tracker (March 2026) across 95 countries, classified operating / discovered-in development / mothballed-cancelled-abandoned; global coverage includes Colombia, Brazil, Argentina, Nigeria, Angola, Algeria, Libya and Egypt.",
+      "description": "7,454 oil and gas extraction areas from Global Energy Monitor's Global Oil & Gas Extraction Tracker (March 2026) across 94 countries, classified operating / discovered-in development / mothballed-cancelled-abandoned; global coverage includes Colombia, Brazil, Argentina, Nigeria, Angola, Algeria, Libya and Egypt.",
       "format": "geojson",
       "path": "atlas-data/datasets/global-oil-gas/oil-gas-extraction.geojson",
       "crs": "EPSG:4326",
@@ -2700,8 +2702,8 @@
     },
     {
       "id": "world-tz-shallow-water",
-      "title": "Global TZ shallow water 0–5 m (ETOPO1 0.1°, RGBA mask)",
-      "description": "Crisp 0.1° global shallow-water mask (water depth 0–5 m) rendered from NOAA ETOPO1 at 3,601×1,351 pixels as a transparent RGBA WebP (~21 KB); replaces the coarse 0.6° rounded shallow belt for accurate TZ shallow-water display.",
+      "title": "Global TZ shallow water 0–5 m (ETOPO1 0.1°, Web Mercator rows, RGBA mask)",
+      "description": "Crisp 0.1° global shallow-water mask (water depth 0–5 m) rendered from NOAA ETOPO1 at 3,601×1,919 pixels (pre-warped to Web Mercator row spacing for coastline alignment) as a transparent RGBA WebP; replaces the coarse 0.6° rounded shallow belt for accurate TZ shallow-water display.",
       "format": "raster",
       "path": "atlas-data/datasets/global-oil-gas/tz-shallow-water.webp",
       "crs": "EPSG:4326",
@@ -2741,12 +2743,12 @@
         "showcase"
       ],
       "caveats": [
-        "0.1° (~11 km at equator) raster mask of ETOPO1 cells with -5 m ≤ elevation < 0; crisp coastal shallow-water belt, no buffer inflation; overview only, not for navigation."
+        "0.1° (~11 km at equator) raster mask of ETOPO1 cells with -5 m ≤ elevation < 0, re-warped to Web Mercator rows; crisp coastal shallow-water belt, no buffer inflation; overview only, not for navigation."
       ],
-      "sizeBytes": 21608,
+      "sizeBytes": 22230,
       "checksum": {
         "algorithm": "sha256",
-        "value": "c5d2111fa705c8c146c2641384f1c737564c34b15983418bb23565a41ebadbdb"
+        "value": "cfd54258301c2a9c811b3332b23a71af542d905f86fc485eee995c03ac71fb35"
       }
     }
   ]

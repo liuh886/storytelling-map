@@ -81,18 +81,25 @@ style instead of hard-coding hex values:
   chrome and any explicitly token-bound layer param, not the meaning of a
   heat-flow colour ramp.
 
-## Runtime switching (`styleSwitcher`)
+## Runtime switching & map settings
 
-Named styles are not only build-time: a spec with `"styleSwitcher": true`
-gets a style picker in the map title card. The build stores all six map styles
-in `payload.theme.options` (default first) and precomputes
-`layer.styleVariants[styleId]` for token-bound layers; the browser swaps CSS
-variables, base map paint, token-bound layer paints, legend and bubble overlay
-in place — no rebuild or reload. `?style=<id>` deep links work, and embedded
-maps bridge style changes with their host page through
-`atlas-style` / `atlas-set-style` postMessage events (mirroring the locale
-bridge). `atlas-coast` and `atlas-warm` are paired editorial styles; `silk`,
-`neutral`, `ocean-dark` and `ocean-light` remain available on the same data.
+Named styles are not only build-time. Every Map Atlas build stores the six map
+styles in `payload.theme.options` (default first) and precomputes
+`layer.styleVariants[styleId]` for token-bound layers. The runtime **settings
+panel** (gear button, top-right on every map, including specs without
+`"styleSwitcher": true`) exposes: projection (`Mercator` / `Globe`), basemap
+style cards, graticule, north arrow, scale bar and pointer coordinates. The
+browser swaps CSS variables, base map paint, token-bound layer paints, legend
+and bubble overlay in place — no rebuild or reload.
+
+URL deep links: `?style=<id>&projection=globe&graticule=0&compass=0&scale=0&coords=1`.
+Embedded maps bridge style changes with their host page through
+`atlas-style` / `atlas-set-style` (and accept `atlas-set-projection`)
+postMessage events, mirroring the locale bridge. `atlas-coast` and `atlas-warm`
+are paired editorial styles; `silk`, `neutral`, `ocean-dark` and `ocean-light`
+remain available on the same data. The legacy `"styleSwitcher": true` flag is
+retained in specs/payloads for compatibility; the settings panel is always
+available.
 
 ## Reuse recipe
 
