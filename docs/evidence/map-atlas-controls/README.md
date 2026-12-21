@@ -75,6 +75,7 @@
 - `node living-atlas/qa/interactions.mjs`：**44/44**；`node scripts/check-atlas-catalog.mjs`：**22/22**。
 - `node scripts/verify-release.mjs`：**16/16**（日志见 `verify-release.txt`）。
 - 投影对齐人工核对：欧洲视角北海陆架紧贴英国 / 荷兰 / 丹麦海岸、TZ 浅水 0–5 m 像元沿中国与欧洲海岸线连续分布；修复前 / 后对比见 `bathymetry-aligned-europe.jpg` 与 `docs/evidence/map-atlas-global-oil-gas/README.md` 说明。
+- 上线后复验（GitHub Pages，Playwright）：**11/11** 通过——`/global-oil-gas/` 200 且载入 ETOPO1 0.1° 预校正海底地形（bounds `[-180.05,-80.05,180.05,84.05]`）；工具栏 6 个控件齐全；设置面板打开且不压住齿轮、含 2 个投影按钮 / 6 个风格按钮 / 4 个开关；墨卡托 ↔ 三维地球切换与底图风格切换生效；恢复默认清空 URL 并回到 `ocean-dark`/`mercator`；0 页面错误 / 0 失败请求；目录页 42 图层 / 5 作品卡；沿海图版已带设置面板与新的中国近海地形 bounds（`74.975,4.975,155.025,50.025`）。日志见 `live-verify.txt`。
 
 ## 4. 已知边界
 

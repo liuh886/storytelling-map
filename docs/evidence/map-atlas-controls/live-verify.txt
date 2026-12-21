@@ -1,0 +1,12 @@
+PASS  live global map responds 200
+PASS  live map carries 0.1° pre-warped bathymetry — {"bounds":[-180.05,-80.05,180.05,84.05],"legend":"全球海底地形（ETOPO1 0.1°）"}
+PASS  live toolbar and settings button present — {"controls":["settings","compass","zoom-in","zoom-out","fullscreen","reset"],"scale":"5,000 km"}
+PASS  live settings panel opens with projection, basemap & elements — {"open":true,"within":true,"clearsGear":true,"projectionButtons":2,"styleButtons":6,"switches":4}
+PASS  live projection switches Mercator ↔ Globe — {"globe":{"state":"globe","map":"globe"},"merc":{"state":"mercator","map":"mercator"}}
+PASS  live basemap style switch works — {"style":"atlas-coast","theme":"atlas-coast"}
+PASS  live restore defaults + close works — {"style":"ocean-dark","projection":"mercator","hidden":true,"url":""}
+PASS  live global map: no errors / failed requests — {"errors":[],"failed":[]}
+PASS  live catalog lists 42 layers / 5 works and global card updated — {"layers":42,"works":5,"link":"../global-oil-gas/index.html"}
+PASS  live coastal plate has settings panel and new China bathymetry bounds — {"bounds":[74.975,4.975,155.025,50.025],"gear":true,"panelOpen":true,"styleButtons":6}
+PASS  live coastal plate: no page errors
+Live checks: 11/11 passed

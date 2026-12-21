@@ -47,6 +47,7 @@
 - `node scripts/check-global-oil-gas.mjs`：**30/30** 通过：5 个开关（海底地形底图 + 4 专题层）逐个关闭时对应 MapLibre 子图层变 `none` 并恢复；设置面板打开 / 关闭；墨卡托 ↔ 三维地球投影切换；底图风格 `atlas-coast` 重绘；经纬网图层显隐；指北针随 bearing 32° 旋转并在点击后回正北；指北针 / 比例尺开关；坐标读数；恢复默认设置并清空 URL 参数；悬停地热符号显示 project tooltip（装机容量 150 MW、3 机组、双循环）；中/EN 标题切换；0 页面/控制台错误、0 外部请求、0 失败请求；移动端 390px 无溢出、5 个开关与设置面板均在视口内。
 - 目录页 `scripts/check-atlas-catalog.mjs`：**22/22**（作品卡 5、图层 42 / 9 组、数据集 39）；`living-atlas/qa/interactions.mjs`：**44/44**；全量 `node scripts/verify-release.mjs`：**16/16**（含 global-oil-gas QA 与图层开关检查）。
 - 投影对齐专项：修复前欧洲视角可见北海陆架与 TZ 浅水带大幅偏北、远离海岸；修复后北海浅滩紧贴英国 / 荷兰 / 丹麦海岸，TZ 浅水 0–5 m 像元沿中国与欧洲海岸线连续分布（见 `docs/evidence/map-atlas-controls/bathymetry-aligned-europe.jpg`）。
+- 上线后复验（GitHub Pages，Playwright，`--disable-http2`）：`/global-oil-gas/` 200；线上 `data/map.json` 的海底地形 bounds 为 `[-180.05,-80.05,180.05,84.05]`、图例为 `ETOPO1 0.1°`；工具栏 6 控件、设置面板（2 投影 / 6 风格 / 4 开关）、墨卡托 ↔ 三维地球切换、底图风格切换、恢复默认清空 URL 全部通过；0 页面错误 / 0 失败请求；目录页 42 图层 / 5 作品卡；沿海图版已载入设置面板与新的中国近海地形 bounds。详见 `docs/evidence/map-atlas-controls/README.md` 与 `live-verify.txt`。
 
 ## 截图
 
