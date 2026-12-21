@@ -156,7 +156,7 @@ editorial sections and dossier explorer below:
   story expansion, EN relabel; 0 page/console errors, 0 external requests,
   0 failed requests, no horizontal overflow at 1440 and 390.
 - Portal/regression: `node living-atlas/qa/interactions.mjs` requires the
-  coastal atlas and pilots links (40/40); `europe-tz` QA 29/29 and
+  coastal atlas, catalog and pilots links (42/42); `europe-tz` QA 29/29 and
   `world-tz-overlay` QA 16/16 still pass after the engine changes.
 
 ### 9. Preserve the rich source: city dossiers, not just map stats
@@ -232,3 +232,14 @@ plates never drift.
    page using the same layout skeleton and `postMessage` locale bridge.
 5. Add evidence (QA reports, thumbnails, page screenshots) and a reference like
    this file; update the portal and interaction tests.
+
+
+## Catalog page (map-atlas/index.html)
+
+The live catalog at `map-atlas/index.html` is generated from the frozen registries
+(`node atlas-data/scripts/build_map_atlas_catalog.mjs` → `map-atlas/catalog-data.js`)
+so works, 38 layer packages, 6 named styles (with real preview images captured
+from the coastal plate at `?style=<id>`), 7 recipes and dataset stats stay in
+sync without hand edits. `scripts/check-atlas-catalog.mjs` runs 22 browser checks
+(content, filters, search, recipe filter, copy feedback, style links, lazy
+images, mobile overflow, zero external requests) as part of `verify-release`.

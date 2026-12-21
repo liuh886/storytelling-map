@@ -13,7 +13,7 @@
 | 文档口径 | README / 架构 / 看板 / PRD 停在 M4 或旧计数 | 架构 v1.0、README、PRD §5.7、tasks 看板、SKILL references 全部对齐；`atlas-layers` 38 包分组速查 |
 | Showcase 复用 | 沿海图集页一次性 12 万字符 | 参考文档 + 轻量骨架 `skills/map-atlas/templates/showcase-atlas.html`；档案浏览器作为可复用模式记录 |
 | 数据与双语 | 35 数据集未集中审计；档案原文中文边界未明文 | [DATA_AUDIT.md](DATA_AUDIT.md)：35/35 完整性与许可审计；双语政策固定（地图强制双语，历史叙述保留原文并提示） |
-| 验证 | 分散命令 | `node scripts/verify-release.mjs` 一条命令 13 步全绿（含链接/数据/收敛标记体检） |
+| 验证 | 分散命令 | `node scripts/verify-release.mjs` 一条命令 14 步全绿（含目录页检查、链接/数据/收敛标记体检） |
 
 ## 2. 入口与原 URL（保持兼容）
 
@@ -57,7 +57,7 @@
 
 ## 4. 验证（2026-12-20 实测）
 
-### `node scripts/verify-release.mjs`（13/13）
+### `node scripts/verify-release.mjs`（14/14，2026-12-21 追加目录页检查后）
 
 | # | 步骤 | 结果 |
 | --- | --- | --- |
@@ -65,16 +65,17 @@
 | 2–4 | 沿海三图版 `atlas qa`（overview / people / culture） | 各 **31/31**（含 style switch 断言） |
 | 5–7 | 欧洲三图版 `atlas qa`（geothermal / tz / cee-ukraine-energy） | 各 **29/29** |
 | 8 | `world-tz-overlay` QA | **16/16** |
-| 9 | `living-atlas/qa/interactions.mjs` | **40 passed, 0 failed** |
-| 10 | `chongzhen/tests/*.test.cjs` | **53 passed, 0 failed** |
-| 11 | `chongzhen/evidence/compile.cjs --check` | 通过 |
-| 12 | `python tools/verify_assets.py` | `ALL CHECKS PASSED` |
-| 13 | 静态体检（数据 / 本地链接 / 收敛标记 / 无远程资源） | **35 数据集（文件/大小/sha256 0 缺口）· 38 图层包 · 8 风格（6 map）· 7 配方 · 57 条本地链接全通过**；门户/试点/图集页/旧页归档标记齐全；新页面无远程 script/img/link |
+| 9 | `living-atlas/qa/interactions.mjs` | **42 passed, 0 failed**（含门户到 Map Atlas 目录链接） |
+| 10 | `scripts/check-atlas-catalog.mjs`（2026-12-21 追加） | **22/22**（Map Atlas 目录页） |
+| 11 | `chongzhen/tests/*.test.cjs` | **53 passed, 0 failed** |
+| 12 | `chongzhen/evidence/compile.cjs --check` | 通过 |
+| 13 | `python tools/verify_assets.py` | `ALL CHECKS PASSED` |
+| 14 | 静态体检（数据 / 本地链接 / 收敛标记 / 目录同步 / 无远程资源） | **35 数据集（文件/大小/sha256 0 缺口）· 38 图层包 · 8 风格（6 map）· 7 配方 · 85 条本地链接全通过 · catalog-data.js 与注册表同步**；门户/试点/图集页/旧页归档标记齐全；新页面无远程 script/img/link |
 
-运行时长约 90–120 秒（需本机 Chrome；`living-atlas/dist/index.html` 需已由 `living-atlas` 构建存在）。完整输出见同目录 [`verify-release-v1.log`](verify-release-v1.log)。
+运行时长约 100–130 秒（需本机 Chrome；`living-atlas/dist/index.html` 需已由 `living-atlas` 构建存在）。完整输出见同目录 [`verify-release-v1.txt`](verify-release-v1.txt)（2026-12-21 目录页追加后重跑）。
 
 ### 其他验证
-- `living-atlas` 截图矩阵 QA：74/74（W1 基线记录；`verify-release` 不含此慢速 Chrome 矩阵，沿用既有基线并在发布前抽查 40 项交互联测）。
+- `living-atlas` 截图矩阵 QA：74/74（W1 基线记录；`verify-release` 不含此慢速 Chrome 矩阵，沿用既有基线并在发布前抽查 42 项交互联测）。
 - 图集页 Playwright 复验（2026-12-19，`atlas-output/coastal-atlas-work/verify_page_v2.mjs` 本地与上线复验）：风格条/标题卡双向切换、档案搜索/筛选/排序/分页/展开、EN 切换、移动端无溢出、0 错误 / 0 外部请求（详见 `docs/evidence/map-atlas-m6-coastal-atlas/README.md`）。
 - W2 链接修复后 smoke：门户、`atlas-pilots/`、`coastal-cities/atlas/` 返回总览与早期试点链接均指向正确目标（静态体检 + 线上复验）。
 
@@ -97,14 +98,18 @@
 ```bash
 npm install --prefix atlas-engine
 # 仅当 living-atlas/dist 不存在时：cd living-atlas && npm install && npm run build && cd ..
-node scripts/verify-release.mjs            # 全量 13 步
+node scripts/verify-release.mjs            # 全量 14 步
 node scripts/verify-release.mjs --quick    # 引擎单测 + 静态体检
 ```
 
 发布：`git tag map-atlas-v1.0 && git push origin main --tags`；GitHub Pages 自动构建，线上 smoke 见收敛交付说明。
 
 
-## 7. 收敛后页面截图
+## 7. 2026-12-21 追加：Map Atlas 作品与资产目录页
+
+新增 [`map-atlas/index.html`](../../../map-atlas/index.html)（线上 `/storytelling-map/map-atlas/`）：作品（旗舰/应用/早期试点/技术示例）、38 个可叠加图层包（8 组筛选、搜索、配方筛选、复制引用）、6 种命名风格真实预览、7 配方与 35 数据集概况；门户与早期试点页已接入。详见 [`CATALOG_PAGE.md`](CATALOG_PAGE.md)。回归：`check-atlas-catalog.mjs` 22/22、`interactions.mjs` 42/42、`verify-release.mjs` 14/14。
+
+## 8. 收敛后页面截图
 
 | 门户（三段式首屏） | 平台（早期试点归档 + 旗舰指引） |
 | --- | --- |

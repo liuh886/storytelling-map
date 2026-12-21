@@ -124,6 +124,15 @@ python atlas-data/scripts/prepare_coastal_china.py dossiers  # 重算图集页�
 
 说明：统计与方言数据沿用原沿海专题的公开资料汇编（2025 年统计公报/年鉴口径）；趋势与年龄结构是原专题研判分级，并非普查数值；省级边界与海底地形为公共领域数据；城市档案的叙述文本保留原始中文。三张图版、图层包与档案说明见 `skills/map-atlas/references/showcase-coastal-china.md`。
 
+## Map Atlas 目录页数据（2026-12-21）
+
+`atlas-data/scripts/build_map_atlas_catalog.mjs` 读取 `atlas-layers` / `atlas-styles` / `atlas-data` / `atlas-recipes` 注册表并解析风格 token，生成 `map-atlas/catalog-data.js`（作品与资产目录页使用的图层、风格、配方与数据集统计）；`--check` 用于 `scripts/verify-release.mjs` 校验目录数据与注册表同步。
+
+```bash
+node atlas-data/scripts/build_map_atlas_catalog.mjs          # 生成 catalog-data.js
+node atlas-data/scripts/build_map_atlas_catalog.mjs --check  # 校验是否过期
+```
+
 ## 新增数据流程
 
 1. 将公开数据放入 `atlas-data/datasets/<name>/`，记录 `source.url` 与 `source.accessedAt`。

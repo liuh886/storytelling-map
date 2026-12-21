@@ -50,7 +50,8 @@ atlas-data/
   registry.json             35 个数据集（Natural Earth / ETOPO1 / WDI / PMTiles / 专题公开汇编等）
   datasets/                 本地数据文件（含 coastal-china、europe、world 等）
   scripts/                  prepare_europe_atlas.py、prepare_coastal_china.py、
-                            extract_legacy_coastal_data.mjs、stage_coastal_atlas.py
+                            extract_legacy_coastal_data.mjs、stage_coastal_atlas.py、
+                            build_map_atlas_catalog.mjs（生成 map-atlas/catalog-data.js）
 atlas-recipes/              7 配方契约：choropleth / bubble-cluster / polygons / lines / symbols / raster / labels
 atlas-layers/               38 个可复用图层包（分组见 atlas-layers/README.md）
 atlas-styles/               6 个可渲染 2D 风格 + 2 个叙事舞台目录条目
@@ -70,8 +71,10 @@ skills/map-atlas/           SKILL.md + references/（8 篇）+ templates/（Show
 coastal-cities/
   atlas/                    旗舰 Showcase：index.html、plates/（3 图版）、data/dossiers.json、exports/、thumbs/、assets/
   index.html                城市档案版（归档）
+map-atlas/                  Map Atlas 作品与资产目录：作品 / 图层 / 风格 / 配方与数据（catalog-data.js + 预览图）
 atlas-pilots/               早期试点与能力说明（归档）
-scripts/verify-release.mjs  v1.0 一键回归（测试 + 金标准 QA + 联测 + 链接/数据完整性）
+scripts/verify-release.mjs  v1.0 一键回归（测试 + 金标准 QA + 联测 + 目录页检查 + 链接/数据完整性）
+scripts/check-atlas-catalog.mjs  目录页 22 项浏览器检查
 docs/evidence/map-atlas-m{2..6}/ + map-atlas-v1/（收敛清单、数据审计、v1.0 证据）
 living-atlas/ chongzhen/    叙事案例（冻结；不改写）
 ```

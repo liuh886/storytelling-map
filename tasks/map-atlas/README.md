@@ -108,6 +108,7 @@
 | v1.0-W2 | 根门户三段式（叙事特例 / 旗舰图集 / Map Atlas 平台）；`atlas-pilots/` 标注早期试点归档；旧沿海页加档案版归档横幅并指向新图集 | `index.html`、`atlas-pilots/index.html`、`coastal-cities/index.html` |
 | v1.0-W3 | 文档真源收口：PRD、架构、看板、README、Skill references、`atlas-layers` 分组说明、轻量 Showcase 模板、`scripts/verify-release.mjs` | `docs/MAP_ATLAS_ARCHITECTURE.md`、`skills/map-atlas/`、`scripts/verify-release.mjs` |
 | v1.0-W4 | 35 数据集审计、双语政策、证据汇总、全量回归、发布 tag `map-atlas-v1.0` | `docs/evidence/map-atlas-v1/` |
+| 2026-12-21 追加 | Map Atlas 作品与资产目录页 `map-atlas/index.html`：作品 4 类卡片、38 图层包（8 组筛选 / 搜索 / 配方筛选 / 复制引用）、6 风格真实预览、7 配方与 35 数据集概况；`catalog-data.js` 由 `build_map_atlas_catalog.mjs` 生成；门户与试点页接入；`check-atlas-catalog.mjs` 22/22 纳入回归 | `map-atlas/`、`docs/evidence/map-atlas-v1/CATALOG_PAGE.md` |
 
 ### v1.0 冻结范围
 

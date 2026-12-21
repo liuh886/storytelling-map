@@ -118,7 +118,7 @@ error. All failures print structured `[CODE] path — message` diagnostics; see
    numbers in captions; both come from the same build payload and recipe plan.
 5. **Cases stay frozen.** `living-atlas/`、`chongzhen/`、`coastal-cities/` are
    not rewritten. Regression baseline must stay green:
-   `living-atlas` QA 74/74 + interactions 40/40, `chongzhen` 53/53 +
+   `living-atlas` QA 74/74 + interactions 42/42, `chongzhen` 53/53 +
    `node chongzhen/evidence/compile.cjs --check`, `python tools/verify_assets.py`.
 6. **Bilingual by default (zh/en).** Every `map.spec.json` MUST include
    `"i18n": { "default": "zh", "locales": ["zh", "en"], "labels": { "zh": "中", "en": "EN" } }`

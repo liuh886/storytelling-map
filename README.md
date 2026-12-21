@@ -36,7 +36,7 @@ living-atlas/              第一幕 · 活舆图 v5 子工程
   index.html               发布副本（单文件，可由静态服务器直接打开；由 build 生成）
   app.html                 源码入口（Vite）
   src/                     舞台、着色器、叙事数据、配乐、导演层
-  qa/                      截图矩阵 QA（74 项）与交互联测（40 项）
+  qa/                      截图矩阵 QA（74 项）与交互联测（42 项）
   docs/                    活舆图状态、路线图、导演谱、美术规范与设计文档
   ENGINEERING.md           工程基线与源码说明
 chongzhen/                 崇祯篇：20 幕历史沙盘、证据编译、角色推演、Atlas V2 导演层与测试
@@ -53,7 +53,7 @@ atlas-engine/              地图基础设施：map.spec schema / 校验器 / �
 atlas-pilots/              Map Atlas 早期试点与能力说明（归档：OceanHub 机会 / 中东市场）
 docs/evidence/map-atlas-v1/ v1.0 收敛清单、数据审计、双语政策与发布证据
 skills/map-atlas/          Map Atlas Agent Skill（SKILL.md + 8 references + templates/ Showcase 骨架 + 启动器）
-scripts/verify-release.mjs v1.0 一键回归（测试 + 金标准 QA + 联测 + 数据/链接体检）
+scripts/verify-release.mjs v1.0 一键回归（测试 + 金标准 QA + 联测 + 目录页检查 + 数据/链接体检）
 tasks/map-atlas/           Map Atlas PM 执行看板与基线证据
 ```
 
@@ -76,7 +76,7 @@ tasks/map-atlas/           Map Atlas PM 执行看板与基线证据
 - **中国沿海城市图集（2026-12-19，Map Atlas 炫技示例）**：`coastal-cities/atlas/index.html` 以同一份 54 城公开数据叠出三张双语交互图版（`coastal-china-overview` / `-people` / `-culture`），新增 10 个沿海数据集与 13 个可复用图层包（共 38 个），统一使用 `atlas-coast` 命名风格与 `@token` 底图；规格声明 `styleSwitcher: true`，构建期为 6 种命名风格生成配色变体，页面风格条与地图标题卡通过 `postMessage`（语言 + 风格）双向同步并支持 `?lang=en&style=…` 深链、全屏、PNG 下载与移动端缩略图回退；页面内置 54 城完整档案（`data/dossiers.json`，保留原专题产业/护城河/风险/111 人物/125 里程碑故事，支持搜索、片区筛选、排序与折叠展开）。做法沉淀见 [`skills/map-atlas/references/showcase-coastal-china.md`](skills/map-atlas/references/showcase-coastal-china.md)，证据见 [`docs/evidence/map-atlas-m6-coastal-atlas/README.md`](docs/evidence/map-atlas-m6-coastal-atlas/README.md)。
 - **v1.0 收敛（2026-12-20）**：仓库对外收敛为三层——叙事特例（活舆图 / 崇祯篇，冻结）、旗舰 Showcase（中国沿海城市图集）、Map Atlas 平台（能力层 + 早期试点归档 + Docs/Skill）；`atlas-pilots/` 与 `coastal-cities/index.html` 标注归档但仍保留 URL；Showcase 做法沉淀为 `skills/map-atlas/references/showcase-coastal-china.md` + 轻量模板 `skills/map-atlas/templates/showcase-atlas.html`；新增 `scripts/verify-release.mjs` 一键回归；35 个数据集完成来源/许可审计；双语政策固定为「规格与 UI 双语，历史叙述保留原文并提示」；发布 tag `map-atlas-v1.0`。
 - M2–M4 证据见 [`docs/evidence/map-atlas-m2/README.md`](docs/evidence/map-atlas-m2/README.md)、[`map-atlas-m3/README.md`](docs/evidence/map-atlas-m3/README.md)、[`map-atlas-m4/README.md`](docs/evidence/map-atlas-m4/README.md)；M5 见 [`map-atlas-m5/README.md`](docs/evidence/map-atlas-m5/README.md)；M6 见 [`map-atlas-m6-coastal-atlas/README.md`](docs/evidence/map-atlas-m6-coastal-atlas/README.md)。
-- 当前入口：旗舰 [`coastal-cities/atlas/index.html`](coastal-cities/atlas/index.html) · 应用实例 [OceanHub 欧洲图集](https://liuh886.github.io/OceanHub/europe-atlas/) · 早期试点归档 [`atlas-pilots/index.html`](atlas-pilots/index.html) · 城市档案版归档 [`coastal-cities/index.html`](coastal-cities/index.html)。
+- 当前入口：[**Map Atlas 作品与资产目录**](map-atlas/index.html)（作品 / 可叠加图层 / 风格 / 配方与数据）· 旗舰 [`coastal-cities/atlas/index.html`](coastal-cities/atlas/index.html) · 应用实例 [OceanHub 欧洲图集](https://liuh886.github.io/OceanHub/europe-atlas/) · 早期试点归档 [`atlas-pilots/index.html`](atlas-pilots/index.html) · 城市档案版归档 [`coastal-cities/index.html`](coastal-cities/index.html)。
 - 架构、契约与已决技术决策见 [`docs/MAP_ATLAS_ARCHITECTURE.md`](docs/MAP_ATLAS_ARCHITECTURE.md)。
 
 ```bash
@@ -110,7 +110,7 @@ npm run qa:install   # 安装 qa/ 独立测试依赖（playwright-core / pngjs�
 npm run dev          # http://localhost:5173/app.html
 npm run build        # 生成 living-atlas/dist/index.html 并同步 living-atlas/index.html
 npm run qa           # 26 张截图矩阵 + 74 项检查（需本机 Chrome）
-npm run qa:interactions  # 门户 / 人物卡 / 触控 / WebGL 降级 40 项联测
+npm run qa:interactions  # 门户 / 人物卡 / 触控 / WebGL 降级 42 项联测
 ```
 
 活舆图页面中的「总览」「续读 · 崇祯篇」使用相对路径，按仓库目录整体静态托管或本地直接打开即可。旧版第一幕页面已删除。
@@ -138,8 +138,9 @@ node scripts/check-atlas-player-gate.cjs
 - 活舆图补齐「点击人物 → 镜头俯冲 → 人物卡 → 飞回」；新增总览 / 续读崇祯篇入口、WebGL 失败降级面板、触控点击修复。
 - 活舆图行军升级（2026-12-18）：密集墨色人形方阵（全景 3 排 → 近景 5 排，24–48 人）、行进步态起伏与错步、前导 / 殿后副旗、加宽淡墨拖尾与从全景起可见的扬尘。
 - 崇祯篇统一到第一幕绢本青绿风格：新增 `chongzhen/assets/relief-silk.jpg` 重映射地形、V5 token 全站换肤、地图标签与图集页面同色系；全部功能保持不变。
-- 活舆图 QA：74/74 通过（1600×1000、1440×900、390×844、844×390 截图矩阵）；交互联测 40/40 通过（新增沿海图集与 Map Atlas 门户链接检查）。
+- 活舆图 QA：74/74 通过（1600×1000、1440×900、390×844、844×390 截图矩阵）；交互联测 42/42 通过（含门户到旗舰图集、Map Atlas 目录与早期试点链接检查）。
 - Map Atlas（2026-12-19）：30 项单元测试通过；风格注册表与 token 引用、运行时风格切换（`styleSwitcher` / `styleVariants`）、中英文切换、38 个可复用图层包（含 13 个沿海图层包）已落地；欧洲三张地图 QA 各 29/29、全球 TZ 叠加示例 QA 16/16；中国沿海城市图集三张图版 QA 各 31/31（含风格切换检查），图集页 0 错误 / 0 外部请求，支持 iframe 语言与风格双向同步、深链与移动端回退；城市档案 54 城 / 111 人物 / 125 里程碑完整保留。
 - 崇祯篇：53 项单元测试通过，`compile.cjs --check` 通过，浏览器冒烟通过（WebGL / 2D / 20 幕 / 45 人 / 移动端）。
 - **Map Atlas v1.0（2026-12-20）**：`node scripts/verify-release.mjs` 全绿；入口收敛为叙事特例 / 旗舰图集 / Map Atlas 平台；tag `map-atlas-v1.0`；OceanHub 欧洲图集与本仓库沿海图集线上可达。
+- **Map Atlas 作品与资产目录（2026-12-21）**：新增 [`map-atlas/index.html`](map-atlas/index.html) 与生成脚本 `atlas-data/scripts/build_map_atlas_catalog.mjs`：罗列 9 张专题图版 / 4 类作品卡、38 个可叠加图层包（按 8 组筛选、搜索、按配方筛选、复制 `{ "use": "…" }`）、6 种命名风格（真实示例图版预览，点击带 `?style=` 打开）与 7 配方 / 35 数据集概况；门户与早期试点页已接入，新增 `scripts/check-atlas-catalog.mjs`（22 项浏览器检查）并纳入 `verify-release`；交互联测 42/42。
 - 尚未验收（仍需真人确认）：活舆图与崇祯篇的真实浏览器质感 / 讲述者试讲、真人静音理解、中端真机性能、活舆图剩余路线图项（时间拖拽连续变形、近景城池体量、墨笔树、第二幕另见崇祯篇）。

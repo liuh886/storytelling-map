@@ -70,7 +70,8 @@ for s in europe-geothermal europe-tz cee-ukraine-energy; do
   node atlas-engine/bin/atlas.mjs qa "atlas-engine/specs/pilots/$s.spec.json" --out atlas-output   # 29/29 each
 done
 node atlas-engine/bin/atlas.mjs qa atlas-engine/specs/examples/world-tz-overlay.spec.json --out atlas-output # 16/16
-node living-atlas/qa/interactions.mjs              # 40/40
+node living-atlas/qa/interactions.mjs              # 42/42
+node scripts/check-atlas-catalog.mjs               # 22/22 catalog page (works / layers / styles / mobile)
 node --test chongzhen/tests/*.test.cjs             # 53/53
 node chongzhen/evidence/compile.cjs --check
 python tools/verify_assets.py                      # ALL CHECKS PASSED
@@ -137,3 +138,8 @@ screenshots, QA reports). M3 reproduction log: `docs/evidence/map-atlas-m3/`.
   stays in its original Chinese wording with an explicit note in EN mode.
 - Full v1.0 gate + data/link audit lives in `scripts/verify-release.mjs`; see
   `docs/evidence/map-atlas-v1/README.md`.
+
+
+## Map Atlas catalog page (2026-12-21)
+
+`map-atlas/index.html` lists works, reusable layers (38 packages in 8 groups, filter/search/recipe filter/copy `{ "use": "…" }`), named styles (6 real style previews + stage catalogue note) and recipe/dataset summary. Data comes from generated `map-atlas/catalog-data.js` (`node atlas-data/scripts/build_map_atlas_catalog.mjs`, works over HTTP and file://); `--check` verifies sync in `verify-release`. Browser regression lives in `scripts/check-atlas-catalog.mjs` (22 checks).

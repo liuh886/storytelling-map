@@ -98,6 +98,15 @@ function staticAudit() {
   // 3) Required v1.0 artifacts
   const required = [
     'index.html',
+    'map-atlas/index.html',
+    'map-atlas/catalog-data.js',
+    'map-atlas/assets/work-coastal-overview.jpg',
+    'map-atlas/assets/style-atlas-coast.jpg',
+    'map-atlas/assets/style-atlas-warm.jpg',
+    'map-atlas/assets/style-silk.jpg',
+    'map-atlas/assets/style-neutral.jpg',
+    'map-atlas/assets/style-ocean-dark.jpg',
+    'map-atlas/assets/style-ocean-light.jpg',
     'atlas-pilots/index.html',
     'coastal-cities/index.html',
     'coastal-cities/atlas/index.html',
@@ -115,6 +124,8 @@ function staticAudit() {
     'skills/map-atlas/templates/README.md',
     'scripts/verify-release.mjs',
     'atlas-data/scripts/stage_coastal_atlas.py',
+    'atlas-data/scripts/build_map_atlas_catalog.mjs',
+    'scripts/check-atlas-catalog.mjs',
   ];
   for (const rel of required) {
     if (!fs.existsSync(path.join(ROOT, rel))) problems.push(`required artifact missing: ${rel}`);
@@ -132,6 +143,15 @@ function staticAudit() {
   // 4) Local link/asset audit for core pages (skip external URLs, anchors, data URIs)
   const auditPages = [
     'index.html',
+    'map-atlas/index.html',
+    'map-atlas/catalog-data.js',
+    'map-atlas/assets/work-coastal-overview.jpg',
+    'map-atlas/assets/style-atlas-coast.jpg',
+    'map-atlas/assets/style-atlas-warm.jpg',
+    'map-atlas/assets/style-silk.jpg',
+    'map-atlas/assets/style-neutral.jpg',
+    'map-atlas/assets/style-ocean-dark.jpg',
+    'map-atlas/assets/style-ocean-light.jpg',
     'atlas-pilots/index.html',
     'coastal-cities/atlas/index.html',
     'coastal-cities/index.html',
@@ -141,7 +161,8 @@ function staticAudit() {
   for (const rel of auditPages) {
     const full = path.join(ROOT, rel);
     if (!fs.existsSync(full)) continue;
-    const html = fs.readFileSync(full, 'utf8');
+    // Ignore inline script bodies (dynamic template strings) but keep <script src="…">.
+    const html = fs.readFileSync(full, 'utf8').replace(/<script(?![^>]*\bsrc=)[^>]*>[\s\S]*?<\/script>/gi, '');
     const re = /\b(?:href|src)\s*=\s*["']([^"']+)["']/gi;
     let m;
     while ((m = re.exec(html))) {
@@ -165,6 +186,7 @@ function staticAudit() {
     ['portal flagship heading', /图集示例 · 旗舰/],
     ['portal platform heading', /Map Atlas 平台/],
     ['portal flagship link', /href="coastal-cities\/atlas\/index\.html"/],
+    ['portal catalog link', /href="map-atlas\/index\.html"/],
     ['portal archive label', /城市档案版（归档）/],
   ]) {
     if (!re.test(portal)) problems.push(`convergence marker missing: ${label}`);
@@ -174,7 +196,24 @@ function staticAudit() {
   if (!/当前旗舰示例/.test(pilots)) problems.push('convergence marker missing: atlas-pilots showcase block');
   const legacy = read('coastal-cities/index.html');
   if (!/归档 · 城市档案版/.test(legacy) || !/href="atlas\/index\.html"/.test(legacy)) problems.push('convergence marker missing: legacy archive banner');
-  for (const rel of ['index.html', 'atlas-pilots/index.html', 'coastal-cities/atlas/index.html']) {
+  const catalogHtml = read('map-atlas/index.html');
+  for (const [label, re] of [
+    ['catalog works section', /id="works"/],
+    ['catalog layers section', /id="layers"/],
+    ['catalog styles section', /id="styles"/],
+    ['catalog recipes section', /id="recipes"/],
+    ['catalog data script', /src="catalog-data\.js"/],
+  ]) {
+    if (!re.test(catalogHtml)) problems.push(`catalog marker missing: ${label}`);
+  }
+  if (!/map-atlas\/index\.html/.test(pilots)) problems.push('atlas-pilots does not link to the Map Atlas catalog');
+  // generated catalog must be in sync with registries
+  {
+    const sync = spawnSync(NODE, ['atlas-data/scripts/build_map_atlas_catalog.mjs', '--check'], { cwd: ROOT, encoding: 'utf8' });
+    if (sync.status !== 0) problems.push('map-atlas/catalog-data.js out of sync: run node atlas-data/scripts/build_map_atlas_catalog.mjs');
+    else notes.push('catalog in sync');
+  }
+  for (const rel of ['index.html', 'map-atlas/index.html', 'atlas-pilots/index.html', 'coastal-cities/atlas/index.html']) {
     const html = read(rel);
     if (/<(?:script|img|link)\b[^>]*(?:src|href)\s*=\s*["']https?:\/\//i.test(html)) {
       problems.push(`remote asset reference in new page: ${rel}`);
@@ -233,6 +272,10 @@ if (!QUICK) {
   runStep('living-atlas interactions', NODE, ['living-atlas/qa/interactions.mjs'], {
     timeout: 240000,
     detail: (out) => (out.match(/Interaction checks: .*/) || [''])[0],
+  });
+  runStep('atlas catalog page checks', NODE, ['scripts/check-atlas-catalog.mjs'], {
+    timeout: 180000,
+    detail: (out) => (out.match(/Catalog checks: .*/) || [''])[0],
   });
   {
     const dir = path.join(ROOT, 'chongzhen/tests');

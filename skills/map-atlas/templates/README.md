@@ -33,5 +33,7 @@ a topic needs them.
   search/filter/tabs in the Coastal China page) — reuse the *pattern* and
   data-shaping rules from the reference, not the full page code.
 
+Live example of a works/layers/styles catalog: `map-atlas/index.html` (generated from registries).
+
 See also: `../references/showcase-coastal-china.md` (what was composed, QA
 checklists, callout sizing, style variants, dossier policy).
