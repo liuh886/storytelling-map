@@ -20,7 +20,10 @@ try {
     await new Promise(resolve => setTimeout(resolve, 200));
     await route.continue();
   });
-  let intensity = 0, flows = 0, nightLights = 0;
+  let intensity = 0, flows = 0, nightLights = 0, weather = 0;
+  page.on('request', req => {
+    if (/ocean-(wind|currents)\.[a-f0-9]+\.json/.test(req.url())) weather++;
+  });
   await page.route('**/carbon-intensity.*.json', async route => {
     intensity++;
     await new Promise(resolve => setTimeout(resolve, 200));
@@ -34,7 +37,7 @@ try {
   });
   await page.goto(server.url + '/index.html');
   await page.waitForFunction(() => window.__atlas?.ready);
-  assert.equal(intensity + flows + cards + nightLights, 0);
+  assert.equal(intensity + flows + cards + nightLights + weather, 0);
   if (await page.evaluate(() => !!window.__atlas.doc.cityCard)) {
     const names = await page.evaluate(() => window.__atlas.doc.cityCard.entries.slice(0, 2).map(e => e.name));
     await page.evaluate(name => window.__atlas.openCityCard(name), names[0]);

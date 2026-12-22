@@ -3,15 +3,15 @@ window.MAP_ATLAS_CATALOG = {
   "version": "v1.0-catalog",
   "counts": {
     "works": 10,
-    "layers": 46,
+    "layers": 48,
     "styles": 11,
     "mapStyles": 9,
     "stageStyles": 2,
     "recipes": 7,
-    "datasets": 44
+    "datasets": 46
   },
   "datasetFormats": {
-    "geojson": 37,
+    "geojson": 39,
     "pmtiles": 1,
     "raster": 6
   },
@@ -35,7 +35,7 @@ window.MAP_ATLAS_CATALOG = {
       "zh": "全球能源",
       "en": "Global energy",
       "desc": "2026-12-21 全球油气与能源转型图层：GEM 全球油气开采区（7,454，覆盖 94 国）、ETOPO1 0.1° TZ 浅水栅格、GEM 全球地热项目、CCUS Policy Hub 全球 CCS 项目，以及默认关闭的全球灯光（NASA 2012）、全球碳排放强度（OWID 2022）与全球碳流向（净贸易隐含碳配对示意）；均可单独开关叠加。",
-      "count": 7
+      "count": 9
     },
     {
       "id": "geothermal",
@@ -990,8 +990,8 @@ window.MAP_ATLAS_CATALOG = {
       "group": "global-energy",
       "titleZh": "全球碳流向（净贸易隐含碳·示意）",
       "titleEn": "Global carbon trade flows (net-transfer pairing)",
-      "descZh": "按 OWID / Global Carbon Budget 2024 各国净贸易隐含碳差额（消费端 − 生产端）配对生成的示意弧线：净出口国 → 净进口国，按距离最小化配对并分四档线宽；用于表达贸易隐含碳的总体流向，非逐双边贸易统计。",
-      "descEn": "Illustrative arcs pairing net exporters to net importers from OWID / Global Carbon Budget 2024 net embodied CO₂ balances (consumption minus production), matched by minimum geographic distance with four width classes; shows overall trade-embodied carbon directions, not observed bilateral flows.",
+      "descZh": "按 OWID / Global Carbon Budget 2024 各国净贸易隐含碳差额（消费端 − 生产端）配对生成的示意弧线：净出口国 → 净进口国，按距离最小化配对并分四档线宽，叠加沿流向运动的发光粒子；用于表达贸易隐含碳的总体流向，非逐双边贸易统计。",
+      "descEn": "Illustrative arcs pairing net exporters to net importers from OWID / Global Carbon Budget 2024 net embodied CO₂ balances (consumption minus production), matched by minimum geographic distance with four width classes and animated glowing particles travelling along each direction; shows overall trade-embodied carbon directions, not observed bilateral flows.",
       "recipe": "lines",
       "dataset": "world-carbon-trade-flows",
       "toggleable": true,
@@ -1002,6 +1002,52 @@ window.MAP_ATLAS_CATALOG = {
         "trade",
         "flows",
         "lines",
+        "reusable",
+        "showcase"
+      ],
+      "legendColors": []
+    },
+    {
+      "id": "global-ocean-wind",
+      "group": "global-energy",
+      "titleZh": "近实时海面风场（ASCAT）",
+      "titleEn": "Near-real-time ocean surface wind (ASCAT)",
+      "descZh": "NOAA CoastWatch Metop-C ASCAT 近实时海面 10 m 风场（3 天合成，仅海洋）流线；按平均风速分五档、叠加沿风向运动的粒子。快照非预报，不代表陆地风况或海上作业安全条件。",
+      "descEn": "Streamlines from NOAA CoastWatch Metop-C ASCAT near-real-time 10 m ocean surface winds (3-day composite, ocean only), classed into five mean-speed bands with particles moving along the wind direction. A snapshot, not a forecast or marine-safety product.",
+      "recipe": "lines",
+      "dataset": "world-ocean-wind-streamlines",
+      "toggleable": true,
+      "scope": "global",
+      "tags": [
+        "global",
+        "wind",
+        "meteorology",
+        "ocean",
+        "streamlines",
+        "near-real-time",
+        "reusable",
+        "showcase"
+      ],
+      "legendColors": []
+    },
+    {
+      "id": "global-ocean-currents",
+      "group": "global-energy",
+      "titleZh": "近实时表层洋流（高度计地转流）",
+      "titleEn": "Near-real-time surface ocean currents (geostrophic)",
+      "descZh": "NOAA CoastWatch 近实时全球海面高度计地转流（u/v，覆盖约 64.7°S–64.7°N）流线；按平均流速分四档、叠加沿流向运动的粒子。仅含地转分量，不含风生 Ekman 流与潮汐流，非航海安全产品。",
+      "descEn": "Streamlines from NOAA CoastWatch Near Real Time global geostrophic surface currents (u/v, ~64.7°S–64.7°N), classed into four mean-speed bands with particles moving along the flow. Geostrophic component only (no wind-driven Ekman or tides); not for marine navigation.",
+      "recipe": "lines",
+      "dataset": "world-ocean-current-streamlines",
+      "toggleable": true,
+      "scope": "global",
+      "tags": [
+        "global",
+        "ocean",
+        "currents",
+        "geostrophic",
+        "streamlines",
+        "near-real-time",
         "reusable",
         "showcase"
       ],

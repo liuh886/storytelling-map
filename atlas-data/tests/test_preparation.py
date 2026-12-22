@@ -11,12 +11,14 @@ from pathlib import Path
 from unittest.mock import patch
 
 from PIL import Image
+import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "atlas-data/scripts"))
 
 from lib import projections, sources
 from lib.registry import entry_builders, update_registry
+from lib.streamlines import build_streamlines, classify_speed
 
 
 class PreparationTests(unittest.TestCase):
@@ -133,6 +135,63 @@ class PreparationTests(unittest.TestCase):
                 self.assertEqual(
                     height, expected, (entry["id"], projection, width, height)
                 )
+
+    def test_night_lights_variants_are_north_up(self):
+        registry = json.loads(
+            (ROOT / "atlas-data/registry.json").read_text(encoding="utf-8")
+        )
+        entry = next(d for d in registry["datasets"] if d["id"] == "world-night-lights")
+        for projection, relative in [
+            ("mercator", entry["path"]),
+            *entry.get("projectionVariants", {}).items(),
+        ]:
+            with Image.open(ROOT / relative) as image:
+                alpha = np.asarray(image.convert("RGBA"), dtype=np.float64)[..., 3]
+            half = alpha.shape[0] // 2
+            north = alpha[:half].sum()
+            south = alpha[half:].sum()
+            self.assertGreater(
+                north,
+                south * 2.0,
+                f"{projection} night lights alpha should be concentrated in the northern hemisphere",
+            )
+
+    def test_streamline_generator_follows_field_and_handles_missing_cells(self):
+        lat = np.linspace(-20, 20, 9)
+        lon = np.linspace(-160, -20, 15)
+        u = np.ones((len(lat), len(lon)))
+        v = np.zeros_like(u)
+        options = dict(
+            min_speed=0.1,
+            speed_thresholds=[(0.5, "s1"), (1.5, "s2"), (999.0, "s3")],
+            class_prefix="s",
+            source_time="2026-12-23T00:00:00Z",
+            id_prefix="w",
+            step_deg=4.0,
+            max_steps=4,
+            max_lines=12,
+            min_points=3,
+            seed_lat_step=10.0,
+            seed_lon_step=20.0,
+            smooth_passes=0,
+        )
+        features, stats = build_streamlines(u, v, lat, lon, **options)
+        self.assertGreater(len(features), 0)
+        self.assertEqual(stats["lines"], len(features))
+        for feature in features:
+            self.assertEqual(feature["properties"]["speed_class"], "s2")
+            self.assertEqual(feature["properties"]["source_time"], "2026-12-23T00:00:00Z")
+            geometry = feature["geometry"]
+            segments = [geometry["coordinates"]] if geometry["type"] == "LineString" else geometry["coordinates"]
+            for segment in segments:
+                self.assertGreaterEqual(segment[-1][0], segment[0][0])
+        missing_u = np.full_like(u, np.nan)
+        missing, _ = build_streamlines(
+            missing_u, missing_u, lat, lon, **options
+        )
+        self.assertEqual(missing, [])
+        self.assertEqual(classify_speed(0.4, [(0.5, "s1"), (1.5, "s2")]), "s1")
+        self.assertEqual(classify_speed(2.0, [(0.5, "s1"), (1.5, "s2")]), "s2")
 
     def test_source_lock_covers_literal_download_targets(self):
         lock = sources.LOCK

@@ -322,6 +322,9 @@
             "type": "string",
             "pattern": "^[a-z0-9][a-z0-9-]{0,62}$",
             "description": "Reference a reusable layer package in atlas-layers/registry.json"
+          },
+          "animation": {
+            "$ref": "#/$defs/flowAnimation"
           }
         },
         "anyOf": [
@@ -950,6 +953,48 @@
           ]
         }
       ]
+    },
+    "flowAnimation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "const": "flow"
+        },
+        "particles": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 6
+        },
+        "trail": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 8
+        },
+        "speed": {
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 120
+        },
+        "trailGap": {
+          "type": "number",
+          "minimum": 0.2,
+          "maximum": 20
+        },
+        "size": {
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 12
+        },
+        "opacity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      }
     }
   },
   "not": {

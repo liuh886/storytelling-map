@@ -62,9 +62,9 @@ try {
     legendBox: (() => { const r = document.querySelector('.atlas-legend').getBoundingClientRect(); return { top: Math.round(r.top), bottom: Math.round(r.bottom) }; })(),
   }));
   add('title & subtitle match global energy map', /全球油气与能源转型图/.test(initial.title) && /TZ 浅水区域/.test(initial.subtitle), initial.title);
-  const expectedToggles = ['bathymetry', 'countries', 'night-lights', 'carbon-intensity', 'oil-gas', 'tz-shallow', 'geothermal', 'ccs', 'carbon-flows'];
+  const expectedToggles = ['bathymetry', 'countries', 'night-lights', 'carbon-intensity', 'oil-gas', 'tz-shallow', 'geothermal', 'ccs', 'carbon-flows', 'ocean-wind', 'ocean-currents'];
   add('core global layers exposed', initial.toggles.length === initial.expectedRows + 1 && expectedToggles.every((id) => initial.toggles.includes(id)), initial.toggles.join(', '));
-  add('new night lights / carbon intensity / carbon flows default off', ['night-lights', 'carbon-intensity', 'carbon-flows'].every((id) => initial.defaultVisibility[id] === false) && initial.defaultVisibility['oil-gas'] === true, JSON.stringify(initial.defaultVisibility));
+  add('hidden overlay layers default off', ['night-lights', 'carbon-intensity', 'carbon-flows', 'ocean-wind', 'ocean-currents'].every((id) => initial.defaultVisibility[id] === false) && initial.defaultVisibility['oil-gas'] === true, JSON.stringify(initial.defaultVisibility));
   add('legend matches planned swatches and panel fits', initial.legendItems === initial.expectedLegend && initial.overflowX <= 1, `${initial.legendItems} items · layer panel ${initial.legendBox.top}-${initial.legendBox.bottom}`);
   add('registered style buttons exposed in settings', initial.styleButtons === initial.styles);
   add('map toolbar exposes settings, compass, zoom, fullscreen and reset', ['settings', 'compass', 'zoom-in', 'zoom-out', 'fullscreen', 'reset'].every((id) => initial.toolbarControls.includes(id)) && initial.compassHidden === false && initial.scaleLabel.trim().length > 0, `${initial.toolbarControls.join(', ')} · scale ${initial.scaleLabel}`);
@@ -81,7 +81,9 @@ try {
     'tz-shallow': ['atlas-raster-tz-shallow'],
     geothermal: ['atlas-symbol-geothermal-0', 'atlas-symbol-geothermal-1'],
     ccs: ['atlas-symbol-ccs-0', 'atlas-symbol-ccs-1'],
-    'carbon-flows': ['atlas-line-carbon-flows-0', 'atlas-line-carbon-flows-1', 'atlas-line-carbon-flows-2', 'atlas-line-carbon-flows-3'],
+    'carbon-flows': ['atlas-line-carbon-flows-0', 'atlas-line-carbon-flows-1', 'atlas-line-carbon-flows-2', 'atlas-line-carbon-flows-3', 'atlas-flow-glow-carbon-flows', 'atlas-flow-dot-carbon-flows'],
+    'ocean-wind': ['atlas-line-ocean-wind-0', 'atlas-line-ocean-wind-1', 'atlas-flow-glow-ocean-wind', 'atlas-flow-dot-ocean-wind'],
+    'ocean-currents': ['atlas-line-ocean-currents-0', 'atlas-line-ocean-currents-1', 'atlas-flow-glow-ocean-currents', 'atlas-flow-dot-ocean-currents'],
   };
   for (const id of initial.toggles) {
     toggleProof[id] = await page.evaluate(async ({ layerId, probes }) => {
@@ -107,6 +109,31 @@ try {
       proof.restoredVisibility.every((v) => v === expectedRestored);
     add(`toggle ${id} switches and restores map layer`, ok, JSON.stringify(proof));
   }
+
+  const flowAnim = await page.evaluate(async () => {
+    const api = window.__atlas;
+    api.setLayerVisibility('carbon-flows', true);
+    api.setLayerVisibility('ocean-wind', true);
+    await api.whenLayersReady();
+    await new Promise((resolve) => setTimeout(resolve, 350));
+    const source = api.map.getSource('atlas-src-flow-carbon-flows');
+    const first = await source.getData();
+    const before = first.features[0]?.geometry.coordinates;
+    await new Promise((resolve) => setTimeout(resolve, 450));
+    const second = await source.getData();
+    const after = second.features[0]?.geometry.coordinates;
+    const wind = await api.map.getSource('atlas-src-flow-ocean-wind').getData();
+    api.setLayerVisibility('carbon-flows', false);
+    api.setLayerVisibility('ocean-wind', false);
+    return {
+      carbonFeatures: first.features.length,
+      windFeatures: wind.features.length,
+      moved: Boolean(before && after && (before[0] !== after[0] || before[1] !== after[1])),
+      before,
+      after,
+    };
+  });
+  add('carbon & weather flow particles animate along paths', flowAnim.carbonFeatures > 0 && flowAnim.windFeatures > 0 && flowAnim.moved, JSON.stringify(flowAnim));
 
   // Settings panel: projection, basemap, graticule, north arrow, scale, coords.
   await page.click('[data-control="settings"]');

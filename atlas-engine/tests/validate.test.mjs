@@ -213,6 +213,19 @@ test('custom projection incompatible with pmtiles basemap is rejected before bui
   assert.ok(result.errors.some(error => error.code === 'PROJECTION_BASEMAP_INCOMPATIBLE' && error.path === 'view.projection'), JSON.stringify(result.errors));
 });
 
+test('flow animation config is schema-validated on layers', () => {
+  const root = tempRoot();
+  const spec = JSON.parse(fs.readFileSync(SAMPLE, 'utf8'));
+  spec.layers[0].animation = { type: 'flow', particles: 2, trail: 3, speed: 12, size: 2.5, opacity: 0.9 };
+  const okFile = path.join(root, 'flow.spec.json');
+  writeJson(okFile, spec);
+  assert.equal(validateSpecFile(okFile).ok, true, JSON.stringify(validateSpecFile(okFile).errors));
+  spec.layers[0].animation = { type: 'swirl', particles: 99 };
+  const badFile = path.join(root, 'bad-flow.spec.json');
+  writeJson(badFile, spec);
+  assert.ok(codes(validateSpecFile(badFile)).includes('SPEC_SCHEMA_ERROR'));
+});
+
 test('registry and recipe loaders expose current foundation', () => {
   const registry = loadRegistry();
   assert.equal(registry.ok, true, JSON.stringify(registry.errors));

@@ -170,7 +170,10 @@ def stage_night_lights():
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
     rgba_north = night_lights_rgba()
     h, w, _ = rgba_north.shape
-    lat = 90.0 - (np.arange(h, dtype=np.float64) + 0.5) * (180.0 / h)
+    # `resample_to_projection` expects ascending latitude rows. The source
+    # array is north-at-top, so reverse it and use an ascending latitude axis
+    # (otherwise the whole layer is mirrored north/south on Mercator/Globe).
+    lat = -90.0 + (np.arange(h, dtype=np.float64) + 0.5) * (180.0 / h)
     lon = -180.0 + (np.arange(w, dtype=np.float64) + 0.5) * (360.0 / w)
     rgba_south = rgba_north[::-1, :, :]
     base = OUT_DIR / "night-lights.webp"

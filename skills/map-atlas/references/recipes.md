@@ -35,6 +35,8 @@ Missing / non-numeric values get `noDataColor`; legend reports `无数据（N）
 
 ## `bubble-cluster`
 
+Lines support optional `animation: {type:"flow", particles, trail, speed, trailGap, size, opacity}` rendered by the engine as moving particles along LineString/MultiLineString paths (used by carbon flows and near-real-time wind/current streamlines).
+
 Point / MultiPoint proportional bubbles with optional deterministic screen-pixel clustering rendered as a native MapLibre circle layer plus DOM cluster labels (deck.gl removed).
 
 - `valueField` (required), `latField?` / `lonField?` (for non-point datasets or property coords), `labelField?`, `groupField?`, `colorField?`
