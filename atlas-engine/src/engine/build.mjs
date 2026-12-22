@@ -288,6 +288,7 @@ export async function buildSpec(specPath, opts = {}) {
       toggleable: layer.toggleable === true,
       tooltip: layer.tooltip || [],
       legend: layer.legend || {},
+      ...(layer.animation ? { animation: layer.animation } : {}),
     };
 
     if (layer.recipe === 'raster') {

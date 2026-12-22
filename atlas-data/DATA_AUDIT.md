@@ -2,7 +2,7 @@
 
 由 `node atlas-data/scripts/build_map_atlas_catalog.mjs` 根据 [数据注册表](registry.json) 生成。使用 `--check` 检查目录和报告是否与源文件一致。
 
-共 44 个登记文件，大小和 SHA-256 均匹配注册表。另记录 12 个投影变体的大小和摘要，用于发现文件变化。
+共 46 个登记文件，大小和 SHA-256 均匹配注册表。另记录 12 个投影变体的大小和摘要，用于发现文件变化。
 
 注册表对所有条目均标记允许再分发。程序检查来源、许可与署名字段是否齐全，未独立复核授权范围。
 
@@ -362,9 +362,9 @@
 - [Global night lights glow (NASA Earth at Night 2012, RGBA raster)](../atlas-data/datasets/global-layers/night-lights.webp) · raster · 2026-12-21
 - [NASA Earth Observatory](https://visibleearth.nasa.gov/images/79765/earth-at-night) · [Public Domain (NASA)](https://www.nasa.gov/nasa-brand-center/images-and-media/)
 - 署名　NASA Earth Observatory — Earth at Night 2012 (Suomi NPP VIIRS)
-- 210884 B · SHA-256 `a15b3eda7f7837e64d00da61e27daccae6427a56a2f64b78f5ef43c71eb0d732`
-- [equirectangular](../atlas-data/datasets/global-layers/night-lights.equirectangular.webp) · 156016 B · SHA-256 `66954eaf8f9c410f403053d483062ea0e53bbbde1dd812b4f7c2d8a351d054b7`
-- [equal-area](../atlas-data/datasets/global-layers/night-lights.equal-area.webp) · 231674 B · SHA-256 `464df3cdfdef63df86bec3ed31ba217b9cee7daef05024a002ef6c19ef75dc67`
+- 210750 B · SHA-256 `85a150c9860172992b1b17f33c116f70ed29dd19475b708910a1e6e0c0456705`
+- [equirectangular](../atlas-data/datasets/global-layers/night-lights.equirectangular.webp) · 157482 B · SHA-256 `8fe39b7e4cc6a5fb05129242200fd5540adfbb035c3c0c9222dc70842fe04dab`
+- [equal-area](../atlas-data/datasets/global-layers/night-lights.equal-area.webp) · 232376 B · SHA-256 `d1683508a314daf30f18cbde091fc801536663a5a3980d0d280dd8752594ab2a`
 - 2012 NASA Earth at Night composite (not real-time); alpha/luminance processed for display; overview only.
 
 ## world-carbon-intensity
@@ -382,3 +382,19 @@
 - 署名　Our World in Data — CO2 and Greenhouse Gas Emissions (Global Carbon Budget); Natural Earth for country geometry
 - 50382 B · SHA-256 `2015fb721340d3602d2131f0cf831e82ab79401effe7e01ea9e909b1911c6599`
 - Arcs are illustrative pairings derived from net trade balances and minimum distance, NOT observed bilateral trade or a full MRIO result; residual/bilateral uncertainty is significant; display only.
+
+## world-ocean-wind-streamlines
+
+- [Near-real-time ocean surface wind streamlines (Metop-C ASCAT, 10 m, 3-day composite)](../atlas-data/datasets/global-layers/ocean-wind-streamlines.geojson) · geojson · 2026-12-23
+- [NOAA/NESDIS CoastWatch / NOAA NMFS SWFSC ERD](https://coastwatch.pfeg.noaa.gov/erddap/griddap/erdQCwindproducts3day.html) · [Public domain / free use & redistribution (NOAA CoastWatch)](https://www.noaa.gov/information-technology/open-data-dissemination)
+- 署名　NOAA CoastWatch ERDDAP (Metop-C ASCAT / CoastWatch AOML near-real-time products)
+- 84040 B · SHA-256 `8eef838a0957f808df0151691394cb3bdd98a0c645a14b78f29b49abd203c7ea`
+- Near-real-time 3-day satellite composite snapshot (2026-12-20T12:00:00Z); ASCAT ocean-only winds, land/sea-ice gaps masked; not a forecast or marine navigation product; refresh with refresh_ocean_weather.py.
+
+## world-ocean-current-streamlines
+
+- [Near-real-time geostrophic surface current streamlines (NOAA CoastWatch, global)](../atlas-data/datasets/global-layers/ocean-current-streamlines.geojson) · geojson · 2026-12-23
+- [NOAA CoastWatch Caribb / NOAA AOML](https://coastwatch.pfeg.noaa.gov/erddap/griddap/miamicurrents.html) · [Public domain / free use & redistribution (NOAA CoastWatch)](https://www.noaa.gov/information-technology/open-data-dissemination)
+- 署名　NOAA CoastWatch ERDDAP (Metop-C ASCAT / CoastWatch AOML near-real-time products)
+- 66642 B · SHA-256 `e6a84233960be54df78a14207c48c369f7b214b3a3edc998476e3ea28b38f178`
+- Near-real-time altimetry-derived geostrophic surface currents snapshot (2026-12-21T00:00:00Z); excludes wind-driven/Ekman and tidal components, coverage limited to ~64.7°N–64.7°S and valid ocean cells; display only; refresh with refresh_ocean_weather.py.

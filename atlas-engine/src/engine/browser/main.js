@@ -13,6 +13,7 @@ import { buildStyle, ensureShapeImage, addPolygonLayers, addLineLayers, addSymbo
 import { createBubbleController, addBubbleLayers, updateClusterLabels } from './overlays/bubbles.js';
 import { setupLabels } from './overlays/labels.js';
 import { setupTooltips } from './overlays/tooltips.js';
+import { createFlowController } from './overlays/flows.js';
 import { setupMapChrome } from './chrome/controls.js';
 import { PROJECTIONS, mapLibreProjectionType, projectionById, supportsBasemap, registerCustomProjections } from './projections.js';
 
@@ -211,6 +212,7 @@ async function boot() {
     tooltipLayers: [],
     tooltipRoot: null,
     bubbleControllers: [],
+    flowControllers: [],
     rasterLayers: [],
     addBinding(layerId, mlId) {
       if (!bindings.has(layerId)) bindings.set(layerId, []);
@@ -227,7 +229,12 @@ async function boot() {
   for (const layer of doc.layers) {
     if (layer.recipe === 'choropleth') addChoroplethLayers(map, layer, ctx);
     else if (layer.recipe === 'polygons') addPolygonLayers(map, layer, ctx);
-    else if (layer.recipe === 'lines') addLineLayers(map, layer, ctx);
+    else if (layer.recipe === 'lines') {
+      addLineLayers(map, layer, ctx);
+      if (layer.animation?.type === 'flow') {
+        ctx.flowControllers.push(createFlowController(map, layer, ctx));
+      }
+    }
     else if (layer.recipe === 'symbols') addSymbolLayers(map, layer, ctx);
     else if (layer.recipe === 'raster') addRasterLayer(map, layer, ctx, state);
     else if (layer.recipe === 'labels') continue;
@@ -245,6 +252,10 @@ async function boot() {
   };
   for (const layer of doc.layers) {
     if (state.visibility[layer.id] === false) applyVisibility(layer.id, false);
+  }
+  for (const flow of ctx.flowControllers) {
+    flow.rebuild();
+    flow.setVisible(state.visibility[flow.layerId] !== false);
   }
 
   let refreshBubbles = null;
@@ -342,8 +353,13 @@ async function boot() {
         console.warn('[atlas]', error);
       }).finally(() => row()?.removeAttribute('aria-busy'));
     };
-    if (next && layer.dataUrl) loadDeferred(loader.ensure(layer));
-    else if (next && layer.recipe === 'raster' && rasterLoader.isDeferred(layerId)) loadDeferred(rasterLoader.ensure(layer));
+    const flowFor = (id) => (ctx.flowControllers || []).find((flow) => flow.layerId === id);
+    if (next && layer.dataUrl) {
+      loadDeferred(loader.ensure(layer).then(() => flowFor(layerId)?.rebuild()));
+    } else if (next && layer.recipe === 'raster' && rasterLoader.isDeferred(layerId)) {
+      loadDeferred(rasterLoader.ensure(layer));
+    }
+    flowFor(layerId)?.setVisible(next);
     if (refreshBubbles) refreshBubbles();
     if (ctx.updateLabels) ctx.updateLabels();
     return true;

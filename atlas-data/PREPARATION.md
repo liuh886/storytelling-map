@@ -18,6 +18,22 @@ python -m unittest discover -s atlas-data/tests -p 'test_*.py'
 
 更新快照时请单独获取候选输入，在临时目录核对许可、版本、字段和变化范围，再同步修改对应 URL、sizeBytes、sha256 和数据集版本，复核受影响的输出。禁止仅为通过校验而自动接受当前下载内容。各 registry 写入操作按顺序执行，避免并行更新同一文件。
 
+## 近实时风场与洋流快照
+
+`atlas-data/scripts/refresh_ocean_weather.py` 直接读取 NOAA CoastWatch ERDDAP 的最新时间片并生成两条可叠加流线数据集（`ocean-wind-streamlines.geojson` / `ocean-current-streamlines.geojson`）：
+
+- 风场：Metop-C ASCAT 合并海面 10 m 风（3 天合成，仅海洋，`erdQCwindproducts3day`）。
+- 洋流：Near Real Time Geostrophic Currents（高度计 + 平均动力地形地转分量，覆盖约 ±64.7°，`miamicurrents`）。
+
+该脚本按“最新快照”设计，下载 URL 随时间轴变化，因此不经过 `sources.lock.json` 固定哈希；原始 NetCDF 只留在被忽略的 `atlas-data/.cache/ocean-weather/`，提交的是生成后的 GeoJSON、registry 与 `DATA_AUDIT.md`。刷新后运行：
+
+```powershell
+python atlas-data/scripts/refresh_ocean_weather.py
+node atlas-data/scripts/build_map_atlas_catalog.mjs
+```
+
+流线生成逻辑在 `atlas-data/scripts/lib/streamlines.py`（确定性播种、NaN 缺测、反经线切分、风速分档），单元测试使用合成向量场，不访问网络。两图层仅作近实时空间格局概览，不是天气预报、航海或工程选址依据。
+
 ## 投影
 
 `atlas-engine/src/engine/browser/projections.json` 中 rasterVariant 为 true 的投影生成独立栅格，默认图像使用 Mercator。新增变体需在 Python 的 projection_y、projection_lat 和 JS 主线程、Worker 中注册匹配公式，验证四角图像定位适用性，再运行跨语言单测。非圆柱投影不可直接复用此重采样逻辑。

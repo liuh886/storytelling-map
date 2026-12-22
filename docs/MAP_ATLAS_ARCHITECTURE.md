@@ -11,7 +11,7 @@
 ```text
 ┌─ 能力层 · Map Atlas ─────────────────────────────────────────────┐
 │ atlas-data（数据集契约与本地缓存） → atlas-recipes（7 配方）        │
-│ atlas-layers（46 可复用图层包） + atlas-styles（9 命名风格+2 舞台） │
+│ atlas-layers（48 可复用图层包） + atlas-styles（9 命名风格+2 舞台） │
 │ atlas-engine（spec 校验 / 渲染引擎 / CLI / QA / 历史组件）         │
 │ skills/map-atlas（单一 Skill + 8 references + 轻量 Showcase 模板） │
 └───────────────────────────────┬──────────────────────────────────┘
@@ -47,7 +47,7 @@
 
 ```text
 atlas-data/
-  registry.json             44 个数据集（Natural Earth / ETOPO1 / WDI / PMTiles / 专题公开汇编 / GEM GOGET & GGPT / CCUS Policy Hub / OWID / NASA 等）
+  registry.json             46 个数据集（Natural Earth / ETOPO1 / WDI / PMTiles / 专题公开汇编 / GEM GOGET & GGPT / CCUS Policy Hub / OWID / NASA 等）
   scripts/lib/              共享的 GeoJSON/许可/投影/注册表/输入锁（sources.lock.json）
   DATA_AUDIT.md             自动生成的数据集与投影变体审计（--check 校验同步）
   datasets/                 本地数据文件（含 coastal-china、europe、world 等）
@@ -56,7 +56,7 @@ atlas-data/
                             extract_legacy_coastal_data.mjs、stage_coastal_atlas.py、
                             build_map_atlas_catalog.mjs（生成 map-atlas/catalog-data.js）
 atlas-recipes/              7 配方契约：choropleth / bubble-cluster / polygons / lines / symbols / raster / labels
-atlas-layers/               46 个可复用图层包（v1.0 38 + 全球能源 4 + 河流 1 + 全球新增 3；带 catalogGroup/role）
+atlas-layers/               48 个可复用图层包（v1.0 38 + 全球能源 9 + 河流 1；带 catalogGroup/role/animation）
 atlas-styles/               9 个可渲染 2D 风格 + 2 个叙事舞台目录条目
 atlas-engine/
   schemas/                  map.spec / dataset-registry / layer-registry / style-registry schema
@@ -142,6 +142,7 @@ CLI 路径：`node atlas-engine/bin/atlas.mjs` 或 `node skills/map-atlas/script
 | M6 | 中国沿海城市图集（3 图版 + 6 风格运行时切换 + 54 城完整档案） | `docs/evidence/map-atlas-m6-coastal-atlas/` |
 | **v1.0 收敛** | 入口分层（叙事/旗舰/平台）、文档与 Skill 收口、数据审计、双语政策、一键回归 | `docs/evidence/map-atlas-v1/` |
 | 2026-12-21 追加 | Map Atlas 作品与资产目录页；全球油气与能源转型图（5 个可开关图层、4 个全球能源图层包 + 4 个最终图层）；tooltip 顶层优先修复 | `docs/evidence/map-atlas-global-oil-gas/`、`docs/evidence/map-atlas-v1/CATALOG_PAGE.md` |
+| 2026-12-23 全球能源第三轮 | 修正 night lights 纬度翻转；碳流向/风场/洋流流线加入粒子动画与 NOAA 近实时快照图层 | `atlas-data/datasets/global-layers/`、`atlas-data/scripts/refresh_ocean_weather.py` |
 | 2026-12-22 工程升级 | 浏览器引擎模块化与状态 store；延迟矢量/栅格加载、内容哈希与几何共享紧凑发布包；声明式 infoCard；投影 manifest 校验；输入锁、数据审计、CI 矩阵与展示页新鲜度门禁 | `atlas-engine/README.md`、`atlas-data/PREPARATION.md`、`.github/workflows/atlas.yml` |
 
 ## 7. 兼容、冻结与演进

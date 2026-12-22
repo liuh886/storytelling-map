@@ -1076,10 +1076,18 @@ body.atlas-is-reordering { user-select: none; cursor: grabbing; }
 .atlas-source-chevron { width: 12px; height: 12px; transition: transform 0.15s ease; }
 .atlas-source-toggle[aria-expanded="false"] .atlas-source-chevron { transform: rotate(-90deg); }
 .atlas-source-detail {
+  flex: 1 1 auto;
+  min-height: 0;
   margin-top: 6px;
   padding-top: 6px;
+  padding-right: 2px;
   border-top: 1px solid var(--atlas-line);
   min-width: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.atlas-source-card:not(.is-collapsed) {
+  max-height: min(52vh, 460px, calc(100vh - 360px));
 }
 .atlas-source-card.is-collapsed {
   width: auto;
@@ -1127,6 +1135,7 @@ body.atlas-is-reordering { user-select: none; cursor: grabbing; }
   .atlas-layer-main { font-size: 10.5px; }
   .atlas-layer-drag { width: 28px; height: 34px; }
   .atlas-source-card { width: auto; max-width: none; padding: 6px 10px; }
+  .atlas-source-card:not(.is-collapsed) { max-height: min(45vh, 400px); }
   .atlas-source-card.is-collapsed {
     max-width: calc(100vw - 24px);
     align-self: flex-end;

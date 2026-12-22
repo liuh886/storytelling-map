@@ -15,11 +15,12 @@ npm test --prefix atlas-engine
 - 默认隐藏的 polygons、lines、symbols、choropleth 数据以及默认隐藏的 raster 图片在首次启用时加载（经纬网除外）。矢量构建时仅在几何和顺序完全一致时复用内联图层的几何，不要单独编辑产物中的要素顺序；棘手的 raster 加载失败会复位开关并允许重新勾选重试。城市卡首屏保留匹配键和位置，首次打开后缓存整组详情。
 - 默认隐藏图层的 `doc.layers[].data` 在首次启用前不是同步可用的；外部调用请使用 `await window.__atlas.ensureLayer(id)` 获取 `data`，或用 `window.__atlas.getLayerData(id)` 检查当前已加载内容。`setLayerVisibility(id, true)` 仍同步返回是否接受操作；`await window.__atlas.whenLayersReady()` 等待当前在途请求落定（失败不会让该 Promise 拒绝），截图前还需等地图渲染完成。
 - 校验器会检查自定义预设布局的 schema 与字段（包括 lists/stories 的嵌套列和 body）、数字统计字段必须为数值、默认投影必须与底图模式兼容；构建器要求每个 raster 数据集的 `projectionVariants` 覆盖 manifest 中所有 `rasterVariant` 投影。`projections.json` 在加载时会校验 id、图标、双语标签键、公式与 basemap 模式。
+- `lines` 图层支持声明式 `animation: { type: "flow", particles, trail, speed, trailGap, size, opacity }`，浏览器以 GeoJSON 粒子流沿路径运动（`overlays/flows.js`；自动暂停隐藏图层，`prefers-reduced-motion` 下固定静态帧以利于 QA/导出）。碳流向与近实时风场/洋流流线共用该机制。
 - JS、CSS、Worker、栅格和延迟加载的 JSON 文件使用内容哈希。通过本地 HTTP 服务打开页面，部署时同步整个 web 目录。保持 HTML、data/map.json 和静态资源版本一致。默认省略 generatedAt，需要时间戳可指定整数秒环境变量 SOURCE_DATE_EPOCH。
 - CI 在 Node 24 下执行快速检查（含已提交展示页新鲜度）、`release-specs.json` 全部浏览器 QA、示例图 infoCard QA、living-atlas 交互回归、chongzhen 测试、数据单测与静态资产校验；发布包通过 `verify-live.mjs` 复验后上传 artifact。本机默认调用 Chrome，设置 `ATLAS_BROWSER_CHANNEL=chromium` 可使用由当前 playwright-core 安装的 Chromium。
 - `scripts/check-staged-showcase.mjs` 会重建 global-oil-gas 与沿海三图版并与已提交的 GitHub Pages 静态目录逐文件比对；改动引擎、spec、图层或数据后需重新导出并运行 `stage_global_oil_gas.py` / `stage_coastal_atlas.py`。
 
-在仓库根目录运行以下命令验证加载、失败重试和关闭行为。
+在仓库根目录运行以下命令验证加载、失败重试和关闭行为。近实时海面风场与洋流快照由 `atlas-data/scripts/refresh_ocean_weather.py` 刷新（详见 `../atlas-data/PREPARATION.md`）。
 
 ```bash
 node scripts/verify-release.mjs --quick

@@ -2941,17 +2941,17 @@
         "reusable",
         "showcase"
       ],
+      "caveats": [
+        "2012 NASA Earth at Night composite (not real-time); alpha/luminance processed for display; overview only."
+      ],
       "projectionVariants": {
         "equirectangular": "atlas-data/datasets/global-layers/night-lights.equirectangular.webp",
         "equal-area": "atlas-data/datasets/global-layers/night-lights.equal-area.webp"
       },
-      "caveats": [
-        "2012 NASA Earth at Night composite (not real-time); alpha/luminance processed for display; overview only."
-      ],
-      "sizeBytes": 210884,
+      "sizeBytes": 210750,
       "checksum": {
         "algorithm": "sha256",
-        "value": "a15b3eda7f7837e64d00da61e27daccae6427a56a2f64b78f5ef43c71eb0d732"
+        "value": "85a150c9860172992b1b17f33c116f70ed29dd19475b708910a1e6e0c0456705"
       }
     },
     {
@@ -3101,6 +3101,122 @@
       "checksum": {
         "algorithm": "sha256",
         "value": "2015fb721340d3602d2131f0cf831e82ab79401effe7e01ea9e909b1911c6599"
+      }
+    },
+    {
+      "id": "world-ocean-wind-streamlines",
+      "title": "Near-real-time ocean surface wind streamlines (Metop-C ASCAT, 10 m, 3-day composite)",
+      "description": "Streamlines integrated from NOAA CoastWatch Metop-C ASCAT merged ocean surface wind vectors (10 m, 3-day composite, 0.33° grid, ocean only). Colored by mean wind speed; time snapshot in properties.",
+      "format": "geojson",
+      "path": "atlas-data/datasets/global-layers/ocean-wind-streamlines.geojson",
+      "crs": "EPSG:4326",
+      "geometryTypes": [
+        "LineString",
+        "MultiLineString"
+      ],
+      "fields": {
+        "id": {
+          "type": "string"
+        },
+        "speed_ms": {
+          "type": "number",
+          "unit": "m/s"
+        },
+        "speed_class": {
+          "type": "string"
+        },
+        "source_time": {
+          "type": "string"
+        }
+      },
+      "source": {
+        "title": "NOAA CoastWatch ERDDAP — Metop-C ASCAT Merged Ocean Surface Winds (3-day composite)",
+        "publisher": "NOAA/NESDIS CoastWatch / NOAA NMFS SWFSC ERD",
+        "url": "https://coastwatch.pfeg.noaa.gov/erddap/griddap/erdQCwindproducts3day.html",
+        "accessedAt": "2026-12-20"
+      },
+      "license": {
+        "name": "Public domain / free use & redistribution (NOAA CoastWatch)",
+        "url": "https://www.noaa.gov/information-technology/open-data-dissemination",
+        "attribution": "NOAA CoastWatch ERDDAP (Metop-C ASCAT / CoastWatch AOML near-real-time products)",
+        "redistributable": true,
+        "notes": "NOAA/CoastWatch data may be used and redistributed for free; provided without warranty of accuracy or fitness for navigation."
+      },
+      "version": "2026-12-23",
+      "tags": [
+        "global",
+        "wind",
+        "meteorology",
+        "ocean",
+        "streamlines",
+        "near-real-time",
+        "reusable"
+      ],
+      "caveats": [
+        "Near-real-time 3-day satellite composite snapshot (2026-12-20T12:00:00Z); ASCAT ocean-only winds, land/sea-ice gaps masked; not a forecast or marine navigation product; refresh with refresh_ocean_weather.py."
+      ],
+      "sizeBytes": 84040,
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "8eef838a0957f808df0151691394cb3bdd98a0c645a14b78f29b49abd203c7ea"
+      }
+    },
+    {
+      "id": "world-ocean-current-streamlines",
+      "title": "Near-real-time geostrophic surface current streamlines (NOAA CoastWatch, global)",
+      "description": "Streamlines integrated from NOAA CoastWatch Near Real Time Geostrophic Currents (u_current/v_current, global, altimetry + mean dynamic topography). Colored by mean current speed; time snapshot in properties.",
+      "format": "geojson",
+      "path": "atlas-data/datasets/global-layers/ocean-current-streamlines.geojson",
+      "crs": "EPSG:4326",
+      "geometryTypes": [
+        "LineString",
+        "MultiLineString"
+      ],
+      "fields": {
+        "id": {
+          "type": "string"
+        },
+        "speed_ms": {
+          "type": "number",
+          "unit": "m/s"
+        },
+        "speed_class": {
+          "type": "string"
+        },
+        "source_time": {
+          "type": "string"
+        }
+      },
+      "source": {
+        "title": "NOAA CoastWatch ERDDAP — Near Real Time Geostrophic Currents",
+        "publisher": "NOAA CoastWatch Caribb / NOAA AOML",
+        "url": "https://coastwatch.pfeg.noaa.gov/erddap/griddap/miamicurrents.html",
+        "accessedAt": "2026-12-21"
+      },
+      "license": {
+        "name": "Public domain / free use & redistribution (NOAA CoastWatch)",
+        "url": "https://www.noaa.gov/information-technology/open-data-dissemination",
+        "attribution": "NOAA CoastWatch ERDDAP (Metop-C ASCAT / CoastWatch AOML near-real-time products)",
+        "redistributable": true,
+        "notes": "NOAA/CoastWatch data may be used and redistributed for free; provided without warranty of accuracy or fitness for navigation."
+      },
+      "version": "2026-12-23",
+      "tags": [
+        "global",
+        "ocean",
+        "currents",
+        "geostrophic",
+        "streamlines",
+        "near-real-time",
+        "reusable"
+      ],
+      "caveats": [
+        "Near-real-time altimetry-derived geostrophic surface currents snapshot (2026-12-21T00:00:00Z); excludes wind-driven/Ekman and tidal components, coverage limited to ~64.7°N–64.7°S and valid ocean cells; display only; refresh with refresh_ocean_weather.py."
+      ],
+      "sizeBytes": 66642,
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "e6a84233960be54df78a14207c48c369f7b214b3a3edc998476e3ea28b38f178"
       }
     }
   ]

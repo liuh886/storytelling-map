@@ -3163,8 +3163,8 @@
         "en": "Global carbon trade flows (net-transfer pairing)"
       },
       "description": {
-        "zh": "按 OWID / Global Carbon Budget 2024 各国净贸易隐含碳差额（消费端 − 生产端）配对生成的示意弧线：净出口国 → 净进口国，按距离最小化配对并分四档线宽；用于表达贸易隐含碳的总体流向，非逐双边贸易统计。",
-        "en": "Illustrative arcs pairing net exporters to net importers from OWID / Global Carbon Budget 2024 net embodied CO₂ balances (consumption minus production), matched by minimum geographic distance with four width classes; shows overall trade-embodied carbon directions, not observed bilateral flows."
+        "zh": "按 OWID / Global Carbon Budget 2024 各国净贸易隐含碳差额（消费端 − 生产端）配对生成的示意弧线：净出口国 → 净进口国，按距离最小化配对并分四档线宽，叠加沿流向运动的发光粒子；用于表达贸易隐含碳的总体流向，非逐双边贸易统计。",
+        "en": "Illustrative arcs pairing net exporters to net importers from OWID / Global Carbon Budget 2024 net embodied CO₂ balances (consumption minus production), matched by minimum geographic distance with four width classes and animated glowing particles travelling along each direction; shows overall trade-embodied carbon directions, not observed bilateral flows."
       },
       "recipe": "lines",
       "data": {
@@ -3255,6 +3255,226 @@
         "trade",
         "flows",
         "lines",
+        "reusable",
+        "showcase"
+      ],
+      "scope": "global",
+      "animation": {
+        "type": "flow",
+        "particles": 3,
+        "trail": 4,
+        "speed": 13,
+        "trailGap": 2.4,
+        "size": 2.8,
+        "opacity": 0.95
+      }
+    },
+    {
+      "id": "global-ocean-wind",
+      "catalogGroup": "global-energy",
+      "title": {
+        "zh": "近实时海面风场（ASCAT）",
+        "en": "Near-real-time ocean surface wind (ASCAT)"
+      },
+      "description": {
+        "zh": "NOAA CoastWatch Metop-C ASCAT 近实时海面 10 m 风场（3 天合成，仅海洋）流线；按平均风速分五档、叠加沿风向运动的粒子。快照非预报，不代表陆地风况或海上作业安全条件。",
+        "en": "Streamlines from NOAA CoastWatch Metop-C ASCAT near-real-time 10 m ocean surface winds (3-day composite, ocean only), classed into five mean-speed bands with particles moving along the wind direction. A snapshot, not a forecast or marine-safety product."
+      },
+      "recipe": "lines",
+      "data": {
+        "dataset": "world-ocean-wind-streamlines"
+      },
+      "params": {
+        "categoryField": "speed_class",
+        "categories": {
+          "w1": {
+            "label": {
+              "zh": "< 5 m/s · 轻风",
+              "en": "< 5 m/s · light"
+            },
+            "color": "#94a3b8",
+            "strokeWidth": 0.9,
+            "strokeOpacity": 0.42
+          },
+          "w2": {
+            "label": {
+              "zh": "5–7 m/s · 和风",
+              "en": "5–7 m/s · moderate"
+            },
+            "color": "#60a5fa",
+            "strokeWidth": 1.2,
+            "strokeOpacity": 0.52
+          },
+          "w3": {
+            "label": {
+              "zh": "7–9 m/s · 清劲风",
+              "en": "7–9 m/s · fresh"
+            },
+            "color": "#38bdf8",
+            "strokeWidth": 1.5,
+            "strokeOpacity": 0.62
+          },
+          "w4": {
+            "label": {
+              "zh": "9–11 m/s · 强风",
+              "en": "9–11 m/s · strong"
+            },
+            "color": "#22d3ee",
+            "strokeWidth": 1.9,
+            "strokeOpacity": 0.72
+          },
+          "w5": {
+            "label": {
+              "zh": "≥ 11 m/s · 疾风",
+              "en": "≥ 11 m/s · near gale"
+            },
+            "color": "#f0f9ff",
+            "strokeWidth": 2.4,
+            "strokeOpacity": 0.82
+          }
+        },
+        "lineCap": "round"
+      },
+      "animation": {
+        "type": "flow",
+        "particles": 1,
+        "trail": 3,
+        "speed": 11,
+        "trailGap": 1.8,
+        "size": 2.0,
+        "opacity": 0.92
+      },
+      "toggleable": true,
+      "legend": {
+        "title": {
+          "zh": "近实时海面风场 · Metop-C ASCAT 3 天合成（m/s）",
+          "en": "Near-real-time ocean wind · Metop-C ASCAT 3-day composite (m/s)"
+        }
+      },
+      "tooltip": [
+        {
+          "field": "speed_ms",
+          "label": {
+            "zh": "平均风速（m/s）",
+            "en": "Mean wind speed (m/s)"
+          }
+        },
+        {
+          "field": "source_time",
+          "label": {
+            "zh": "快照时间（UTC）",
+            "en": "Snapshot (UTC)"
+          }
+        }
+      ],
+      "tags": [
+        "global",
+        "wind",
+        "meteorology",
+        "ocean",
+        "streamlines",
+        "near-real-time",
+        "reusable",
+        "showcase"
+      ],
+      "scope": "global"
+    },
+    {
+      "id": "global-ocean-currents",
+      "catalogGroup": "global-energy",
+      "title": {
+        "zh": "近实时表层洋流（高度计地转流）",
+        "en": "Near-real-time surface ocean currents (geostrophic)"
+      },
+      "description": {
+        "zh": "NOAA CoastWatch 近实时全球海面高度计地转流（u/v，覆盖约 64.7°S–64.7°N）流线；按平均流速分四档、叠加沿流向运动的粒子。仅含地转分量，不含风生 Ekman 流与潮汐流，非航海安全产品。",
+        "en": "Streamlines from NOAA CoastWatch Near Real Time global geostrophic surface currents (u/v, ~64.7°S–64.7°N), classed into four mean-speed bands with particles moving along the flow. Geostrophic component only (no wind-driven Ekman or tides); not for marine navigation."
+      },
+      "recipe": "lines",
+      "data": {
+        "dataset": "world-ocean-current-streamlines"
+      },
+      "params": {
+        "categoryField": "speed_class",
+        "categories": {
+          "c1": {
+            "label": {
+              "zh": "< 0.14 m/s · 弱流",
+              "en": "< 0.14 m/s · weak"
+            },
+            "color": "#5eead4",
+            "strokeWidth": 1.0,
+            "strokeOpacity": 0.45
+          },
+          "c2": {
+            "label": {
+              "zh": "0.14–0.22 m/s",
+              "en": "0.14–0.22 m/s"
+            },
+            "color": "#a3e635",
+            "strokeWidth": 1.4,
+            "strokeOpacity": 0.55
+          },
+          "c3": {
+            "label": {
+              "zh": "0.22–0.35 m/s",
+              "en": "0.22–0.35 m/s"
+            },
+            "color": "#fde047",
+            "strokeWidth": 1.8,
+            "strokeOpacity": 0.66
+          },
+          "c4": {
+            "label": {
+              "zh": "≥ 0.35 m/s · 强流",
+              "en": "≥ 0.35 m/s · strong"
+            },
+            "color": "#fb7185",
+            "strokeWidth": 2.3,
+            "strokeOpacity": 0.78
+          }
+        },
+        "lineCap": "round"
+      },
+      "animation": {
+        "type": "flow",
+        "particles": 1,
+        "trail": 3,
+        "speed": 8,
+        "trailGap": 1.5,
+        "size": 2.0,
+        "opacity": 0.92
+      },
+      "toggleable": true,
+      "legend": {
+        "title": {
+          "zh": "近实时表层洋流 · 地转流（m/s）",
+          "en": "Near-real-time surface currents · geostrophic (m/s)"
+        }
+      },
+      "tooltip": [
+        {
+          "field": "speed_ms",
+          "label": {
+            "zh": "平均流速（m/s）",
+            "en": "Mean current speed (m/s)"
+          }
+        },
+        {
+          "field": "source_time",
+          "label": {
+            "zh": "快照时间（UTC）",
+            "en": "Snapshot (UTC)"
+          }
+        }
+      ],
+      "tags": [
+        "global",
+        "ocean",
+        "currents",
+        "geostrophic",
+        "streamlines",
+        "near-real-time",
         "reusable",
         "showcase"
       ],

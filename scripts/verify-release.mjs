@@ -135,6 +135,10 @@ function staticAudit() {
     'atlas-engine/card-layouts/coastal-city.json',
     'atlas-data/PREPARATION.md',
     'atlas-data/DATA_AUDIT.md',
+    'atlas-data/scripts/refresh_ocean_weather.py',
+    'atlas-data/scripts/lib/streamlines.py',
+    'atlas-data/datasets/global-layers/ocean-wind-streamlines.geojson',
+    'atlas-data/datasets/global-layers/ocean-current-streamlines.geojson',
   ];
   for (const rel of required) {
     if (!fs.existsSync(path.join(ROOT, rel))) problems.push(`required artifact missing: ${rel}`);
