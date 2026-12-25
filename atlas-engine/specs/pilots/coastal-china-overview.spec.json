@@ -34,6 +34,11 @@
   ],
   "style": "atlas-coast",
   "styleSwitcher": true,
+  "search": {
+    "enabled": true,
+    "resultView": "auto",
+    "deepLink": true
+  },
   "view": {
     "center": [
       115.5,
@@ -63,11 +68,28 @@
     },
     {
       "use": "world-countries-land",
-      "id": "neighbors"
+      "id": "neighbors",
+      "search": {
+        "resultView": "tooltip",
+        "fields": [
+          "name_zh",
+          "name",
+          "iso_a3"
+        ]
+      }
     },
     {
       "use": "china-provinces-base",
-      "id": "provinces"
+      "id": "provinces",
+      "search": {
+        "resultView": "tooltip",
+        "fields": [
+          "name_zh",
+          "name",
+          "name_en",
+          "iso_3166_2"
+        ]
+      }
     },
     {
       "use": "coastal-china-graticule",
@@ -97,11 +119,39 @@
         },
         "strokeColor": "@surface",
         "strokeWidth": 0.85
+      },
+      "search": {
+        "resultView": "card",
+        "fields": [
+          "name",
+          "name_en",
+          "province",
+          "province_en",
+          "region",
+          "region_en"
+        ],
+        "subtitleFields": [
+          "province",
+          "region"
+        ]
       }
     },
     {
       "use": "world-rivers",
-      "id": "rivers"
+      "id": "rivers",
+      "search": {
+        "resultView": "tooltip",
+        "fields": [
+          "name",
+          "name_en",
+          "featurecla_zh",
+          "featurecla"
+        ],
+        "subtitleFields": [
+          "featurecla_zh",
+          "class"
+        ]
+      }
     },
     {
       "use": "coastal-china-flows",
