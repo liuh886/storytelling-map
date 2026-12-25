@@ -14,6 +14,7 @@ import { setupLabels } from './overlays/labels.js';
 import { setupTooltips } from './overlays/tooltips.js';
 import { createFlowController } from './overlays/flows.js';
 import { setupMapChrome } from './chrome/controls.js';
+import { setupSearchBox } from './chrome/search-box.js';
 import { PROJECTIONS, mapLibreProjectionType, projectionById, supportsBasemap, registerCustomProjections } from './projections.js';
 
 /* --------------------------------------------------------------- boot */
@@ -413,6 +414,7 @@ async function boot() {
       if (map.getLayer(mlId)) map.moveLayer(mlId);
     }
     placeDynamicGraticule();
+    if (searchBox) searchBox.raiseHighlight();
     if (refreshBubbles) refreshBubbles();
     if (ctx.updateLabels) ctx.updateLabels();
     return true;
@@ -464,6 +466,8 @@ async function boot() {
   let chrome = null;
   let sourceCard = null;
   let cityCard = null;
+  let searchBox = null;
+  let cityCardPromise = null;
 
   function resolveSafeTargetOrigin() {
     try {
@@ -607,6 +611,7 @@ async function boot() {
     if (ctx.updateLabels) ctx.updateLabels();
     if (ctx.hideTooltip) ctx.hideTooltip();
     if (chrome) chrome.onStyleChanged(styleId, opts);
+    if (searchBox) searchBox.onStyleChanged();
     if (changed && !opts.silent) notifyParentStyle();
     return true;
   }
@@ -626,6 +631,7 @@ async function boot() {
     if (sourceCard) sourceCard.updateText(state.locale);
     if (cityCard) cityCard.refresh();
     if (chrome) chrome.updateText();
+    if (searchBox) searchBox.updateText();
     if (ctx.updateLabels) ctx.updateLabels();
     if (ctx.hideTooltip) ctx.hideTooltip();
     if (refreshBubbles) {
@@ -694,25 +700,59 @@ async function boot() {
     window.__atlas.getSourceExpanded = () => !sourceCard.collapsed;
   }
   const cardSpec = doc.infoCard || doc.cityCard;
-  if (cardSpec) {
-    const { setupCityCard } = await import('./cards/city-card.js');
-    cityCard = setupCityCard(map, doc, state, bindings, {
-      uiText, iconMarkup,
-      onClose: () => dispatch('activeCard', null),
-      onOpen: (entry) => {
-        const config = doc.infoCard || doc.cityCard;
-        dispatch('activeCard', entry[config.matchField] ?? entry.name ?? null);
-        if (chrome) chrome.setPanelOpen(false, { focus: false });
-      },
-    });
-    if (cityCard) {
-      window.__atlas.openCityCard = (name) => cityCard.openByName(name);
-      window.__atlas.closeCityCard = () => cityCard.close();
-      window.__atlas.getOpenCityCard = () => cityCard.activeName;
-      window.__atlas.openInfoCard = window.__atlas.openCityCard;
-      window.__atlas.closeInfoCard = window.__atlas.closeCityCard;
-      window.__atlas.getOpenInfoCard = window.__atlas.getOpenCityCard;
+  const ensureCityCard = async () => {
+    if (cityCard) return cityCard;
+    if (!cardSpec) return null;
+    if (!cityCardPromise) {
+      cityCardPromise = import('./cards/city-card.js').then(({ setupCityCard }) => {
+        cityCard = setupCityCard(map, doc, state, bindings, {
+          uiText, iconMarkup,
+          onClose: () => dispatch('activeCard', null),
+          onOpen: (entry) => {
+            const config = doc.infoCard || doc.cityCard;
+            dispatch('activeCard', entry[config.matchField] ?? entry.name ?? null);
+            if (chrome) chrome.setPanelOpen(false, { focus: false });
+            if (searchBox) searchBox.onCityCardOpen(entry);
+          },
+        });
+        if (cityCard) {
+          window.__atlas.openCityCard = (name) => cityCard.openByName(name);
+          window.__atlas.closeCityCard = () => cityCard.close();
+          window.__atlas.getOpenCityCard = () => cityCard.activeName;
+          window.__atlas.openInfoCard = window.__atlas.openCityCard;
+          window.__atlas.closeInfoCard = window.__atlas.closeCityCard;
+          window.__atlas.getOpenInfoCard = window.__atlas.getOpenCityCard;
+        }
+        return cityCard;
+      });
     }
+    return cityCardPromise;
+  };
+  if (cardSpec) {
+    await ensureCityCard();
+  }
+
+  searchBox = setupSearchBox({
+    map,
+    doc,
+    state,
+    deferredLoader: loader,
+    getTokens: () => activeTokens,
+    setLayerVisibility,
+    closeSettings: () => chrome?.setPanelOpen(false, { focus: false }),
+    getCityCard: () => cityCard,
+    ensureCityCard,
+  });
+  if (searchBox) {
+    window.__atlas.openSearch = () => searchBox.open();
+    window.__atlas.closeSearch = () => searchBox.close();
+    window.__atlas.search = (query, opts) => searchBox.search(query, opts);
+    window.__atlas.focusFeature = (layerId, key, opts) => searchBox.focusFeature(layerId, key, opts);
+    window.__atlas.clearSearchHighlight = () => searchBox.clearHighlight();
+    window.__atlas.getFocusedFeature = () => searchBox.getFocusedFeature();
+    store.subscribe((next, _prev, key) => {
+      if (key === 'settingsOpen' && next.settingsOpen) searchBox.hideOverlays();
+    });
   }
 
   if (state.locales.length > 1) {
@@ -768,6 +808,13 @@ async function boot() {
   await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
   document.documentElement.dataset.ready = 'true';
   window.__atlas.ready = true;
+  if (searchBox) {
+    try {
+      await searchBox.handleInitialDeepLinks();
+    } catch (error) {
+      console.warn('[atlas] initial search deep link failed', error);
+    }
+  }
   notifyParentLocale();
   notifyParentStyle();
   notifyParentReady();

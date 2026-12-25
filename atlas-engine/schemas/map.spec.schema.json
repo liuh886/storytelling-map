@@ -325,6 +325,9 @@
           },
           "animation": {
             "$ref": "#/$defs/flowAnimation"
+          },
+          "search": {
+            "$ref": "#/$defs/layerSearch"
           }
         },
         "anyOf": [
@@ -535,6 +538,10 @@
           }
         }
       }
+    },
+    "search": {
+      "$ref": "#/$defs/specSearch",
+      "description": "Optional client-side feature search configuration (auto-enabled with zero-config layer inference when omitted)."
     },
     "infoCard": {
       "type": "object",
@@ -993,6 +1000,128 @@
           "type": "number",
           "minimum": 0,
           "maximum": 1
+        }
+      }
+    },
+    "searchFieldItem": {
+      "oneOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "field"
+          ],
+          "properties": {
+            "field": {
+              "type": "string",
+              "minLength": 1
+            },
+            "weight": {
+              "type": "number",
+              "minimum": 0
+            }
+          }
+        }
+      ]
+    },
+    "searchSubtitleItem": {
+      "oneOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "field"
+          ],
+          "properties": {
+            "field": {
+              "type": "string",
+              "minLength": 1
+            },
+            "label": {
+              "$ref": "#/$defs/localeText"
+            }
+          }
+        }
+      ]
+    },
+    "specSearch": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "default": true
+        },
+        "resultView": {
+          "enum": [
+            "auto",
+            "tooltip",
+            "card"
+          ]
+        },
+        "placeholder": {
+          "$ref": "#/$defs/localeText"
+        },
+        "maxResults": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "deepLink": {
+          "type": "boolean"
+        }
+      }
+    },
+    "layerSearch": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "fields": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/searchFieldItem"
+          }
+        },
+        "subtitleFields": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/searchSubtitleItem"
+          }
+        },
+        "resultView": {
+          "enum": [
+            "auto",
+            "tooltip",
+            "card"
+          ]
+        },
+        "titleField": {
+          "type": "string",
+          "minLength": 1
+        },
+        "idField": {
+          "type": "string",
+          "minLength": 1
+        },
+        "weight": {
+          "type": "number",
+          "minimum": 0
+        },
+        "zoom": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 18
         }
       }
     }

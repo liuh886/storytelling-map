@@ -74,6 +74,16 @@ function collectLayerKeepKeys(layer, cardSpec, locales) {
     addField(`${matchField}_en`);
     if (matchField === 'name') addField('label');
   }
+  if (layer.search && typeof layer.search === 'object') {
+    addField(layer.search.titleField);
+    addField(layer.search.idField);
+    for (const item of layer.search.fields || []) {
+      addField(typeof item === 'string' ? item : item?.field);
+    }
+    for (const item of layer.search.subtitleFields || []) {
+      addField(typeof item === 'string' ? item : item?.field);
+    }
+  }
   return keep;
 }
 
@@ -450,6 +460,7 @@ export async function buildSpec(specPath, opts = {}) {
       tooltip: layer.tooltip || [],
       legend: layer.legend || {},
       ...(layer.animation ? { animation: layer.animation } : {}),
+      ...(layer.search !== undefined ? { search: layer.search } : {}),
     };
 
     if (layer.recipe === 'raster') {
@@ -649,6 +660,7 @@ export async function buildSpec(specPath, opts = {}) {
       legend: spec.legend || {},
       annotations: spec.annotations,
       outputs: spec.outputs,
+      ...(rawSpec.search !== undefined ? { search: rawSpec.search } : {}),
     },
     theme: { name: theme.name, tokens: theme, defaultStyle: resolvedTheme.name, options: styleOptions },
     basemap: basemapPayload,

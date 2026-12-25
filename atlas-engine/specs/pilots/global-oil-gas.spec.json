@@ -35,6 +35,11 @@
   ],
   "style": "ocean-dark",
   "styleSwitcher": true,
+  "search": {
+    "enabled": true,
+    "resultView": "auto",
+    "deepLink": true
+  },
   "view": {
     "center": [
       8,
@@ -84,7 +89,15 @@
     },
     {
       "use": "world-countries-land",
-      "id": "countries"
+      "id": "countries",
+      "search": {
+        "resultView": "tooltip",
+        "fields": [
+          "name_zh",
+          "name",
+          "iso_a3"
+        ]
+      }
     },
     {
       "use": "world-graticule",
@@ -102,7 +115,22 @@
     },
     {
       "use": "oil-gas-extraction-world",
-      "id": "oil-gas"
+      "id": "oil-gas",
+      "search": {
+        "resultView": "card",
+        "fields": [
+          "name",
+          "operator",
+          "country",
+          "status",
+          "status_en"
+        ],
+        "subtitleFields": [
+          "operator",
+          "country",
+          "status"
+        ]
+      }
     },
     {
       "use": "global-tz-shallow-water",
@@ -110,11 +138,43 @@
     },
     {
       "use": "global-geothermal-projects",
-      "id": "geothermal"
+      "id": "geothermal",
+      "search": {
+        "resultView": "card",
+        "fields": [
+          "name",
+          "operator",
+          "country",
+          "status",
+          "status_en",
+          "technology",
+          "technology_en"
+        ],
+        "subtitleFields": [
+          "operator",
+          "country",
+          "status"
+        ]
+      }
     },
     {
       "use": "global-ccus-facilities",
-      "id": "ccs"
+      "id": "ccs",
+      "search": {
+        "resultView": "card",
+        "fields": [
+          "name",
+          "country",
+          "status",
+          "status_en",
+          "representative_status"
+        ],
+        "subtitleFields": [
+          "country",
+          "status",
+          "precision"
+        ]
+      }
     },
     {
       "use": "global-carbon-trade-flows",
