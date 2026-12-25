@@ -13,17 +13,32 @@ import manifest from './projections.json' with { type: 'json' };
 const PI = Math.PI;
 const RAD = PI / 180;
 const DEG = 180 / PI;
+const clampLat = (lat) => Math.max(-90, Math.min(90, lat));
 
 const definitions = {
   ATLAS_EQUIRECTANGULAR: {
-    forward: ([lng, lat]) => [lng * RAD, lat * RAD],
-    inverse: ([x, y]) => [x * DEG, y * DEG],
+    forward: ([lng, lat]) => [lng * RAD, clampLat(lat) * RAD],
+    inverse: ([x, y]) => [x * DEG, clampLat(y * DEG)],
   },
   ATLAS_EQUAL_AREA: {
-    forward: ([lng, lat]) => [lng * RAD, 2 * Math.sin(lat * RAD)],
-    inverse: ([x, y]) => [x * DEG, Math.asin(Math.max(-1, Math.min(1, y / 2))) * DEG],
+    forward: ([lng, lat]) => [lng * RAD, 2 * Math.sin(clampLat(lat) * RAD)],
+    inverse: ([x, y]) => [x * DEG, clampLat(Math.asin(Math.max(-1, Math.min(1, y / 2))) * DEG)],
   },
 };
+
+export function isVisibleOnGlobe(map, lng, lat) {
+  const proj = map && typeof map.getProjection === 'function' ? map.getProjection() : null;
+  if (!proj || proj.type !== 'globe') return true;
+  const center = typeof map.getCenter === 'function' ? map.getCenter() : null;
+  if (!center || !Number.isFinite(center.lng) || !Number.isFinite(center.lat)) return true;
+  if (!Number.isFinite(lng) || !Number.isFinite(lat)) return false;
+  const lat1 = clampLat(center.lat) * RAD;
+  const lat2 = clampLat(lat) * RAD;
+  const dLng = (lng - center.lng) * RAD;
+  const cosDist = Math.sin(lat1) * Math.sin(lat2) + Math.cos(lat1) * Math.cos(lat2) * Math.cos(dLng);
+  // Clip slightly inside the 90° horizon (cos 89° ≈ 0.01745) so overlays do not peek past the limb.
+  return cosDist >= 0.017;
+}
 
 const BASEMAP_MODES = new Set(['none', 'pmtiles', 'local-style']);
 

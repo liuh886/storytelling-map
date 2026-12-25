@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { measureGeometry, prepareFlowArcs, buildFlowFeatures } from '../src/engine/browser/overlays/flows.js';
+import { measureGeometry, prepareFlowArcs, buildFlowFeatures, sampleCometTrail } from '../src/engine/browser/overlays/flows.js';
 
 const layer = {
   render: { groups: [{ key: 'f1', color: '#f6c27a', width: 1.1 }] },
@@ -50,4 +50,20 @@ test('flow measurement supports MultiLineString and direction order', () => {
   const next = buildFlowFeatures(sampleLayer, arcs, 0.75, { particles: 1, trail: 0, speed: 7, size: 2, opacity: 1 });
   assert.deepEqual(next.features.map((feature) => feature.geometry.coordinates.map((value) => Math.round(value * 10) / 10)), [[4, 1.3]]);
   assert.equal(buildFlowFeatures(sampleLayer, [], 0, {}).features.length, 0);
+});
+
+test('sampleCometTrail returns tapered segments from head backwards and stops at arc origin', () => {
+  const measured = measureGeometry({ type: 'LineString', coordinates: [[0, 0], [20, 0]] });
+  const full = sampleCometTrail(measured, 15, 10, 22);
+  assert.equal(full.length, 23);
+  assert.equal(full[0].u, 0);
+  assert.equal(full[full.length - 1].u, 1);
+  assert.ok(Math.abs(full[0].coord[0] - 15) < 1e-6);
+  assert.ok(Math.abs(full[full.length - 1].coord[0] - 5) < 1e-6);
+  const clipped = sampleCometTrail(measured, 4, 10, 20);
+  assert.ok(clipped.length > 0 && clipped.length < 21);
+  assert.ok(clipped[clipped.length - 1].coord[0] >= 0);
+  const pointOnly = sampleCometTrail(measured, 10, 0, 22);
+  assert.equal(pointOnly.length, 1);
+  assert.ok(Math.abs(pointOnly[0].coord[0] - 10) < 1e-6);
 });

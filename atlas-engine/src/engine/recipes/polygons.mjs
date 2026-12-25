@@ -21,14 +21,14 @@ function buildGroup(key, style, params, theme, categoryField) {
   };
 }
 
-export function preparePolygons({ dataset, params, theme, layerTitle }) {
+export function preparePolygons({ dataset, params, theme, layerTitle, skipFeatures = false }) {
   const features = dataset?.features || [];
   if (!Array.isArray(features) || features.length === 0) {
     throw new Error('polygons: dataset has no features');
   }
   const categoryField = params.categoryField || null;
   const groups = [];
-  const enriched = [];
+  const enriched = skipFeatures ? null : [];
   let missingCategory = 0;
 
   if (categoryField) {
@@ -53,17 +53,21 @@ export function preparePolygons({ dataset, params, theme, layerTitle }) {
         byKey.set(key, group);
         groups.push(group);
       }
-      enriched.push({
-        ...feature,
-        properties: { ...props, __atlas_cat: key },
-      });
+      if (!skipFeatures) {
+        enriched.push({
+          ...feature,
+          properties: { ...props, __atlas_cat: key },
+        });
+      }
     }
   } else {
     const group = buildGroup(null, params, params, theme, null);
     group.label = params.legendLabel || layerTitle || '';
     groups.push(group);
-    for (const feature of features) {
-      enriched.push({ ...feature, properties: { ...(feature.properties || {}) } });
+    if (!skipFeatures) {
+      for (const feature of features) {
+        enriched.push({ ...feature, properties: { ...(feature.properties || {}) } });
+      }
     }
   }
 
@@ -78,7 +82,7 @@ export function preparePolygons({ dataset, params, theme, layerTitle }) {
 
   return {
     recipe: 'polygons',
-    features: { type: 'FeatureCollection', features: enriched },
+    features: skipFeatures ? null : { type: 'FeatureCollection', features: enriched },
     legend: {
       title: layerTitle || params.legendTitle || '面要素',
       items: legendItems,

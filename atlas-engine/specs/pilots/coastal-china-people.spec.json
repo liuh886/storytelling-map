@@ -38,8 +38,8 @@
       115.5,
       30.0
     ],
-    "zoom": 4.25,
-    "minZoom": 3.2,
+    "zoom": 4.35,
+    "minZoom": 3.8,
     "maxZoom": 9,
     "bounds": [
       88.9,
@@ -56,6 +56,9 @@
     {
       "use": "coastal-china-bathymetry",
       "id": "bathymetry",
+      "params": {
+        "opacity": 0.58
+      },
       "toggleable": false,
       "legend": {
         "visible": false
@@ -105,7 +108,7 @@
   "annotations": {
     "source": {
       "zh": "城市统计、人口趋势与方言归属沿用 coastal-cities 专题公开资料汇编（2025 年统计公报/年鉴口径）；国界/省界：Natural Earth 1:50m；海底地形：NOAA ETOPO1（公共领域）；台湾为 2024 年公开统计近似值的地区汇总口径",
-      "en": "City statistics, population trends and dialect groups follow the existing coastal-cities public topic dataset (2025 statistical bulletins/yearbooks); borders: Natural Earth 1:50m; bathymetry: NOAA ETOPO1 (public domain).; Taiwan is an approximate 2024 region-level aggregate"
+      "en": "City statistics, population trends and dialect groups follow the existing coastal-cities public topic dataset (2025 statistical bulletins/yearbooks); borders: Natural Earth 1:50m; bathymetry: NOAA ETOPO1 (public domain); Taiwan is an approximate 2024 region-level aggregate."
     },
     "asOf": {
       "zh": "数据整理 2026-12-19 · Map Atlas 图集示例",

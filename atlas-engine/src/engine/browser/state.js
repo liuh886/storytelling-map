@@ -15,8 +15,9 @@ export function createStore(initial) {
   function dispatch(key, value, options = {}) {
     if (key === 'visibility') {
       const { id, visible } = value;
-      if (!Object.hasOwn(current.visibility, id) || current.visibility[id] === visible) return false;
-      value = Object.freeze({ ...current.visibility, [id]: Boolean(visible) });
+      const nextVisible = Boolean(visible);
+      if (!Object.hasOwn(current.visibility, id) || current.visibility[id] === nextVisible) return false;
+      value = Object.freeze({ ...current.visibility, [id]: nextVisible });
     } else if (key === 'layerOrder') {
       if (!validOrder(value, current.layerOrder)) return false;
       value = Object.freeze([...value]);
@@ -26,7 +27,13 @@ export function createStore(initial) {
     if (current[key] === value) return false;
     const previous = current;
     current = Object.freeze({ ...current, [key]: value });
-    for (const notify of listeners) notify(current, previous, key, options);
+    for (const notify of listeners) {
+      try {
+        notify(current, previous, key, options);
+      } catch (error) {
+        console.warn('[atlas] state listener error', error);
+      }
+    }
     return true;
   }
   function subscribe(listener) {

@@ -19,9 +19,12 @@ GeoJSON streamlines and refresh the data audit afterwards:
 from __future__ import annotations
 
 import datetime as dt
+import shutil
 import sys
+import time
 import urllib.request
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 
 import numpy as np
 from scipy.io import netcdf_file
@@ -60,15 +63,69 @@ WIND_THRESHOLDS = [(5.0, "w1"), (7.0, "w2"), (9.0, "w3"), (11.0, "w4"), (999.0, 
 CURRENT_THRESHOLDS = [(0.14, "c1"), (0.22, "c2"), (0.35, "c3"), (999.0, "c4")]
 
 
-def fetch_netcdf(base: str, query: str, target: Path) -> Path:
+def fetch_netcdf(
+    base: str, query: str, target: Path, attempts: int = 3, base_delay: float = 2.0
+) -> Path:
+    """Download a NetCDF slice atomically with exponential-backoff retries."""
+    if attempts < 1:
+        raise ValueError("attempts must be positive")
     target.parent.mkdir(parents=True, exist_ok=True)
     url = f"{base}?{query}"
     request = urllib.request.Request(url, headers={"User-Agent": "storytelling-map-atlas/1"})
-    with urllib.request.urlopen(request, timeout=180) as response:
-        data = response.read()
-    target.write_bytes(data)
-    print(f"[fetch] {target.relative_to(REPO_ROOT)} ({len(data)/1024:.1f} KB)")
-    return target
+    for attempt in range(attempts):
+        with NamedTemporaryFile(dir=target.parent, suffix=".part", delete=False) as fh:
+            tmp = Path(fh.name)
+        try:
+            with urllib.request.urlopen(request, timeout=180) as response, tmp.open("wb") as out:
+                shutil.copyfileobj(response, out)
+            size = tmp.stat().st_size
+            tmp.replace(target)
+            label = target.relative_to(REPO_ROOT) if target.is_relative_to(REPO_ROOT) else target
+            print(f"[fetch] {label} ({size/1024:.1f} KB)")
+            return target
+        except Exception:
+            if attempt + 1 >= attempts:
+                raise
+            time.sleep(base_delay * (2 ** attempt))
+        finally:
+            tmp.unlink(missing_ok=True)
+    raise RuntimeError("unreachable")
+
+
+def _write_geojson_atomic(target: Path, features: list[dict]) -> None:
+    target.parent.mkdir(parents=True, exist_ok=True)
+    with NamedTemporaryFile(dir=target.parent, suffix=".part", delete=False) as fh:
+        tmp = Path(fh.name)
+    try:
+        write_geojson(tmp, features)
+        tmp.replace(target)
+    finally:
+        tmp.unlink(missing_ok=True)
+
+
+def _read_cf_var(nc, name: str) -> np.ndarray:
+    """Read a NetCDF variable applying CF _FillValue/missing_value and scale/offset."""
+    var = nc.variables[name]
+    attrs = getattr(var, "_attributes", {}) or {}
+    arr = np.asarray(var.data, dtype=np.float64).squeeze()
+    invalid = np.zeros(arr.shape, dtype=bool)
+    for key in ("_FillValue", "missing_value"):
+        if key not in attrs:
+            continue
+        raw_vals = np.asarray(attrs[key], dtype=np.float64).reshape(-1)
+        for fill in raw_vals:
+            if np.isnan(fill):
+                invalid |= np.isnan(arr)
+            else:
+                invalid |= np.isclose(arr, fill, rtol=1e-6, atol=1e-6)
+    arr = np.where(invalid | ~np.isfinite(arr), np.nan, arr)
+    scale = attrs.get("scale_factor")
+    offset = attrs.get("add_offset")
+    if scale is not None:
+        arr = arr * float(np.asarray(scale).reshape(-1)[0])
+    if offset is not None:
+        arr = arr + float(np.asarray(offset).reshape(-1)[0])
+    return np.where(arr < -900.0, np.nan, arr)
 
 
 def decode_time(value) -> str:
@@ -78,26 +135,22 @@ def decode_time(value) -> str:
 
 def load_wind(path: Path):
     with netcdf_file(str(path), "r", mmap=False) as nc:
-        time = nc.variables["time"].data
+        time_data = nc.variables["time"].data
         lat = np.asarray(nc.variables["latitude"].data, dtype=np.float64)
         lon = np.asarray(nc.variables["longitude"].data, dtype=np.float64)
-        u = np.asarray(nc.variables["wind_u"].data, dtype=np.float64).squeeze()
-        v = np.asarray(nc.variables["wind_v"].data, dtype=np.float64).squeeze()
-    u = np.where(u < -900.0, np.nan, u)
-    v = np.where(v < -900.0, np.nan, v)
-    return decode_time(time), lat, lon, u, v
+        u = _read_cf_var(nc, "wind_u")
+        v = _read_cf_var(nc, "wind_v")
+    return decode_time(time_data), lat, lon, u, v
 
 
 def load_currents(path: Path):
     with netcdf_file(str(path), "r", mmap=False) as nc:
-        time = nc.variables["time"].data
+        time_data = nc.variables["time"].data
         lat = np.asarray(nc.variables["latitude"].data, dtype=np.float64)
         lon = np.asarray(nc.variables["longitude"].data, dtype=np.float64)
-        u = np.asarray(nc.variables["u_current"].data, dtype=np.float64).squeeze()
-        v = np.asarray(nc.variables["v_current"].data, dtype=np.float64).squeeze()
-    u = np.where(u < -900.0, np.nan, u)
-    v = np.where(v < -900.0, np.nan, v)
-    return decode_time(time), lat, lon, u, v
+        u = _read_cf_var(nc, "u_current")
+        v = _read_cf_var(nc, "v_current")
+    return decode_time(time_data), lat, lon, u, v
 
 
 def stage_wind():
@@ -122,7 +175,7 @@ def stage_wind():
         seed_lon_step=8.0,
     )
     target = OUT_DIR / "ocean-wind-streamlines.geojson"
-    write_geojson(target, features)
+    _write_geojson_atomic(target, features)
     print(f"[wind] {source_time} · {stats['lines']} streamlines / {stats['points']} points")
     return source_time, target
 
@@ -150,7 +203,7 @@ def stage_currents():
         smooth_passes=1,
     )
     target = OUT_DIR / "ocean-current-streamlines.geojson"
-    write_geojson(target, features)
+    _write_geojson_atomic(target, features)
     print(f"[currents] {source_time} · {stats['lines']} streamlines / {stats['points']} points")
     return source_time, target
 
@@ -158,10 +211,10 @@ def stage_currents():
 def main():
     wind_time, _ = stage_wind()
     current_time, _ = stage_currents()
-    geojson_entry, _ = entry_builders("global-layers", "2026-12-23")
-    natural_source = "https://coastwatch.pfeg.noaa.gov/erddap"
+    wind_entry, _ = entry_builders("global-layers", wind_time[:10])
+    current_entry, _ = entry_builders("global-layers", current_time[:10])
     entries = [
-        geojson_entry(
+        wind_entry(
             "world-ocean-wind-streamlines",
             "Near-real-time ocean surface wind streamlines (Metop-C ASCAT, 10 m, 3-day composite)",
             "Streamlines integrated from NOAA CoastWatch Metop-C ASCAT merged ocean surface wind vectors (10 m, 3-day composite, 0.33° grid, ocean only). Colored by mean wind speed; time snapshot in properties.",
@@ -185,7 +238,7 @@ def main():
                 f"Near-real-time 3-day satellite composite snapshot ({wind_time}); ASCAT ocean-only winds, land/sea-ice gaps masked; not a forecast or marine navigation product; refresh with refresh_ocean_weather.py."
             ],
         ),
-        geojson_entry(
+        current_entry(
             "world-ocean-current-streamlines",
             "Near-real-time geostrophic surface current streamlines (NOAA CoastWatch, global)",
             "Streamlines integrated from NOAA CoastWatch Near Real Time Geostrophic Currents (u_current/v_current, global, altimetry + mean dynamic topography). Colored by mean current speed; time snapshot in properties.",

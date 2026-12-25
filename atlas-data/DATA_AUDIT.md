@@ -95,12 +95,12 @@
 
 ## europe-bathymetry
 
-- [Europe bathymetry raster (ETOPO1, Web Mercator rows, sqrt-depth ramp)](../atlas-data/datasets/europe/bathymetry-europe.webp) · raster · 2026-12-18
+- [Europe bathymetry depth DEM (ETOPO1 1′, Web Mercator rows)](../atlas-data/datasets/europe/bathymetry-europe.webp) · raster · 2026-12-18
 - [NOAA National Centers for Environmental Information](https://coastwatch.pfeg.noaa.gov/erddap/griddap/etopo180) · [Public Domain (U.S. Government work)](https://www.ngdc.noaa.gov/mgg/global/global.html)
 - 署名　NOAA National Centers for Environmental Information (ETOPO1)
-- 377744 B · SHA-256 `8ab3bca9b05fef1a406ac48606737d67e329a6e6007dbbbe9b4a88521163899e`
-- [equirectangular](../atlas-data/datasets/europe/bathymetry-europe.equirectangular.webp) · 296260 B · SHA-256 `4d4a307d5e62b5d991e7a9c59bb8b0edce1e820f6d31e2a9e6e3c309d78c1ff7`
-- [equal-area](../atlas-data/datasets/europe/bathymetry-europe.equal-area.webp) · 336044 B · SHA-256 `563c6959b8f7f69f8f40e1252bd6d42409b0fbb3cd87e21a95a21fc64b8b408b`
+- 200718 B · SHA-256 `3e83c493074be9d898e84f4d8a7b56b5024acf995f4464b33ea62c575295c6e7`
+- [equirectangular](../atlas-data/datasets/europe/bathymetry-europe.equirectangular.webp) · 158522 B · SHA-256 `adaeff5ff47869805d2e5944c42f36c275fcf1d35e0ac2f61c8dafa9253d7bb2`
+- [equal-area](../atlas-data/datasets/europe/bathymetry-europe.equal-area.webp) · 186216 B · SHA-256 `68a31e062a644bd3a37f74908209168ce7862ecbe1e86bcc9baa86a4faa7bfe8`
 - 1 arc-minute (~1.8 km) grid; display ramp is illustrative, not for navigation or engineering depth design.
 
 ## europe-shallow-0-5m
@@ -207,12 +207,12 @@
 
 ## world-bathymetry
 
-- [World bathymetry raster (ETOPO1 0.1°, Web Mercator rows, sqrt-depth ramp)](../atlas-data/datasets/europe/bathymetry-world.webp) · raster · 2026-12-18
+- [World bathymetry depth DEM (ETOPO1 0.1°, Web Mercator rows)](../atlas-data/datasets/europe/bathymetry-world.webp) · raster · 2026-12-18
 - [NOAA National Centers for Environmental Information](https://coastwatch.pfeg.noaa.gov/erddap/griddap/etopo180) · [Public Domain (U.S. Government work)](https://www.ngdc.noaa.gov/mgg/global/global.html)
 - 署名　NOAA National Centers for Environmental Information (ETOPO1)
-- 569222 B · SHA-256 `c6c7d1e873d36a5da9f7e396326f5c9346762c5ff988d430f2e6267f210fe4fc`
-- [equirectangular](../atlas-data/datasets/europe/bathymetry-world.equirectangular.webp) · 405462 B · SHA-256 `13bc390b04c13e8a327acd84f697f7da1390d4019c2fa76579b6fd52002c777b`
-- [equal-area](../atlas-data/datasets/europe/bathymetry-world.equal-area.webp) · 469268 B · SHA-256 `90b064805867f8ddc34c86196621254246b98e2b6c78549d82ddb886005a053f`
+- 557916 B · SHA-256 `63035f2a94b9a85443ccbeddbd2cef5a2b616dd94c1cf9791feec6b903f6222a`
+- [equirectangular](../atlas-data/datasets/europe/bathymetry-world.equirectangular.webp) · 494542 B · SHA-256 `21b985060be01678465fd6f75f9edceb27beb8d2bfb94929ef65d4fbe459c9b5`
+- [equal-area](../atlas-data/datasets/europe/bathymetry-world.equal-area.webp) · 543786 B · SHA-256 `1c3cb7d2772b6e909b5e42b94f595dde6dc98a3eefee22a6f058e6d390521cd3`
 - 0.1° (~11 km at equator) overview grid pre-warped to Web Mercator rows; display ramp and relief shading illustrative; not for navigation or engineering siting.
 
 ## world-shallow-0-5m
@@ -299,12 +299,12 @@
 
 ## china-coast-bathymetry
 
-- [China coast bathymetry raster (ETOPO1 0.05°, Web Mercator rows, sqrt-depth ramp)](../atlas-data/datasets/coastal-china/bathymetry-china-coast.webp) · raster · 2026-12-19
+- [China coast bathymetry depth DEM (ETOPO1 0.05°, Web Mercator rows)](../atlas-data/datasets/coastal-china/bathymetry-china-coast.webp) · raster · 2026-12-19
 - [NOAA National Centers for Environmental Information](https://coastwatch.pfeg.noaa.gov/erddap/griddap/etopo180) · [Public Domain (U.S. Government work)](https://www.ngdc.noaa.gov/mgg/global/global.html)
 - 署名　NOAA National Centers for Environmental Information (ETOPO1)
-- 97136 B · SHA-256 `2f22b89f8699fb0708f124727224402c5317ae54096a73e56835c3390c69fc87`
-- [equirectangular](../atlas-data/datasets/coastal-china/bathymetry-china-coast.equirectangular.webp) · 93922 B · SHA-256 `bbe765f555402f129e827fcf656dffca413d58107f08a1f6a38a66ec66229722`
-- [equal-area](../atlas-data/datasets/coastal-china/bathymetry-china-coast.equal-area.webp) · 134198 B · SHA-256 `2e864f6cf4c36217c3451a4e3a013cfe29407bdc3fe513e4bd9adc2e70c10426`
+- 76164 B · SHA-256 `6f6020cb3e70456b2a171ed30b56a06cabe60d102bf2ac4466024eafb7c4de37`
+- [equirectangular](../atlas-data/datasets/coastal-china/bathymetry-china-coast.equirectangular.webp) · 71900 B · SHA-256 `9ce40f58771f00af8f484804a670f7d03c237c1064c8a0d70dbd6414cb2672f3`
+- [equal-area](../atlas-data/datasets/coastal-china/bathymetry-china-coast.equal-area.webp) · 100548 B · SHA-256 `741da7e1f27a8b270d5d55aca21ccb513c9c8bd2fcd719b845279ec6d6360189`
 - 0.05° (~5.5 km) overview grid pre-warped to Web Mercator rows; display ramp illustrative, not for navigation or engineering siting.
 
 ## world-geothermal-projects

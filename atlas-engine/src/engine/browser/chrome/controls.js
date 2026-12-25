@@ -13,28 +13,109 @@ function graticuleStepForZoom(zoom) {
   return 0.5;
 }
 
-function buildGraticuleData(step) {
-  const features = [];
-  const maxLat = 80;
-  const dense = 5;
-  for (let lon = -180 + step; lon < 180 - 1e-9; lon += step) {
-    const coords = [];
-    for (let lat = -maxLat; lat <= maxLat; lat += dense) coords.push([lon, lat]);
-    features.push({
-      type: 'Feature',
-      properties: { axis: 'meridian', value: lon },
-      geometry: { type: 'LineString', coordinates: coords },
-    });
+function clamp(value, min, max) {
+  return Math.max(min, Math.min(max, value));
+}
+
+function normalizeLonRanges(west, east) {
+  if (!Number.isFinite(west) || !Number.isFinite(east) || east - west >= 360) return [[-180, 180]];
+  let w = ((west + 180) % 360 + 360) % 360 - 180;
+  let e = ((east + 180) % 360 + 360) % 360 - 180;
+  if (e < w) return [[w, 180], [-180, e]];
+  return [[w, e]];
+}
+
+function sampleLine(start, end, step, buildPoint) {
+  const coords = [];
+  for (let v = start; v < end - 1e-9; v += step) coords.push(buildPoint(v));
+  coords.push(buildPoint(end));
+  return coords;
+}
+
+function computeGraticuleWindow(map, step, projection) {
+  const maxLat = 85;
+  const zoom = map.getZoom();
+  if (projection === 'globe') {
+    if (zoom < 2.2) {
+      return { south: -maxLat, north: maxLat, lonRanges: [[-180, 180]], dense: Math.min(3, step) };
+    }
+    const center = map.getCenter();
+    const halfLat = clamp(105 / Math.max(0.5, Math.pow(2, zoom - 1)), step * 3, maxLat);
+    const cosLat = Math.max(0.25, Math.cos((center.lat * Math.PI) / 180));
+    const halfLon = clamp(135 / (Math.max(0.5, Math.pow(2, zoom - 1)) * cosLat), step * 4, 180);
+    const south = clamp(center.lat - halfLat, -maxLat, maxLat);
+    const north = clamp(center.lat + halfLat, -maxLat, maxLat);
+    const lonRanges = halfLon >= 179.5 ? [[-180, 180]] : normalizeLonRanges(center.lng - halfLon, center.lng + halfLon);
+    return { south, north, lonRanges, dense: Math.min(3, Math.max(0.5, step / 2)) };
   }
-  const startLat = Math.ceil(-maxLat / step) * step;
-  for (let lat = startLat; lat <= maxLat + 1e-9; lat += step) {
-    const coords = [];
-    for (let lon = -180; lon <= 180; lon += dense) coords.push([lon, lat]);
-    features.push({
-      type: 'Feature',
-      properties: { axis: 'parallel', value: lat },
-      geometry: { type: 'LineString', coordinates: coords },
-    });
+  try {
+    const b = map.getBounds();
+    const southRaw = b.getSouth();
+    const northRaw = b.getNorth();
+    const westRaw = b.getWest();
+    const eastRaw = b.getEast();
+    const latSpan = Math.max(step, northRaw - southRaw);
+    const lonSpan = Math.max(step, eastRaw - westRaw);
+    const padLat = Math.max(step * 2, latSpan * 0.15);
+    const padLon = Math.max(step * 2, lonSpan * 0.15);
+    const south = clamp(southRaw - padLat, -maxLat, maxLat);
+    const north = clamp(northRaw + padLat, -maxLat, maxLat);
+    const lonRanges = lonSpan + padLon * 2 >= 360
+      ? [[-180, 180]]
+      : normalizeLonRanges(westRaw - padLon, eastRaw + padLon);
+    const dense = Math.max(step, Math.min(10, Math.max(latSpan, lonSpan) / 8));
+    return { south, north, lonRanges, dense };
+  } catch {
+    return { south: -maxLat, north: maxLat, lonRanges: [[-180, 180]], dense: Math.max(step, 5) };
+  }
+}
+
+function graticuleSignature(step, projection, win) {
+  const q = (v) => (Math.round(v / step) * step).toFixed(1);
+  const ranges = win.lonRanges.map(([w, e]) => `${q(w)}:${q(e)}`).join(',');
+  return `${projection}|${step}|${q(win.south)}:${q(win.north)}|${ranges}`;
+}
+
+function buildGraticuleData(step, win) {
+  const features = [];
+  const { south, north, lonRanges, dense } = win;
+  const seenMeridians = new Set();
+  const latMin = Math.max(-85, south);
+  const latMax = Math.min(85, north);
+  const startLat = Math.max(-85, Math.ceil(latMin / step) * step);
+  const endLat = Math.min(85, Math.floor(latMax / step) * step);
+
+  for (const [west, east] of lonRanges) {
+    const startLon = Math.max(-180, Math.ceil(west / step) * step);
+    const endLon = Math.min(180, Math.floor(east / step) * step);
+    for (let lon = startLon; lon <= endLon + 1e-9; lon += step) {
+      const rounded = Number(lon.toFixed(4));
+      if (seenMeridians.has(rounded)) continue;
+      seenMeridians.add(rounded);
+      features.push({
+        type: 'Feature',
+        properties: { axis: 'meridian', value: rounded },
+        geometry: {
+          type: 'LineString',
+          coordinates: sampleLine(latMin, latMax, dense, (lat) => [rounded, Number(lat.toFixed(4))]),
+        },
+      });
+    }
+  }
+
+  for (let lat = startLat; lat <= endLat + 1e-9; lat += step) {
+    const rounded = Number(lat.toFixed(4));
+    for (const [west, east] of lonRanges) {
+      if (east <= west) continue;
+      features.push({
+        type: 'Feature',
+        properties: { axis: 'parallel', value: rounded },
+        geometry: {
+          type: 'LineString',
+          coordinates: sampleLine(west, east, dense, (lon) => [Number(lon.toFixed(4)), rounded]),
+        },
+      });
+    }
   }
   return { type: 'FeatureCollection', features };
 }
@@ -78,7 +159,8 @@ export function setupMapChrome({
   const hasSpecGraticule = specGraticuleIds.length > 0;
   const dynamicSourceId = 'atlas-src-graticule-dynamic';
   const dynamicLayerId = 'atlas-graticule-dynamic';
-  let dynamicStep = null;
+  let dynamicSig = null;
+  let cachedMapRect = null;
 
   const controls = document.createElement('div');
   controls.id = 'atlas-map-controls';
@@ -152,20 +234,20 @@ export function setupMapChrome({
       </div>
       <div class="atlas-setting-rows">
         <label class="atlas-setting-row">
-          <span class="atlas-setting-copy"><strong data-i18n="graticule"></strong><small data-i18n="graticuleHint"></small></span>
-          <input type="checkbox" class="atlas-switch" role="switch" data-setting="graticule" data-i18n-aria="graticule">
+          <span class="atlas-setting-copy"><strong id="atlas-lbl-graticule" data-i18n="graticule"></strong><small id="atlas-hint-graticule" data-i18n="graticuleHint"></small></span>
+          <input type="checkbox" class="atlas-switch" role="switch" data-setting="graticule" aria-labelledby="atlas-lbl-graticule" aria-describedby="atlas-hint-graticule">
         </label>
         <label class="atlas-setting-row">
-          <span class="atlas-setting-copy"><strong data-i18n="northArrow"></strong><small data-i18n="northArrowHint"></small></span>
-          <input type="checkbox" class="atlas-switch" role="switch" data-setting="compass" data-i18n-aria="northArrow">
+          <span class="atlas-setting-copy"><strong id="atlas-lbl-compass" data-i18n="northArrow"></strong><small id="atlas-hint-compass" data-i18n="northArrowHint"></small></span>
+          <input type="checkbox" class="atlas-switch" role="switch" data-setting="compass" aria-labelledby="atlas-lbl-compass" aria-describedby="atlas-hint-compass">
         </label>
         <label class="atlas-setting-row">
-          <span class="atlas-setting-copy"><strong data-i18n="scaleBar"></strong><small data-i18n="scaleBarHint"></small></span>
-          <input type="checkbox" class="atlas-switch" role="switch" data-setting="scale" data-i18n-aria="scaleBar">
+          <span class="atlas-setting-copy"><strong id="atlas-lbl-scale" data-i18n="scaleBar"></strong><small id="atlas-hint-scale" data-i18n="scaleBarHint"></small></span>
+          <input type="checkbox" class="atlas-switch" role="switch" data-setting="scale" aria-labelledby="atlas-lbl-scale" aria-describedby="atlas-hint-scale">
         </label>
         <label class="atlas-setting-row">
-          <span class="atlas-setting-copy"><strong data-i18n="coordinates"></strong><small data-i18n="coordinatesHint"></small></span>
-          <input type="checkbox" class="atlas-switch" role="switch" data-setting="coords" data-i18n-aria="coordinates">
+          <span class="atlas-setting-copy"><strong id="atlas-lbl-coords" data-i18n="coordinates"></strong><small id="atlas-hint-coords" data-i18n="coordinatesHint"></small></span>
+          <input type="checkbox" class="atlas-switch" role="switch" data-setting="coords" aria-labelledby="atlas-lbl-coords" aria-describedby="atlas-hint-coords">
         </label>
       </div>
     </section>
@@ -228,13 +310,18 @@ export function setupMapChrome({
   const basemapLayersHost = panel.querySelector('[data-basemap-layers]');
   const basemapLayerRows = [];
   for (const layer of doc.layers.filter(isBasemapRasterLayer)) {
+    const safeId = String(layer.id).replace(/[^a-z0-9_-]/gi, '-');
+    const lblId = `atlas-bm-lbl-${safeId}`;
+    const hintId = `atlas-bm-hint-${safeId}`;
     const row = document.createElement('label');
     row.className = 'atlas-setting-row';
     const copy = document.createElement('span');
     copy.className = 'atlas-setting-copy';
     const titleEl = document.createElement('strong');
+    titleEl.id = lblId;
     titleEl.textContent = localize(layer.title || layer.legend?.title || layer.id, state.locale, state.defaultLocale);
     const hint = document.createElement('small');
+    hint.id = hintId;
     hint.textContent = localize(layer.description || '', state.locale, state.defaultLocale);
     copy.append(titleEl, hint);
     const input = document.createElement('input');
@@ -242,6 +329,8 @@ export function setupMapChrome({
     input.className = 'atlas-switch';
     input.setAttribute('role', 'switch');
     input.dataset.layerToggle = layer.id;
+    input.setAttribute('aria-labelledby', lblId);
+    input.setAttribute('aria-describedby', hintId);
     input.checked = state.visibility[layer.id] !== false;
     input.addEventListener('change', () => onLayerVisibility(layer.id, input.checked));
     row.append(copy, input);
@@ -266,7 +355,6 @@ export function setupMapChrome({
     const label = uiText(state.locale, 'compassLabel', Math.round(((bearing % 360) + 360) % 360));
     compassBtn.setAttribute('aria-label', label);
     compassBtn.setAttribute('title', label);
-    compassBtn.setAttribute('aria-pressed', Math.abs(bearing) < 0.05 ? 'true' : 'false');
   }
 
   function updateFullscreen() {
@@ -290,20 +378,33 @@ export function setupMapChrome({
     if (!coordEl.textContent) coordEl.textContent = '—';
   }
 
+  function readMapSize() {
+    if (cachedMapRect && cachedMapRect.width > 0 && cachedMapRect.height > 0) return cachedMapRect;
+    const rect = map.getContainer().getBoundingClientRect();
+    cachedMapRect = { width: rect.width, height: rect.height };
+    return cachedMapRect;
+  }
+
   function updateScaleBar() {
     if (!state.scaleBar) return;
     try {
-      const bounds = map.getContainer().getBoundingClientRect();
-      const cx = bounds.width / 2;
-      const cy = bounds.height / 2;
-      const target = 96;
+      const size = readMapSize();
+      const cx = size.width / 2;
+      const cy = size.height / 2;
+      const target = Math.min(96, Math.max(48, size.width * 0.25));
       const a = map.unproject([cx - target / 2, cy]);
       const b = map.unproject([cx + target / 2, cy]);
-      let meters = typeof map.distance === 'function' ? map.distance(a, b) : 0;
-      if (!Number.isFinite(meters) || meters <= 0) {
-        const p = map.unproject([cx, cy]);
-        const mpp = (156543.03392 * Math.max(0.05, Math.cos((p.lat * Math.PI) / 180))) / Math.pow(2, map.getZoom());
+      const wrapped = !Number.isFinite(a?.lng) || !Number.isFinite(b?.lng) || Math.abs(b.lng - a.lng) > 180;
+      let meters = !wrapped && typeof map.distance === 'function' ? map.distance(a, b) : 0;
+      if (!Number.isFinite(meters) || meters <= 0 || meters > 20_000_000) {
+        const p = map.getCenter ? map.getCenter() : map.unproject([cx, cy]);
+        const lat = Number.isFinite(p?.lat) ? p.lat : 0;
+        const mpp = (156543.03392 * Math.max(0.05, Math.cos((lat * Math.PI) / 180))) / Math.pow(2, map.getZoom());
         meters = mpp * target;
+      }
+      if (!Number.isFinite(meters) || meters <= 0) {
+        scaleEl.hidden = true;
+        return;
       }
       const pow = Math.pow(10, Math.floor(Math.log10(meters)));
       const candidates = [1, 2, 5, 10].map((k) => k * pow);
@@ -367,6 +468,7 @@ export function setupMapChrome({
     }
     updateProjectionButtons();
     document.documentElement.dataset.projection = projection;
+    if (!hasSpecGraticule && state.graticule) ensureDynamicGraticule(true);
     requestAnimationFrame(refreshAfterViewChange);
     if (typeof map.once === 'function') map.once('idle', refreshAfterViewChange);
     return true;
@@ -377,9 +479,11 @@ export function setupMapChrome({
     const source = map.getSource(dynamicSourceId);
     if (!source || typeof source.setData !== 'function') return;
     const step = graticuleStepForZoom(map.getZoom());
-    if (!force && step === dynamicStep) return;
-    dynamicStep = step;
-    source.setData(buildGraticuleData(step));
+    const win = computeGraticuleWindow(map, step, state.projection);
+    const sig = graticuleSignature(step, state.projection, win);
+    if (!force && sig === dynamicSig) return;
+    dynamicSig = sig;
+    source.setData(buildGraticuleData(step, win));
   }
 
   function setGraticule(enabled, opts = {}) {
@@ -422,9 +526,7 @@ export function setupMapChrome({
 
   function setPanelOpen(open, opts = {}) {
     const next = Boolean(open);
-    if (next && window.__atlas && typeof window.__atlas.closeCityCard === 'function') {
-      window.__atlas.closeCityCard();
-    }
+    if (next) window.__atlas?.closeCityCard?.();
     dispatch('settingsOpen', next);
     panel.hidden = !next;
     settingsBtn.setAttribute('aria-expanded', next ? 'true' : 'false');
@@ -449,11 +551,10 @@ export function setupMapChrome({
       });
     }
     controls.setAttribute('aria-label', uiText(state.locale, 'mapControls'));
-    panel.setAttribute('aria-label', uiText(state.locale, 'settings'));
     for (const row of basemapLayerRows) {
       row.titleEl.textContent = localize(row.layer.title || row.layer.legend?.title || row.layer.id, state.locale, state.defaultLocale);
+      row.hint.textContent = localize(row.layer.description || '', state.locale, state.defaultLocale);
       row.input.checked = state.visibility[row.layer.id] !== false;
-      row.input.setAttribute('aria-label', uiText(state.locale, 'toggleLayer', row.titleEl.textContent));
     }
     updateStyleButtons();
     updateProjectionButtons();
@@ -485,7 +586,7 @@ export function setupMapChrome({
     try {
       const url = new URL(window.location.href);
       for (const key of ['projection', 'style', 'graticule', 'compass', 'scale', 'coords']) url.searchParams.delete(key);
-      window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
+      window.history.replaceState(window.history.state, '', `${url.pathname}${url.search}${url.hash}`);
     } catch {
       /* ignore */
     }
@@ -567,7 +668,7 @@ export function setupMapChrome({
 
   map.on('move', scheduleScale);
   map.on('zoom', scheduleScale);
-  map.on('rotate', updateCompass);
+  map.on('rotate', scheduleScale);
   map.on('resize', scheduleScale);
   map.on('moveend', () => {
     updateZoomButtons();
@@ -596,10 +697,17 @@ export function setupMapChrome({
   };
   if (typeof ResizeObserver === 'function') {
     const titleCard = document.querySelector('.atlas-title-card');
-    if (titleCard) {
-      resizeObserver = new ResizeObserver(syncMobileControlsPosition);
-      resizeObserver.observe(titleCard);
-    }
+    const mapContainer = map.getContainer();
+    resizeObserver = new ResizeObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.target === mapContainer) {
+          cachedMapRect = { width: entry.contentRect.width, height: entry.contentRect.height };
+        }
+      }
+      syncMobileControlsPosition();
+    });
+    if (titleCard) resizeObserver.observe(titleCard);
+    if (mapContainer) resizeObserver.observe(mapContainer);
   }
   window.addEventListener('resize', syncMobileControlsPosition);
 

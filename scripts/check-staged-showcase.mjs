@@ -63,7 +63,37 @@ try {
     built[id] = await buildSpec(path.join(ROOT, `atlas-engine/specs/pilots/${id}.spec.json`), { outRoot: scratch });
   }
   const coastalBase = path.join(ROOT, 'coastal-cities/atlas');
+  const HASHED_DATA_RE = /\.[a-f0-9]{16}(?:\.[a-z0-9-]+)?\.(?:webp|json)$/;
   compareTree('coastal assets', path.join(built[plates[0]].webDir, 'assets'), path.join(coastalBase, 'assets'));
+
+  const seenData = new Map();
+  for (const id of plates) {
+    const dataDir = path.join(built[id].webDir, 'data');
+    for (const rel of listFiles(dataDir)) {
+      if (!HASHED_DATA_RE.test(rel)) continue;
+      const full = path.join(dataDir, rel);
+      const bytes = fs.readFileSync(full);
+      const entry = seenData.get(rel);
+      if (entry) {
+        if (!entry.bytes.equals(bytes)) problems.push(`coastal shared data: conflicting bytes for ${rel}`);
+        entry.plates.add(id);
+      } else {
+        seenData.set(rel, { bytes, plates: new Set([id]) });
+      }
+    }
+  }
+  const sharedNames = [...seenData.entries()]
+    .filter(([, entry]) => entry.plates.size >= 2)
+    .map(([name]) => name)
+    .sort();
+  const sharedSet = new Set(sharedNames);
+  const expectedSharedDir = path.join(scratch, 'expected-coastal-shared');
+  fs.mkdirSync(expectedSharedDir, { recursive: true });
+  for (const name of sharedNames) {
+    fs.writeFileSync(path.join(expectedSharedDir, name), seenData.get(name).bytes);
+  }
+  compareTree('coastal shared data', expectedSharedDir, path.join(coastalBase, 'data/shared'));
+
   for (const id of plates) {
     const webDir = built[id].webDir;
     const plateDir = path.join(coastalBase, 'plates', id);
@@ -72,7 +102,24 @@ try {
     if (!fs.existsSync(actualHtml) || !fs.readFileSync(actualHtml).equals(Buffer.from(html))) {
       problems.push(`${id}: out of date index.html`);
     }
-    compareTree(`${id} data`, path.join(webDir, 'data'), path.join(plateDir, 'data'));
+    const expectedDataDir = path.join(scratch, `expected-data-${id}`);
+    fs.mkdirSync(expectedDataDir, { recursive: true });
+    for (const rel of listFiles(path.join(webDir, 'data'))) {
+      if (sharedSet.has(rel)) continue;
+      const src = path.join(webDir, 'data', rel);
+      const dst = path.join(expectedDataDir, rel);
+      fs.mkdirSync(path.dirname(dst), { recursive: true });
+      if (rel === 'map.json') {
+        let manifest = fs.readFileSync(src, 'utf8');
+        for (const sharedName of sharedNames) {
+          manifest = manifest.replaceAll(`"./data/${sharedName}"`, `"../../data/shared/${sharedName}"`);
+        }
+        fs.writeFileSync(dst, manifest, 'utf8');
+      } else {
+        fs.copyFileSync(src, dst);
+      }
+    }
+    compareTree(`${id} data`, expectedDataDir, path.join(plateDir, 'data'));
     const extraTop = listFiles(plateDir).filter(rel => rel !== 'index.html' && !rel.startsWith('data/'));
     for (const rel of extraTop) problems.push(`${id}: stale extra file ${rel}`);
   }

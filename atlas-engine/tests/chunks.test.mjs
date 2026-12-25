@@ -3,8 +3,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { splitLayers, pruneProperties } from '../src/engine/chunks.mjs';
+import { splitLayers, pruneProperties, slimGeoJsonCollection, encodeColumnarPoints } from '../src/engine/chunks.mjs';
 import { restoreFeatures } from '../src/engine/browser/deferred.js';
+import { isColumnarPayload, decodeColumnarPoints } from '../src/engine/browser/columnar.js';
 
 test('deferred chunks preserve feature identities and only reuse identical ordered geometry', t => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'atlas-chunks-'));
@@ -59,4 +60,147 @@ test('splitLayers only defers hidden toggleable vector layers and leaves graticu
   assert.ok(!nonToggle.dataUrl);
   assert.ok(!graticule.dataUrl);
   assert.ok(!raster.dataUrl);
+});
+
+test('slimGeoJsonCollection rounds coords purely and drops only non-structural empty strings', () => {
+  const input = {
+    type: 'FeatureCollection',
+    features: [
+      {
+        type: 'Feature',
+        id: 'f-1',
+        geometry: {
+          type: 'GeometryCollection',
+          geometries: [
+            { type: 'Point', coordinates: [-0.000001, 31.23456789] },
+            { type: 'MultiPolygon', coordinates: [[[[116.1234567, 39.9876543], [116.5, 40.1]]]] },
+          ],
+        },
+        properties: {
+          id: '',
+          keepMe: '',
+          __atlas_cat: '',
+          operator: '',
+          zero: 0,
+          flag: false,
+          emptyVal: null,
+          blankSpace: ' ',
+          name: 'Shanghai',
+        },
+      },
+    ],
+  };
+  const snapshot = structuredClone(input);
+  const slimmed = slimGeoJsonCollection(input, {
+    maxDecimals: 5,
+    dropEmptyStrings: true,
+    keepKeys: ['keepMe'],
+  });
+  assert.deepEqual(input, snapshot, 'input collection must not be mutated');
+  assert.deepEqual(slimmed.features[0].id, 'f-1');
+  assert.ok(Object.is(slimmed.features[0].geometry.geometries[0].coordinates[0], 0));
+  assert.equal(slimmed.features[0].geometry.geometries[0].coordinates[1], 31.23457);
+  assert.deepEqual(slimmed.features[0].geometry.geometries[1].coordinates[0][0][0], [116.12346, 39.98765]);
+  assert.deepEqual(slimmed.features[0].properties, {
+    id: '',
+    keepMe: '',
+    __atlas_cat: '',
+    zero: 0,
+    flag: false,
+    emptyVal: null,
+    blankSpace: ' ',
+    name: 'Shanghai',
+  });
+  const untouched = slimGeoJsonCollection(input, { maxDecimals: null, dropEmptyStrings: false });
+  assert.equal(untouched, input);
+});
+
+test('encodeColumnarPoints / decodeColumnarPoints round-trips losslessly with dict and alias encoding', () => {
+  const cats = ['operating', 'development', 'discovered'];
+  const features = Array.from({ length: 12 }, (_, i) => {
+    const cat = cats[i % cats.length];
+    const props = {
+      name: `Site-${i}`,
+      category: cat,
+      __atlas_cat: cat,
+      active: i % 2 === 0,
+      capacity: i === 0 ? 0 : i === 1 ? null : (i % 3) * 10.5,
+      note: i === 2 ? '' : 'ok',
+    };
+    if (i === 3) props.sparse = 'only-here';
+    if (i === 4) props.sparse = null;
+    if (i === 5) props.sparseOnly = 'present';
+    if (i === 6) props.rawObj = { tag: i };
+    return {
+      type: 'Feature',
+      id: `pt-${i}`,
+      geometry: { type: 'Point', coordinates: [50 + i * 0.5, 20 + i * 0.25] },
+      properties: props,
+    };
+  });
+  const collection = { type: 'FeatureCollection', features };
+  const encoded = encodeColumnarPoints(collection);
+  assert.ok(isColumnarPayload(encoded));
+  assert.equal(encoded.format, 'atlas-col-v1');
+  assert.equal(encoded.n, 12);
+  assert.equal(encoded.alias?.__atlas_cat, 'category');
+  assert.ok(!Object.hasOwn(encoded.cols, '__atlas_cat'));
+  assert.ok(Array.isArray(encoded.cols.category.dict));
+  assert.ok(Array.isArray(encoded.cols.category.idx));
+  assert.ok(Array.isArray(encoded.cols.active.dict));
+  assert.ok(Array.isArray(encoded.cols.capacity.dict));
+  assert.ok(Array.isArray(encoded.cols.name), 'high-cardinality column stays raw array');
+  // Simulate JSON wire round-trip.
+  const wire = JSON.parse(JSON.stringify(encoded));
+  assert.ok(isColumnarPayload(wire));
+  const decoded = decodeColumnarPoints(wire);
+  assert.deepEqual(decoded, collection);
+});
+
+test('encodeColumnarPoints returns null for empty, non-Point, or 3D Point collections', () => {
+  assert.equal(encodeColumnarPoints({ type: 'FeatureCollection', features: [] }), null);
+  assert.equal(encodeColumnarPoints({
+    type: 'FeatureCollection',
+    features: [{ type: 'Feature', geometry: { type: 'LineString', coordinates: [[0, 0], [1, 1]] }, properties: {} }],
+  }), null);
+  assert.equal(encodeColumnarPoints({
+    type: 'FeatureCollection',
+    features: [{ type: 'Feature', geometry: { type: 'Point', coordinates: [0, 0, 10] }, properties: {} }],
+  }), null);
+  assert.equal(encodeColumnarPoints({
+    type: 'FeatureCollection',
+    features: [{ type: 'Feature', id: null, geometry: { type: 'Point', coordinates: [0, 0] }, properties: {} }],
+  }), null);
+  assert.equal(isColumnarPayload({ type: 'FeatureCollection', features: [] }), false);
+});
+
+test('splitLayers writes columnar initialUrl for visible symbols >= 1000 points', t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'atlas-chunks-col-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  fs.mkdirSync(path.join(dir, 'data'));
+  const makePoints = (count) => ({
+    type: 'FeatureCollection',
+    features: Array.from({ length: count }, (_, i) => ({
+      type: 'Feature',
+      geometry: { type: 'Point', coordinates: [i % 180, (i % 60) - 30] },
+      properties: {
+        name: `Field-${i}`,
+        category: i % 2 === 0 ? 'a' : 'b',
+        __atlas_cat: i % 2 === 0 ? 'a' : 'b',
+      },
+    })),
+  });
+  const heavy = { id: 'oil-gas', visible: true, toggleable: true, recipe: 'symbols', data: makePoints(1000) };
+  const light = { id: 'small', visible: true, toggleable: true, recipe: 'symbols', data: makePoints(10) };
+  const originalHeavy = structuredClone(heavy.data);
+  splitLayers(dir, [heavy, light]);
+  assert.match(heavy.initialUrl, /^\.\/data\/[\w.-]+$/);
+  assert.equal(heavy.encoding, 'atlas-col-v1');
+  assert.equal(heavy.featureCount, 1000);
+  assert.equal(Object.hasOwn(heavy, 'data'), false);
+  const chunk = JSON.parse(fs.readFileSync(path.join(dir, heavy.initialUrl), 'utf8'));
+  assert.ok(isColumnarPayload(chunk));
+  assert.deepEqual(decodeColumnarPoints(chunk), originalHeavy);
+  assert.equal(light.initialUrl, undefined);
+  assert.equal(light.data.features.length, 10);
 });

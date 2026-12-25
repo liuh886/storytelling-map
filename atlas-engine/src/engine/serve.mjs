@@ -2,6 +2,8 @@ import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 
+const IMMUTABLE_ASSET_RE = /\.[a-f0-9]{16}\.(js|mjs|css|webp|json|woff2)$/;
+
 const MIME = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
@@ -72,6 +74,9 @@ export function startStaticServer(rootDir) {
       }
       const stat = fs.statSync(filePath);
       const type = MIME[path.extname(filePath).toLowerCase()] || 'application/octet-stream';
+      const cacheControl = IMMUTABLE_ASSET_RE.test(path.basename(filePath))
+        ? 'public, max-age=31536000, immutable'
+        : 'no-store';
       const range = req.headers.range;
       if (range) {
         const match = /^bytes=(\d*)-(\d*)$/.exec(range);
@@ -92,7 +97,7 @@ export function startStaticServer(rootDir) {
           'content-length': end - start + 1,
           'content-range': `bytes ${start}-${end}/${stat.size}`,
           'accept-ranges': 'bytes',
-          'cache-control': 'no-store',
+          'cache-control': cacheControl,
         });
         if (req.method === 'HEAD') {
           res.end();
@@ -105,7 +110,7 @@ export function startStaticServer(rootDir) {
         'content-type': type,
         'content-length': stat.size,
         'accept-ranges': 'bytes',
-        'cache-control': 'no-store',
+        'cache-control': cacheControl,
       });
       if (req.method === 'HEAD') {
         res.end();

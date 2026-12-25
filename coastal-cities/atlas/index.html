@@ -26,6 +26,7 @@
   html{scroll-behavior:smooth}
   body{
     margin:0; color:var(--ink); font:15px/1.7 var(--sans);
+    overflow-x:hidden;
     background:
       radial-gradient(1100px 560px at 88% -6%,#d5e7ec 0%,transparent 62%),
       radial-gradient(900px 520px at -8% 24%,#f2eee0 0%,transparent 58%),
@@ -64,6 +65,7 @@
   .topnav{display:flex; gap:2px; margin-left:auto; flex-wrap:wrap; justify-content:flex-end}
   .topnav a{display:inline-flex; align-items:center; min-height:40px; padding:0 10px; text-decoration:none; font-size:12.5px; font-weight:600; letter-spacing:.05em; color:var(--ink-2); border-radius:2px}
   .topnav a:hover{background:rgba(255,253,248,.75); color:var(--accent-2)}
+  .mobilenav{display:none}
   .lang-switch{display:inline-flex; border:1px solid var(--line-strong); border-radius:2px; overflow:hidden; background:var(--paper); flex:none}
   .lang-switch button{min-width:38px; min-height:34px; padding:4px 8px; border:0; background:transparent; color:var(--muted); font:700 11px/1 var(--sans); letter-spacing:.04em; cursor:pointer}
   .lang-switch button + button{border-left:1px solid var(--line)}
@@ -214,13 +216,13 @@
 
 
   /* ------------------------------------------------ style deck */
-  .style-deck{display:flex; align-items:center; flex-wrap:wrap; gap:7px; padding:10px 18px; border-bottom:1px solid var(--line); background:linear-gradient(180deg,#f8fbfa,#eef5f6)}
-  .style-deck-label{font:700 10px/1 var(--sans); letter-spacing:.14em; text-transform:uppercase; color:var(--muted); margin-right:3px; white-space:nowrap}
-  .style-chip{display:inline-flex; align-items:center; gap:6px; min-height:32px; padding:4px 11px; border:1px solid var(--line-strong); border-radius:2px; background:var(--paper); color:var(--ink-2); font:600 12px/1.3 var(--serif); letter-spacing:.03em; cursor:pointer; transition:background .16s, color .16s, border-color .16s}
+  .style-deck{display:flex; align-items:center; flex-wrap:wrap; gap:6px; padding:10px 16px; border-bottom:1px solid var(--line); background:linear-gradient(180deg,#f8fbfa,#eef5f6)}
+  .style-deck-label{font:700 10px/1 var(--sans); letter-spacing:.14em; text-transform:uppercase; color:var(--muted); margin-right:2px; white-space:nowrap}
+  .style-chip{display:inline-flex; align-items:center; gap:6px; min-height:32px; padding:4px 10px; border:1px solid var(--line-strong); border-radius:2px; background:var(--paper); color:var(--ink-2); font:600 11.5px/1.3 var(--serif); letter-spacing:.03em; cursor:pointer; white-space:nowrap; transition:background .16s, color .16s, border-color .16s}
   .style-chip::before{content:""; width:8px; height:8px; border-radius:50%; background:var(--sw,var(--accent)); border:1px solid rgba(31,48,58,.18); flex:none}
   .style-chip:hover{border-color:var(--accent); color:var(--ink); background:var(--paper-2)}
   .style-chip[aria-pressed="true"]{background:var(--ink); border-color:var(--ink); color:var(--paper)}
-  .style-deck-note{margin-left:auto; font-size:11px; color:var(--muted); letter-spacing:.02em}
+  .style-deck-note{margin-left:auto; font-size:10.5px; color:var(--muted); letter-spacing:.02em; white-space:nowrap}
 
   /* ------------------------------------------------ city dossiers */
   .dossier-shell{display:grid; grid-template-columns:286px minmax(0,1fr); background:var(--paper); border:1px solid var(--line-strong); box-shadow:var(--shadow); border-radius:2px; overflow:hidden}
@@ -351,6 +353,10 @@
   }
   @media (max-width:820px){
     .topnav{display:none}
+    .mobilenav{display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; padding:6px var(--gutter) 8px; border-top:1px solid rgba(205,216,219,.65); -webkit-overflow-scrolling:touch}
+    .mobilenav::-webkit-scrollbar{display:none}
+    .mobilenav a{flex:0 0 auto; display:inline-flex; align-items:center; min-height:36px; padding:4px 11px; border:1px solid var(--line); border-radius:2px; background:rgba(255,253,248,.82); color:var(--ink-2); font-size:12px; font-weight:600; letter-spacing:.04em; text-decoration:none; white-space:nowrap}
+    .mobilenav a:hover{border-color:var(--accent); color:var(--accent-2); background:var(--paper)}
     .plate-reading{grid-template-columns:minmax(0,1fr); padding:18px 16px 20px}
     .plate-bar{padding:10px 14px}
     .plate-actions .hint{display:none}
@@ -371,7 +377,7 @@
     .plate-tab{padding:8px 12px 10px; font-size:13px}
     .plate-mobile > span{left:10px; bottom:10px; font-size:12px}
     .craft-flow{font-size:10.5px}
-    .btn,.lang-switch button,.plate-actions a,.craft-links a,.topnav a{min-height:44px}
+    .btn,.lang-switch button,.plate-actions a,.craft-links a,.topnav a,.mobilenav a{min-height:44px}
     .lang-switch button{min-height:44px}
     .dossier-list{grid-template-columns:minmax(0,1fr); max-height:220px}
     .dossier-city{min-height:48px}
@@ -414,6 +420,13 @@
     </div>
     <a class="back-link" href="../../index.html"><span class="zh-only">返回总览</span><span class="en-only">Atlas home</span></a>
   </div>
+  <nav class="mobilenav" aria-label="快捷导航">
+    <a href="#plates"><span class="zh-only">图版</span><span class="en-only">Plates</span></a>
+    <a href="#regions"><span class="zh-only">六区</span><span class="en-only">Regions</span></a>
+    <a href="#dossiers"><span class="zh-only">城市档案</span><span class="en-only">Dossiers</span></a>
+    <a href="#findings"><span class="zh-only">读本</span><span class="en-only">Findings</span></a>
+    <a href="#craft"><span class="zh-only">方法与复用</span><span class="en-only">Craft</span></a>
+  </nav>
 </header>
 
 <main id="main">
@@ -434,7 +447,7 @@
           <ul class="hero-chips" aria-label="特色">
             <li><span class="zh-only">公开统计汇编 · 非官方发布</span><span class="en-only">Public statistical compilation</span></li>
             <li><span class="zh-only">3 张交互图版</span><span class="en-only">3 interactive plates</span></li>
-            <li><span class="zh-only">6 种可切换底图风格</span><span class="en-only">6 switchable map styles</span></li>
+            <li><span class="zh-only">9 种可切换底图风格</span><span class="en-only">9 switchable map styles</span></li>
             <li><span class="zh-only">54 城 + 台湾档案卡片</span><span class="en-only">54 cities + Taiwan dossier cards</span></li>
             <li><span class="zh-only">中 / EN 切换</span><span class="en-only">ZH / EN switch</span></li>
             <li><span class="zh-only">离线可用 · 无外部瓦片</span><span class="en-only">Offline · no external tiles</span></li>
@@ -491,8 +504,8 @@
         </div>
         <div>
           <p>
-            <span class="zh-only">三张图版使用同一份城市数据集与命名风格 <code>atlas-coast</code>，通过不同图层包与配方重新组合。图例中的复选框可开关专题图层，悬停可查看城市详情；<strong>下方风格条或地图右上角「设置」面板可实时切换 6 种底图风格，并切换墨卡托 / 三维地球投影、经纬网、指北针、比例尺与坐标读数</strong>，标题卡右上角可切换中英文；也可以全屏打开或下载 1920×1080 报告图。</span>
-            <span class="en-only">All three plates share one city dataset and the named style <code>atlas-coast</code>, recomposed through different layer packages and recipes. Use legend checkboxes to toggle layers, hover for details, <strong>switch between six map styles live from the style bar below or the map settings panel, and switch Mercator / Globe projection, graticule, north arrow, scale bar and coordinates</strong>, switch ZH/EN in the title card, or open full screen / download the 1920×1080 report PNG.</span>
+            <span class="zh-only">三张图版使用同一份城市数据集与命名风格 <code>atlas-coast</code>，通过不同图层包与配方重新组合。图例中的复选框可开关专题图层，悬停可查看城市详情；<strong>下方风格条或地图右上角「设置」面板可实时切换 9 种底图风格，并切换墨卡托 / 三维地球投影、经纬网、指北针、比例尺与坐标读数</strong>，标题卡右上角可切换中英文；也可以全屏打开或下载 1920×1080 报告图。</span>
+            <span class="en-only">All three plates share one city dataset and the named style <code>atlas-coast</code>, recomposed through different layer packages and recipes. Use legend checkboxes to toggle layers, hover for details, <strong>switch between nine map styles live from the style bar below or the map settings panel, and switch Mercator / Globe projection, graticule, north arrow, scale bar and coordinates</strong>, switch ZH/EN in the title card, or open full screen / download the 1920×1080 report PNG.</span>
           </p>
         </div>
       </div>
@@ -529,10 +542,13 @@
           <button type="button" class="style-chip" data-style="neutral" style="--sw:#0f6f7a" aria-pressed="false"><span class="zh-only">素笺</span><span class="en-only">Neutral</span></button>
           <button type="button" class="style-chip" data-style="ocean-dark" style="--sw:#38bdf8" aria-pressed="false"><span class="zh-only">墨海</span><span class="en-only">Ocean Dark</span></button>
           <button type="button" class="style-chip" data-style="ocean-light" style="--sw:#087f8c" aria-pressed="false"><span class="zh-only">冰海</span><span class="en-only">Ocean Light</span></button>
+          <button type="button" class="style-chip" data-style="blueprint" style="--sw:#f2b134" aria-pressed="false"><span class="zh-only">蓝图</span><span class="en-only">Blueprint</span></button>
+          <button type="button" class="style-chip" data-style="terrain" style="--sw:#6d7f3f" aria-pressed="false"><span class="zh-only">地形图志</span><span class="en-only">Terrain</span></button>
+          <button type="button" class="style-chip" data-style="mono" style="--sw:#2b3a42" aria-pressed="false"><span class="zh-only">素墨</span><span class="en-only">Monochrome</span></button>
           <span class="style-deck-note"><span class="zh-only">点选即时重绘地图与图例</span><span class="en-only">Live restyle — map and legend recolour instantly</span></span>
         </div>
         <div class="plate-frame">
-          <iframe id="plate-iframe" title="中国沿海城市图集交互地图" loading="lazy" src="plates/coastal-china-overview/index.html?lang=zh"></iframe>
+          <iframe id="plate-iframe" title="中国沿海城市图集交互地图" loading="lazy" data-initial-src="plates/coastal-china-overview/index.html?lang=zh"></iframe>
           <a class="plate-mobile" id="plate-mobile-link" href="plates/coastal-china-overview/index.html?lang=zh">
             <img id="plate-mobile-img" src="thumbs/coastal-china-overview.jpg" alt="中国沿海城市图集图版预览" width="1200" height="675">
             <span><span class="zh-only">点按打开全屏交互地图 ↗</span><span class="en-only">Tap to open the interactive map ↗</span></span>
@@ -573,7 +589,7 @@
       </div>
       <div class="region-grid">
         <article class="region-card">
-          <div class="region-top"><span class="region-idx">01 / BONHAI</span><span class="region-meta"><b>17</b> <span class="zh-only">城</span><span class="en-only">cities</span></span></div>
+          <div class="region-top"><span class="region-idx">01 / BOHAI</span><span class="region-meta"><b>17</b> <span class="zh-only">城</span><span class="en-only">cities</span></span></div>
           <h3>环渤海 <span class="en-only" style="font-size:.62em;color:var(--muted)">Bohai Rim</span></h3>
           <div class="region-gdp">10.47<small><span class="zh-only">万亿元</span><span class="en-only">tn CNY</span></small></div>
           <div class="region-bar"><i style="--w:65%"></i></div>
@@ -745,7 +761,7 @@
         <article class="craft-card">
           <span class="no">01 · STYLE</span>
           <h3><span class="zh-only">命名风格 + 运行时切换</span><span class="en-only">Named styles, switched live</span></h3>
-          <p><span class="zh-only">三张图默认使用 <code>atlas-coast</code>（图志·浅滩），基础图层用 <code>@land</code>、<code>@boundary</code>、<code>@muted</code> 绑定 token。规格声明 <code>"styleSwitcher": true</code> 后，构建期为 6 种风格预计算配色变体，运行时一键重绘底图、边界与面板，无需重建页面。</span><span class="en-only">Plates default to <code>atlas-coast</code> with <code>@land</code> / <code>@boundary</code> / <code>@muted</code> token-bound base layers. With <code>"styleSwitcher": true</code>, the build precomputes render variants for all six styles so runtime switching recolours layers, borders and panels instantly — no rebuild.</span></p>
+          <p><span class="zh-only">三张图默认使用 <code>atlas-coast</code>（图志·浅滩），基础图层用 <code>@land</code>、<code>@boundary</code>、<code>@muted</code> 绑定 token。规格声明 <code>"styleSwitcher": true</code> 后，构建期为 9 种风格预计算配色变体，运行时一键重绘底图、边界与面板，无需重建页面。</span><span class="en-only">Plates default to <code>atlas-coast</code> with <code>@land</code> / <code>@boundary</code> / <code>@muted</code> token-bound base layers. With <code>"styleSwitcher": true</code>, the build precomputes render variants for all nine styles so runtime switching recolours layers, borders and panels instantly — no rebuild.</span></p>
         </article>
         <article class="craft-card">
           <span class="no">02 · LAYERS</span>
@@ -916,7 +932,8 @@
     ['南通', 'Nantong', 1.28]
   ];
 
-  var STYLE_IDS = ['atlas-coast', 'atlas-warm', 'silk', 'neutral', 'ocean-dark', 'ocean-light'];
+  var STYLE_IDS = ['atlas-coast', 'atlas-warm', 'silk', 'neutral', 'ocean-dark', 'ocean-light', 'blueprint', 'terrain', 'mono'];
+  var desktopMedia = window.matchMedia('(min-width: 1280px)');
   var html = document.documentElement;
   var langButtons = Array.prototype.slice.call(document.querySelectorAll('[data-lang-btn]'));
   var styleButtons = Array.prototype.slice.call(document.querySelectorAll('.style-chip'));
@@ -956,6 +973,10 @@
     return '?lang=' + state.lang + '&style=' + state.style;
   }
 
+  function messageTargetOrigin() {
+    return window.location.origin && window.location.origin !== 'null' ? window.location.origin : '*';
+  }
+
   function setLang(lang, opts) {
     if (lang !== 'zh' && lang !== 'en') return;
     var changed = state.lang !== lang;
@@ -978,8 +999,8 @@
     if (DOSSIER) renderDossierForLang();
     if (opts && opts.fromMap) return;
     if (iframe && iframe.contentWindow && state.iframeReady) {
-      try { iframe.contentWindow.postMessage({ type: 'atlas-set-locale', locale: lang }, '*'); } catch (e) {}
-    } else if (changed && iframe) {
+      try { iframe.contentWindow.postMessage({ type: 'atlas-set-locale', locale: lang }, messageTargetOrigin()); } catch (e) {}
+    } else if (changed && iframe && desktopMedia.matches && !(opts && opts.skipLoad)) {
       loadPlate(state.plate, false);
     }
   }
@@ -1006,7 +1027,7 @@
     }
     if (opts && opts.fromMap) return;
     if (iframe && iframe.contentWindow && state.iframeReady) {
-      try { iframe.contentWindow.postMessage({ type: 'atlas-set-style', styleId: styleId }, '*'); } catch (e) {}
+      try { iframe.contentWindow.postMessage({ type: 'atlas-set-style', styleId: styleId }, messageTargetOrigin()); } catch (e) {}
     }
   }
 
@@ -1067,7 +1088,7 @@
     var activeTab = tabs.find(function (t) { return t.dataset.plate === id; });
     if (activeTab && panel) panel.setAttribute('aria-labelledby', activeTab.id);
     renderPlateDetails(id);
-    if (iframe) {
+    if (iframe && desktopMedia.matches) {
       var nextSrc = 'plates/' + id + '/index.html' + plateQuery();
       var current = iframe.getAttribute('src') || '';
       if (forceReload || current !== nextSrc) {
@@ -1079,24 +1100,34 @@
 
   if (iframe) {
     iframe.addEventListener('load', function () {
+      if (!iframe.getAttribute('src')) return;
       state.iframeReady = true;
       try {
-        iframe.contentWindow.postMessage({ type: 'atlas-set-locale', locale: state.lang }, '*');
-        iframe.contentWindow.postMessage({ type: 'atlas-set-style', styleId: state.style }, '*');
+        var origin = messageTargetOrigin();
+        iframe.contentWindow.postMessage({ type: 'atlas-set-locale', locale: state.lang }, origin);
+        iframe.contentWindow.postMessage({ type: 'atlas-set-style', styleId: state.style }, origin);
       } catch (e) {}
     });
   }
 
+  function onViewportChange(e) {
+    if (e.matches) loadPlate(state.plate, false);
+  }
+  if (desktopMedia.addEventListener) desktopMedia.addEventListener('change', onViewportChange);
+  else if (desktopMedia.addListener) desktopMedia.addListener(onViewportChange);
+
   window.addEventListener('message', function (event) {
-    if (event.origin && event.origin !== window.location.origin) return;
+    if (!iframe || event.source !== iframe.contentWindow) return;
+    if (window.location.origin !== 'null' && event.origin !== window.location.origin) return;
     var data = event.data;
     if (!data) return;
     if (data.type === 'atlas-ready') {
       state.iframeReady = true;
       if (iframe && iframe.contentWindow) {
         try {
-          iframe.contentWindow.postMessage({ type: 'atlas-set-locale', locale: state.lang }, '*');
-          iframe.contentWindow.postMessage({ type: 'atlas-set-style', styleId: state.style }, '*');
+          var origin = messageTargetOrigin();
+          iframe.contentWindow.postMessage({ type: 'atlas-set-locale', locale: state.lang }, origin);
+          iframe.contentWindow.postMessage({ type: 'atlas-set-style', styleId: state.style }, origin);
         } catch (e) {}
       }
       return;
@@ -1530,7 +1561,7 @@
   }
 
   function loadDossiers() {
-    fetch('data/dossiers.json', { cache: 'no-store' })
+    fetch('data/dossiers.json')
       .then(function (res) { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); })
       .then(function (data) {
         DOSSIER = data;
@@ -1582,7 +1613,7 @@
   // init
   state.style = pickStyle();
   updateStyleButtons();
-  setLang(pickLang());
+  setLang(pickLang(), { skipLoad: true });
   loadPlate('coastal-china-overview', false);
   loadDossiers();
 })();

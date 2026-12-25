@@ -777,8 +777,8 @@
     },
     {
       "id": "europe-bathymetry",
-      "title": "Europe bathymetry raster (ETOPO1, Web Mercator rows, sqrt-depth ramp)",
-      "description": "Local georeferenced ocean-depth raster rendered from NOAA ETOPO1 1' cells and pre-warped to Web Mercator row spacing so it aligns with vector coastlines; ocean only (land transparent), with a square-root depth ramp so shelf seas and Danish straits stay legible.",
+      "title": "Europe bathymetry depth DEM (ETOPO1 1′, Web Mercator rows)",
+      "description": "Single-channel grayscale ocean-depth DEM raster from NOAA ETOPO1 1′ cells (R=G=B=sqrt(-depth/5556)*255, ocean-only alpha with raised-cosine edge feathering), pre-warped to projected row spacing for live OKLab LUT styling, Sobel hillshade and isobath rendering.",
       "format": "raster",
       "path": "atlas-data/datasets/europe/bathymetry-europe.webp",
       "crs": "EPSG:4326",
@@ -820,10 +820,10 @@
         "equirectangular": "atlas-data/datasets/europe/bathymetry-europe.equirectangular.webp",
         "equal-area": "atlas-data/datasets/europe/bathymetry-europe.equal-area.webp"
       },
-      "sizeBytes": 377744,
+      "sizeBytes": 200718,
       "checksum": {
         "algorithm": "sha256",
-        "value": "8ab3bca9b05fef1a406ac48606737d67e329a6e6007dbbbe9b4a88521163899e"
+        "value": "3e83c493074be9d898e84f4d8a7b56b5024acf995f4464b33ea62c575295c6e7"
       }
     },
     {
@@ -1556,8 +1556,8 @@
     },
     {
       "id": "world-bathymetry",
-      "title": "World bathymetry raster (ETOPO1 0.1°, Web Mercator rows, sqrt-depth ramp)",
-      "description": "Global offline ocean-depth raster rendered from a 0.1° ETOPO1 subset (four longitude tiles, 80°S–84°N) and pre-warped to Web Mercator row spacing so shelves and ridges align with vector coastlines; ocean only (land transparent), softer relief shading, ready to overlay on any world map.",
+      "title": "World bathymetry depth DEM (ETOPO1 0.1°, Web Mercator rows)",
+      "description": "Global single-channel grayscale ocean-depth DEM raster from a 0.1° ETOPO1 subset (four longitude tiles, 80°S–84°N; R=G=B=sqrt(-depth/5556)*255, ocean-only alpha), pre-warped to projected row spacing for live OKLab LUT styling, Sobel hillshade and isobath rendering.",
       "format": "raster",
       "path": "atlas-data/datasets/europe/bathymetry-world.webp",
       "crs": "EPSG:4326",
@@ -1601,10 +1601,10 @@
         "equirectangular": "atlas-data/datasets/europe/bathymetry-world.equirectangular.webp",
         "equal-area": "atlas-data/datasets/europe/bathymetry-world.equal-area.webp"
       },
-      "sizeBytes": 569222,
+      "sizeBytes": 557916,
       "checksum": {
         "algorithm": "sha256",
-        "value": "c6c7d1e873d36a5da9f7e396326f5c9346762c5ff988d430f2e6267f210fe4fc"
+        "value": "63035f2a94b9a85443ccbeddbd2cef5a2b616dd94c1cf9791feec6b903f6222a"
       }
     },
     {
@@ -2427,8 +2427,8 @@
     },
     {
       "id": "china-coast-bathymetry",
-      "title": "China coast bathymetry raster (ETOPO1 0.05°, Web Mercator rows, sqrt-depth ramp)",
-      "description": "Offline ocean-depth raster for the China coastal seas rendered from a 0.05° ETOPO1 subset and pre-warped to Web Mercator row spacing so shelves align with vector coastlines; ocean only (land transparent), with hillshade and sqrt-depth ramp.",
+      "title": "China coast bathymetry depth DEM (ETOPO1 0.05°, Web Mercator rows)",
+      "description": "Single-channel grayscale ocean-depth DEM raster for China coastal seas from a 0.05° ETOPO1 subset (R=G=B=sqrt(-depth/5556)*255, ocean-only alpha with raised-cosine edge feathering), pre-warped to projected row spacing for live OKLab LUT styling, Sobel hillshade and isobath rendering.",
       "format": "raster",
       "path": "atlas-data/datasets/coastal-china/bathymetry-china-coast.webp",
       "crs": "EPSG:4326",
@@ -2472,10 +2472,10 @@
         "equirectangular": "atlas-data/datasets/coastal-china/bathymetry-china-coast.equirectangular.webp",
         "equal-area": "atlas-data/datasets/coastal-china/bathymetry-china-coast.equal-area.webp"
       },
-      "sizeBytes": 97136,
+      "sizeBytes": 76164,
       "checksum": {
         "algorithm": "sha256",
-        "value": "2f22b89f8699fb0708f124727224402c5317ae54096a73e56835c3390c69fc87"
+        "value": "6f6020cb3e70456b2a171ed30b56a06cabe60d102bf2ac4466024eafb7c4de37"
       }
     },
     {

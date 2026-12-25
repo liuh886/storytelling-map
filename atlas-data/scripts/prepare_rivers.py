@@ -44,14 +44,14 @@ def simplify_geometry(geom, tolerance=0.01):
     if geom.is_empty:
         return None
     if geom.geom_type == "LineString":
-        simplified = geom.simplify(tolerance, preserve_topology=False)
+        simplified = geom.simplify(tolerance, preserve_topology=True)
         if simplified.is_empty or len(simplified.coords) < 2:
             return None
         return {"type": "LineString", "coordinates": round_coords(simplified.coords)}
     if geom.geom_type == "MultiLineString":
         parts = []
         for line in geom.geoms:
-            simplified = line.simplify(tolerance, preserve_topology=False)
+            simplified = line.simplify(tolerance, preserve_topology=True)
             if simplified.is_empty or len(simplified.coords) < 2:
                 continue
             parts.append(round_coords(simplified.coords))

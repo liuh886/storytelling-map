@@ -1,5 +1,7 @@
 /* --------------------------------------------------------------- style */
 
+import { isBathymetryLayer, createBathymetryController } from './bathymetry-lut.js';
+
 export function buildStyle(doc, projection = 'mercator') {
   const tokens = doc.theme.tokens;
   const basemap = doc.basemap || { mode: 'none' };
@@ -69,63 +71,109 @@ export function buildStyle(doc, projection = 'mercator') {
 
 /* --------------------------------------------------------- symbol icons */
 
-export function ensureShapeImage(map, key, group) {
-  if (map.hasImage(key)) return;
+const ICON_CACHE_LIMIT = 256;
+const iconImageCache = new Map();
+const warnedMissingVariants = new Set();
+const MERCATOR_MAX_LAT = 85.051129;
+
+function currentPixelRatio() {
+  const dpr = typeof window !== 'undefined' && Number.isFinite(window.devicePixelRatio) ? window.devicePixelRatio : 2;
+  return Math.min(Math.max(dpr, 2), 3);
+}
+
+export function iconSignature(group) {
   const size = Math.max(2, Number(group.sizePx) || 10);
   const strokeWidth = Math.max(0, Number(group.strokeWidth) || 0);
-  const pad = strokeWidth + 3;
-  const cssSize = size + pad * 2;
-  const pixelSize = Math.ceil(cssSize * 2);
-  const canvas = document.createElement('canvas');
-  canvas.width = pixelSize;
-  canvas.height = pixelSize;
-  const ctx = canvas.getContext('2d');
-  ctx.scale(2, 2);
-  const c = cssSize / 2;
-  const r = Math.max(1, size / 2 - strokeWidth / 2);
-  ctx.lineJoin = 'round';
-  ctx.lineWidth = strokeWidth;
-  ctx.strokeStyle = group.strokeColor || '#ffffff';
   const shape = group.shape || 'circle';
-  ctx.fillStyle = group.color || '#1f6f8a';
-  const drawPath = () => {
-    ctx.beginPath();
-    if (shape === 'square') {
-      ctx.rect(c - r, c - r, r * 2, r * 2);
-    } else if (shape === 'triangle') {
-      const h = r * 1.75;
-      ctx.moveTo(c, c - h * 0.62);
-      ctx.lineTo(c + r * 1.08, c + h * 0.45);
-      ctx.lineTo(c - r * 1.08, c + h * 0.45);
-      ctx.closePath();
-    } else if (shape === 'diamond') {
-      ctx.moveTo(c, c - r);
-      ctx.lineTo(c + r, c);
-      ctx.lineTo(c, c + r);
-      ctx.lineTo(c - r, c);
-      ctx.closePath();
-    } else {
-      ctx.arc(c, c, r, 0, Math.PI * 2);
-    }
-  };
-  if (shape === 'ring') {
-    const ringWidth = Math.max(1.4, strokeWidth * 1.35);
-    ctx.lineWidth = ringWidth;
-    ctx.strokeStyle = group.color || '#1f6f8a';
-    ctx.beginPath();
-    ctx.arc(c, c, Math.max(1, size / 2 - ringWidth / 2), 0, Math.PI * 2);
-    ctx.stroke();
-  } else {
-    drawPath();
-    if (strokeWidth > 0) {
-      ctx.fill();
+  const color = group.color || '#1f6f8a';
+  const strokeColor = group.strokeColor || '#ffffff';
+  return `${shape}|${color}|${strokeColor}|${strokeWidth}|${size}|${currentPixelRatio()}`;
+}
+
+export function ensureShapeImage(map, key, group) {
+  if (map.hasImage(key)) return;
+  const sig = iconSignature(group);
+  let cached = iconImageCache.get(sig);
+  if (!cached) {
+    const size = Math.max(2, Number(group.sizePx) || 10);
+    const strokeWidth = Math.max(0, Number(group.strokeWidth) || 0);
+    const pixelRatio = currentPixelRatio();
+    const pad = strokeWidth + 3;
+    const cssSize = size + pad * 2;
+    const pixelSize = Math.ceil(cssSize * pixelRatio);
+    const scale = pixelSize / cssSize;
+    const canvas = document.createElement('canvas');
+    canvas.width = pixelSize;
+    canvas.height = pixelSize;
+    const ctx = canvas.getContext('2d');
+    ctx.scale(scale, scale);
+    const c = cssSize / 2;
+    const r = Math.max(1, size / 2 - strokeWidth / 2);
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = strokeWidth;
+    ctx.strokeStyle = group.strokeColor || '#ffffff';
+    const shape = group.shape || 'circle';
+    ctx.fillStyle = group.color || '#1f6f8a';
+    const drawPath = () => {
+      ctx.beginPath();
+      if (shape === 'square') {
+        ctx.rect(c - r, c - r, r * 2, r * 2);
+      } else if (shape === 'triangle') {
+        const h = r * 1.75;
+        ctx.moveTo(c, c - h * 0.62);
+        ctx.lineTo(c + r * 1.08, c + h * 0.45);
+        ctx.lineTo(c - r * 1.08, c + h * 0.45);
+        ctx.closePath();
+      } else if (shape === 'diamond') {
+        ctx.moveTo(c, c - r);
+        ctx.lineTo(c + r, c);
+        ctx.lineTo(c, c + r);
+        ctx.lineTo(c - r, c);
+        ctx.closePath();
+      } else {
+        ctx.arc(c, c, r, 0, Math.PI * 2);
+      }
+    };
+    if (shape === 'ring') {
+      const ringWidth = Math.max(1.4, strokeWidth * 1.35);
+      ctx.lineWidth = ringWidth;
+      ctx.strokeStyle = group.color || '#1f6f8a';
+      ctx.beginPath();
+      ctx.arc(c, c, Math.max(1, size / 2 - ringWidth / 2), 0, Math.PI * 2);
       ctx.stroke();
     } else {
-      ctx.fill();
+      drawPath();
+      if (strokeWidth > 0) {
+        ctx.fill();
+        ctx.stroke();
+      } else {
+        ctx.fill();
+      }
     }
+    const image = ctx.getImageData(0, 0, pixelSize, pixelSize);
+    if (iconImageCache.size >= ICON_CACHE_LIMIT) {
+      const oldestKey = iconImageCache.keys().next().value;
+      if (oldestKey !== undefined) iconImageCache.delete(oldestKey);
+    }
+    cached = { data: image, pixelRatio: scale };
+    iconImageCache.set(sig, cached);
   }
-  const image = ctx.getImageData(0, 0, pixelSize, pixelSize);
-  map.addImage(key, image, { pixelRatio: 2 });
+  map.addImage(key, cached.data, { pixelRatio: cached.pixelRatio });
+}
+
+export function symbolOpacityExpression(layer, group) {
+  const count = Array.isArray(layer?.data?.features) ? layer.data.features.length : 0;
+  const baseOpacity = group.opacity ?? 1;
+  if (count >= 500) {
+    return ['interpolate', ['linear'], ['zoom'], 0, Number((baseOpacity * 0.86).toFixed(3)), 3, baseOpacity];
+  }
+  return baseOpacity;
+}
+
+export function choroplethFillColor(noDataColor) {
+  return noDataColor
+    ? ['case', ['==', ['get', '__atlas_class'], -1], noDataColor, ['get', '__atlas_color']]
+    : ['get', '__atlas_color'];
 }
 
 /* ------------------------------------------------------------- layers */
@@ -199,6 +247,10 @@ export function addLineLayers(map, layer, ctx) {
 export function addSymbolLayers(map, layer, ctx) {
   const sourceId = `atlas-src-${layer.id}`;
   if (!map.getSource(sourceId)) map.addSource(sourceId, { type: 'geojson', data: layer.data });
+  const featureCount = Array.isArray(layer?.data?.features) ? layer.data.features.length : 0;
+  const iconSize = featureCount >= 500
+    ? ['interpolate', ['linear'], ['zoom'], 0, 0.72, 2, 0.85, 5, 1.0, 9, 1.18]
+    : 1;
   (layer.render.groups || []).forEach((group, gi) => {
     const iconKey = `atlas-icon-${layer.id}-${gi}`;
     ensureShapeImage(map, iconKey, group);
@@ -210,12 +262,12 @@ export function addSymbolLayers(map, layer, ctx) {
       source: sourceId,
       layout: {
         'icon-image': iconKey,
-        'icon-size': 1,
+        'icon-size': iconSize,
         'icon-allow-overlap': true,
         'icon-ignore-placement': true,
         'icon-anchor': 'center',
       },
-      paint: { 'icon-opacity': group.opacity ?? 1 },
+      paint: { 'icon-opacity': symbolOpacityExpression(layer, group) },
     };
     if (filter) symbolLayer.filter = filter;
     map.addLayer(symbolLayer);
@@ -224,8 +276,11 @@ export function addSymbolLayers(map, layer, ctx) {
   });
 }
 
-function boundsCoordinates(bounds) {
-  const [west, south, east, north] = bounds;
+function rasterCoordinates(bounds, projectionId = 'mercator') {
+  const [west, rawSouth, east, rawNorth] = bounds;
+  const maxLat = projectionId === 'mercator' ? MERCATOR_MAX_LAT : 90;
+  const south = Math.max(-maxLat, Math.min(maxLat, rawSouth));
+  const north = Math.max(-maxLat, Math.min(maxLat, rawNorth));
   return [
     [west, north],
     [east, north],
@@ -234,24 +289,80 @@ function boundsCoordinates(bounds) {
   ];
 }
 
+function coordinatesKey(coordinates) {
+  return coordinates.map(([lng, lat]) => `${lng},${lat}`).join('|');
+}
+
 function projectionImageUrl(layer, projectionId) {
   const variants = layer.render.projectionImages || {};
+  if (projectionId && projectionId !== 'mercator' && projectionId !== 'globe' && !variants[projectionId]) {
+    const warnKey = `${layer.id}:${projectionId}`;
+    if (!warnedMissingVariants.has(warnKey)) {
+      warnedMissingVariants.add(warnKey);
+      console.warn(`[atlas] raster layer "${layer.id}" is missing projection variant "${projectionId}"; falling back to default image`);
+    }
+  }
   return variants[projectionId] || layer.render.image;
 }
 
 const TRANSPARENT_RASTER = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
 
+function resolveActiveStyle(ctx) {
+  if (typeof ctx?.getStyle === 'function') {
+    const style = ctx.getStyle();
+    if (style) return style;
+  }
+  if (typeof window !== 'undefined' && typeof window.__atlas?.getStyle === 'function') {
+    const style = window.__atlas.getStyle();
+    if (style) return style;
+  }
+  if (typeof document !== 'undefined') {
+    const style = document.documentElement?.dataset?.style || document.documentElement?.dataset?.theme;
+    if (style) return style;
+  }
+  return 'ocean-dark';
+}
+
+function ensureBathymetryStyleObserver(ctx) {
+  if (!ctx || ctx._bathyStyleObserver) return;
+  if (typeof MutationObserver === 'undefined' || typeof document === 'undefined' || !document.documentElement) return;
+  let lastStyle = document.documentElement.dataset?.style || document.documentElement.dataset?.theme || null;
+  const observer = new MutationObserver(() => {
+    const nextStyle = document.documentElement?.dataset?.style || document.documentElement?.dataset?.theme || null;
+    if (!nextStyle || nextStyle === lastStyle) return;
+    lastStyle = nextStyle;
+    for (const controller of ctx.bathymetryControllers || []) {
+      controller.setStyle(nextStyle);
+    }
+  });
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-style', 'data-theme'] });
+  ctx._bathyStyleObserver = observer;
+}
+
 export function addRasterLayer(map, layer, ctx, state) {
   const sourceId = `atlas-src-${layer.id}`;
-  const coordinates = boundsCoordinates(layer.render.bounds);
-  const url = new URL(projectionImageUrl(layer, state?.projection || 'mercator'), window.location.href).href;
+  const projectionId = state?.projection || 'mercator';
+  const coordinates = rasterCoordinates(layer.render.bounds, projectionId);
+  const url = new URL(projectionImageUrl(layer, projectionId), window.location.href).href;
   const deferred = layer.deferred === true;
+  const isBathy = isBathymetryLayer(layer);
   if (!map.getSource(sourceId)) {
-    map.addSource(sourceId, {
-      type: 'image',
-      url: deferred ? TRANSPARENT_RASTER : url,
-      coordinates,
-    });
+    if (isBathy) {
+      // Omit url so MapLibre does not fetch/flash the raw DEM image before LUT colorization;
+      // preserve source.options.url immediately afterward for projection checks & serialize().
+      map.addSource(sourceId, { type: 'image', coordinates });
+      const addedSource = map.getSource(sourceId);
+      if (addedSource) {
+        if (addedSource.options && typeof addedSource.options === 'object') addedSource.options.url = url;
+        addedSource.url = url;
+      }
+    } else {
+      map.addSource(sourceId, {
+        type: 'image',
+        url: deferred ? TRANSPARENT_RASTER : url,
+        coordinates,
+      });
+    }
   }
   const layerId = `atlas-raster-${layer.id}`;
   const rasterLayer = {
@@ -268,14 +379,28 @@ export function addRasterLayer(map, layer, ctx, state) {
   if (Number.isFinite(layer.render.maxZoom)) rasterLayer.maxzoom = layer.render.maxZoom;
   map.addLayer(rasterLayer);
   ctx.addBinding(layer.id, layerId);
+  let bathymetryController = null;
+  if (isBathy) {
+    const initialStyle = resolveActiveStyle(ctx);
+    bathymetryController = createBathymetryController(map, layer, sourceId, initialStyle);
+    (ctx.bathymetryControllers ||= []).push(bathymetryController);
+    ensureBathymetryStyleObserver(ctx);
+    if (!deferred) {
+      bathymetryController.refreshUrl(url, layer.render.bounds, coordinates).catch((error) => {
+        console.warn(`[atlas] bathymetry load failed for ${layer.id}`, error);
+      });
+    }
+  }
   if (Array.isArray(ctx.rasterLayers)) {
     ctx.rasterLayers.push({
       layer,
       sourceId,
       layerId,
       currentUrl: deferred ? null : url,
+      lastCoordsKey: coordinatesKey(coordinates),
       deferred,
       loaded: !deferred,
+      bathymetryController,
     });
   }
 }
@@ -288,16 +413,27 @@ export function refreshRasterProjection(map, ctx, projectionId) {
     const source = map.getSource(entry.sourceId);
     if (!source) continue;
     const targetUrl = new URL(projectionImageUrl(entry.layer, projectionId), window.location.href).href;
-    const coordinates = boundsCoordinates(entry.layer.render.bounds);
+    const coordinates = rasterCoordinates(entry.layer.render.bounds, projectionId);
+    const nextCoordsKey = coordinatesKey(coordinates);
     try {
-      if (entry.currentUrl !== targetUrl) {
+      if (entry.bathymetryController) {
+        if (entry.currentUrl !== targetUrl || nextCoordsKey !== entry.lastCoordsKey) {
+          entry.currentUrl = targetUrl;
+          entry.lastCoordsKey = nextCoordsKey;
+          entry.bathymetryController.refreshUrl(targetUrl, entry.layer.render.bounds, coordinates).catch((error) => {
+            console.warn(`[atlas] bathymetry projection update failed for ${entry.layer.id}`, error);
+          });
+        }
+      } else if (entry.currentUrl !== targetUrl) {
         entry.currentUrl = targetUrl;
+        entry.lastCoordsKey = nextCoordsKey;
         if (typeof source.updateImage === 'function') {
           source.updateImage({ url: targetUrl, coordinates });
         } else if (typeof source.setCoordinates === 'function') {
           source.setCoordinates(coordinates);
         }
-      } else if (typeof source.setCoordinates === 'function') {
+      } else if (nextCoordsKey !== entry.lastCoordsKey && typeof source.setCoordinates === 'function') {
+        entry.lastCoordsKey = nextCoordsKey;
         source.setCoordinates(coordinates);
       }
     } catch (error) {
@@ -315,27 +451,55 @@ export function createRasterLoader(map, ctx, getProjection) {
     if (!source || typeof source.updateImage !== 'function') {
       throw new Error('Raster source unavailable: ' + entry.layer.id);
     }
-    const targetUrl = new URL(projectionImageUrl(entry.layer, getProjection() || 'mercator'), window.location.href).href;
-    const coordinates = boundsCoordinates(entry.layer.render.bounds);
-    let loadError = null;
-    const onError = (event) => {
-      if (loadError) return;
-      const message = String(event?.error?.message || event?.error || '');
-      if (event?.sourceId === entry.sourceId || message.includes(targetUrl) || message.includes(entry.layer.id)) {
-        loadError = event.error || new Error('Raster load failed: ' + entry.layer.id);
-      }
-    };
-    map.on('error', onError);
+    const projectionId = getProjection() || 'mercator';
+    const targetUrl = new URL(projectionImageUrl(entry.layer, projectionId), window.location.href).href;
+    const coordinates = rasterCoordinates(entry.layer.render.bounds, projectionId);
+    const nextCoordsKey = coordinatesKey(coordinates);
     try {
-      source.updateImage({ url: targetUrl, coordinates });
-      const deadline = Date.now() + 30000;
-      while (!source.loaded()) {
-        if (loadError) throw loadError;
-        if (Date.now() > deadline) throw new Error('Raster timeout: ' + entry.layer.id);
-        await new Promise((resolve) => setTimeout(resolve, 40));
+      if (entry.bathymetryController) {
+        await entry.bathymetryController.refreshUrl(targetUrl, entry.layer.render.bounds, coordinates);
+        entry.currentUrl = targetUrl;
+        entry.lastCoordsKey = nextCoordsKey;
+        entry.deferred = false;
+        entry.loaded = true;
+        return;
       }
-      if (loadError) throw loadError;
+      await new Promise((resolve, reject) => {
+        let done = false;
+        const finish = (err) => {
+          if (done) return;
+          done = true;
+          clearTimeout(timer);
+          map.off('sourcedata', check);
+          map.off('idle', check);
+          map.off('error', onError);
+          if (err) reject(err);
+          else resolve();
+        };
+        const check = () => {
+          if (source.loaded()) finish();
+        };
+        const onError = (event) => {
+          const message = String(event?.error?.message || event?.error || '');
+          if (event?.sourceId === entry.sourceId || message.includes(targetUrl) || message.includes(entry.layer.id)) {
+            finish(event.error || new Error('Raster load failed: ' + entry.layer.id));
+          }
+        };
+        const timer = setTimeout(() => {
+          if (source.loaded()) finish();
+          else finish(new Error('Raster timeout: ' + entry.layer.id));
+        }, 30000);
+        map.on('sourcedata', check);
+        map.on('idle', check);
+        map.on('error', onError);
+        try {
+          source.updateImage({ url: targetUrl, coordinates });
+        } catch (error) {
+          finish(error);
+        }
+      });
       entry.currentUrl = targetUrl;
+      entry.lastCoordsKey = nextCoordsKey;
       entry.deferred = false;
       entry.loaded = true;
     } catch (error) {
@@ -343,8 +507,6 @@ export function createRasterLoader(map, ctx, getProjection) {
       entry.deferred = true;
       entry.loaded = false;
       throw error;
-    } finally {
-      map.off('error', onError);
     }
   }
 
@@ -361,7 +523,17 @@ export function createRasterLoader(map, ctx, getProjection) {
 
   return {
     ensure,
-    wait: () => Promise.allSettled([...pending.values()]).then(() => undefined),
+    wait: () => {
+      const liveStyle = resolveActiveStyle(ctx);
+      const bathyTasks = [];
+      for (const entry of ctx.rasterLayers || []) {
+        if (entry.bathymetryController && !entry.deferred) {
+          entry.bathymetryController.setStyle(liveStyle);
+          bathyTasks.push(entry.bathymetryController.whenReady());
+        }
+      }
+      return Promise.allSettled([...pending.values(), ...bathyTasks]).then(() => undefined);
+    },
     isDeferred: (layerId) => {
       const entry = (ctx.rasterLayers || []).find((item) => item.layer.id === layerId);
       return Boolean(entry && entry.deferred);
@@ -369,17 +541,22 @@ export function createRasterLoader(map, ctx, getProjection) {
   };
 }
 
-export function addChoroplethLayers(map, layer, ctx) {
+export function addChoroplethLayers(map, layer, ctx, state) {
   const sourceId = `atlas-src-${layer.id}`;
   if (!map.getSource(sourceId)) map.addSource(sourceId, { type: 'geojson', data: layer.data });
   const fillId = `atlas-fill-${layer.id}`;
   const outlineId = `atlas-outline-${layer.id}`;
+  const activeStyle = state?.style;
+  const noDataColor =
+    (activeStyle && layer.styleVariants?.[activeStyle]?.noDataColor) ||
+    layer.layerLegend?.noDataColor ||
+    null;
   map.addLayer({
     id: fillId,
     type: 'fill',
     source: sourceId,
     paint: {
-      'fill-color': ['get', '__atlas_color'],
+      'fill-color': choroplethFillColor(noDataColor),
       'fill-opacity': layer.render.opacity,
     },
   });

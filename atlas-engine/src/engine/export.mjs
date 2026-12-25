@@ -16,19 +16,26 @@ async function waitForAtlas(page, timeout = 45000) {
       new Promise((resolve, reject) => {
         const map = window.__atlas && window.__atlas.map;
         let done = false;
-        const finish = () => {
+        const settle = () => {
           if (done) return;
           done = true;
-          resolve();
+          const fonts = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+          fonts.then(
+            () => requestAnimationFrame(() => requestAnimationFrame(resolve)),
+            () => requestAnimationFrame(() => requestAnimationFrame(resolve))
+          );
         };
         if (!map || typeof map.loaded !== 'function' || map.loaded()) {
-          setTimeout(finish, 250);
+          settle();
           return;
         }
-        map.once('idle', () => setTimeout(finish, 250));
-        setTimeout(() => {
+        const timer = setTimeout(() => {
           if (!done) reject(new Error('Map did not reach idle before export'));
         }, 15000);
+        map.once('idle', () => {
+          clearTimeout(timer);
+          settle();
+        });
       })
   );
 }
@@ -66,6 +73,18 @@ export async function exportSpec(specPath, opts = {}) {
     page.on('pageerror', (error) => pageErrors.push(String(error)));
     await page.goto(`${server.url}/index.html`, { waitUntil: 'load' });
     await waitForAtlas(page);
+    const collapseSource = opts.collapseSource !== false;
+    const flowTime = opts.flowTime !== undefined && opts.flowTime !== null ? Number(opts.flowTime) : null;
+    if (collapseSource || flowTime !== null) {
+      await page.evaluate(
+        ({ collapse, time }) => {
+          if (collapse) window.__atlas?.setSourceExpanded?.(false);
+          if (time !== null) window.__atlas?.setFlowTime?.(time);
+          return new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        },
+        { collapse: collapseSource, time: flowTime }
+      );
+    }
     await page.screenshot({ path: outputPath, type: 'png', fullPage: false });
     await context.close();
     const size = readPngSize(outputPath);

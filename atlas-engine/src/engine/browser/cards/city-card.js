@@ -1,4 +1,11 @@
 import { local, fieldValue, statValue } from './format.js';
+import { pickReadableInk } from '../ui.js';
+
+function fetchWithTimeout(url, timeoutMs = 30000) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  return fetch(url, { signal: controller.signal }).finally(() => clearTimeout(timer));
+}
 
 export function setupCityCard(map, doc, state, bindings, hooks) {
   const { iconMarkup } = hooks;
@@ -51,6 +58,7 @@ export function setupCityCard(map, doc, state, bindings, hooks) {
   const bodyEl = card.querySelector('[data-city-body]');
   const closeBtn = card.querySelector('[data-control="city-close"]');
   let activeEntry = null;
+  let lastFocus = null;
 
   function mk(tag, className, text) {
     const el = document.createElement(tag);
@@ -94,18 +102,28 @@ export function setupCityCard(map, doc, state, bindings, hooks) {
       bodyEl.appendChild(stats);
     }
     if (layout.bar?.parts?.every(part => Number.isFinite(entry[part.field]))) {
-      const sector = mk('div', 'atlas-city-sectors');
-      sector.append(mk('span', 'atlas-city-sector-label', text(layout.bar.label)));
-      const bar = mk('div', 'atlas-city-sector-bar');
-      for (const { field, label, color } of layout.bar.parts) {
-        const pct = entry[field];
-        const segment = mk('span', 'atlas-city-sector-seg', `${text(label)} ${pct}%`);
-        segment.style.flex = `${Math.max(0, pct)} 0 0`;
-        segment.style.backgroundColor = color;
-        bar.appendChild(segment);
+      const normalized = layout.bar.parts.map((part) => ({
+        ...part,
+        raw: Number(entry[part.field]),
+        safe: Math.max(0, Number(entry[part.field])),
+      }));
+      const total = normalized.reduce((sum, part) => sum + part.safe, 0);
+      if (total > 0) {
+        const sector = mk('div', 'atlas-city-sectors');
+        sector.append(mk('span', 'atlas-city-sector-label', text(layout.bar.label)));
+        const bar = mk('div', 'atlas-city-sector-bar');
+        for (const { label, color, raw, safe } of normalized) {
+          const share = (safe / total) * 100;
+          const displayPct = Math.max(0, raw);
+          const segment = mk('span', 'atlas-city-sector-seg', `${text(label)} ${displayPct}%`);
+          segment.style.flex = `${share} 0 0`;
+          segment.style.backgroundColor = color;
+          segment.style.color = pickReadableInk(color, '#ffffff', '#09131e');
+          bar.appendChild(segment);
+        }
+        sector.appendChild(bar);
+        bodyEl.appendChild(sector);
       }
-      sector.appendChild(bar);
-      bodyEl.appendChild(sector);
     }
 
     function sectionFor(block) {
@@ -174,7 +192,7 @@ export function setupCityCard(map, doc, state, bindings, hooks) {
   }
 
   async function loadDetails() {
-    const response = await fetch(config.detailsUrl, { signal: AbortSignal.timeout(30000) });
+    const response = await fetchWithTimeout(config.detailsUrl, 30000);
     if (!response.ok) throw new Error('Card HTTP ' + response.status);
     const rows = await response.json();
     if (!Array.isArray(rows) || rows.length !== entries.length ||
@@ -187,6 +205,9 @@ export function setupCityCard(map, doc, state, bindings, hooks) {
 
   function openCard(entry, opts = {}) {
     if (!entry) return false;
+    if (card.hidden && document.activeElement && document.activeElement !== document.body) {
+      lastFocus = document.activeElement;
+    }
     activeEntry = entry;
     failed = false;
     renderActive();
@@ -213,6 +234,11 @@ export function setupCityCard(map, doc, state, bindings, hooks) {
     const previous = activeEntry;
     activeEntry = null;
     if (hooks.onClose) hooks.onClose(previous);
+    const target = lastFocus;
+    lastFocus = null;
+    if (opts.focus !== false && target && target.isConnected && typeof target.focus === 'function') {
+      target.focus({ preventScroll: true });
+    }
     return true;
   }
 
@@ -246,14 +272,16 @@ export function setupCityCard(map, doc, state, bindings, hooks) {
 
   map.on('click', (event) => {
     if (!event || !event.point) return;
+    const layerMeta = new Map(doc.layers.map((layer, idx) => [layer.id, { layer, order: idx }]));
+    const allowedLayers = config.layers ? new Set(config.layers) : null;
     const interactive = [];
     for (const [layerId, mlIds] of bindings.entries()) {
-      if (config.layers && !config.layers.includes(layerId)) continue;
+      if (allowedLayers && !allowedLayers.has(layerId)) continue;
       if (state.visibility[layerId] === false) continue;
-      const layer = doc.layers.find((item) => item.id === layerId);
-      if (!layer || layer.recipe === 'raster' || layer.recipe === 'labels') continue;
+      const meta = layerMeta.get(layerId);
+      if (!meta || meta.layer.recipe === 'raster' || meta.layer.recipe === 'labels') continue;
       for (const mlId of mlIds) {
-        if (map.getLayer(mlId)) interactive.push({ layerId, mlId, order: doc.layers.indexOf(layer) });
+        if (map.getLayer(mlId)) interactive.push({ layerId, mlId, order: meta.order });
       }
     }
     const byMl = new Map(interactive.map((item) => [item.mlId, item]));

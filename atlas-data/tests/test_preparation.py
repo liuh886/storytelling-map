@@ -1,6 +1,7 @@
 import hashlib
 import io
 import json
+import math
 import os
 import re
 import subprocess
@@ -18,7 +19,11 @@ sys.path.insert(0, str(ROOT / "atlas-data/scripts"))
 
 from lib import projections, sources
 from lib.registry import entry_builders, update_registry
-from lib.streamlines import build_streamlines, classify_speed
+from lib.streamlines import _step_delta, _trace, build_streamlines, classify_speed
+import prepare_global_oil_gas
+import prepare_rivers
+import refresh_ocean_weather
+from scipy.io import netcdf_file
 
 
 class PreparationTests(unittest.TestCase):
@@ -209,3 +214,149 @@ class PreparationTests(unittest.TestCase):
         ignore = {"legacy-coastal-data.json", "ihfc"}
         missing = sorted(literals - ignore - locked_names)
         self.assertEqual(missing, [])
+
+    def test_color_ramp_oklab_and_rgb(self):
+        stops = [(0.0, "#104080"), (1.0, "#e0b040")]
+        vals = np.array([0.0, 0.5, 1.0])
+        rgb = projections.color_ramp(vals, stops, space="rgb")
+        self.assertTrue(np.allclose(rgb[0], [16, 64, 128]))
+        self.assertTrue(np.allclose(rgb[2], [224, 176, 64]))
+        self.assertTrue(np.allclose(rgb[1], [120, 120, 96]))
+        ok = projections.color_ramp(vals, stops, space="oklab")
+        self.assertTrue(np.allclose(ok[0], [16, 64, 128], atol=0.6))
+        self.assertTrue(np.allclose(ok[2], [224, 176, 64], atol=0.6))
+        self.assertTrue(np.all((ok >= 0.0) & (ok <= 255.0)))
+        self.assertGreater(np.linalg.norm(ok[1] - rgb[1]), 1.0)
+        with self.assertRaises(ValueError):
+            projections.color_ramp(vals, stops, space="hsv")
+
+    def test_feather_edge_alpha(self):
+        alpha = np.full((20, 30), 255.0)
+        feathered = projections.feather_edge_alpha(alpha, margin_px=5)
+        self.assertLess(feathered[0, 15], 20.0)
+        self.assertLess(feathered[10, 0], 20.0)
+        self.assertLess(feathered[19, 15], 20.0)
+        self.assertLess(feathered[10, 29], 20.0)
+        self.assertEqual(feathered[10, 15], 255.0)
+        only_left = projections.feather_edge_alpha(
+            np.ones((10, 12)), margin_px=4, edges=("left",)
+        )
+        self.assertLess(only_left[5, 0], 0.2)
+        self.assertEqual(only_left[5, 11], 1.0)
+
+    def test_resample_antialiasing_and_render_bathymetry(self):
+        lat = np.linspace(50.0, 70.0, 41)
+        lon = np.linspace(0.0, 20.0, 41)
+        yy, xx = np.meshgrid(np.arange(len(lat)), np.arange(len(lon)), indexing="ij")
+        checker = ((yy + xx) % 2).astype(np.float32) * 100.0
+        bounds = projections.grid_edge_bounds(lat, lon)
+        aliased, _ = projections.resample_to_projection(
+            checker, lat, lon, bounds, width=12, projection="mercator", antialias=False
+        )
+        smooth, _ = projections.resample_to_projection(
+            checker, lat, lon, bounds, width=12, projection="mercator", antialias=True
+        )
+        self.assertLess(float(np.std(smooth)), float(np.std(aliased)))
+        # Verify latitude-corrected hillshade renders cleanly at high latitude.
+        out = self.root / "bathy.webp"
+        alt = -500.0 - 20.0 * xx - 10.0 * yy
+        projections.render_bathymetry(
+            lat, lon, alt, out, width=32, projection="equirectangular", feather_px=4
+        )
+        with Image.open(out) as img:
+            rgba = np.asarray(img.convert("RGBA"))
+        self.assertEqual(rgba.shape[1], 32)
+        self.assertLess(int(rgba[0, 16, 3]), 50)
+
+    def test_streamline_rk2_polar_heading_and_loop_guard(self):
+        # At 80°N, cos(lat) ~ 0.174 -> clamped to 0.22; large NE vector triggers
+        # dlon cap and must scale both dlon and dlat proportionally.
+        dlat, dlon = _step_delta(1.0, 0.2, math.hypot(1.0, 0.2), 80.0, 1.0)
+        self.assertAlmostEqual(abs(dlon), 3.0, places=9)
+        expected_ratio = (0.2 / 1.0) * 0.22
+        self.assertAlmostEqual(dlat / dlon, expected_ratio, places=9)
+        # Solid-body vortex sample should curve and stop via self-loop guard.
+        def vortex(qlat, qlon):
+            dy = qlat
+            dx = qlon
+            r = math.hypot(dx, dy)
+            if r < 0.2 or r > 20.0:
+                return None
+            return -dy, dx, r
+
+        coords = _trace(
+            vortex, 0.0, 5.0, 1,
+            step_deg=1.5, max_steps=100, min_speed=0.1, coverage_cell=2.0,
+        )
+        self.assertGreater(len(coords), 6)
+        self.assertLess(len(coords), 100)
+
+    def test_refresh_ocean_weather_cf_unpack_and_atomic_retry(self):
+        nc_path = self.root / "synth.nc"
+        with netcdf_file(str(nc_path), "w") as nc:
+            nc.createDimension("time", 1)
+            nc.createDimension("latitude", 2)
+            nc.createDimension("longitude", 2)
+            tv = nc.createVariable("time", "d", ("time",))
+            tv[:] = [1700000000.0]
+            lv = nc.createVariable("latitude", "d", ("latitude",))
+            lv[:] = [-5.0, 5.0]
+            xv = nc.createVariable("longitude", "d", ("longitude",))
+            xv[:] = [10.0, 20.0]
+            uv = nc.createVariable("wind_u", "h", ("time", "latitude", "longitude"))
+            uv._FillValue = np.int16(-32767)
+            uv.missing_value = np.int16(-30000)
+            uv.scale_factor = 0.01
+            uv.add_offset = 1.0
+            uv[:] = np.array([[[100, -32767], [-30000, 250]]], dtype=np.int16)
+            vv = nc.createVariable("wind_v", "d", ("time", "latitude", "longitude"))
+            vv[:] = np.zeros((1, 2, 2))
+        _, _, _, u, _ = refresh_ocean_weather.load_wind(nc_path)
+        self.assertAlmostEqual(float(u[0, 0]), 2.0, places=6)
+        self.assertTrue(np.isnan(u[0, 1]))
+        self.assertTrue(np.isnan(u[1, 0]))
+        self.assertAlmostEqual(float(u[1, 1]), 3.5, places=6)
+
+        target = self.root / "downloaded.nc"
+        calls = {"n": 0}
+
+        class Resp(io.BytesIO):
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *args):
+                return False
+
+        def flaky(*args, **kwargs):
+            calls["n"] += 1
+            if calls["n"] == 1:
+                raise OSError("transient")
+            return Resp(b"CDF\x01payload")
+
+        with (
+            patch("urllib.request.urlopen", side_effect=flaky),
+            patch("time.sleep") as sleeper,
+        ):
+            refresh_ocean_weather.fetch_netcdf(
+                "https://example.invalid/x.nc", "a=1", target, attempts=3, base_delay=1.5
+            )
+        self.assertEqual(calls["n"], 2)
+        sleeper.assert_called_once_with(1.5)
+        self.assertEqual(target.read_bytes(), b"CDF\x01payload")
+        self.assertEqual(list(self.root.glob("*.part")), [])
+
+    def test_prepare_rivers_and_oil_gas_hygiene(self):
+        from shapely.geometry import LineString
+        from unittest.mock import MagicMock
+
+        mock_geom = MagicMock()
+        mock_geom.is_empty = False
+        mock_geom.geom_type = "LineString"
+        simplified = LineString([(0, 0), (1, 1)])
+        mock_geom.simplify.return_value = simplified
+        out = prepare_rivers.simplify_geometry(mock_geom, tolerance=0.01)
+        mock_geom.simplify.assert_called_once_with(0.01, preserve_topology=True)
+        self.assertEqual(out["type"], "LineString")
+        self.assertGreaterEqual(prepare_global_oil_gas.TZ_SHALLOW_BOUNDS[0], -180.0)
+        self.assertLessEqual(prepare_global_oil_gas.TZ_SHALLOW_BOUNDS[2], 180.0)
+        self.assertIn("94", prepare_global_oil_gas.__doc__)

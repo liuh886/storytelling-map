@@ -2,6 +2,8 @@ import { byId, uiText, localize, svgNode } from '../ui.js';
 
 /* --------------------------------------------------------------- legend */
 
+const panelCache = new WeakMap();
+
 function legendSwatch(item) {
   const shape = item.shape || 'square';
   const color = item.color || '#888888';
@@ -63,60 +65,136 @@ function layerPanelTitle(layer, locale, defaultLocale) {
   );
 }
 
-function wireLayerReorder(listEl, initialOrder, onReorder, locale) {
+function legendSignature(doc, orderedLayers, sections, locale) {
+  const layerIds = orderedLayers.map((layer) => layer.id).join(',');
+  const swatches = sections
+    .map((layer) => {
+      const legacy = layer.layerLegend || {};
+      const itemSig = (legacy.items || []).map((item) => `${item.shape || 'sq'}:${item.color || ''}:${item.size || ''}`).join(';');
+      return `${layer.id}[${itemSig}|${legacy.missing || 0}:${legacy.noDataColor || ''}]`;
+    })
+    .join('|');
+  return `${locale}::${doc.spec.legend?.showNoData !== false ? '1' : '0'}::${layerIds}::${swatches}`;
+}
+
+function syncTabState(cache, activeTab) {
+  cache.host.dataset.activeTab = activeTab;
+  for (const [id, tabBtn] of Object.entries(cache.tabButtons)) {
+    const selected = id === activeTab && !tabBtn.disabled;
+    tabBtn.setAttribute('aria-selected', selected ? 'true' : 'false');
+    tabBtn.tabIndex = selected ? 0 : -1;
+  }
+  cache.layersPanel.hidden = activeTab !== 'layers';
+  cache.legendPanel.hidden = activeTab !== 'legend';
+}
+
+function syncVisibilityState(cache, isVisible) {
+  for (const row of cache.layersPanel.querySelectorAll('.atlas-layer-row')) {
+    const id = row.dataset.layerId;
+    const visible = isVisible(id);
+    row.classList.toggle('is-off', !visible);
+    const input = row.querySelector('input[data-layer-toggle]');
+    if (input) input.checked = visible;
+  }
+  for (const section of cache.legendPanel.querySelectorAll('.atlas-legend-section')) {
+    section.classList.toggle('is-off', !isVisible(section.dataset.layerId));
+  }
+}
+
+function wireLayerReorder(listEl, getCallbacks, announce) {
   const rows = () => Array.from(listEl.querySelectorAll('.atlas-layer-row'));
   const currentOrder = () => rows().map((row) => row.dataset.layerId);
   const same = (a, b) => a.length === b.length && a.every((id, index) => id === b[index]);
+  const clearIndicators = () => {
+    for (const row of rows()) row.classList.remove('is-drop-before', 'is-drop-after');
+  };
+
   listEl.querySelectorAll('.atlas-layer-drag').forEach((handle) => {
     handle.addEventListener('pointerdown', (event) => {
       if (event.button !== undefined && event.button !== 0) return;
       event.preventDefault();
       const row = handle.closest('.atlas-layer-row');
       if (!row) return;
-      const state = { row, pointerId: event.pointerId };
+      const pointerId = event.pointerId;
+      const startOrder = currentOrder();
+      const others = rows().filter((item) => item !== row);
+      const rects = others.map((target) => {
+        const rect = target.getBoundingClientRect();
+        return { target, mid: rect.top + rect.height / 2 };
+      });
+      let dropTarget = null;
+      let placeBefore = false;
       row.classList.add('is-dragging');
       listEl.classList.add('is-reordering');
       document.body.classList.add('atlas-is-reordering');
       try {
-        handle.setPointerCapture(event.pointerId);
+        handle.setPointerCapture(pointerId);
       } catch {
         /* ignore */
       }
+
       const onMove = (moveEvent) => {
-        if (!state.row) return;
+        if (moveEvent.pointerId !== pointerId) return;
         const y = moveEvent.clientY;
-        const others = rows().filter((item) => item !== state.row);
-        let placed = false;
-        for (const target of others) {
-          const rect = target.getBoundingClientRect();
-          if (y < rect.top + rect.height / 2) {
-            if (state.row.nextSibling !== target) listEl.insertBefore(state.row, target);
-            placed = true;
-            break;
+        clearIndicators();
+        dropTarget = null;
+        placeBefore = false;
+        if (!rects.length) return;
+        for (const entry of rects) {
+          if (y < entry.mid) {
+            dropTarget = entry.target;
+            placeBefore = true;
+            entry.target.classList.add('is-drop-before');
+            return;
           }
         }
-        if (!placed && listEl.lastElementChild !== state.row) listEl.appendChild(state.row);
+        const last = rects[rects.length - 1];
+        dropTarget = last.target;
+        placeBefore = false;
+        last.target.classList.add('is-drop-after');
       };
-      const finish = () => {
+
+      const cleanup = () => {
         row.classList.remove('is-dragging');
+        clearIndicators();
         listEl.classList.remove('is-reordering');
         document.body.classList.remove('atlas-is-reordering');
         window.removeEventListener('pointermove', onMove);
-        window.removeEventListener('pointerup', finish);
-        window.removeEventListener('pointercancel', finish);
+        window.removeEventListener('pointerup', onUp);
+        window.removeEventListener('pointercancel', onCancel);
         try {
-          handle.releasePointerCapture(state.pointerId);
+          handle.releasePointerCapture(pointerId);
         } catch {
           /* ignore */
         }
-        state.row = null;
-        const nextOrder = currentOrder();
-        if (!same(nextOrder, initialOrder)) onReorder(nextOrder);
       };
+
+      const onUp = (upEvent) => {
+        if (upEvent.pointerId !== pointerId) return;
+        cleanup();
+        if (dropTarget) {
+          if (placeBefore) listEl.insertBefore(row, dropTarget);
+          else listEl.insertBefore(row, dropTarget.nextSibling);
+        }
+        const nextOrder = currentOrder();
+        if (!same(nextOrder, startOrder)) {
+          const { onReorder, locale } = getCallbacks();
+          const title = row.querySelector('.atlas-layer-name')?.textContent || row.dataset.layerId;
+          announce(uiText(locale, 'layerMoved', title, nextOrder.indexOf(row.dataset.layerId) + 1, nextOrder.length));
+          if (onReorder) onReorder(nextOrder);
+        }
+      };
+
+      const onCancel = (cancelEvent) => {
+        if (cancelEvent.pointerId !== pointerId) return;
+        cleanup();
+      };
+
       window.addEventListener('pointermove', onMove);
-      window.addEventListener('pointerup', finish);
-      window.addEventListener('pointercancel', finish);
+      window.addEventListener('pointerup', onUp);
+      window.addEventListener('pointercancel', onCancel);
     });
+
     handle.addEventListener('keydown', (event) => {
       if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
       event.preventDefault();
@@ -129,7 +207,11 @@ function wireLayerReorder(listEl, initialOrder, onReorder, locale) {
       const target = rows()[nextIndex];
       if (event.key === 'ArrowUp') listEl.insertBefore(row, target);
       else listEl.insertBefore(row, target.nextSibling);
-      onReorder(currentOrder(), { focusLayerId: row.dataset.layerId });
+      const nextOrder = currentOrder();
+      const { onReorder, locale } = getCallbacks();
+      const title = row.querySelector('.atlas-layer-name')?.textContent || row.dataset.layerId;
+      announce(uiText(locale, 'layerMoved', title, nextIndex + 1, nextOrder.length));
+      if (onReorder) onReorder(nextOrder, { focusLayerId: row.dataset.layerId });
     });
   });
 }
@@ -152,22 +234,59 @@ export function renderLegend(doc, onToggle, locale, defaultLocale, opts = {}) {
   });
   if (!orderedLayers.length && !sections.length) {
     host.hidden = true;
+    panelCache.delete(host);
     return;
   }
+
+  const signature = legendSignature(doc, orderedLayers, sections, locale);
+  const existing = panelCache.get(host);
+  if (existing && existing.signature === signature && existing.layersPanel.isConnected) {
+    existing.callbacks.onToggle = onToggle;
+    existing.callbacks.onTabChange = opts.onTabChange;
+    existing.callbacks.onReorder = opts.onReorder;
+    existing.callbacks.locale = locale;
+    host.setAttribute('aria-label', uiText(locale, 'layersPanelLabel'));
+    syncTabState(existing, activeTab);
+    syncVisibilityState(existing, isVisible);
+    host.hidden = false;
+    return;
+  }
+
+  const callbacks = {
+    onToggle,
+    onTabChange: opts.onTabChange,
+    onReorder: opts.onReorder,
+    locale,
+  };
+
   host.replaceChildren();
   host.setAttribute('aria-label', uiText(locale, 'layersPanelLabel'));
-  host.dataset.activeTab = activeTab;
+
+  const live = document.createElement('div');
+  live.className = 'sr-only';
+  live.setAttribute('aria-live', 'polite');
+  live.setAttribute('aria-atomic', 'true');
+  const announce = (msg) => {
+    live.textContent = '';
+    requestAnimationFrame(() => {
+      live.textContent = msg;
+    });
+  };
 
   const tabs = document.createElement('div');
   tabs.className = 'atlas-panel-tabs';
   tabs.setAttribute('role', 'tablist');
-  const makeTab = (id, labelKey, count, disabled = false) => {
+  tabs.setAttribute('aria-label', uiText(locale, 'layersPanelLabel'));
+
+  const tabButtons = {};
+  const makeTab = (id, panelId, labelKey, count, disabled = false) => {
     const button = document.createElement('button');
     button.type = 'button';
+    button.id = `atlas-tab-${id}`;
     button.className = 'atlas-panel-tab';
     button.dataset.panelTab = id;
     button.setAttribute('role', 'tab');
-    button.setAttribute('aria-selected', activeTab === id ? 'true' : 'false');
+    button.setAttribute('aria-controls', panelId);
     button.disabled = disabled;
     const label = document.createElement('span');
     label.textContent = uiText(locale, labelKey);
@@ -177,26 +296,48 @@ export function renderLegend(doc, onToggle, locale, defaultLocale, opts = {}) {
     button.append(label, badge);
     if (!disabled) {
       button.addEventListener('click', () => {
-        if (opts.onTabChange && activeTab !== id) opts.onTabChange(id);
+        if (host.dataset.activeTab === id) return;
+        syncTabState(cache, id);
+        if (callbacks.onTabChange) callbacks.onTabChange(id);
       });
     }
+    tabButtons[id] = button;
     return button;
   };
-  tabs.appendChild(makeTab('layers', 'layers', orderedLayers.length, false));
+
   const legendCount = sections.reduce((sum, layer) => {
     const legacy = layer.layerLegend || {};
     const missing =
       doc.spec.legend?.showNoData !== false && legacy.missing !== undefined && legacy.missing > 0 && legacy.noDataColor ? 1 : 0;
     return sum + (legacy.items?.length || 0) + missing;
   }, 0);
-  tabs.appendChild(makeTab('legend', 'legendTab', legendCount, !sections.length));
-  host.appendChild(tabs);
+
+  tabs.appendChild(makeTab('layers', 'atlas-layer-list', 'layers', orderedLayers.length, false));
+  tabs.appendChild(makeTab('legend', 'atlas-legend-items', 'legendTab', legendCount, !sections.length));
+
+  tabs.addEventListener('keydown', (event) => {
+    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+    const enabled = Object.values(tabButtons).filter((btn) => !btn.disabled);
+    if (!enabled.length) return;
+    const currentIndex = Math.max(0, enabled.indexOf(document.activeElement));
+    let nextIndex = currentIndex;
+    if (event.key === 'ArrowRight') nextIndex = (currentIndex + 1) % enabled.length;
+    else if (event.key === 'ArrowLeft') nextIndex = (currentIndex - 1 + enabled.length) % enabled.length;
+    else if (event.key === 'Home') nextIndex = 0;
+    else if (event.key === 'End') nextIndex = enabled.length - 1;
+    event.preventDefault();
+    const target = enabled[nextIndex];
+    target.focus({ preventScroll: true });
+    target.click();
+  });
 
   const layersPanel = document.createElement('div');
   layersPanel.id = 'atlas-layer-list';
   layersPanel.className = 'atlas-layer-list';
   layersPanel.setAttribute('role', 'tabpanel');
-  layersPanel.hidden = activeTab !== 'layers';
+  layersPanel.setAttribute('aria-labelledby', 'atlas-tab-layers');
+  layersPanel.tabIndex = 0;
+
   for (const layer of orderedLayers) {
     const titleText = layerPanelTitle(layer, locale, defaultLocale);
     const visible = isVisible(layer.id);
@@ -218,7 +359,7 @@ export function renderLegend(doc, onToggle, locale, defaultLocale, opts = {}) {
     input.checked = visible;
     input.dataset.layerToggle = layer.id;
     input.setAttribute('aria-label', uiText(locale, 'toggleLayer', titleText));
-    input.addEventListener('change', () => onToggle(layer.id, input.checked));
+    input.addEventListener('change', () => callbacks.onToggle(layer.id, input.checked));
     const name = document.createElement('span');
     name.className = 'atlas-layer-name';
     name.textContent = titleText;
@@ -229,19 +370,18 @@ export function renderLegend(doc, onToggle, locale, defaultLocale, opts = {}) {
   if (!orderedLayers.length) {
     const empty = document.createElement('p');
     empty.className = 'atlas-panel-empty';
-    empty.textContent = uiText(locale, 'legend');
+    empty.textContent = uiText(locale, 'noLayers');
     layersPanel.appendChild(empty);
   }
-  host.appendChild(layersPanel);
-  wireLayerReorder(layersPanel, orderedLayers.map((layer) => layer.id), (nextOrder, meta) => {
-    if (opts.onReorder) opts.onReorder(nextOrder, meta);
-  }, locale);
+  wireLayerReorder(layersPanel, () => callbacks, announce);
 
   const legendPanel = document.createElement('div');
   legendPanel.id = 'atlas-legend-items';
   legendPanel.className = 'atlas-legend-items';
   legendPanel.setAttribute('role', 'tabpanel');
-  legendPanel.hidden = activeTab !== 'legend';
+  legendPanel.setAttribute('aria-labelledby', 'atlas-tab-legend');
+  legendPanel.tabIndex = 0;
+
   for (const layer of sections) {
     const legacy = layer.layerLegend || {};
     const section = document.createElement('section');
@@ -278,6 +418,10 @@ export function renderLegend(doc, onToggle, locale, defaultLocale, opts = {}) {
     section.appendChild(list);
     legendPanel.appendChild(section);
   }
-  host.appendChild(legendPanel);
+
+  host.append(tabs, layersPanel, legendPanel, live);
+  const cache = { host, signature, callbacks, tabButtons, layersPanel, legendPanel };
+  panelCache.set(host, cache);
+  syncTabState(cache, activeTab);
   host.hidden = false;
 }

@@ -84,6 +84,9 @@ export function createAtlasMap(options = {}) {
   let styleReady = false;
   let fallbackApplied = false;
   let destroyed = false;
+  let errorCount = 0;
+  let fallbackTimer = null;
+  let readyTimer = null;
 
   const nativeMap = new MapLibreMap({
     container: element,
@@ -96,6 +99,7 @@ export function createAtlasMap(options = {}) {
     pitchWithRotate: false,
     touchPitch: false,
     maxPitch: 0,
+    antialias: true,
     maplibreLogo: false,
     attributionControl: false,
   });
@@ -137,9 +141,30 @@ export function createAtlasMap(options = {}) {
     }
   }
 
+  function clearFallbackTimer() {
+    if (fallbackTimer !== null) {
+      window.clearTimeout(fallbackTimer);
+      fallbackTimer = null;
+    }
+  }
+
+  function scheduleFallbackTimer() {
+    clearFallbackTimer();
+    fallbackTimer = window.setTimeout(() => {
+      fallbackTimer = null;
+      if (!styleReady) applyFallback();
+    }, fallbackTimeoutMs);
+  }
+
   function handleStyleLoad() {
     if (destroyed) return;
     styleReady = true;
+    errorCount = 0;
+    clearFallbackTimer();
+    if (readyTimer !== null) {
+      window.clearTimeout(readyTimer);
+      readyTimer = null;
+    }
     theme = resolveTheme();
     installBaseContent();
     onStyleLoad(theme, { fallback: fallbackApplied });
@@ -148,6 +173,7 @@ export function createAtlasMap(options = {}) {
   function applyFallback() {
     if (destroyed || styleReady || fallbackApplied || typeof fallbackStyleForTheme !== 'function') return;
     fallbackApplied = true;
+    clearFallbackTimer();
     onFallback();
     try {
       nativeMap.setStyle(fallbackStyleForTheme(theme));
@@ -156,8 +182,15 @@ export function createAtlasMap(options = {}) {
     }
   }
 
-  function handleError() {
-    if (!styleReady) applyFallback();
+  function handleError(event) {
+    if (destroyed || styleReady) return;
+    // Ignore isolated tile/source errors; only fall back on fatal style failures,
+    // repeated errors, or when the fallback timeout expires.
+    if (event && event.sourceId) return;
+    errorCount += 1;
+    const message = String(event?.error?.message || event?.error || '');
+    const fatalStyle = /style|failed to fetch|networkerror/i.test(message) && !nativeMap.isStyleLoaded?.();
+    if (fatalStyle || errorCount >= 3) applyFallback();
   }
 
   function handleMoveEnd() {
@@ -183,11 +216,10 @@ export function createAtlasMap(options = {}) {
   nativeMap.on('mousemove', handleMouseMove);
   canvas.addEventListener('mouseleave', handleMouseLeave);
 
-  const fallbackTimer = window.setTimeout(() => {
-    if (!styleReady) applyFallback();
-  }, fallbackTimeoutMs);
-  const readyTimer = window.setTimeout(() => {
-    if (!destroyed) onReadyTimeout();
+  scheduleFallbackTimer();
+  readyTimer = window.setTimeout(() => {
+    readyTimer = null;
+    if (!destroyed && !styleReady) onReadyTimeout();
   }, readyTimeoutMs);
 
   let disconnectTheme = () => {};
@@ -200,6 +232,8 @@ export function createAtlasMap(options = {}) {
       theme = nextTheme;
       styleReady = false;
       fallbackApplied = false;
+      errorCount = 0;
+      scheduleFallbackTimer();
       onStyleChangeStart(theme);
       try {
         nativeMap.setStyle(styleForTheme(theme));
@@ -273,8 +307,11 @@ export function createAtlasMap(options = {}) {
     destroy: () => {
       if (destroyed) return;
       destroyed = true;
-      window.clearTimeout(fallbackTimer);
-      window.clearTimeout(readyTimer);
+      clearFallbackTimer();
+      if (readyTimer !== null) {
+        window.clearTimeout(readyTimer);
+        readyTimer = null;
+      }
       disconnectTheme();
       canvas.removeEventListener('mouseleave', handleMouseLeave);
       nativeMap.remove();

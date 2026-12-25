@@ -63,7 +63,7 @@ function buildLegendLabels(thresholds, colors, min, max, type) {
  * Enrich a polygon dataset with __atlas_color and compute a deterministic
  * legend shared by the web page and PNG export.
  */
-export function prepareChoropleth({ dataset, params, theme, layerTitle }) {
+export function prepareChoropleth({ dataset, params, theme, layerTitle, skipFeatures = false }) {
   const features = dataset?.features || [];
   if (!Array.isArray(features) || features.length === 0) {
     throw new Error('choropleth: dataset has no features');
@@ -89,7 +89,8 @@ export function prepareChoropleth({ dataset, params, theme, layerTitle }) {
   const noDataColor = scale.noDataColor || theme.noData;
   const classCounts = new Array(colors.length).fill(0);
   let missing = 0;
-  const enrichedFeatures = features.map((feature) => {
+  const enrichedFeatures = skipFeatures ? null : [];
+  for (const feature of features) {
     const raw = feature?.properties?.[params.valueField];
     let color = noDataColor;
     let classIdx = -1;
@@ -100,21 +101,23 @@ export function prepareChoropleth({ dataset, params, theme, layerTitle }) {
     } else {
       missing += 1;
     }
-    return {
-      ...feature,
-      properties: {
-        ...(feature.properties || {}),
-        __atlas_color: color,
-        __atlas_value: typeof raw === 'number' && Number.isFinite(raw) ? raw : null,
-        __atlas_class: classIdx,
-      },
-    };
-  });
+    if (!skipFeatures) {
+      enrichedFeatures.push({
+        ...feature,
+        properties: {
+          ...(feature.properties || {}),
+          __atlas_color: color,
+          __atlas_value: typeof raw === 'number' && Number.isFinite(raw) ? raw : null,
+          __atlas_class: classIdx,
+        },
+      });
+    }
+  }
 
   return {
     layerId: null,
     recipe: 'choropleth',
-    features: { type: 'FeatureCollection', features: enrichedFeatures },
+    features: skipFeatures ? null : { type: 'FeatureCollection', features: enrichedFeatures },
     legend: {
       title: layerTitle || params.legendTitle || `${params.valueField}`,
       items: buildLegendLabels(thresholds, colors, min, max, scale.type),
