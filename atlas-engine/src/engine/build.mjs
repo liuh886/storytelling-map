@@ -8,6 +8,7 @@ import { validateSpecFile } from '../spec/validator.mjs';
 import { loadRegistry, resolveDatasetPath } from '../data/registry.mjs';
 import { readJsonFile } from '../spec/ajv.mjs';
 import { CARD_LAYOUTS_ROOT, DATA_ROOT, LAYERS_ROOT, REPO_ROOT, STYLES_ROOT } from '../paths.mjs';
+import { normalizeAssetBaseUrl, resolvePublicAssetUrl } from './asset-url.mjs';
 import { RASTER_VARIANT_PROJECTIONS, projectionById, supportsBasemap } from './browser/projections.js';
 import { resolveSpecLayers } from '../layers.mjs';
 import { collectTokenRefs, loadStyles, resolveParamTokens, resolveSpecTheme, tokenMap } from '../styles.mjs';
@@ -220,6 +221,18 @@ function fingerprint(file) {
   return createHash('sha256').update(fs.readFileSync(file)).digest('hex').slice(0, 16);
 }
 
+function sha256Hex(file) {
+  return createHash('sha256').update(fs.readFileSync(file)).digest('hex');
+}
+
+function repoRelativePosix(root, filePath) {
+  const rel = path.relative(root, filePath);
+  if (!rel || rel.startsWith('..') || path.isAbsolute(rel)) {
+    throw new Error(`asset path escapes repository root: ${filePath}`);
+  }
+  return rel.replaceAll('\\', '/');
+}
+
 function versionAsset(webDir, name) {
   const file = path.join(webDir, 'assets', name);
   const { name: stem, ext } = path.parse(name);
@@ -277,19 +290,28 @@ function renderHtml(spec, theme, assets) {
 `;
 }
 
-function prepareBasemap({ spec, registry, root, webDir, theme }) {
+function prepareBasemap({ spec, registry, root, webDir, theme, assetBaseUrl }) {
   const basemap = spec.basemap || { mode: 'none' };
   if (basemap.mode === 'pmtiles') {
     const entry = registry.get(basemap.dataset);
     if (!entry) throw new Error(`basemap dataset "${basemap.dataset}" not found`);
     const source = resolveDatasetPath(entry, root);
-    const targetRelative = './data/basemap.pmtiles';
-    const target = path.join(webDir, targetRelative);
-    fs.mkdirSync(path.dirname(target), { recursive: true });
-    fs.copyFileSync(source, target);
+    let fileUrl;
+    if (assetBaseUrl) {
+      if (entry.license?.redistributable !== true) {
+        throw new Error(`basemap dataset "${entry.id}" is not marked redistributable and cannot use ATLAS_ASSET_BASE_URL`);
+      }
+      fileUrl = resolvePublicAssetUrl(assetBaseUrl, repoRelativePosix(root, source), sha256Hex(source));
+    } else {
+      const targetRelative = './data/basemap.pmtiles';
+      const target = path.join(webDir, targetRelative);
+      fs.mkdirSync(path.dirname(target), { recursive: true });
+      fs.copyFileSync(source, target);
+      fileUrl = targetRelative;
+    }
     return {
       mode: 'pmtiles',
-      file: targetRelative,
+      file: fileUrl,
       attribution: entry.license?.attribution || '',
       sourceTitle: entry.source?.title || '',
       theme: basemap.theme || 'light',
@@ -312,9 +334,12 @@ function prepareBasemap({ spec, registry, root, webDir, theme }) {
 /**
  * Build one map.spec into a static web bundle plus a map.json payload.
  * @param {string} specPath
- * @param {{outRoot?:string, root?:string, dataRoot?:string, recipesRoot?:string, compact?:boolean}} [opts]
+ * @param {{outRoot?:string, root?:string, dataRoot?:string, recipesRoot?:string, compact?:boolean, assetBaseUrl?:string|null}} [opts]
  */
 export async function buildSpec(specPath, opts = {}) {
+  const assetBaseUrl = normalizeAssetBaseUrl(
+    Object.hasOwn(opts, 'assetBaseUrl') ? opts.assetBaseUrl : process.env.ATLAS_ASSET_BASE_URL
+  );
   const layersRoot = opts.layersRoot ? path.resolve(opts.layersRoot) : opts.root ? path.join(path.resolve(opts.root), 'atlas-layers') : LAYERS_ROOT;
   const stylesRoot = opts.stylesRoot
     ? path.resolve(opts.stylesRoot)
@@ -372,7 +397,7 @@ export async function buildSpec(specPath, opts = {}) {
   fs.mkdirSync(path.join(webDir, 'data'), { recursive: true });
   fs.mkdirSync(path.join(webDir, 'assets'), { recursive: true });
 
-  const basemapPayload = prepareBasemap({ spec: { ...spec, basemap: effectiveBasemap }, registry, root, webDir, theme });
+  const basemapPayload = prepareBasemap({ spec: { ...spec, basemap: effectiveBasemap }, registry, root, webDir, theme, assetBaseUrl });
   const cardSpec = rawSpec.infoCard || rawSpec.cityCard;
   const locales = spec.i18n?.locales || ['zh', 'en'];
   const layersPayload = [];
@@ -469,8 +494,16 @@ export async function buildSpec(specPath, opts = {}) {
       }
       const sourcePath = resolveDatasetPath(entry, root);
       const ext = path.extname(sourcePath).toLowerCase() || '.png';
-      const imageName = `${layer.id}.${fingerprint(sourcePath)}${ext}`;
-      fs.copyFileSync(sourcePath, path.join(webDir, 'data', imageName));
+      if (assetBaseUrl && entry.license?.redistributable !== true) {
+        throw new Error(`raster dataset "${entry.id}" is not marked redistributable and cannot use ATLAS_ASSET_BASE_URL`);
+      }
+      const imageUrl = assetBaseUrl
+        ? resolvePublicAssetUrl(assetBaseUrl, repoRelativePosix(root, sourcePath), sha256Hex(sourcePath))
+        : (() => {
+          const imageName = `${layer.id}.${fingerprint(sourcePath)}${ext}`;
+          fs.copyFileSync(sourcePath, path.join(webDir, 'data', imageName));
+          return `./data/${imageName}`;
+        })();
       const projectionImages = {};
       const missingVariants = RASTER_VARIANT_PROJECTIONS.filter(
         (projectionId) => !Object.hasOwn(entry.projectionVariants || {}, projectionId)
@@ -483,10 +516,18 @@ export async function buildSpec(specPath, opts = {}) {
         if (!fs.existsSync(variantSource)) {
           throw new Error(`raster projection variant missing for ${entry.id} (${projectionId}): ${variantRel}`);
         }
-        const variantExt = path.extname(variantSource).toLowerCase() || ext;
-        const variantName = `${layer.id}.${fingerprint(variantSource)}.${projectionId}${variantExt}`;
-        fs.copyFileSync(variantSource, path.join(webDir, 'data', variantName));
-        projectionImages[projectionId] = `./data/${variantName}`;
+        if (assetBaseUrl) {
+          projectionImages[projectionId] = resolvePublicAssetUrl(
+            assetBaseUrl,
+            repoRelativePosix(root, variantSource),
+            sha256Hex(variantSource)
+          );
+        } else {
+          const variantExt = path.extname(variantSource).toLowerCase() || ext;
+          const variantName = `${layer.id}.${fingerprint(variantSource)}.${projectionId}${variantExt}`;
+          fs.copyFileSync(variantSource, path.join(webDir, 'data', variantName));
+          projectionImages[projectionId] = `./data/${variantName}`;
+        }
       }
       layersPayload.push({
         ...common,
@@ -497,7 +538,7 @@ export async function buildSpec(specPath, opts = {}) {
           layer
         ),
         render: {
-          image: `./data/${imageName}`,
+          image: imageUrl,
           ...(Object.keys(projectionImages).length ? { projectionImages } : {}),
           bounds: entry.bounds,
           opacity: params.opacity ?? 0.9,
