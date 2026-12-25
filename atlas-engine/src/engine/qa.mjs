@@ -63,22 +63,32 @@ export async function qaSpec(specPath, opts = {}) {
       const response = await page.goto(`${server.url}/index.html`, { waitUntil: 'load' });
       add(`${label}: HTTP 200`, response && response.status() === 200);
       await page.waitForFunction(() => window.__atlas && window.__atlas.ready === true, null, { timeout: 45000 });
+      await page.evaluate(() => window.__atlas.whenLayersReady());
       await page.evaluate(
         () =>
-          new Promise((resolve) => {
+          new Promise((resolve, reject) => {
             const map = window.__atlas && window.__atlas.map;
             let done = false;
-            const finish = () => {
+            const settle = () => {
               if (done) return;
               done = true;
-              setTimeout(resolve, 200);
+              const fonts = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+              fonts.then(
+                () => requestAnimationFrame(() => requestAnimationFrame(resolve)),
+                () => requestAnimationFrame(() => requestAnimationFrame(resolve))
+              );
             };
-            if (!map || typeof map.once !== 'function' || map.loaded()) {
-              finish();
+            if (!map || typeof map.loaded !== 'function' || map.loaded()) {
+              settle();
               return;
             }
-            map.once('idle', finish);
-            setTimeout(finish, 5000);
+            const timer = setTimeout(() => {
+              if (!done) reject(new Error('Map did not reach idle during QA'));
+            }, 15000);
+            map.once('idle', () => {
+              clearTimeout(timer);
+              settle();
+            });
           })
       );
       const state = await page.evaluate(() => {
@@ -172,21 +182,27 @@ export async function qaSpec(specPath, opts = {}) {
         ),
         JSON.stringify(panels.map((panel) => `${panel.className}:${panel.scrollHeight}/${panel.clientHeight}@${panel.top}-${panel.bottom}`))
       );
-      const langCheck = await page.evaluate(() => {
+      const langCheck = await page.evaluate(async () => {
+        const nextFrames = () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
         const buttons = Array.from(document.querySelectorAll('.atlas-lang-btn'));
         const byLocale = Object.fromEntries(buttons.map((b) => [b.dataset.locale, b]));
         if (!byLocale.zh || !byLocale.en) {
           return { ok: false, reason: `missing zh/en buttons (${buttons.map((b) => b.dataset.locale).join(',')})` };
         }
         const initial = window.__atlas.getLocale();
-        if (initial !== 'zh') byLocale.zh.click();
+        if (initial !== 'zh') {
+          byLocale.zh.click();
+          await nextFrames();
+        }
         const zhTitle = document.getElementById('atlas-title')?.textContent || '';
         byLocale.en.click();
+        await nextFrames();
         const enTitle = document.getElementById('atlas-title')?.textContent || '';
         const lang = document.documentElement.lang;
         const enOk = Boolean(enTitle) && enTitle !== zhTitle && lang === 'en';
         if (initial === 'zh') byLocale.zh.click();
         else byLocale.en.click();
+        await nextFrames();
         return { ok: enOk, initial, zhTitle, enTitle, lang, buttons: buttons.length };
       });
       add(`${label}: bilingual zh/en switch works`, langCheck.ok, JSON.stringify(langCheck));

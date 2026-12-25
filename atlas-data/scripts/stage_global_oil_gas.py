@@ -31,5 +31,7 @@ with Image.open(SRC_PNG) as im:
     im.thumbnail((1200, 675), Image.LANCZOS)
     im.save(DEST / "thumbs" / "global-oil-gas.jpg", "JPEG", quality=86, optimize=True, progressive=True)
 
+asset_files = [f for f in (DEST / "assets").iterdir() if f.is_file()]
+asset_kb = sum(f.stat().st_size for f in asset_files) / 1024
 total = sum(f.stat().st_size for f in DEST.rglob("*") if f.is_file())
-print(f"[staged] {DEST} · {total / 1024 / 1024:.2f} MB")
+print(f"[staged] {DEST} · {len(asset_files)} assets ({asset_kb:.1f} KB) · total {total / 1024 / 1024:.2f} MB")

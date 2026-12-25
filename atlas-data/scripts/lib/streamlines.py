@@ -124,22 +124,54 @@ def _split_antimeridian(coords):
     return segments
 
 
-def _trace(sample, lat0, lon0, sign, *, step_deg, max_steps, min_speed):
+def _step_delta(uu, vv, speed, lat, step_deg):
+    """Compute (dlat, dlon) step preserving compass heading near high latitudes."""
+    cos_lat = max(0.22, math.cos(math.radians(lat)))
+    dlon = (uu / speed) * step_deg / cos_lat
+    dlat = (vv / speed) * step_deg
+    # Scale both components together when capping longitudinal jump so heading
+    # is never twisted toward north/south near the poles.
+    max_dlon = step_deg * 3.0
+    if abs(dlon) > max_dlon:
+        scale = max_dlon / abs(dlon)
+        dlon *= scale
+        dlat *= scale
+    return dlat, dlon
+
+
+def _trace(sample, lat0, lon0, sign, *, step_deg, max_steps, min_speed, covered=None, coverage_cell=3.0):
+    """Integrate a streamline using RK2 midpoint steps with loop/coverage guards."""
     coords = []
     lat, lon = lat0, lon0
+    cell_of = lambda la, lo: (int(round(la / coverage_cell)), int(round(_wrap_lon(lo) / coverage_cell)))
+    self_visited = set()
+    prev_cell = None
     for _ in range(max_steps):
-        result = sample(lat, lon)
-        if result is None:
+        if lat < -85.0 or lat > 85.0:
             break
-        uu, vv, speed = result
-        if speed < min_speed:
+        k1 = sample(lat, lon)
+        if k1 is None:
             break
+        uu1, vv1, speed1 = k1
+        if speed1 < min_speed:
+            break
+        cell = cell_of(lat, lon)
+        if cell != prev_cell:
+            if cell in self_visited:
+                break
+            if covered is not None and prev_cell is not None and cell in covered:
+                break
+            self_visited.add(cell)
+            prev_cell = cell
         coords.append((lon, lat))
-        cos_lat = max(0.22, math.cos(math.radians(lat)))
-        dlon = (uu / speed) * step_deg / cos_lat
-        dlat = (vv / speed) * step_deg
-        # Keep a single step from jumping across an unreasonable span near poles.
-        dlon = max(-step_deg * 3.0, min(step_deg * 3.0, dlon))
+        dlat1, dlon1 = _step_delta(uu1, vv1, speed1, lat, step_deg)
+        mid_lat = lat + 0.5 * sign * dlat1
+        mid_lon = lon + 0.5 * sign * dlon1
+        k2 = sample(mid_lat, mid_lon) if -85.0 <= mid_lat <= 85.0 else None
+        if k2 is not None and k2[2] >= min_speed:
+            dlat, dlon = _step_delta(k2[0], k2[1], k2[2], mid_lat, step_deg)
+        else:
+            dlat, dlon = dlat1, dlon1
         lon += sign * dlon
         lat += sign * dlat
         if lat < -85.0 or lat > 85.0:
@@ -229,8 +261,16 @@ def build_streamlines(
         stats["seeds"] += 1
         if initial is None or initial[2] < max(min_speed * 1.35, min_speed + 0.05):
             continue
-        forward = _trace(sample, lat_seed, lon_seed, 1, step_deg=step_deg, max_steps=max_steps, min_speed=min_speed)
-        backward = _trace(sample, lat_seed, lon_seed, -1, step_deg=step_deg, max_steps=max_steps, min_speed=min_speed)
+        forward = _trace(
+            sample, lat_seed, lon_seed, 1,
+            step_deg=step_deg, max_steps=max_steps, min_speed=min_speed,
+            covered=covered, coverage_cell=coverage_cell,
+        )
+        backward = _trace(
+            sample, lat_seed, lon_seed, -1,
+            step_deg=step_deg, max_steps=max_steps, min_speed=min_speed,
+            covered=covered, coverage_cell=coverage_cell,
+        )
         coords = list(reversed(backward[1:])) + forward
         if len(coords) < min_points:
             stats["skipped_short"] += 1

@@ -6,7 +6,7 @@ gitignored `atlas-data/.cache/global-oil-gas/` cache):
 
 * Oil & gas extraction areas: Global Energy Monitor — Global Oil & Gas
   Extraction Tracker (GOGET), March 2026 interim-map GeoJSON (CC BY 4.0):
-  7,673 areas -> 7,454 active/development/inactive point records across 95
+  7,673 areas -> 7,454 active/development/inactive point records across 94
   countries (213 "not found" + 6 underground gas storage records excluded).
   Replaces the sparse OGIM licence-block / basin layers on this global map.
 * TZ shallow water (0–5 m): NOAA ETOPO1 0.1° global subset assembled from four
@@ -54,7 +54,7 @@ GEM_GEO_URL = "https://publicgemdata.nyc3.cdn.digitaloceanspaces.com/interim_map
 CCUS_URL = "https://liuh886.github.io/ccus-policy-hub/data/facilities.json"
 CCUS_SUMMARY_URL = "https://liuh886.github.io/ccus-policy-hub/data/summary/facilities-distribution.json"
 ETOPO_TILE_URL = "https://coastwatch.pfeg.noaa.gov/erddap/griddap/etopo180.nc?altitude%5B(-60):6:(75)%5D%5B({lon0}):6:({lon1})%5D"
-TZ_SHALLOW_BOUNDS = [-180.05, -60.05, 180.05, 75.05]
+TZ_SHALLOW_BOUNDS = [-180.0, -60.05, 180.0, 75.05]
 TZ_SHALLOW_WIDTH = 3601
 TZ_SHALLOW_HEIGHT = mercator_pixel_centers(TZ_SHALLOW_BOUNDS, TZ_SHALLOW_WIDTH)[2]
 
@@ -208,7 +208,7 @@ def stage_vectors():
                 "status": zh,
                 "status_en": en,
                 "category": cat,
-                "capacity_mboe_y": round(float(cap), 1) if isinstance(cap, (int, float)) else 0,
+                "capacity_mboe_y": round(float(cap), 1) if isinstance(cap, (int, float)) and not isinstance(cap, bool) and np.isfinite(cap) else None,
                 "operator": clean(p.get("operator")),
                 "start_year": clean(p.get("start-year")),
                 "prod_year": py_txt,
@@ -216,7 +216,7 @@ def stage_vectors():
                 "accuracy_en": acc_en,
             },
         })
-    oil_feats.sort(key=lambda f: (f["properties"]["category"], -f["properties"]["capacity_mboe_y"]))
+    oil_feats.sort(key=lambda f: (f["properties"]["category"], f["properties"]["capacity_mboe_y"] is None, -(f["properties"]["capacity_mboe_y"] or 0.0)))
     write_fc(OUT_DIR / "oil-gas-extraction.geojson", oil_feats)
     oil_cats = Counter(f["properties"]["category"] for f in oil_feats)
     oil_countries = Counter(f["properties"]["country"] for f in oil_feats)
@@ -252,7 +252,8 @@ def stage_vectors():
     src_mask = ((alt < 0) & (alt >= -5)).astype(np.float32) * 255.0
     # Image sources map texture rows linearly in the active projection plane, so
     # the equirectangular 0.1° mask is re-warped once per supported projection.
-    bounds = grid_edge_bounds(lat, lon)
+    raw_bounds = grid_edge_bounds(lat, lon)
+    bounds = (max(-180.0, raw_bounds[0]), raw_bounds[1], min(180.0, raw_bounds[2]), raw_bounds[3])
     if any(abs(a - b) > 1e-6 for a, b in zip(bounds, TZ_SHALLOW_BOUNDS)):
         raise ValueError(f"shallow grid bounds mismatch: {bounds} vs {TZ_SHALLOW_BOUNDS}")
     base_raster = OUT_DIR / "tz-shallow-water.webp"

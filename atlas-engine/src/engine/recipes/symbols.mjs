@@ -15,14 +15,14 @@ function buildGroup(key, style, params, theme, categoryField) {
   };
 }
 
-export function prepareSymbols({ dataset, params, theme, layerTitle }) {
+export function prepareSymbols({ dataset, params, theme, layerTitle, skipFeatures = false }) {
   const features = dataset?.features || [];
   if (!Array.isArray(features) || features.length === 0) {
     throw new Error('symbols: dataset has no features');
   }
   const categoryField = params.categoryField || null;
   const groups = [];
-  const enriched = [];
+  const enriched = skipFeatures ? null : [];
   if (categoryField) {
     const categories = params.categories || {};
     const byKey = new Map();
@@ -43,12 +43,14 @@ export function prepareSymbols({ dataset, params, theme, layerTitle }) {
         byKey.set(key, group);
         groups.push(group);
       }
-      enriched.push({ ...feature, properties: { ...props, __atlas_cat: key } });
+      if (!skipFeatures) enriched.push({ ...feature, properties: { ...props, __atlas_cat: key } });
     }
   } else {
     groups.push({ ...buildGroup(null, params, params, theme, null), label: params.legendLabel || '' });
-    for (const feature of features) {
-      enriched.push({ ...feature, properties: { ...(feature.properties || {}) } });
+    if (!skipFeatures) {
+      for (const feature of features) {
+        enriched.push({ ...feature, properties: { ...(feature.properties || {}) } });
+      }
     }
   }
   const legendItems = groups
@@ -62,7 +64,7 @@ export function prepareSymbols({ dataset, params, theme, layerTitle }) {
     }));
   return {
     recipe: 'symbols',
-    features: { type: 'FeatureCollection', features: enriched },
+    features: skipFeatures ? null : { type: 'FeatureCollection', features: enriched },
     legend: { title: layerTitle || params.legendTitle || '符号点', items: legendItems },
     render: {
       categoryField,

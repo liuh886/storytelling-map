@@ -1,5 +1,109 @@
 /* Theme tokens and sequential color schemes shared by build, web and PNG. */
 
+function parseHexRgb(hex) {
+  let value = String(hex || '').replace('#', '').trim();
+  if (value.length === 3) value = value.split('').map((c) => c + c).join('');
+  if (!/^[0-9a-f]{6}$/i.test(value)) return null;
+  const num = Number.parseInt(value, 16);
+  return [(num >> 16) & 255, (num >> 8) & 255, num & 255];
+}
+
+function rgbToHex(r, g, b) {
+  const byte = (v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0');
+  return `#${byte(r)}${byte(g)}${byte(b)}`;
+}
+
+function srgbToLinear(c) {
+  return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+}
+
+function linearToSrgb(c) {
+  const clamped = Math.max(0, Math.min(1, c));
+  return clamped <= 0.0031308 ? 12.92 * clamped : 1.055 * (clamped ** (1 / 2.4)) - 0.055;
+}
+
+function rgbToOklab([r, g, b]) {
+  const lr = srgbToLinear(r / 255);
+  const lg = srgbToLinear(g / 255);
+  const lb = srgbToLinear(b / 255);
+  const l = Math.cbrt(0.4122214708 * lr + 0.5363325363 * lg + 0.0514459929 * lb);
+  const m = Math.cbrt(0.2119034982 * lr + 0.6806995451 * lg + 0.1073969566 * lb);
+  const s = Math.cbrt(0.0883024619 * lr + 0.2817188376 * lg + 0.6299787005 * lb);
+  return [
+    0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s,
+    1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s,
+    0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s,
+  ];
+}
+
+function oklabToRgb([L, a, b]) {
+  const l_ = L + 0.3963377774 * a + 0.2158037573 * b;
+  const m_ = L - 0.1055613458 * a - 0.0638541728 * b;
+  const s_ = L - 0.0894841775 * a - 1.2914855480 * b;
+  const l = l_ * l_ * l_;
+  const m = m_ * m_ * m_;
+  const s = s_ * s_ * s_;
+  const lr = 4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s;
+  const lg = -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s;
+  const lb = -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s;
+  return [
+    linearToSrgb(lr) * 255,
+    linearToSrgb(lg) * 255,
+    linearToSrgb(lb) * 255,
+  ];
+}
+
+function relativeLuminance(rgb) {
+  return 0.2126 * srgbToLinear(rgb[0] / 255)
+    + 0.7152 * srgbToLinear(rgb[1] / 255)
+    + 0.0722 * srgbToLinear(rgb[2] / 255);
+}
+
+function contrastRatio(lumA, lumB) {
+  return (Math.max(lumA, lumB) + 0.05) / (Math.min(lumA, lumB) + 0.05);
+}
+
+/** Perceptually uniform OKLab interpolation between two `#rrggbb` colors. */
+export function interpolateOklab(hexA, hexB, t) {
+  const rgbA = parseHexRgb(hexA);
+  const rgbB = parseHexRgb(hexB);
+  if (!rgbA || !rgbB) return t < 0.5 ? hexA : hexB;
+  const f = Math.max(0, Math.min(1, t));
+  if (f === 0) return hexA;
+  if (f === 1) return hexB;
+  const a = rgbToOklab(rgbA);
+  const b = rgbToOklab(rgbB);
+  const mixed = oklabToRgb([
+    a[0] + (b[0] - a[0]) * f,
+    a[1] + (b[1] - a[1]) * f,
+    a[2] + (b[2] - a[2]) * f,
+  ]);
+  return rgbToHex(mixed[0], mixed[1], mixed[2]);
+}
+
+function deriveUiTokens(tokens) {
+  const surfaceRgb = parseHexRgb(tokens.surface) || [255, 255, 255];
+  const dark = relativeLuminance(surfaceRgb) < 0.25;
+  const accentRgb = parseHexRgb(tokens.accent) || [15, 111, 122];
+  const accentLum = relativeLuminance(accentRgb);
+  const darkInk = '#09131e';
+  const darkInkLum = relativeLuminance([9, 19, 30]);
+  const onAccent = contrastRatio(1, accentLum) >= contrastRatio(darkInkLum, accentLum) ? '#ffffff' : darkInk;
+  const alpha = dark ? 0.85 : 0.88;
+  return {
+    onAccent,
+    panelBg: `rgba(${surfaceRgb[0]}, ${surfaceRgb[1]}, ${surfaceRgb[2]}, ${alpha})`,
+    panelBorder: dark ? 'rgba(186, 224, 255, 0.16)' : 'rgba(255, 255, 255, 0.72)',
+    shadow: dark
+      ? '0 6px 22px rgba(2, 8, 16, 0.44), 0 1px 2px rgba(2, 8, 16, 0.30)'
+      : '0 4px 16px rgba(15, 26, 38, 0.10), 0 1px 2px rgba(15, 26, 38, 0.06)',
+    shadowLg: dark
+      ? '0 22px 52px rgba(1, 6, 12, 0.62), 0 2px 10px rgba(1, 6, 12, 0.38)'
+      : '0 18px 44px rgba(10, 20, 32, 0.18), 0 2px 8px rgba(10, 20, 32, 0.08)',
+    danger: dark ? '#f87171' : '#a33327',
+  };
+}
+
 export const THEMES = {
   neutral: {
     label: 'Neutral editorial',
@@ -11,6 +115,12 @@ export const THEMES = {
     line: '#cbd2d8',
     accent: '#0f6f7a',
     accentText: '#0b5962',
+    onAccent: '#ffffff',
+    panelBg: 'rgba(255, 255, 255, 0.88)',
+    panelBorder: 'rgba(255, 255, 255, 0.72)',
+    shadow: '0 4px 16px rgba(15, 26, 38, 0.10), 0 1px 2px rgba(15, 26, 38, 0.06)',
+    shadowLg: '0 18px 44px rgba(10, 20, 32, 0.18), 0 2px 8px rgba(10, 20, 32, 0.08)',
+    danger: '#a33327',
     sea: '#dfeaf0',
     land: '#e9e5da',
     landuse: '#dde7d4',
@@ -31,6 +141,12 @@ export const THEMES = {
     line: '#c4b48d',
     accent: '#a5761a',
     accentText: '#7a5510',
+    onAccent: '#09131e',
+    panelBg: 'rgba(251, 248, 241, 0.88)',
+    panelBorder: 'rgba(255, 252, 245, 0.74)',
+    shadow: '0 4px 16px rgba(43, 36, 23, 0.10), 0 1px 2px rgba(43, 36, 23, 0.06)',
+    shadowLg: '0 18px 44px rgba(43, 36, 23, 0.18), 0 2px 8px rgba(43, 36, 23, 0.08)',
+    danger: '#a33327',
     sea: '#e8ebe1',
     land: '#eae2cf',
     landuse: '#dfe6d5',
@@ -51,6 +167,12 @@ export const THEMES = {
     line: '#2c4258',
     accent: '#38bdf8',
     accentText: '#7dd3fc',
+    onAccent: '#09131e',
+    panelBg: 'rgba(13, 27, 42, 0.85)',
+    panelBorder: 'rgba(125, 211, 252, 0.18)',
+    shadow: '0 6px 22px rgba(2, 8, 16, 0.44), 0 1px 2px rgba(2, 8, 16, 0.30)',
+    shadowLg: '0 22px 52px rgba(1, 6, 12, 0.62), 0 2px 10px rgba(1, 6, 12, 0.38)',
+    danger: '#f87171',
     sea: '#07182a',
     land: '#12283d',
     landuse: '#17344b',
@@ -71,6 +193,12 @@ export const THEMES = {
     line: '#c3d3e0',
     accent: '#087f8c',
     accentText: '#0b6872',
+    onAccent: '#ffffff',
+    panelBg: 'rgba(255, 255, 255, 0.88)',
+    panelBorder: 'rgba(255, 255, 255, 0.72)',
+    shadow: '0 4px 16px rgba(12, 34, 52, 0.10), 0 1px 2px rgba(12, 34, 52, 0.06)',
+    shadowLg: '0 18px 44px rgba(10, 28, 44, 0.18), 0 2px 8px rgba(10, 28, 44, 0.08)',
+    danger: '#b42318',
     sea: '#d8e8f1',
     land: '#e7eef2',
     landuse: '#dbe9e2',
@@ -98,25 +226,51 @@ export function resolveTheme(theme) {
   const name = typeof theme === 'string' ? theme : (theme && theme.preset) || 'neutral';
   const base = THEMES[name] || THEMES.neutral;
   const overrides = typeof theme === 'object' && theme && theme.overrides ? theme.overrides : {};
-  return { ...base, name: THEMES[name] ? name : 'neutral', ...overrides };
+  const merged = { ...base, name: THEMES[name] ? name : 'neutral', ...overrides };
+  const derived = deriveUiTokens(merged);
+  return {
+    ...merged,
+    onAccent: overrides.onAccent || derived.onAccent,
+    panelBg: overrides.panelBg || (overrides.surface ? derived.panelBg : base.panelBg || derived.panelBg),
+    panelBorder: overrides.panelBorder || (overrides.surface ? derived.panelBorder : base.panelBorder || derived.panelBorder),
+    shadow: overrides.shadow || base.shadow || derived.shadow,
+    shadowLg: overrides.shadowLg || base.shadowLg || derived.shadowLg,
+    danger: overrides.danger || base.danger || derived.danger,
+  };
 }
 
-/** Pick `classes` colors from a sequential scheme, preserving light→dark order. */
+/** Pick `classes` perceptually spaced colors from a sequential scheme using OKLab blending. */
 export function schemeColors(scheme, classes) {
   const palette = SCHEMES[scheme];
   if (!palette) throw new Error(`unknown color scheme "${scheme}"`);
   if (!Number.isInteger(classes) || classes < 2) throw new Error('classes must be an integer >= 2');
-  if (classes === 1) return [palette[palette.length - 1]];
-  if (classes >= palette.length) return palette.slice(-classes);
+  if (classes === palette.length) return palette.slice();
+  const maxIndex = palette.length - 1;
   const out = [];
   for (let i = 0; i < classes; i += 1) {
-    const index = Math.round((i * (palette.length - 1)) / (classes - 1));
-    out.push(palette[index]);
+    if (i === 0) {
+      out.push(palette[0]);
+      continue;
+    }
+    if (i === classes - 1) {
+      out.push(palette[maxIndex]);
+      continue;
+    }
+    const pos = (i * maxIndex) / (classes - 1);
+    const nearest = Math.round(pos);
+    if (Math.abs(pos - nearest) < 1e-9) {
+      out.push(palette[nearest]);
+      continue;
+    }
+    const lo = Math.floor(pos);
+    const hi = Math.min(maxIndex, lo + 1);
+    out.push(interpolateOklab(palette[lo], palette[hi], pos - lo));
   }
   return out;
 }
 
 export function themeCssVariables(theme) {
+  const derived = deriveUiTokens(theme);
   return {
     '--atlas-bg': theme.bg,
     '--atlas-surface': theme.surface,
@@ -126,8 +280,18 @@ export function themeCssVariables(theme) {
     '--atlas-line': theme.line,
     '--atlas-accent': theme.accent,
     '--atlas-accent-text': theme.accentText,
+    '--atlas-on-accent': theme.onAccent || derived.onAccent,
+    '--atlas-panel-bg': theme.panelBg || derived.panelBg,
+    '--atlas-panel-border': theme.panelBorder || derived.panelBorder,
+    '--atlas-shadow': theme.shadow || derived.shadow,
+    '--atlas-shadow-lg': theme.shadowLg || derived.shadowLg,
+    '--atlas-danger': theme.danger || derived.danger,
     '--atlas-sea': theme.sea,
     '--atlas-land': theme.land,
+    ...(theme.landuse ? { '--atlas-landuse': theme.landuse } : {}),
+    ...(theme.street ? { '--atlas-street': theme.street } : {}),
+    ...(theme.boundary ? { '--atlas-boundary': theme.boundary } : {}),
+    ...(theme.river ? { '--atlas-river': theme.river } : {}),
     '--atlas-no-data': theme.noData,
     '--atlas-font-serif': theme.fontSerif,
     '--atlas-font-sans': theme.fontSans,

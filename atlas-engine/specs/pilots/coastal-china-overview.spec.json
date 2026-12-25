@@ -39,8 +39,8 @@
       115.5,
       30.0
     ],
-    "zoom": 4.25,
-    "minZoom": 3.2,
+    "zoom": 4.35,
+    "minZoom": 3.8,
     "maxZoom": 9,
     "bounds": [
       88.9,
@@ -56,7 +56,10 @@
   "layers": [
     {
       "use": "coastal-china-bathymetry",
-      "id": "bathymetry"
+      "id": "bathymetry",
+      "params": {
+        "opacity": 0.58
+      }
     },
     {
       "use": "world-countries-land",
@@ -72,7 +75,29 @@
     },
     {
       "use": "coastal-china-city-economy",
-      "id": "economy"
+      "id": "economy",
+      "params": {
+        "valueField": "gdp_yi",
+        "labelField": "name",
+        "scale": {
+          "type": "threshold",
+          "thresholds": [
+            2300,
+            4500,
+            10300
+          ],
+          "colors": [
+            "#f3e7c9",
+            "#e2be78",
+            "#cf8247",
+            "#9e3f32"
+          ],
+          "noDataColor": "@noData",
+          "opacity": 0.88
+        },
+        "strokeColor": "@surface",
+        "strokeWidth": 0.85
+      }
     },
     {
       "use": "world-rivers",

@@ -15,6 +15,18 @@ export const TONES = {
   slate: '#5c6b76',
 };
 
+export const TONES_DARK = {
+  note: '#67c8ea',
+  blue: '#7cb7f0',
+  green: '#6ed49c',
+  red: '#f4897b',
+  orange: '#f2a463',
+  amber: '#ecc45e',
+  teal: '#67d1c8',
+  purple: '#bda8e8',
+  slate: '#a8bccf',
+};
+
 /* ----------------------------------------------------------- i18n / UI */
 
 export const UI_TEXT = {
@@ -70,9 +82,11 @@ export const UI_TEXT = {
     coordinatesEmpty: '移动鼠标查看坐标',
     layers: '图层',
     legendTab: '图例',
+    noLayers: '暂无图层',
     layersPanelLabel: '地图图层与图例',
     layerOrderHint: '拖动左侧手柄调整叠放顺序，或聚焦手柄后按 ↑ / ↓',
     dragLayer: (title) => `拖动排序：${title}（↑ / ↓ 键移动）`,
+    layerMoved: (title, pos, total) => `已将「${title}」移至第 ${pos} 位（共 ${total} 层）`,
     basemapLayers: '底图图层',
     basemapLayersHint: '显示或隐藏地形 / 海面底图细节',
     sourceShow: '来源与说明',
@@ -132,9 +146,11 @@ export const UI_TEXT = {
     coordinatesEmpty: 'Move pointer to read coordinates',
     layers: 'Layers',
     legendTab: 'Legend',
+    noLayers: 'No layers',
     layersPanelLabel: 'Map layers and legend',
     layerOrderHint: 'Drag the handle on the left to restack layers, or focus it and press ↑ / ↓',
     dragLayer: (title) => `Reorder layer: ${title} (↑ / ↓ keys)`,
+    layerMoved: (title, pos, total) => `Moved "${title}" to position ${pos} of ${total}`,
     basemapLayers: 'Basemap layers',
     basemapLayersHint: 'Show or hide terrain / sea detail',
     sourceShow: 'Sources & notes',
@@ -174,6 +190,26 @@ export function pickLocalizedProperty(props, field, locale, fallback = 'zh') {
   return props[field];
 }
 
+function srgbChannelToLinear(value) {
+  const c = value / 255;
+  return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+}
+
+export function relativeLuminance(hex) {
+  const [r, g, b] = hexToRgb(hex);
+  return 0.2126 * srgbChannelToLinear(r) + 0.7152 * srgbChannelToLinear(g) + 0.0722 * srgbChannelToLinear(b);
+}
+
+export function contrastRatio(hexA, hexB) {
+  const la = relativeLuminance(hexA);
+  const lb = relativeLuminance(hexB);
+  return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+}
+
+export function pickReadableInk(backgroundHex, lightInk = '#ffffff', darkInk = '#09131e') {
+  return contrastRatio(backgroundHex, lightInk) >= contrastRatio(backgroundHex, darkInk) ? lightInk : darkInk;
+}
+
 export function applyTheme(tokens) {
   const el = document.documentElement;
   const map = {
@@ -185,14 +221,66 @@ export function applyTheme(tokens) {
     line: '--atlas-line',
     accent: '--atlas-accent',
     accentText: '--atlas-accent-text',
+    onAccent: '--atlas-on-accent',
+    panelBg: '--atlas-panel-bg',
+    panelBorder: '--atlas-panel-border',
+    shadow: '--atlas-shadow',
+    shadowLg: '--atlas-shadow-lg',
+    danger: '--atlas-danger',
     sea: '--atlas-sea',
     land: '--atlas-land',
+    landuse: '--atlas-landuse',
+    street: '--atlas-street',
+    boundary: '--atlas-boundary',
+    river: '--atlas-river',
     noData: '--atlas-no-data',
     fontSerif: '--atlas-font-serif',
     fontSans: '--atlas-font-sans',
   };
   for (const [key, cssVar] of Object.entries(map)) {
     if (tokens[key]) el.style.setProperty(cssVar, tokens[key]);
+  }
+  const surfaceHex = tokens.surface || '#ffffff';
+  const [sr, sg, sb] = hexToRgb(surfaceHex);
+  const isDark = relativeLuminance(surfaceHex) < 0.25;
+  el.dataset.themeMode = isDark ? 'dark' : 'light';
+  const accentHex = tokens.accent || '#0f6f7a';
+  const onAccent = pickReadableInk(accentHex, '#ffffff', '#09131e');
+  el.style.setProperty('--atlas-on-accent', onAccent);
+  el.dataset.accentInk = onAccent === '#ffffff' ? 'light' : 'dark';
+  el.style.setProperty('--atlas-panel-bg', `rgba(${sr}, ${sg}, ${sb}, ${isDark ? 0.85 : 0.88})`);
+  el.style.setProperty(
+    '--atlas-panel-border',
+    isDark ? 'rgba(186, 224, 255, 0.17)' : 'rgba(255, 255, 255, 0.72)'
+  );
+  el.style.setProperty(
+    '--atlas-shadow',
+    tokens.shadow && !isDark
+      ? tokens.shadow
+      : isDark
+        ? '0 6px 22px rgba(2, 8, 16, 0.44), 0 1px 2px rgba(2, 8, 16, 0.30)'
+        : '0 4px 16px rgba(15, 26, 38, 0.10), 0 1px 2px rgba(15, 26, 38, 0.06)'
+  );
+  el.style.setProperty(
+    '--atlas-shadow-lg',
+    tokens.shadowLg && !isDark
+      ? tokens.shadowLg
+      : isDark
+        ? '0 22px 52px rgba(1, 6, 12, 0.62), 0 2px 10px rgba(1, 6, 12, 0.38)'
+        : '0 18px 44px rgba(10, 20, 32, 0.18), 0 2px 8px rgba(10, 20, 32, 0.08)'
+  );
+  el.style.setProperty('--atlas-danger', isDark ? '#f87171' : '#a33327');
+  el.style.setProperty('--atlas-swatch-border', isDark ? 'rgba(226, 238, 248, 0.24)' : 'rgba(15, 23, 32, 0.16)');
+  el.style.setProperty('--atlas-switch-thumb', isDark ? '#e8f1f8' : '#ffffff');
+  el.style.setProperty('--atlas-cluster-bg', isDark ? 'rgba(10, 24, 40, 0.86)' : 'rgba(15, 23, 32, 0.72)');
+  el.style.setProperty('--atlas-cluster-fg', '#f8fafc');
+  const seaHex = tokens.sea || surfaceHex;
+  const [er, eg, eb] = hexToRgb(seaHex);
+  el.style.setProperty('--atlas-label-halo', `rgba(${er}, ${eg}, ${eb}, 0.90)`);
+  el.style.setProperty('--atlas-leader-casing', isDark ? 'rgba(6, 17, 30, 0.82)' : 'rgba(255, 255, 255, 0.86)');
+  const toneSet = isDark ? TONES_DARK : TONES;
+  for (const [name, color] of Object.entries(toneSet)) {
+    el.style.setProperty(`--atlas-tone-${name}`, color);
   }
   if (tokens.accentText) el.style.setProperty('--atlas-sea-label', tokens.accentText);
 }
@@ -235,11 +323,11 @@ export function iconMarkup(name, className = 'atlas-icon') {
 
 export function compassMarkup() {
   return `<svg class="atlas-compass-svg" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
-    <circle class="atlas-compass-ring" cx="16" cy="16" r="13.3"/>
+    <circle class="atlas-compass-ring" cx="16" cy="16" r="14"/>
     <g class="atlas-compass-rotor">
-      <text class="atlas-compass-n" x="16" y="8.9" text-anchor="middle">N</text>
-      <path class="atlas-compass-north" d="M16 10.6 19.3 18.6 16 17.2 12.7 18.6Z"/>
-      <path class="atlas-compass-south" d="M16 27.4 12.7 19.4 16 20.8 19.3 19.4Z"/>
+      <text class="atlas-compass-n" x="16" y="9.8" text-anchor="middle">N</text>
+      <path class="atlas-compass-north" d="M16 11.4 19.3 18.8 16 17.4 12.7 18.8Z"/>
+      <path class="atlas-compass-south" d="M16 26.8 12.7 19.4 16 20.8 19.3 19.4Z"/>
     </g>
   </svg>`;
 }

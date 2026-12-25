@@ -1,15 +1,14 @@
 import { createStore, syncView, viewUrl, parseStack } from './state.js';
-import { setupCityCard } from './cards/city-card.js';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import './style.css';
-import { createLayerLoader } from './deferred.js';
+import { createLayerLoader, fetchWithTimeout } from './deferred.js';
+import { isColumnarPayload, decodeColumnarPoints } from './columnar.js';
 import { Map as MapLibreMap, addProtocol, addProjection, setWorkerUrl, importScriptInWorkers } from 'maplibre-gl';
-import { Protocol } from 'pmtiles';
 import { byId, uiText, applyTheme, iconMarkup } from './ui.js';
 import { isGraticuleLayer, panelLayerList, renderLegend } from './chrome/layers-panel.js';
 import { setupSourceCard } from './chrome/source-card.js';
 import { renderText } from './chrome/text.js';
-import { buildStyle, ensureShapeImage, addPolygonLayers, addLineLayers, addSymbolLayers, addRasterLayer, refreshRasterProjection, createRasterLoader, addChoroplethLayers } from './map-layers.js';
+import { buildStyle, ensureShapeImage, iconSignature, symbolOpacityExpression, choroplethFillColor, addPolygonLayers, addLineLayers, addSymbolLayers, addRasterLayer, refreshRasterProjection, createRasterLoader, addChoroplethLayers } from './map-layers.js';
 import { createBubbleController, addBubbleLayers, updateClusterLabels } from './overlays/bubbles.js';
 import { setupLabels } from './overlays/labels.js';
 import { setupTooltips } from './overlays/tooltips.js';
@@ -20,16 +19,18 @@ import { PROJECTIONS, mapLibreProjectionType, projectionById, supportsBasemap, r
 /* --------------------------------------------------------------- boot */
 
 async function boot() {
+  const escAttr = (value) => (typeof CSS !== 'undefined' && typeof CSS.escape === 'function' ? CSS.escape(value) : String(value));
   const bootUrl = window.__ATLAS_BOOT__ || './data/map.json';
-  const response = await fetch(bootUrl, { cache: 'no-store' });
+  const response = await fetch(bootUrl);
   if (!response.ok) throw new Error(`无法载入地图数据（${response.status}）`);
   const doc = await response.json();
   // Multi-map releases share content-addressed layer files. Standalone builds
   // keep their initially visible layers inline and need no extra round trips.
   await Promise.all(doc.layers.filter(layer => layer.initialUrl).map(async layer => {
-    const result = await fetch(layer.initialUrl, { signal: AbortSignal.timeout(45000) });
+    const result = await fetchWithTimeout(layer.initialUrl, 45000);
     if (!result.ok) throw new Error(layer.id + ' HTTP ' + result.status);
-    layer.data = await result.json();
+    const raw = await result.json();
+    layer.data = isColumnarPayload(raw) ? decodeColumnarPoints(raw) : raw;
   }));
   const i18n = doc.spec.i18n || {};
   const locales = Array.isArray(i18n.locales) && i18n.locales.length ? [...i18n.locales] : ['zh'];
@@ -124,6 +125,7 @@ async function boot() {
     getProjections: () => [...PROJECTION_IDS],
     setGraticule: null,
     getGraticule: () => state.graticule,
+    setFlowTime: null,
     getSettings: () => ({
       projection: state.projection,
       style: state.style,
@@ -141,12 +143,22 @@ async function boot() {
   if (appEl) appEl.dataset.legendPosition = doc.spec.legend?.position || 'bottom-left';
 
   const workers = window.__ATLAS_WORKERS__;
-  setWorkerUrl(new URL(workers.map, document.baseURI).href);
+  if (workers?.map) {
+    setWorkerUrl(new URL(workers.map, document.baseURI).href);
+  }
   registerCustomProjections(addProjection);
-  try {
-    await importScriptInWorkers(new URL(workers.projection, document.baseURI).href);
-  } catch (error) {
-    console.warn('[atlas] projection worker failed to load; extra projections will be unavailable', error);
+  if (workers?.projection) {
+    try {
+      await importScriptInWorkers(new URL(workers.projection, document.baseURI).href);
+    } catch (error) {
+      console.warn('[atlas] projection worker failed to load; extra projections will be unavailable', error);
+    }
+  }
+  // Register pmtiles protocol before creating the map so initial style requests resolve.
+  if (doc.basemap?.mode === 'pmtiles') {
+    const { Protocol } = await import('pmtiles');
+    const protocol = new Protocol();
+    addProtocol('pmtiles', protocol.tile);
   }
   const map = new MapLibreMap({
     container: 'atlas-map',
@@ -166,11 +178,6 @@ async function boot() {
   });
   window.__atlas.map = map;
 
-  if (doc.basemap?.mode === 'pmtiles') {
-    const protocol = new Protocol();
-    addProtocol('pmtiles', protocol.tile);
-  }
-
   const labelsHost = document.createElement('div');
   labelsHost.className = 'atlas-cluster-labels';
   labelsHost.setAttribute('aria-hidden', 'true');
@@ -178,18 +185,29 @@ async function boot() {
 
   await new Promise((resolve, reject) => {
     let settled = false;
-    const done = () => {
+    const onLoad = () => {
       if (settled) return;
       settled = true;
+      clearTimeout(bootTimer);
+      map.off('error', onError);
       resolve();
     };
-    map.once('load', done);
-    map.once('error', (event) => {
+    const onError = (event) => {
       if (settled) return;
+      // Ignore transient per-source/tile errors so one bad tile does not abort boot.
+      if (event?.sourceId) {
+        console.warn('[atlas] transient source error during boot', event.sourceId, event.error);
+        return;
+      }
       settled = true;
+      clearTimeout(bootTimer);
+      map.off('load', onLoad);
+      map.off('error', onError);
       reject(new Error(event && event.error ? event.error.message : '地图样式载入失败'));
-    });
-    setTimeout(done, 12000);
+    };
+    const bootTimer = setTimeout(onLoad, 12000);
+    map.once('load', onLoad);
+    map.on('error', onError);
   });
   if (state.projection !== 'mercator') {
     map.setProjection({ type: mapLibreProjectionType(state.projection) });
@@ -208,12 +226,16 @@ async function boot() {
   }
 
   const bindings = new Map();
+  const iconSignatures = new Map();
   const ctx = {
     tooltipLayers: [],
     tooltipRoot: null,
     bubbleControllers: [],
     flowControllers: [],
     rasterLayers: [],
+    bathymetryControllers: [],
+    getStyle: () => state.style,
+    getTokens: () => activeTokens,
     addBinding(layerId, mlId) {
       if (!bindings.has(layerId)) bindings.set(layerId, []);
       bindings.get(layerId).push(mlId);
@@ -227,19 +249,24 @@ async function boot() {
 
   // Add layers in spec order so stack order is declarative and composable.
   for (const layer of doc.layers) {
-    if (layer.recipe === 'choropleth') addChoroplethLayers(map, layer, ctx);
+    if (layer.recipe === 'choropleth') addChoroplethLayers(map, layer, ctx, state);
     else if (layer.recipe === 'polygons') addPolygonLayers(map, layer, ctx);
     else if (layer.recipe === 'lines') {
       addLineLayers(map, layer, ctx);
       if (layer.animation?.type === 'flow') {
-        ctx.flowControllers.push(createFlowController(map, layer, ctx));
+        ctx.flowControllers.push(createFlowController(map, layer, ctx, () => activeTokens));
       }
     }
-    else if (layer.recipe === 'symbols') addSymbolLayers(map, layer, ctx);
+    else if (layer.recipe === 'symbols') {
+      addSymbolLayers(map, layer, ctx);
+      (layer.render.groups || []).forEach((group, gi) => {
+        iconSignatures.set(`atlas-icon-${layer.id}-${gi}`, iconSignature(group));
+      });
+    }
     else if (layer.recipe === 'raster') addRasterLayer(map, layer, ctx, state);
     else if (layer.recipe === 'labels') continue;
     else if (layer.recipe === 'bubble-cluster') {
-      ctx.bubbleControllers.push(createBubbleController(map, layer, () => activeTokens));
+      ctx.bubbleControllers.push(createBubbleController(map, layer, () => activeTokens, () => state.locale));
       addBubbleLayers(map, layer, ctx);
     }
   }
@@ -260,34 +287,11 @@ async function boot() {
 
   let refreshBubbles = null;
   if (ctx.bubbleControllers.length) {
+    const bubbleSourceIds = new Set(ctx.bubbleControllers.map((controller) => controller.sourceId));
     refreshBubbles = () => {
       for (const controller of ctx.bubbleControllers) {
         const visible = state.visibility[controller.layer.id] !== false;
-        controller.clusters = visible ? controller.computeClusters() : [];
-        updateClusterLabels(controller, labelsHost, map, visible);
-        const source = map.getSource(`atlas-src-bubble-${controller.layer.id}`);
-        if (!source || typeof source.setData !== 'function') continue;
-        const features = controller.clusters.map((cluster, index) => {
-          const single = cluster.count === 1 ? cluster.items[0] : null;
-          const props = single?.properties || {};
-          const alpha = (cluster.fillColor[3] ?? 255) / 255;
-          return {
-            type: 'Feature',
-            id: index,
-            geometry: { type: 'Point', coordinates: cluster.position },
-            properties: {
-              radiusPx: cluster.radiusPx,
-              color: `rgba(${cluster.fillColor[0]},${cluster.fillColor[1]},${cluster.fillColor[2]},${alpha.toFixed(3)})`,
-              strokeColor: activeTokens.surface || '#ffffff',
-              clusterCount: cluster.count,
-              name: single ? props.name || single.label || '' : '',
-              name_en: single ? props.name_en || single.label || '' : '',
-              label: cluster.label || '',
-              layerId: controller.layer.id,
-            },
-          };
-        });
-        source.setData({ type: 'FeatureCollection', features });
+        updateClusterLabels(controller, labelsHost, map, visible, state.locale);
       }
     };
     let scheduled = false;
@@ -299,10 +303,15 @@ async function boot() {
         refreshBubbles();
       });
     };
+    const onSourceData = (event) => {
+      if (event?.sourceId && bubbleSourceIds.has(event.sourceId) && event.isSourceLoaded) {
+        schedule();
+      }
+    };
     map.on('move', schedule);
-    map.on('zoom', schedule);
     map.on('resize', schedule);
     map.on('moveend', schedule);
+    map.on('sourcedata', onSourceData);
     refreshBubbles();
   }
 
@@ -310,27 +319,38 @@ async function boot() {
   setupTooltips(map, ctx, state, doc);
 
   const updateLegendState = (layerId, visible) => {
-    const section = byId('atlas-legend')?.querySelector(`.atlas-legend-section[data-layer-id="${layerId}"]`);
+    const escaped = escAttr(layerId);
+    const section = byId('atlas-legend')?.querySelector(`.atlas-legend-section[data-layer-id="${escaped}"]`);
     if (section) section.classList.toggle('is-off', !visible);
-    const row = byId('atlas-legend')?.querySelector(`.atlas-layer-row[data-layer-id="${layerId}"]`);
+    const row = byId('atlas-legend')?.querySelector(`.atlas-layer-row[data-layer-id="${escaped}"]`);
     if (row) row.classList.toggle('is-off', !visible);
-    for (const toggle of document.querySelectorAll(`input[data-layer-toggle="${layerId}"]`)) {
+    for (const toggle of document.querySelectorAll(`input[data-layer-toggle="${escaped}"]`)) {
       toggle.checked = visible;
     }
   };
 
   const loader = createLayerLoader(doc.layers, map, state);
   const rasterLoader = createRasterLoader(map, ctx, () => state.projection);
-  const waitLayers = () => Promise.all([loader.wait(), rasterLoader.wait()]);
+  const waitLayers = () => Promise.all([
+    loader.wait(),
+    rasterLoader.wait(),
+    ...(ctx.bathymetryControllers || []).map((ctrl) => ctrl?.whenReady?.()),
+  ]);
   window.__atlas.whenLayersReady = waitLayers;
   window.__atlas.ensureLayer = async (layerId) => {
     const layer = doc.layers.find((item) => item.id === layerId);
     if (!layer) return null;
-    if (layer.dataUrl) await loader.ensure(layer);
+    if (loader.needsLoad(layer)) await loader.ensure(layer);
     else if (layer.recipe === 'raster' && rasterLoader.isDeferred(layerId)) await rasterLoader.ensure(layer);
     return layer.data;
   };
   window.__atlas.getLayerData = (layerId) => doc.layers.find((item) => item.id === layerId)?.data ?? null;
+  window.__atlas.setFlowTime = (t) => {
+    for (const flow of ctx.flowControllers) {
+      if (typeof flow.setTime === 'function') flow.setTime(t);
+    }
+    return ctx.flowControllers.length;
+  };
   const setLayerVisibility = (layerId, visible) => {
     const layer = doc.layers.find((item) => item.id === layerId);
     if (!layer) return false;
@@ -339,7 +359,7 @@ async function boot() {
     dispatch('visibility', { id: layerId, visible: next });
     applyVisibility(layerId, next);
     updateLegendState(layerId, next);
-    const row = () => document.querySelector(`.atlas-layer-row[data-layer-id="${layerId}"]`);
+    const row = () => document.querySelector(`.atlas-layer-row[data-layer-id="${escAttr(layerId)}"]`);
     const loadDeferred = (task) => {
       row()?.querySelector('[role="alert"]')?.remove();
       row()?.setAttribute('aria-busy', 'true');
@@ -354,7 +374,7 @@ async function boot() {
       }).finally(() => row()?.removeAttribute('aria-busy'));
     };
     const flowFor = (id) => (ctx.flowControllers || []).find((flow) => flow.layerId === id);
-    if (next && layer.dataUrl) {
+    if (next && loader.needsLoad(layer)) {
       loadDeferred(loader.ensure(layer).then(() => flowFor(layerId)?.rebuild()));
     } else if (next && layer.recipe === 'raster' && rasterLoader.isDeferred(layerId)) {
       loadDeferred(rasterLoader.ensure(layer));
@@ -366,6 +386,23 @@ async function boot() {
   };
   window.__atlas.setLayerVisibility = setLayerVisibility;
 
+  function placeDynamicGraticule() {
+    const dynId = 'atlas-graticule-dynamic';
+    if (!map.getLayer(dynId)) return;
+    let beforeId;
+    for (const layer of doc.layers) {
+      if (layer.recipe === 'raster' || isGraticuleLayer(layer)) continue;
+      const ids = bindings.get(layer.id) || [];
+      const first = ids.find((id) => map.getLayer(id));
+      if (first) {
+        beforeId = first;
+        break;
+      }
+    }
+    if (beforeId) map.moveLayer(dynId, beforeId);
+    else map.moveLayer(dynId);
+  }
+
   function applyLayerOrder(nextIds) {
     if (!dispatch('layerOrder', nextIds)) return false;
     const flat = [];
@@ -375,7 +412,7 @@ async function boot() {
     for (const mlId of flat) {
       if (map.getLayer(mlId)) map.moveLayer(mlId);
     }
-    if (map.getLayer('atlas-graticule-dynamic')) map.moveLayer('atlas-graticule-dynamic');
+    placeDynamicGraticule();
     if (refreshBubbles) refreshBubbles();
     if (ctx.updateLabels) ctx.updateLabels();
     return true;
@@ -409,7 +446,7 @@ async function boot() {
     if (meta.focusLayerId) {
       requestAnimationFrame(() => {
         const handle = byId('atlas-legend')?.querySelector(
-          `.atlas-layer-row[data-layer-id="${meta.focusLayerId}"] .atlas-layer-drag`
+          `.atlas-layer-row[data-layer-id="${escAttr(meta.focusLayerId)}"] .atlas-layer-drag`
         );
         if (handle) handle.focus({ preventScroll: true });
       });
@@ -428,10 +465,30 @@ async function boot() {
   let sourceCard = null;
   let cityCard = null;
 
+  function resolveSafeTargetOrigin() {
+    try {
+      if (window.location.origin && window.location.origin !== 'null') return window.location.origin;
+    } catch {
+      /* ignore */
+    }
+    return '*';
+  }
+
+  function isAllowedMessageOrigin(event) {
+    if (window.parent === window || event.source !== window.parent) return false;
+    try {
+      const ownOrigin = window.location.origin;
+      if (!ownOrigin || ownOrigin === 'null' || event.origin === 'null') return true;
+      return event.origin === ownOrigin;
+    } catch {
+      return false;
+    }
+  }
+
   function notifyParentStyle() {
     if (window.parent && window.parent !== window) {
       try {
-        window.parent.postMessage({ type: 'atlas-style', styleId: state.style, specId: doc.spec.id }, '*');
+        window.parent.postMessage({ type: 'atlas-style', styleId: state.style, specId: doc.spec.id }, resolveSafeTargetOrigin());
       } catch {
         /* ignore */
       }
@@ -441,7 +498,7 @@ async function boot() {
   function notifyParentReady() {
     if (window.parent && window.parent !== window) {
       try {
-        window.parent.postMessage({ type: 'atlas-ready', locale: state.locale, styleId: state.style, specId: doc.spec.id }, '*');
+        window.parent.postMessage({ type: 'atlas-ready', locale: state.locale, styleId: state.style, specId: doc.spec.id }, resolveSafeTargetOrigin());
       } catch {
         /* ignore */
       }
@@ -502,36 +559,46 @@ async function boot() {
           map.setPaintProperty(lineId, 'line-opacity', group.opacity);
         });
       } else if (layer.recipe === 'symbols') {
+        let iconsChanged = false;
         (layer.render.groups || []).forEach((group, gi) => {
           const iconKey = `atlas-icon-${layer.id}-${gi}`;
-          if (map.hasImage(iconKey)) map.removeImage(iconKey);
-          ensureShapeImage(map, iconKey, group);
+          const nextSig = iconSignature(group);
+          if (iconSignatures.get(iconKey) !== nextSig) {
+            if (map.hasImage(iconKey)) map.removeImage(iconKey);
+            ensureShapeImage(map, iconKey, group);
+            iconSignatures.set(iconKey, nextSig);
+            iconsChanged = true;
+          }
           const symbolId = `atlas-symbol-${layer.id}-${gi}`;
-          if (map.getLayer(symbolId)) map.setPaintProperty(symbolId, 'icon-opacity', group.opacity ?? 1);
+          if (map.getLayer(symbolId)) {
+            map.setPaintProperty(symbolId, 'icon-opacity', symbolOpacityExpression(layer, group));
+          }
         });
-        map.triggerRepaint();
+        if (iconsChanged) map.triggerRepaint();
       } else if (layer.recipe === 'choropleth') {
+        const fillId = `atlas-fill-${layer.id}`;
         const outlineId = `atlas-outline-${layer.id}`;
         if (map.getLayer(outlineId)) {
           map.setPaintProperty(outlineId, 'line-color', layer.render.strokeColor);
           map.setPaintProperty(outlineId, 'line-width', layer.render.strokeWidth);
           map.setPaintProperty(outlineId, 'line-opacity', 0.85);
         }
-        if (variant.noDataColor && layer.data?.features) {
-          let changedFeatures = false;
-          for (const feature of layer.data.features) {
-            const props = feature?.properties;
-            if (props && props.__atlas_class === -1 && props.__atlas_color !== variant.noDataColor) {
-              props.__atlas_color = variant.noDataColor;
-              changedFeatures = true;
-            }
-          }
-          const source = map.getSource(`atlas-src-${layer.id}`);
-          if (changedFeatures && source && typeof source.setData === 'function') source.setData(layer.data);
+        const noDataColor = variant.noDataColor || layer.layerLegend?.noDataColor || null;
+        if (map.getLayer(fillId)) {
+          map.setPaintProperty(fillId, 'fill-color', choroplethFillColor(noDataColor));
         }
       }
     }
 
+    for (const ctrl of ctx.bathymetryControllers || []) {
+      if (typeof ctrl?.setStyle === 'function') ctrl.setStyle(styleId);
+    }
+    for (const flow of ctx.flowControllers) {
+      if (typeof flow.redraw === 'function') flow.redraw();
+    }
+    for (const controller of ctx.bubbleControllers) {
+      if (typeof controller.invalidate === 'function') controller.invalidate();
+    }
     renderPanel();
     for (const layer of doc.layers) {
       if (state.visibility[layer.id] === false) updateLegendState(layer.id, false);
@@ -561,12 +628,16 @@ async function boot() {
     if (chrome) chrome.updateText();
     if (ctx.updateLabels) ctx.updateLabels();
     if (ctx.hideTooltip) ctx.hideTooltip();
+    if (refreshBubbles) {
+      for (const controller of ctx.bubbleControllers) controller.invalidate?.();
+      refreshBubbles();
+    }
   }
 
   function notifyParentLocale() {
     if (window.parent && window.parent !== window) {
       try {
-        window.parent.postMessage({ type: 'atlas-locale', locale: state.locale, specId: doc.spec.id }, '*');
+        window.parent.postMessage({ type: 'atlas-locale', locale: state.locale, specId: doc.spec.id }, resolveSafeTargetOrigin());
       } catch {
         /* cross-origin embed without postMessage support: ignore */
       }
@@ -582,7 +653,7 @@ async function boot() {
   }
   window.__atlas.setLocale = setLocale;
   window.addEventListener('message', (event) => {
-    if (window.parent === window || event.source !== window.parent) return;
+    if (!isAllowedMessageOrigin(event)) return;
     const data = event.data;
     if (data && data.type === 'atlas-set-locale' && typeof data.locale === 'string') {
       setLocale(data.locale);
@@ -608,6 +679,7 @@ async function boot() {
     refreshBubbles: refreshBubbles ? () => refreshBubbles() : null,
     updateLabels: ctx.updateLabels || null,
   });
+  placeDynamicGraticule();
   if (chrome) {
     window.__atlas.setProjection = chrome.setProjection;
     window.__atlas.setGraticule = chrome.setGraticule;
@@ -621,22 +693,26 @@ async function boot() {
     window.__atlas.setSourceExpanded = (expanded) => sourceCard.setExpanded(Boolean(expanded));
     window.__atlas.getSourceExpanded = () => !sourceCard.collapsed;
   }
-  cityCard = setupCityCard(map, doc, state, bindings, {
-    uiText, iconMarkup,
-    onClose: () => dispatch('activeCard', null),
-    onOpen: (entry) => {
-      const config = doc.infoCard || doc.cityCard;
-      dispatch('activeCard', entry[config.matchField] ?? entry.name ?? null);
-      if (chrome) chrome.setPanelOpen(false, { focus: false });
-    },
-  });
-  if (cityCard) {
-    window.__atlas.openCityCard = (name) => cityCard.openByName(name);
-    window.__atlas.closeCityCard = () => cityCard.close();
-    window.__atlas.getOpenCityCard = () => cityCard.activeName;
-    window.__atlas.openInfoCard = window.__atlas.openCityCard;
-    window.__atlas.closeInfoCard = window.__atlas.closeCityCard;
-    window.__atlas.getOpenInfoCard = window.__atlas.getOpenCityCard;
+  const cardSpec = doc.infoCard || doc.cityCard;
+  if (cardSpec) {
+    const { setupCityCard } = await import('./cards/city-card.js');
+    cityCard = setupCityCard(map, doc, state, bindings, {
+      uiText, iconMarkup,
+      onClose: () => dispatch('activeCard', null),
+      onOpen: (entry) => {
+        const config = doc.infoCard || doc.cityCard;
+        dispatch('activeCard', entry[config.matchField] ?? entry.name ?? null);
+        if (chrome) chrome.setPanelOpen(false, { focus: false });
+      },
+    });
+    if (cityCard) {
+      window.__atlas.openCityCard = (name) => cityCard.openByName(name);
+      window.__atlas.closeCityCard = () => cityCard.close();
+      window.__atlas.getOpenCityCard = () => cityCard.activeName;
+      window.__atlas.openInfoCard = window.__atlas.openCityCard;
+      window.__atlas.closeInfoCard = window.__atlas.closeCityCard;
+      window.__atlas.getOpenInfoCard = window.__atlas.getOpenCityCard;
+    }
   }
 
   if (state.locales.length > 1) {
@@ -682,7 +758,7 @@ async function boot() {
   if (attributionNote) {
     const existing = byId('atlas-source');
     if (existing && !existing.textContent.includes(attributionNote)) {
-      existing.textContent = `${existing.textContent} · 底图：${attributionNote}`;
+      existing.textContent = `${existing.textContent}${uiText(state.locale, 'basemapPrefix')}${attributionNote}`;
     }
   }
 

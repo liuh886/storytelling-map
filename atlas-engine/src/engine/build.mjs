@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { splitLayers, writeChunk, pruneProperties } from './chunks.mjs';
+import { splitLayers, writeChunk, pruneProperties, slimGeoJsonCollection } from './chunks.mjs';
 import esbuild from 'esbuild';
 import { validateSpecFile } from '../spec/validator.mjs';
 import { loadRegistry, resolveDatasetPath } from '../data/registry.mjs';
@@ -21,6 +21,163 @@ import { prepareLabels } from './recipes/labels.mjs';
 
 const ENGINE_DIR = path.dirname(fileURLToPath(import.meta.url));
 const BROWSER_ENTRY = path.resolve(ENGINE_DIR, 'browser/main.js');
+
+function countCoordsVertices(coords) {
+  if (!Array.isArray(coords) || coords.length === 0) return 0;
+  if (typeof coords[0] === 'number') return 1;
+  let total = 0;
+  for (let i = 0; i < coords.length; i += 1) total += countCoordsVertices(coords[i]);
+  return total;
+}
+
+function countGeometryVertices(geometry) {
+  if (!geometry || typeof geometry !== 'object') return 0;
+  if (geometry.type === 'GeometryCollection' && Array.isArray(geometry.geometries)) {
+    let total = 0;
+    for (let i = 0; i < geometry.geometries.length; i += 1) total += countGeometryVertices(geometry.geometries[i]);
+    return total;
+  }
+  return countCoordsVertices(geometry.coordinates);
+}
+
+function countVertices(collection) {
+  if (!collection || !Array.isArray(collection.features)) return 0;
+  let total = 0;
+  for (let i = 0; i < collection.features.length; i += 1) {
+    total += countGeometryVertices(collection.features[i]?.geometry);
+  }
+  return total;
+}
+
+function collectLayerKeepKeys(layer, cardSpec, locales) {
+  const keep = new Set();
+  const addField = (field) => {
+    if (typeof field !== 'string' || !field) return;
+    keep.add(field);
+    for (const locale of locales) keep.add(`${field}_${locale}`);
+  };
+  if (layer.recipe === 'polygons') addField('name');
+  const params = layer.params || {};
+  for (const key of [
+    'categoryField', 'valueField', 'labelField', 'groupField',
+    'textField', 'subField', 'latField', 'lonField',
+    'labelLonField', 'labelLatField', 'leaderField', 'toneField', 'sizeField',
+  ]) {
+    addField(params[key]);
+  }
+  if (layer.data?.filter && typeof layer.data.filter === 'object') {
+    for (const key of Object.keys(layer.data.filter)) keep.add(key);
+  }
+  if (cardSpec && (!Array.isArray(cardSpec.layers) || !cardSpec.layers.length || cardSpec.layers.includes(layer.id))) {
+    const matchField = cardSpec.matchField || 'name';
+    addField(matchField);
+    addField(`${matchField}_en`);
+    if (matchField === 'name') addField('label');
+  }
+  return keep;
+}
+
+function stripMapLibreControlSvgsPlugin() {
+  return {
+    name: 'strip-maplibre-control-svgs',
+    setup(build) {
+      build.onLoad({ filter: /maplibre-gl[\\/]+dist[\\/]+maplibre-gl\.css$/ }, (args) => {
+        const raw = fs.readFileSync(args.path, 'utf8');
+        const stripped = raw.replace(
+          /background-image:\s*url\((?:"data:image\/svg\+xml[^"]*"|'data:image\/svg\+xml[^']*')\)\s*;?/g,
+          ''
+        );
+        return { contents: stripped, loader: 'css', resolveDir: path.dirname(args.path) };
+      });
+    },
+  };
+}
+
+function externalFontPlaceholderPlugin() {
+  return {
+    name: 'external-font-placeholder',
+    setup(build) {
+      build.onResolve({ filter: /^__ATLAS_SERIF_FONT_URL__$/ }, (args) => ({
+        path: args.path,
+        external: true,
+      }));
+    },
+  };
+}
+
+function escapeRegExp(value) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function versionSplitJsBundles(assetsDir, metafile) {
+  const depsByFile = new Map();
+  for (const [outKey, meta] of Object.entries(metafile?.outputs || {})) {
+    const rel = path.relative(assetsDir, path.resolve(outKey)).replaceAll('\\', '/');
+    if (!rel.endsWith('.js') || rel.includes('/')) continue;
+    const deps = [];
+    for (const imp of meta.imports || []) {
+      if (imp.external) continue;
+      const depRel = path.relative(assetsDir, path.resolve(imp.path)).replaceAll('\\', '/');
+      if (depRel !== rel && depRel.endsWith('.js') && !depRel.includes('/')) {
+        deps.push(depRel);
+      }
+    }
+    depsByFile.set(rel, deps);
+  }
+
+  const order = [];
+  const visiting = new Set();
+  const visited = new Set();
+  const visit = (name) => {
+    if (visited.has(name)) return;
+    if (visiting.has(name)) {
+      throw new Error(`Circular JS chunk dependency involving ${name}`);
+    }
+    visiting.add(name);
+    for (const dep of [...(depsByFile.get(name) || [])].sort()) {
+      if (depsByFile.has(dep)) visit(dep);
+    }
+    visiting.delete(name);
+    visited.add(name);
+    order.push(name);
+  };
+  for (const name of [...depsByFile.keys()].sort()) visit(name);
+
+  const renamed = new Map();
+  for (const origName of order) {
+    const filePath = path.join(assetsDir, origName);
+    let code = fs.readFileSync(filePath, 'utf8');
+    let changed = false;
+    for (const [depOrig, depVersioned] of [...renamed.entries()].sort((a, b) => b[0].length - a[0].length)) {
+      const pattern = new RegExp(`(?<=['"\`])\\.\\/${escapeRegExp(depOrig)}(?=['"\`])`, 'g');
+      const next = code.replace(pattern, `./${depVersioned}`);
+      if (next !== code) {
+        code = next;
+        changed = true;
+      }
+    }
+    if (changed) fs.writeFileSync(filePath, code, 'utf8');
+    const { name: stem, ext } = path.parse(origName);
+    const versioned = `${stem}.${fingerprint(filePath)}${ext}`;
+    fs.renameSync(filePath, path.join(assetsDir, versioned));
+    renamed.set(origName, versioned);
+  }
+
+  for (const [origName, versioned] of renamed.entries()) {
+    const code = fs.readFileSync(path.join(assetsDir, versioned), 'utf8');
+    for (const depOrig of renamed.keys()) {
+      const pattern = new RegExp(`(?<=['"\`])\\.\\/${escapeRegExp(depOrig)}(?=['"\`])`);
+      if (pattern.test(code)) {
+        throw new Error(`Unrewritten chunk reference "./${depOrig}" in ${origName} (${versioned})`);
+      }
+    }
+  }
+
+  if (!renamed.has('engine.js')) {
+    throw new Error('esbuild did not emit assets/engine.js');
+  }
+  return renamed;
+}
 
 function writeJson(file, value) {
   fs.mkdirSync(path.dirname(file), { recursive: true });
@@ -71,6 +228,7 @@ function renderHtml(spec, theme, assets) {
 <link rel="icon" href="data:,">
 <title>${title} · Map Atlas</title>
 <style>${cssVarsBlock(theme)}</style>
+<link rel="preload" as="font" type="font/woff2" href="${assets.font}" crossorigin>
 <link rel="stylesheet" href="${assets.css}">
 </head>
 <body>
@@ -205,7 +363,10 @@ export async function buildSpec(specPath, opts = {}) {
   fs.mkdirSync(path.join(webDir, 'assets'), { recursive: true });
 
   const basemapPayload = prepareBasemap({ spec: { ...spec, basemap: effectiveBasemap }, registry, root, webDir, theme });
+  const cardSpec = rawSpec.infoCard || rawSpec.cityCard;
+  const locales = spec.i18n?.locales || ['zh', 'en'];
   const layersPayload = [];
+  const keepKeysByLayerId = new Map();
   const sourceEntries = new Map();
   if (basemapPayload.datasetId) {
     const entry = registry.get(basemapPayload.datasetId);
@@ -237,15 +398,15 @@ export async function buildSpec(specPath, opts = {}) {
         const optionParams = resolveParamTokens(layer.params || {}, tokenMap(option.tokens));
         const optionTheme = { ...option.tokens, name: option.id };
         if (recipe === 'choropleth') {
-          plan = prepareChoropleth({ dataset, params: optionParams, theme: optionTheme, layerTitle });
+          plan = prepareChoropleth({ dataset, params: optionParams, theme: optionTheme, layerTitle, skipFeatures: true });
         } else if (recipe === 'bubble-cluster') {
-          plan = prepareBubbleCluster({ dataset, params: optionParams, theme: optionTheme, layerTitle });
+          plan = prepareBubbleCluster({ dataset, params: optionParams, theme: optionTheme, layerTitle, skipFeatures: true });
         } else if (recipe === 'polygons') {
-          plan = preparePolygons({ dataset, params: optionParams, theme: optionTheme, layerTitle });
+          plan = preparePolygons({ dataset, params: optionParams, theme: optionTheme, layerTitle, skipFeatures: true });
         } else if (recipe === 'lines') {
-          plan = prepareLines({ dataset, params: optionParams, theme: optionTheme, layerTitle });
+          plan = prepareLines({ dataset, params: optionParams, theme: optionTheme, layerTitle, skipFeatures: true });
         } else if (recipe === 'symbols') {
-          plan = prepareSymbols({ dataset, params: optionParams, theme: optionTheme, layerTitle });
+          plan = prepareSymbols({ dataset, params: optionParams, theme: optionTheme, layerTitle, skipFeatures: true });
         } else {
           continue;
         }
@@ -346,6 +507,7 @@ export async function buildSpec(specPath, opts = {}) {
     if (entry.format !== 'geojson') {
       throw new Error(`layer "${layer.id}" (${layer.recipe}) supports geojson datasets only (got ${entry.format})`);
     }
+    keepKeysByLayerId.set(layer.id, collectLayerKeepKeys(layer, cardSpec, locales));
     const dataset = readJsonFile(resolveDatasetPath(entry, root));
     if (layer.data.filter && typeof layer.data.filter === 'object') {
       const filter = layer.data.filter;
@@ -440,7 +602,6 @@ export async function buildSpec(specPath, opts = {}) {
     }
   }
 
-  const cardSpec = rawSpec.infoCard || rawSpec.cityCard;
   let cardPayload = null;
   if (cardSpec && typeof cardSpec.dataset === 'string') {
     const entry = registry.get(cardSpec.dataset);
@@ -504,23 +665,71 @@ export async function buildSpec(specPath, opts = {}) {
   };
 
   if (opts.compact) {
-    for (const layer of layersPayload) pruneProperties(layer, cardPayload, spec.i18n?.locales || ['zh', 'en']);
+    for (const layer of layersPayload) pruneProperties(layer, cardPayload, locales);
+  }
+  const maxZoom = Number(spec.view?.maxZoom ?? 22);
+  for (const layer of layersPayload) {
+    if (!['lines', 'polygons', 'symbols', 'choropleth'].includes(layer.recipe)) continue;
+    if (layer.data?.type !== 'FeatureCollection') continue;
+    let maxDecimals = null;
+    if (maxZoom <= 12) {
+      if ((layer.recipe === 'polygons' || layer.recipe === 'lines' || layer.recipe === 'choropleth') &&
+          maxZoom <= 9 && countVertices(layer.data) > 20000) {
+        maxDecimals = 4;
+      } else {
+        maxDecimals = 5;
+      }
+    }
+    layer.data = slimGeoJsonCollection(layer.data, {
+      maxDecimals,
+      dropEmptyStrings: true,
+      keepKeys: keepKeysByLayerId.get(layer.id) || null,
+    });
   }
   splitLayers(webDir, layersPayload);
   writeJson(path.join(webDir, 'data/map.json'), payload);
 
-  await esbuild.build({
+  const assetsDir = path.join(webDir, 'assets');
+  const esbuildResult = await esbuild.build({
     entryPoints: [BROWSER_ENTRY],
     bundle: true,
     format: 'esm',
-    outfile: path.join(webDir, 'assets/engine.js'),
+    splitting: true,
+    outdir: assetsDir,
+    entryNames: 'engine',
+    chunkNames: 'chunk-[name]-[hash]',
+    metafile: true,
     minify: true,
     legalComments: 'none',
     sourcemap: false,
     target: ['chrome100', 'safari15'],
     define: { 'process.env.NODE_ENV': '"production"' },
+    plugins: [stripMapLibreControlSvgsPlugin(), externalFontPlaceholderPlugin()],
     logLevel: 'silent',
   });
+
+  /* Version split chunks in topological order (dependencies before entry) and
+   * rewrite relative ./chunk-*.js specifiers before hashing engine.js. */
+  const renamedJs = versionSplitJsBundles(assetsDir, esbuildResult.metafile);
+
+  /* Copy the offline subsetted serif webfont into assets/ with a content hash
+   * and wire its relative URL into engine.css before fingerprinting the CSS. */
+  const fontSource = path.resolve(ENGINE_DIR, 'browser/fonts/noto-serif-sc-sub.woff2');
+  if (!fs.existsSync(fontSource)) {
+    throw new Error(`missing bundled webfont: ${fontSource}`);
+  }
+  fs.copyFileSync(fontSource, path.join(assetsDir, 'noto-serif-sc.woff2'));
+  const fontAsset = versionAsset(webDir, 'noto-serif-sc.woff2');
+  const fontCssUrl = `./${path.basename(fontAsset)}`;
+  const cssPath = path.join(assetsDir, 'engine.css');
+  if (!fs.existsSync(cssPath)) {
+    throw new Error('esbuild did not emit assets/engine.css');
+  }
+  const cssRaw = fs.readFileSync(cssPath, 'utf8');
+  if (!cssRaw.includes('__ATLAS_SERIF_FONT_URL__')) {
+    throw new Error('assets/engine.css is missing __ATLAS_SERIF_FONT_URL__ placeholder');
+  }
+  fs.writeFileSync(cssPath, cssRaw.replaceAll('__ATLAS_SERIF_FONT_URL__', fontCssUrl), 'utf8');
 
   /* MapLibre GL JS spawns its worker relative to the bundled engine URL
    * (new URL('./maplibre-gl-worker.mjs', import.meta.url)); ship the worker
@@ -529,7 +738,9 @@ export async function buildSpec(specPath, opts = {}) {
     ENGINE_DIR,
     '../../node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs'
   );
-  fs.copyFileSync(workerSource, path.join(webDir, 'assets/maplibre-gl-worker.mjs'));
+  const workerCode = fs.readFileSync(workerSource, 'utf8')
+    .replace(/\r?\n?\/\/# sourceMappingURL=[^\r\n]*\s*$/, '\n');
+  fs.writeFileSync(path.join(assetsDir, 'maplibre-gl-worker.mjs'), workerCode, 'utf8');
 
   /* Classic worker script that installs the projection handler for the
    * registered Equirectangular / Equal-area CRSs (loaded with
@@ -538,7 +749,7 @@ export async function buildSpec(specPath, opts = {}) {
     entryPoints: [path.resolve(ENGINE_DIR, 'browser/projection-worker.js')],
     bundle: true,
     format: 'iife',
-    outfile: path.join(webDir, 'assets/atlas-projection-worker.js'),
+    outfile: path.join(assetsDir, 'atlas-projection-worker.js'),
     minify: true,
     legalComments: 'none',
     sourcemap: false,
@@ -547,8 +758,9 @@ export async function buildSpec(specPath, opts = {}) {
   });
 
   const assets = {
-    js: versionAsset(webDir, 'engine.js'),
+    js: `./assets/${renamedJs.get('engine.js')}`,
     css: versionAsset(webDir, 'engine.css'),
+    font: fontAsset,
     workers: {
       map: versionAsset(webDir, 'maplibre-gl-worker.mjs'),
       projection: versionAsset(webDir, 'atlas-projection-worker.js'),

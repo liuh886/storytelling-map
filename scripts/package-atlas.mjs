@@ -77,6 +77,8 @@ try {
         for (const id of Object.keys(variants)) variants[id] = resource(variants[id]);
       } else if (layer.dataUrl) {
         layer.dataUrl = resource(layer.dataUrl);
+      } else if (layer.initialUrl) {
+        layer.initialUrl = resource(layer.initialUrl);
       } else {
         const bytes = json(layer.data);
         if (bytes.length > 32768) {

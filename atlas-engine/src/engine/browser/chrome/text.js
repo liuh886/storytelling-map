@@ -48,6 +48,7 @@ export function renderText(doc, locale = 'zh', defaultLocale = 'zh') {
     if (!entries.length) {
       linksHost.hidden = true;
     } else {
+      linksHost.hidden = false;
       linksHost.replaceChildren(document.createTextNode(uiText(locale, 'sourceLinks')));
       entries.forEach((source, index) => {
         if (index > 0) linksHost.append(document.createTextNode(' · '));

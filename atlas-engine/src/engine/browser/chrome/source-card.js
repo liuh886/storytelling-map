@@ -13,16 +13,16 @@ export function setupSourceCard(doc, { state, dispatch }) {
   } catch {
     stored = null;
   }
-  const firstVisit = stored === null;
-  dispatch('sourceCollapsed', stored === '1');
-  let currentLocale = 'zh';
-  let userToggled = false;
-  let autoTimer = null;
+  // Collapse by default on first visit so initial renders keep the map unobstructed.
+  const initialCollapsed = stored === null ? true : stored === '1';
+  dispatch('sourceCollapsed', initialCollapsed);
+  let currentLocale = state.locale || state.defaultLocale || 'zh';
 
-  function updateCopy(locale = 'zh') {
-    if (label) label.textContent = uiText(locale, state.sourceCollapsed ? 'sourceShow' : 'sourceHide');
+  function updateCopy(locale = currentLocale) {
+    const text = uiText(locale, state.sourceCollapsed ? 'sourceShow' : 'sourceHide');
+    if (label) label.textContent = text;
     card.setAttribute('aria-label', uiText(locale, 'sourceCardLabel'));
-    toggle.setAttribute('aria-label', uiText(locale, state.sourceCollapsed ? 'sourceShow' : 'sourceHide'));
+    toggle.setAttribute('aria-label', text);
   }
 
   function apply(nextCollapsed, persist = true) {
@@ -42,31 +42,20 @@ export function setupSourceCard(doc, { state, dispatch }) {
   }
 
   function setExpanded(expanded) {
-    userToggled = true;
-    if (autoTimer) {
-      clearTimeout(autoTimer);
-      autoTimer = null;
-    }
     apply(!expanded, true);
     return true;
   }
 
   toggle.addEventListener('click', () => setExpanded(state.sourceCollapsed));
-  apply(state.sourceCollapsed, false);
-  if (firstVisit && !state.sourceCollapsed) {
-    autoTimer = setTimeout(() => {
-      autoTimer = null;
-      if (!userToggled) apply(true, true);
-    }, 4500);
-  }
+  apply(initialCollapsed, false);
   return {
     get collapsed() {
       return state.sourceCollapsed;
     },
     setExpanded,
     updateText(locale) {
-      currentLocale = locale;
-      updateCopy(locale);
+      currentLocale = locale || state.defaultLocale || 'zh';
+      updateCopy(currentLocale);
     },
   };
 }

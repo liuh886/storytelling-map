@@ -30,12 +30,13 @@ function scaleFn(values, params) {
   };
 }
 
-export function prepareBubbleCluster({ dataset, params, theme, layerTitle }) {
+export function prepareBubbleCluster({ dataset, params, theme, layerTitle, skipFeatures = false }) {
   const features = dataset?.features || [];
   if (!Array.isArray(features) || features.length === 0) {
     throw new Error('bubble-cluster: dataset has no features');
   }
-  const rawPoints = [];
+  const rawPoints = skipFeatures ? null : [];
+  const values = [];
   let missingValue = 0;
   let missingCoord = 0;
   for (const [index, feature] of features.entries()) {
@@ -50,26 +51,31 @@ export function prepareBubbleCluster({ dataset, params, theme, layerTitle }) {
       missingCoord += 1;
       continue;
     }
-    rawPoints.push({
-      id: feature.id ?? `feature-${index}`,
-      position: coord,
-      value,
-      label: params.labelField ? String(props[params.labelField] ?? '') : '',
-      group: params.groupField ? String(props[params.groupField] ?? '') : '',
-      properties: props,
-    });
+    values.push(value);
+    if (!skipFeatures) {
+      rawPoints.push({
+        id: feature.id ?? `feature-${index}`,
+        position: coord,
+        value,
+        label: params.labelField ? String(props[params.labelField] ?? '') : '',
+        group: params.groupField ? String(props[params.groupField] ?? '') : '',
+        properties: props,
+      });
+    }
   }
-  if (rawPoints.length === 0) {
+  if (values.length === 0) {
     throw new Error('bubble-cluster: no plottable points with valid coordinates and numeric value');
   }
-  const scaleRadius = scaleFn(rawPoints.map((point) => point.value), params);
+  const scaleRadius = scaleFn(values, params);
   const fillColor = params.color || theme.accent;
-  const points = rawPoints.map((point) => ({
-    ...point,
-    radiusPx: Number(scaleRadius(point.value).toFixed(2)),
-    color: fillColor,
-  }));
-  const values = rawPoints.map((point) => point.value).sort((a, b) => a - b);
+  const points = skipFeatures
+    ? null
+    : rawPoints.map((point) => ({
+        ...point,
+        radiusPx: Number(scaleRadius(point.value).toFixed(2)),
+        color: fillColor,
+      }));
+  values.sort((a, b) => a - b);
   const min = values[0];
   const max = values[values.length - 1];
   const mid = values[Math.floor(values.length / 2)];
@@ -94,7 +100,7 @@ export function prepareBubbleCluster({ dataset, params, theme, layerTitle }) {
     },
     stats: {
       features: features.length,
-      plotted: points.length,
+      plotted: values.length,
       missingValue,
       missingCoord,
       min,

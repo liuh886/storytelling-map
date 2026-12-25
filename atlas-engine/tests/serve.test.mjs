@@ -51,3 +51,46 @@ test('static server serves webp MIME, directories, range and blocks sibling path
   assert.equal(escape.status, 403);
   assert.ok(!escape.body.toString().includes('secret'));
 });
+
+test('static server sets immutable cache-control only for 16-hex hashed assets', async t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'atlas-serve-cache-'));
+  fs.mkdirSync(path.join(root, 'assets'));
+  fs.mkdirSync(path.join(root, 'data'));
+  fs.writeFileSync(path.join(root, 'index.html'), '<h1>ok</h1>');
+  fs.writeFileSync(path.join(root, 'data/map.json'), '{}');
+  fs.writeFileSync(path.join(root, 'assets/engine.js'), 'export {};');
+  fs.writeFileSync(path.join(root, 'assets/engine.0123456789abcdef.js'), 'export {};');
+  fs.writeFileSync(path.join(root, 'assets/engine.0123456789abcdef.css'), 'body{}');
+  fs.writeFileSync(path.join(root, 'assets/worker.0123456789abcdef.mjs'), 'export {};');
+  fs.writeFileSync(path.join(root, 'data/layer.0123456789abcdef.json'), '{}');
+  fs.writeFileSync(path.join(root, 'data/bathymetry.0123456789abcdef.webp'), Buffer.from([1, 2, 3, 4]));
+  const server = await startStaticServer(root);
+  t.after(async () => {
+    await server.close();
+    fs.rmSync(root, { recursive: true, force: true });
+  });
+  for (const hashed of [
+    '/assets/engine.0123456789abcdef.js',
+    '/assets/engine.0123456789abcdef.css',
+    '/assets/worker.0123456789abcdef.mjs',
+    '/data/layer.0123456789abcdef.json',
+    '/data/bathymetry.0123456789abcdef.webp',
+  ]) {
+    const res = await rawGet(`${server.url}${hashed}`);
+    assert.equal(res.status, 200, hashed);
+    assert.equal(res.headers['cache-control'], 'public, max-age=31536000, immutable', hashed);
+  }
+  const rangedHashed = await new Promise((resolve, reject) => {
+    http.get(`${server.url}/data/bathymetry.0123456789abcdef.webp`, { headers: { range: 'bytes=0-1' } }, res => {
+      res.resume();
+      res.on('end', () => resolve({ status: res.statusCode, headers: res.headers }));
+    }).on('error', reject);
+  });
+  assert.equal(rangedHashed.status, 206);
+  assert.equal(rangedHashed.headers['cache-control'], 'public, max-age=31536000, immutable');
+  for (const unhashed of ['/index.html', '/data/map.json', '/assets/engine.js']) {
+    const res = await rawGet(`${server.url}${unhashed}`);
+    assert.equal(res.status, 200, unhashed);
+    assert.equal(res.headers['cache-control'], 'no-store', unhashed);
+  }
+});
