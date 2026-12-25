@@ -1,0 +1,247 @@
+{
+  "format": "atlas-vector-field-v1",
+  "generatedAt": "2026-12-25T17:17:35Z",
+  "notes": [
+    "Format atlas-vector-field-v1: lossless RGBA PNG, row 0 = north, col 0 = west (lon in [-180, 180]). R=u, G=v linearly mapped to [min,max], B=255 valid / 0 masked (R=G=128 on masked cells), A=255.",
+    "tds.hycom.org returned SSL CERTIFICATE_VERIFY_FAILED (certificate has expired) during pipeline build; TLS verification is never disabled, so HYCOM is excluded.",
+    "PacIOOS roms_wpac_assim (0.07°, depth=0.25 m) is live but only spans [116.1, 1.95, 148.9, 26.94], missing Bohai/Yellow/East China Sea and western South China Sea; currents-china-seas.png uses native 0.20° miamicurrents for seamless full coverage of [98, 2, 142, 46]."
+  ],
+  "fields": {
+    "wind-gfs": {
+      "kind": "wind",
+      "sourceId": "gfs",
+      "label": {
+        "zh": "GFS 0.25°",
+        "en": "GFS 0.25°"
+      },
+      "global": {
+        "file": "wind-gfs-global.png",
+        "bounds": [
+          -180.0,
+          -79.875,
+          180.0,
+          80.125
+        ],
+        "width": 720,
+        "height": 320,
+        "uMin": -30.0,
+        "uMax": 30.0,
+        "vMin": -30.0,
+        "vMax": 30.0,
+        "resolutionDeg": 0.5,
+        "sourceTime": "2026-12-25T18:00:00Z",
+        "units": "m/s",
+        "attribution": "NOAA NCEP GFS (via UCAR THREDDS)"
+      },
+      "regions": [
+        {
+          "id": "china-seas",
+          "label": {
+            "zh": "中国近海 0.25°",
+            "en": "China Seas 0.25°"
+          },
+          "minZoom": 3.2,
+          "file": "wind-gfs-china-seas.png",
+          "bounds": [
+            97.875,
+            1.875,
+            142.125,
+            46.125
+          ],
+          "width": 177,
+          "height": 177,
+          "uMin": -30.0,
+          "uMax": 30.0,
+          "vMin": -30.0,
+          "vMax": 30.0,
+          "resolutionDeg": 0.25,
+          "sourceTime": "2026-12-25T18:00:00Z",
+          "units": "m/s",
+          "attribution": "NOAA NCEP GFS (via UCAR THREDDS)"
+        },
+        {
+          "id": "north-sea",
+          "label": {
+            "zh": "北海 0.25°",
+            "en": "North Sea 0.25°"
+          },
+          "minZoom": 3.2,
+          "file": "wind-gfs-north-sea.png",
+          "bounds": [
+            -16.125,
+            43.875,
+            28.125,
+            70.125
+          ],
+          "width": 177,
+          "height": 105,
+          "uMin": -30.0,
+          "uMax": 30.0,
+          "vMin": -30.0,
+          "vMax": 30.0,
+          "resolutionDeg": 0.25,
+          "sourceTime": "2026-12-25T18:00:00Z",
+          "units": "m/s",
+          "attribution": "NOAA NCEP GFS (via UCAR THREDDS)"
+        },
+        {
+          "id": "persian-gulf",
+          "label": {
+            "zh": "波斯湾 0.25°",
+            "en": "Persian Gulf 0.25°"
+          },
+          "minZoom": 3.2,
+          "file": "wind-gfs-persian-gulf.png",
+          "bounds": [
+            35.875,
+            7.875,
+            72.125,
+            34.125
+          ],
+          "width": 145,
+          "height": 105,
+          "uMin": -30.0,
+          "uMax": 30.0,
+          "vMin": -30.0,
+          "vMax": 30.0,
+          "resolutionDeg": 0.25,
+          "sourceTime": "2026-12-25T18:00:00Z",
+          "units": "m/s",
+          "attribution": "NOAA NCEP GFS (via UCAR THREDDS)"
+        }
+      ]
+    },
+    "wind-ascat": {
+      "kind": "wind",
+      "sourceId": "ascat",
+      "label": {
+        "zh": "ASCAT 卫星",
+        "en": "ASCAT Sat"
+      },
+      "global": {
+        "file": "wind-ascat-global.png",
+        "bounds": [
+          -180.0,
+          -80.3332,
+          180.0,
+          80.0
+        ],
+        "width": 1080,
+        "height": 481,
+        "uMin": -30.0,
+        "uMax": 30.0,
+        "vMin": -30.0,
+        "vMax": 30.0,
+        "resolutionDeg": 0.33,
+        "sourceTime": "2026-12-23T12:00:00Z",
+        "units": "m/s",
+        "attribution": "NOAA CoastWatch Metop-C ASCAT (3-day composite, ocean only)"
+      },
+      "regions": []
+    },
+    "currents": {
+      "kind": "currents",
+      "sourceId": "miamicurrents",
+      "label": {
+        "zh": "表层洋流",
+        "en": "Currents"
+      },
+      "global": {
+        "file": "currents-global.png",
+        "bounds": [
+          -180.0,
+          -64.8,
+          180.0,
+          64.8
+        ],
+        "width": 900,
+        "height": 324,
+        "uMin": -2.0,
+        "uMax": 2.0,
+        "vMin": -2.0,
+        "vMax": 2.0,
+        "resolutionDeg": 0.4,
+        "sourceTime": "2026-12-24T00:00:00Z",
+        "units": "m/s",
+        "attribution": "NOAA CoastWatch / AOML Geostrophic Surface Currents (miamicurrents)"
+      },
+      "regions": [
+        {
+          "id": "china-seas",
+          "label": {
+            "zh": "中国近海 0.20°",
+            "en": "China Seas 0.20°"
+          },
+          "minZoom": 3.2,
+          "file": "currents-china-seas.png",
+          "bounds": [
+            98.0,
+            2.0,
+            142.0,
+            46.0
+          ],
+          "width": 220,
+          "height": 220,
+          "uMin": -2.0,
+          "uMax": 2.0,
+          "vMin": -2.0,
+          "vMax": 2.0,
+          "resolutionDeg": 0.2,
+          "sourceTime": "2026-12-24T00:00:00Z",
+          "units": "m/s",
+          "attribution": "NOAA CoastWatch / AOML Geostrophic Surface Currents (miamicurrents)"
+        },
+        {
+          "id": "north-sea",
+          "label": {
+            "zh": "北海 0.20°",
+            "en": "North Sea 0.20°"
+          },
+          "minZoom": 3.2,
+          "file": "currents-north-sea.png",
+          "bounds": [
+            -16.0,
+            44.0,
+            28.0,
+            64.8
+          ],
+          "width": 220,
+          "height": 104,
+          "uMin": -2.0,
+          "uMax": 2.0,
+          "vMin": -2.0,
+          "vMax": 2.0,
+          "resolutionDeg": 0.2,
+          "sourceTime": "2026-12-24T00:00:00Z",
+          "units": "m/s",
+          "attribution": "NOAA CoastWatch / AOML Geostrophic Surface Currents (miamicurrents)"
+        },
+        {
+          "id": "persian-gulf",
+          "label": {
+            "zh": "波斯湾 0.20°",
+            "en": "Persian Gulf 0.20°"
+          },
+          "minZoom": 3.2,
+          "file": "currents-persian-gulf.png",
+          "bounds": [
+            36.0,
+            8.0,
+            72.0,
+            34.0
+          ],
+          "width": 180,
+          "height": 130,
+          "uMin": -2.0,
+          "uMax": 2.0,
+          "vMin": -2.0,
+          "vMax": 2.0,
+          "resolutionDeg": 0.2,
+          "sourceTime": "2026-12-24T00:00:00Z",
+          "units": "m/s",
+          "attribution": "NOAA CoastWatch / AOML Geostrophic Surface Currents (miamicurrents)"
+        }
+      ]
+    }
+  }
+}
