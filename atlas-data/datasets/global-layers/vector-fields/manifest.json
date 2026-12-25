@@ -1,6 +1,6 @@
 {
   "format": "atlas-vector-field-v1",
-  "generatedAt": "2026-12-25T17:17:35Z",
+  "generatedAt": "2026-12-25T17:34:52Z",
   "notes": [
     "Format atlas-vector-field-v1: lossless RGBA PNG, row 0 = north, col 0 = west (lon in [-180, 180]). R=u, G=v linearly mapped to [min,max], B=255 valid / 0 masked (R=G=128 on masked cells), A=255.",
     "tds.hycom.org returned SSL CERTIFICATE_VERIFY_FAILED (certificate has expired) during pipeline build; TLS verification is never disabled, so HYCOM is excluded.",
