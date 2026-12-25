@@ -90,6 +90,16 @@ try {
     const card = doc.infoCard || doc.cityCard;
     if (card?.detailsUrl) card.detailsUrl = resource(card.detailsUrl);
     if (doc.basemap.file) doc.basemap.file = resource(doc.basemap.file);
+    if (doc.vectorFields?.fields && typeof doc.vectorFields.fields === 'object') {
+      for (const field of Object.values(doc.vectorFields.fields)) {
+        if (field?.global?.file) field.global.file = resource(field.global.file);
+        if (Array.isArray(field?.regions)) {
+          for (const region of field.regions) {
+            if (region?.file) region.file = resource(region.file);
+          }
+        }
+      }
+    }
     const manifest = json(doc);
     const name = 'map.' + hash(manifest).slice(0, 16) + '.json';
     write(specId + '/' + name, manifest);

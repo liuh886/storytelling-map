@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 
-const IMMUTABLE_ASSET_RE = /\.[a-f0-9]{16}\.(js|mjs|css|webp|json|woff2)$/;
+const IMMUTABLE_ASSET_RE = /\.[a-f0-9]{16}\.(js|mjs|css|webp|png|json|woff2)$/;
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',

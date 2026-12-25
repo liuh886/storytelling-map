@@ -1,0 +1,64 @@
+name: Refresh Ocean Weather
+on:
+  schedule:
+    - cron: '0 2,14 * * *'
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh-weather
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      ATLAS_BROWSER_CHANNEL: chromium
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Python dependencies
+        run: python -m pip install numpy scipy Pillow
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Install atlas-engine dependencies
+        run: npm ci --prefix atlas-engine
+
+      - name: Install Playwright Chromium for atlas export
+        run: node atlas-engine/node_modules/playwright-core/cli.js install --with-deps chromium
+
+      - name: Refresh vector-field PNGs and manifest
+        run: python atlas-data/scripts/build_vector_fields.py
+
+      - name: Rebuild, export, and stage global-oil-gas
+        run: |
+          node atlas-engine/bin/atlas.mjs build atlas-engine/specs/pilots/global-oil-gas.spec.json --out atlas-output
+          node atlas-engine/bin/atlas.mjs export atlas-engine/specs/pilots/global-oil-gas.spec.json --out atlas-output
+          python atlas-data/scripts/stage_global_oil_gas.py
+
+      - name: Verify release gate (quick)
+        run: node scripts/verify-release.mjs --quick
+
+      - name: Commit and push updated ocean weather assets
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add atlas-data/datasets/global-layers/vector-fields global-oil-gas
+          if git diff --cached --quiet; then
+            echo "No ocean weather changes to commit."
+            exit 0
+          fi
+          git commit -m "data: refresh ocean weather vector fields"
+          git push origin main

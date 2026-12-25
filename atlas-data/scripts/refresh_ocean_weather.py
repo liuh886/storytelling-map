@@ -18,6 +18,7 @@ GeoJSON streamlines and refresh the data audit afterwards:
 """
 from __future__ import annotations
 
+import argparse
 import datetime as dt
 import shutil
 import sys
@@ -267,4 +268,15 @@ def main():
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="Refresh near-real-time ocean wind and current layers.")
+    parser.add_argument(
+        "--with-vector-fields",
+        action="store_true",
+        help="Also run build_vector_fields.py to refresh atlas-vector-field-v1 RGBA PNGs and manifest.json.",
+    )
+    args = parser.parse_args()
     main()
+    if args.with_vector_fields:
+        import build_vector_fields
+
+        raise SystemExit(build_vector_fields.main())

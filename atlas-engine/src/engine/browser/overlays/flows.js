@@ -253,7 +253,7 @@ function getFlowCanvasHost(map) {
     ctx2d.globalCompositeOperation = 'source-over';
     ctx2d.clearRect(0, 0, width, height);
     for (const entry of controllers) {
-      if (entry.isActive()) entry.paint(ctx2d, width, height);
+      if (entry.isPaintable ? entry.isPaintable() : entry.isActive()) entry.paint(ctx2d, width, height);
     }
     ctx2d.globalCompositeOperation = 'source-over';
   }
@@ -556,6 +556,7 @@ export function createFlowController(map, layer, ctx, getTokens = null) {
   const host = getFlowCanvasHost(map);
   const hostEntry = {
     isActive: () => !destroyed && desiredVisible && arcs.length > 0,
+    isPaintable: () => !destroyed && desiredVisible && arcs.length > 0 && !layer.windyManaged,
     advance(dt) {
       clock += dt;
     },

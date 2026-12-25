@@ -331,6 +331,76 @@ function prepareBasemap({ spec, registry, root, webDir, theme, assetBaseUrl }) {
   return { mode: 'none', attribution: '', theme: basemap.theme || 'light' };
 }
 
+function prepareVectorFields({ spec, root, webDir }) {
+  const hasWind = spec.layers.some(
+    (layer) => layer.id === 'ocean-wind' || layer.data?.dataset === 'world-ocean-wind-streamlines'
+  );
+  const hasCurrents = spec.layers.some(
+    (layer) => layer.id === 'ocean-currents' || layer.data?.dataset === 'world-ocean-current-streamlines'
+  );
+  if (!hasWind && !hasCurrents) return null;
+
+  const vfDir = path.join(root, 'atlas-data', 'datasets', 'global-layers', 'vector-fields');
+  const manifestPath = path.join(vfDir, 'manifest.json');
+  if (!fs.existsSync(manifestPath)) return null;
+
+  const rawManifest = readJsonFile(manifestPath);
+  if (!rawManifest || rawManifest.format !== 'atlas-vector-field-v1' || !rawManifest.fields || typeof rawManifest.fields !== 'object') {
+    return null;
+  }
+
+  const wantedIds = [];
+  if (hasWind) wantedIds.push('wind-gfs', 'wind-ascat');
+  if (hasCurrents) wantedIds.push('currents');
+
+  const copied = new Map();
+  const copyFieldAsset = (rawFile) => {
+    if (typeof rawFile !== 'string' || !rawFile.trim()) return null;
+    const source = path.resolve(vfDir, rawFile);
+    if (source !== vfDir && !source.startsWith(vfDir + path.sep)) {
+      throw new Error(`vector field asset escapes vector-fields directory: ${rawFile}`);
+    }
+    if (!fs.existsSync(source)) return null;
+    if (copied.has(source)) return copied.get(source);
+    const parsed = path.parse(rawFile);
+    const stem = parsed.name.replace(/[^\w-]/g, '-') || 'field';
+    const ext = parsed.ext.toLowerCase() || '.png';
+    const targetName = `vf-${stem}.${fingerprint(source)}${ext}`;
+    const target = path.join(webDir, 'data', targetName);
+    fs.mkdirSync(path.dirname(target), { recursive: true });
+    fs.copyFileSync(source, target);
+    const relativeUrl = `./data/${targetName}`;
+    copied.set(source, relativeUrl);
+    return relativeUrl;
+  };
+
+  const fields = {};
+  for (const fieldId of wantedIds) {
+    const rawField = rawManifest.fields[fieldId];
+    if (!rawField || typeof rawField !== 'object') continue;
+    const globalFile = copyFieldAsset(rawField.global?.file);
+    if (!globalFile) continue;
+    const nextField = {
+      ...rawField,
+      global: { ...rawField.global, file: globalFile },
+    };
+    if (Array.isArray(rawField.regions)) {
+      const regions = [];
+      for (const region of rawField.regions) {
+        if (!region || typeof region !== 'object') continue;
+        const regionFile = copyFieldAsset(region.file);
+        if (!regionFile) continue;
+        regions.push({ ...region, file: regionFile });
+      }
+      nextField.regions = regions;
+    }
+    fields[fieldId] = nextField;
+  }
+
+  if (!Object.keys(fields).length) return null;
+  return { ...rawManifest, fields };
+}
+
 /**
  * Build one map.spec into a static web bundle plus a map.json payload.
  * @param {string} specPath
@@ -398,6 +468,7 @@ export async function buildSpec(specPath, opts = {}) {
   fs.mkdirSync(path.join(webDir, 'assets'), { recursive: true });
 
   const basemapPayload = prepareBasemap({ spec: { ...spec, basemap: effectiveBasemap }, registry, root, webDir, theme, assetBaseUrl });
+  const vectorFieldsPayload = prepareVectorFields({ spec, root, webDir });
   const cardSpec = rawSpec.infoCard || rawSpec.cityCard;
   const locales = spec.i18n?.locales || ['zh', 'en'];
   const layersPayload = [];
@@ -705,6 +776,7 @@ export async function buildSpec(specPath, opts = {}) {
     },
     theme: { name: theme.name, tokens: theme, defaultStyle: resolvedTheme.name, options: styleOptions },
     basemap: basemapPayload,
+    ...(vectorFieldsPayload ? { vectorFields: vectorFieldsPayload } : {}),
     [rawSpec.infoCard ? 'infoCard' : 'cityCard']: cardPayload,
     layers: layersPayload,
     sources: [...sourceEntries.values()].map((entry) => ({

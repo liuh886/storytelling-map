@@ -13,6 +13,7 @@ import { createBubbleController, addBubbleLayers, updateClusterLabels } from './
 import { setupLabels } from './overlays/labels.js';
 import { setupTooltips } from './overlays/tooltips.js';
 import { createFlowController } from './overlays/flows.js';
+import { createWindyFieldController, hasVectorFieldForLayer } from './overlays/windy-field.js';
 import { setupMapChrome } from './chrome/controls.js';
 import { setupSearchBox } from './chrome/search-box.js';
 import { PROJECTIONS, mapLibreProjectionType, projectionById, supportsBasemap, registerCustomProjections } from './projections.js';
@@ -127,6 +128,9 @@ async function boot() {
     setGraticule: null,
     getGraticule: () => state.graticule,
     setFlowTime: null,
+    getWindyState: () => null,
+    setWindSource: () => false,
+    probeWeather: () => null,
     getSettings: () => ({
       projection: state.projection,
       style: state.style,
@@ -249,11 +253,21 @@ async function boot() {
   };
 
   // Add layers in spec order so stack order is declarative and composable.
+  const hasVectorFields = Boolean(doc.vectorFields?.fields && typeof doc.vectorFields.fields === 'object');
   for (const layer of doc.layers) {
     if (layer.recipe === 'choropleth') addChoroplethLayers(map, layer, ctx, state);
     else if (layer.recipe === 'polygons') addPolygonLayers(map, layer, ctx);
     else if (layer.recipe === 'lines') {
+      if (hasVectorFields && hasVectorFieldForLayer(doc, layer.id)) {
+        layer.windyManaged = true;
+      }
       addLineLayers(map, layer, ctx);
+      if (layer.windyManaged) {
+        (layer.render?.groups || []).forEach((_group, gi) => {
+          const lineId = `atlas-line-${layer.id}-${gi}`;
+          if (map.getLayer(lineId)) map.setPaintProperty(lineId, 'line-opacity', 0);
+        });
+      }
       if (layer.animation?.type === 'flow') {
         ctx.flowControllers.push(createFlowController(map, layer, ctx, () => activeTokens));
       }
@@ -319,6 +333,15 @@ async function boot() {
   setupLabels(map, doc, ctx, state);
   setupTooltips(map, ctx, state, doc);
 
+  const windyController = hasVectorFields
+    ? createWindyFieldController(map, doc, state, { getTokens: () => activeTokens })
+    : null;
+  if (windyController) {
+    window.__atlas.getWindyState = () => windyController.getWindyState();
+    window.__atlas.setWindSource = (sourceId) => windyController.setWindSource(sourceId);
+    window.__atlas.probeWeather = (lon, lat) => windyController.probeWeather(lon, lat);
+  }
+
   const updateLegendState = (layerId, visible) => {
     const escaped = escAttr(layerId);
     const section = byId('atlas-legend')?.querySelector(`.atlas-legend-section[data-layer-id="${escaped}"]`);
@@ -336,6 +359,7 @@ async function boot() {
     loader.wait(),
     rasterLoader.wait(),
     ...(ctx.bathymetryControllers || []).map((ctrl) => ctrl?.whenReady?.()),
+    windyController?.whenReady?.(),
   ]);
   window.__atlas.whenLayersReady = waitLayers;
   window.__atlas.ensureLayer = async (layerId) => {
@@ -381,6 +405,7 @@ async function boot() {
       loadDeferred(rasterLoader.ensure(layer));
     }
     flowFor(layerId)?.setVisible(next);
+    windyController?.setLayerVisible(layerId, next);
     if (refreshBubbles) refreshBubbles();
     if (ctx.updateLabels) ctx.updateLabels();
     return true;
@@ -560,7 +585,7 @@ async function boot() {
           if (!map.getLayer(lineId)) return;
           map.setPaintProperty(lineId, 'line-color', group.color);
           map.setPaintProperty(lineId, 'line-width', group.width);
-          map.setPaintProperty(lineId, 'line-opacity', group.opacity);
+          map.setPaintProperty(lineId, 'line-opacity', layer.windyManaged ? 0 : group.opacity);
         });
       } else if (layer.recipe === 'symbols') {
         let iconsChanged = false;
@@ -600,6 +625,7 @@ async function boot() {
     for (const flow of ctx.flowControllers) {
       if (typeof flow.redraw === 'function') flow.redraw();
     }
+    windyController?.setStyle();
     for (const controller of ctx.bubbleControllers) {
       if (typeof controller.invalidate === 'function') controller.invalidate();
     }
@@ -632,6 +658,7 @@ async function boot() {
     if (cityCard) cityCard.refresh();
     if (chrome) chrome.updateText();
     if (searchBox) searchBox.updateText();
+    windyController?.setLocale();
     if (ctx.updateLabels) ctx.updateLabels();
     if (ctx.hideTooltip) ctx.hideTooltip();
     if (refreshBubbles) {
@@ -681,7 +708,10 @@ async function boot() {
     getTokens: () => activeTokens,
     onStyle: (styleId, opts) => setStyle(styleId, opts),
     onLayerVisibility: setLayerVisibility,
-    refreshRaster: (projectionId) => refreshRasterProjection(map, ctx, projectionId),
+    refreshRaster: (projectionId) => {
+      refreshRasterProjection(map, ctx, projectionId);
+      windyController?.setProjection(projectionId);
+    },
     refreshBubbles: refreshBubbles ? () => refreshBubbles() : null,
     updateLabels: ctx.updateLabels || null,
   });
