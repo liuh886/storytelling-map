@@ -1,6 +1,6 @@
 {
   "format": "atlas-vector-field-v1",
-  "generatedAt": "2026-12-25T17:34:52Z",
+  "generatedAt": "2026-12-26T08:11:50Z",
   "notes": [
     "Format atlas-vector-field-v1: lossless RGBA PNG, row 0 = north, col 0 = west (lon in [-180, 180]). R=u, G=v linearly mapped to [min,max], B=255 valid / 0 masked (R=G=128 on masked cells), A=255.",
     "tds.hycom.org returned SSL CERTIFICATE_VERIFY_FAILED (certificate has expired) during pipeline build; TLS verification is never disabled, so HYCOM is excluded.",
@@ -29,7 +29,7 @@
         "vMin": -30.0,
         "vMax": 30.0,
         "resolutionDeg": 0.5,
-        "sourceTime": "2026-12-25T18:00:00Z",
+        "sourceTime": "2026-12-26T09:00:00Z",
         "units": "m/s",
         "attribution": "NOAA NCEP GFS (via UCAR THREDDS)"
       },
@@ -55,7 +55,7 @@
           "vMin": -30.0,
           "vMax": 30.0,
           "resolutionDeg": 0.25,
-          "sourceTime": "2026-12-25T18:00:00Z",
+          "sourceTime": "2026-12-26T09:00:00Z",
           "units": "m/s",
           "attribution": "NOAA NCEP GFS (via UCAR THREDDS)"
         },
@@ -80,7 +80,7 @@
           "vMin": -30.0,
           "vMax": 30.0,
           "resolutionDeg": 0.25,
-          "sourceTime": "2026-12-25T18:00:00Z",
+          "sourceTime": "2026-12-26T09:00:00Z",
           "units": "m/s",
           "attribution": "NOAA NCEP GFS (via UCAR THREDDS)"
         },
@@ -105,7 +105,7 @@
           "vMin": -30.0,
           "vMax": 30.0,
           "resolutionDeg": 0.25,
-          "sourceTime": "2026-12-25T18:00:00Z",
+          "sourceTime": "2026-12-26T09:00:00Z",
           "units": "m/s",
           "attribution": "NOAA NCEP GFS (via UCAR THREDDS)"
         }
