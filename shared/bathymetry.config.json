@@ -1,0 +1,105 @@
+{
+  "schemaVersion": "1.0",
+  "id": "openwaters-seascape-bathymetry",
+  "description": "Reusable Open Waters Seascape / Seamap bathymetry source specification for Storytelling-map and OceanHub.",
+  "license": "ODbL-1.0",
+  "licenseNote": "Compiled tiles incorporate OpenStreetMap land polygons (ODbL); individual bathymetry sources carry CC0/CC-BY/OGL/GeoNutzV/BIG terms. Not for navigational use.",
+  "notForNavigation": "Not for navigational use",
+  "attribution": "© Open Waters: Seascape (https://openwaters.io/charts/seascape) · © OpenStreetMap contributors · Not for navigational use",
+  "attributionHtml": "<a href=\"https://openwaters.io/charts/seascape#license\" target=\"_blank\" rel=\"noopener noreferrer\">© Open Waters: Seascape</a> · <a href=\"https://www.openstreetmap.org/copyright\" target=\"_blank\" rel=\"noopener noreferrer\">© OpenStreetMap contributors</a> · Not for navigational use",
+  "sources": {
+    "seascapeDem": {
+      "id": "ow-seascape-dem",
+      "type": "raster-dem",
+      "url": "https://tiles.openwaters.io/seascape/raster.json",
+      "tiles": ["https://tiles.openwaters.io/seascape/{z}/{x}/{y}.webp"],
+      "tileSize": 512,
+      "encoding": "terrarium",
+      "minzoom": 0,
+      "maxzoom": 18,
+      "bounds": [-180, -85.0511287, 180, 85.0511287]
+    },
+    "seascapeVector": {
+      "id": "ow-seascape-vector",
+      "type": "vector",
+      "url": "https://tiles.openwaters.io/seascape/vector.json",
+      "tiles": ["https://tiles.openwaters.io/seascape/{z}/{x}/{y}.pbf"],
+      "minzoom": 4,
+      "maxzoom": 15,
+      "bounds": [-180, -85.026933, 180, 85.051129],
+      "layers": ["contours", "soundings", "depare"]
+    },
+    "seamap": {
+      "id": "ow-seamap",
+      "styleUrl": "https://tiles.openwaters.io/seamap/style.json",
+      "tilejsonUrl": "https://tiles.openwaters.io/seamap/tiles.json",
+      "tiles": ["https://tiles.openwaters.io/seamap/{z}/{x}/{y}.pbf"],
+      "minzoom": 0,
+      "maxzoom": 14,
+      "note": "Reference Seamap vector chart endpoint (optional; nautical marks omitted from clean atlas base)."
+    }
+  },
+  "layerIds": {
+    "relief": "ow-seascape-relief-layer",
+    "contours": "ow-seascape-contours-layer"
+  },
+  "contourMinZoom": 5,
+  "themes": {
+    "shoal": {
+      "reliefOpacity": 0.78,
+      "contourOpacity": 0.22,
+      "contourColor": "#1d5d73",
+      "ramp": [
+        [-6000, "#0d3a55"],
+        [-2000, "#175473"],
+        [-200, "#2c7f99"],
+        [-50, "#5aa8b8"],
+        [-10, "#8ec8cf"],
+        [-0.01, "#b8dce0"],
+        [0, "rgba(0, 0, 0, 0)"]
+      ]
+    },
+    "ink-sea": {
+      "reliefOpacity": 0.88,
+      "contourOpacity": 0.2,
+      "contourColor": "#3c6f94",
+      "ramp": [
+        [-6000, "#030d1a"],
+        [-2000, "#06182c"],
+        [-500, "#0c2742"],
+        [-100, "#153b5c"],
+        [-20, "#1e4d6e"],
+        [-0.01, "#275b7c"],
+        [0, "rgba(0, 0, 0, 0)"]
+      ]
+    },
+    "blueprint": {
+      "reliefOpacity": 0.64,
+      "contourOpacity": 0.28,
+      "contourColor": "#4da3ff",
+      "ramp": [
+        [-6000, "#061428"],
+        [-2000, "#091e3a"],
+        [-500, "#0f2e57"],
+        [-100, "#194375"],
+        [-20, "#235a92"],
+        [-0.01, "#3071ab"],
+        [0, "rgba(0, 0, 0, 0)"]
+      ]
+    },
+    "mono": {
+      "reliefOpacity": 0.28,
+      "contourOpacity": 0.16,
+      "contourColor": "#6b7785",
+      "ramp": [
+        [-6000, "#b8c2cc"],
+        [-2000, "#c8d0d8"],
+        [-200, "#d6dde3"],
+        [-50, "#e2e7ec"],
+        [-10, "#ebeef1"],
+        [-0.01, "#f2f4f6"],
+        [0, "rgba(0, 0, 0, 0)"]
+      ]
+    }
+  }
+}
