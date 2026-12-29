@@ -74,18 +74,13 @@ function createIcon(name, className = 'atlas-icon') {
   return svg;
 }
 
+import { isReducedMotion as reducedMotion } from '../core/shared.js';
+
 function mk(tag, className, text) {
   const el = document.createElement(tag);
   if (className) el.className = className;
   if (text !== undefined && text !== null) el.textContent = String(text);
   return el;
-}
-
-function reducedMotion() {
-  return (
-    typeof window.matchMedia === 'function' &&
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  );
 }
 
 function isEditableTarget(target) {

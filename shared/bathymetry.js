@@ -127,6 +127,35 @@ export function buildBathymetryAttribution(baseAttribution = '') {
 
 const errorMonitors = new WeakMap();
 
+function monitorKey(sourceId, vectorSourceId) {
+  return `${sourceId}::${vectorSourceId}`;
+}
+
+function getMonitorMap(map) {
+  let byKey = errorMonitors.get(map);
+  if (!byKey) {
+    byKey = new Map();
+    errorMonitors.set(map, byKey);
+  }
+  return byKey;
+}
+
+/**
+ * Reset accumulated error counters and degraded flags for a bathymetry overlay
+ * so a subsequent retry can recover after transient offline/network failures.
+ */
+export function resetBathymetryErrors(map, options = {}) {
+  if (!map) return;
+  const sourceId = options.sourceId || BATHYMETRY_SPEC.demSourceId;
+  const vectorSourceId = options.vectorSourceId || BATHYMETRY_SPEC.vectorSourceId;
+  const monitor = errorMonitors.get(map)?.get(monitorKey(sourceId, vectorSourceId));
+  if (!monitor) return;
+  monitor.demErrors = 0;
+  monitor.vectorErrors = 0;
+  monitor.demDegraded = false;
+  monitor.vectorDegraded = false;
+}
+
 /**
  * Installs or updates the Open Waters Seascape bathymetry raster-dem relief
  * (and optional depth contour lines) beneath `beforeId`.
@@ -159,34 +188,47 @@ export function ensureBathymetryLayer(map, options = {}) {
       ? opacityOverride
       : palette.reliefOpacity;
 
-  let monitor = errorMonitors.get(map);
+  const key = monitorKey(sourceId, vectorSourceId);
+  const byKey = getMonitorMap(map);
+  let monitor = byKey.get(key);
   if (!monitor) {
-    monitor = { demErrors: 0, vectorErrors: 0, demDegraded: false, vectorDegraded: false, bound: false };
-    errorMonitors.set(map, monitor);
+    monitor = {
+      demErrors: 0,
+      vectorErrors: 0,
+      demDegraded: false,
+      vectorDegraded: false,
+      handler: null,
+      config: null,
+    };
+    byKey.set(key, monitor);
   }
-  if (!monitor.bound && typeof map.on === 'function') {
-    monitor.bound = true;
-    map.on('error', (event) => {
+  // Always refresh captured references so retries and layer-order updates never hit stale closures.
+  monitor.config = { sourceId, vectorSourceId, reliefLayerId, contourLayerId, errorThreshold, onFallback };
+  if (!monitor.handler && typeof map.on === 'function') {
+    monitor.handler = (event) => {
+      const cfg = monitor.config;
+      if (!cfg) return;
       const sid = event?.sourceId;
-      if (sid === sourceId && !monitor.demDegraded) {
+      if (sid === cfg.sourceId && !monitor.demDegraded) {
         monitor.demErrors += 1;
-        if (monitor.demErrors >= errorThreshold) {
+        if (monitor.demErrors >= cfg.errorThreshold) {
           monitor.demDegraded = true;
           try {
-            if (map.getLayer(reliefLayerId)) map.setLayoutProperty(reliefLayerId, 'visibility', 'none');
+            if (map.getLayer(cfg.reliefLayerId)) map.setLayoutProperty(cfg.reliefLayerId, 'visibility', 'none');
           } catch {}
-          if (typeof onFallback === 'function') onFallback({ sourceId, layerId: reliefLayerId });
+          if (typeof cfg.onFallback === 'function') cfg.onFallback({ sourceId: cfg.sourceId, layerId: cfg.reliefLayerId });
         }
-      } else if (sid === vectorSourceId && !monitor.vectorDegraded) {
+      } else if (sid === cfg.vectorSourceId && !monitor.vectorDegraded) {
         monitor.vectorErrors += 1;
-        if (monitor.vectorErrors >= errorThreshold) {
+        if (monitor.vectorErrors >= cfg.errorThreshold) {
           monitor.vectorDegraded = true;
           try {
-            if (map.getLayer(contourLayerId)) map.setLayoutProperty(contourLayerId, 'visibility', 'none');
+            if (map.getLayer(cfg.contourLayerId)) map.setLayoutProperty(cfg.contourLayerId, 'visibility', 'none');
           } catch {}
         }
       }
-    });
+    };
+    map.on('error', monitor.handler);
   }
 
   const effectiveBefore = beforeId && map.getLayer(beforeId) ? beforeId : undefined;
@@ -289,6 +331,17 @@ export function removeBathymetryLayer(map, options = {}) {
   const contourLayerId = options.contourLayerId || BATHYMETRY_SPEC.contourLayerId;
   const sourceId = options.sourceId || BATHYMETRY_SPEC.demSourceId;
   const vectorSourceId = options.vectorSourceId || BATHYMETRY_SPEC.vectorSourceId;
+  const byKey = errorMonitors.get(map);
+  const key = monitorKey(sourceId, vectorSourceId);
+  const monitor = byKey?.get(key);
+  if (monitor) {
+    if (monitor.handler && typeof map.off === 'function') {
+      try {
+        map.off('error', monitor.handler);
+      } catch {}
+    }
+    byKey.delete(key);
+  }
   for (const id of [contourLayerId, reliefLayerId]) {
     try {
       if (map.getLayer(id)) map.removeLayer(id);

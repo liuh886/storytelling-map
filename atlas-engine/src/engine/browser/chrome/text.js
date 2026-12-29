@@ -2,7 +2,7 @@ import { byId, uiText, localize } from '../ui.js';
 
 /* --------------------------------------------------------------- text */
 
-export function renderText(doc, locale = 'zh', defaultLocale = 'zh') {
+export function renderText(doc, locale = 'zh', defaultLocale = 'zh', extraAttributions = []) {
   const { spec, basemap } = doc;
   const annotations = doc.annotations || spec.annotations || {};
   const title = byId('atlas-title');
@@ -25,7 +25,14 @@ export function renderText(doc, locale = 'zh', defaultLocale = 'zh') {
     basemap && basemap.attribution && !sourceText.includes(basemap.attribution)
       ? `${uiText(locale, 'basemapPrefix')}${basemap.attribution}`
       : '';
-  if (source) source.textContent = `${uiText(locale, 'sourcePrefix')}${sourceText}${attribution}`;
+  let combinedSource = `${uiText(locale, 'sourcePrefix')}${sourceText}${attribution}`;
+  for (const extra of extraAttributions) {
+    const clean = String(extra || '').trim();
+    if (clean && !combinedSource.includes(clean)) {
+      combinedSource = combinedSource ? `${combinedSource} · ${clean}` : clean;
+    }
+  }
+  if (source) source.textContent = combinedSource;
   if (notes) {
     notes.textContent = (annotations.notes || [])
       .map((note) => localize(note, locale, defaultLocale))

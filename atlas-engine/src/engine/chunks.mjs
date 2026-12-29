@@ -33,6 +33,16 @@ export function pruneProperties(layer, card, locales) {
     include(card.matchField + '_en');
     if (card.matchField === 'name') include('label');
   }
+  if (layer.search && typeof layer.search === 'object') {
+    include(layer.search.titleField);
+    include(layer.search.idField);
+    for (const item of layer.search.fields || []) {
+      include(typeof item === 'string' ? item : item?.field);
+    }
+    for (const item of layer.search.subtitleFields || []) {
+      include(typeof item === 'string' ? item : item?.field);
+    }
+  }
   for (const feature of layer.data.features) {
     if (!feature.properties) continue;
     feature.properties = Object.fromEntries(Object.entries(feature.properties)

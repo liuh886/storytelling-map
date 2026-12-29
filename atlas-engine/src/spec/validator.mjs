@@ -543,15 +543,22 @@ export function validateSpecFile(specPath, opts = {}) {
     } else if (basemap.mode === 'local-style') {
       if (!basemap.stylePath) {
         errors.push({ code: 'BASEMAP_STYLE_REQUIRED', path: 'basemap.stylePath', message: 'local-style basemap requires stylePath' });
-      } else if (/^https?:\/\//i.test(basemap.stylePath)) {
+      } else if (/^(?:https?:|file:|data:|\/\/)/i.test(basemap.stylePath.trim())) {
         errors.push({
           code: 'BASEMAP_EXTERNAL_NOT_ALLOWED',
           path: 'basemap.stylePath',
-          message: 'remote style URLs are not allowed in v0.1; cache a local style or use pmtiles',
+          message: 'remote or non-local style URLs are not allowed in v0.1; cache a local style or use pmtiles',
         });
       } else {
-        const styleFile = path.isAbsolute(basemap.stylePath) ? basemap.stylePath : path.resolve(root, basemap.stylePath);
-        if (!fs.existsSync(styleFile)) {
+        const styleFile = path.isAbsolute(basemap.stylePath) ? path.resolve(basemap.stylePath) : path.resolve(root, basemap.stylePath);
+        const rel = path.relative(path.resolve(root), styleFile);
+        if (rel.startsWith('..') || path.isAbsolute(rel)) {
+          errors.push({
+            code: 'BASEMAP_EXTERNAL_NOT_ALLOWED',
+            path: 'basemap.stylePath',
+            message: `local style path escapes repository root: ${basemap.stylePath}`,
+          });
+        } else if (!fs.existsSync(styleFile)) {
           errors.push({ code: 'BASEMAP_STYLE_MISSING', path: 'basemap.stylePath', message: `style file not found: ${basemap.stylePath}` });
         } else {
           try {

@@ -5,12 +5,21 @@ import { chromium } from '../atlas-engine/node_modules/playwright-core/index.mjs
 import { startStaticServer } from '../atlas-engine/src/engine/serve.mjs';
 import specs from '../atlas-engine/release-specs.json' with { type: 'json' };
 
-const target = process.argv[2];
-if (!target) throw new Error('Pass a packaged atlas directory or its HTTPS base URL');
+const args = process.argv.slice(2);
+let target = null;
+let assetBaseArg = null;
+for (let i = 0; i < args.length; i += 1) {
+  if (args[i] === '--asset-base-url') assetBaseArg = args[++i];
+  else if (!target) target = args[i];
+  else throw new Error(`Unknown argument: ${args[i]}`);
+}
+if (!target) throw new Error('Pass a packaged atlas directory or its HTTPS base URL [--asset-base-url <url>]');
 const remote = /^https:\/\//.test(target);
 const server = remote ? null : await startStaticServer(path.resolve(target));
 const base = new URL((server?.url || target).replace(/\/*$/, '/'));
+const assetBase = assetBaseArg ? new URL(assetBaseArg.replace(/\/*$/, '/')) : null;
 const local = url => url.origin === base.origin && url.pathname.startsWith(base.pathname);
+const allowedRequest = url => local(url) || Boolean(assetBase && url.origin === assetBase.origin && url.pathname.startsWith(assetBase.pathname));
 async function read(name) {
   const url = new URL(name, base);
   assert.ok(local(url), 'Outside package: ' + name);
@@ -45,7 +54,7 @@ try {
     });
     await page.route('**/*', route => {
       const request = new URL(route.request().url());
-      if (local(request) || ['blob:', 'data:'].includes(request.protocol)) return route.continue();
+      if (allowedRequest(request) || ['blob:', 'data:'].includes(request.protocol)) return route.continue();
       failures.push(request.href);
       return route.abort();
     });
@@ -65,29 +74,47 @@ try {
         if (!api.getLayerVisibility()[layer.id]) throw new Error('Layer did not activate: ' + layer.id);
       }
       const missingTooltip = [];
+      const missingSearch = [];
       for (const layer of api.doc.layers) {
-        const fields = new Set();
-        for (const item of layer.tooltip || []) {
-          const field = typeof item === 'string' ? item : item.field;
-          if (typeof field === 'string') fields.add(field);
-          else if (field && typeof field === 'object') Object.values(field).forEach(value => fields.add(value));
-        }
-        if (!fields.size || !Array.isArray(layer.data?.features) || !layer.data.features.length) continue;
+        if (!Array.isArray(layer.data?.features) || !layer.data.features.length) continue;
         const keys = new Set();
         for (const feature of layer.data.features) {
           for (const key of Object.keys(feature.properties || {})) keys.add(key);
         }
-        for (const field of fields) {
+        const tooltipFields = new Set();
+        for (const item of layer.tooltip || []) {
+          const field = typeof item === 'string' ? item : item.field;
+          if (typeof field === 'string') tooltipFields.add(field);
+          else if (field && typeof field === 'object') Object.values(field).forEach(value => tooltipFields.add(value));
+        }
+        for (const field of tooltipFields) {
           if (!keys.has(field) && !keys.has(field + '_en') && !keys.has(field + '_zh')) missingTooltip.push(layer.id + ':' + field);
+        }
+        if (layer.search && typeof layer.search === 'object') {
+          const searchFields = new Set();
+          if (typeof layer.search.titleField === 'string') searchFields.add(layer.search.titleField);
+          if (typeof layer.search.idField === 'string') searchFields.add(layer.search.idField);
+          for (const item of layer.search.fields || []) {
+            const field = typeof item === 'string' ? item : item?.field;
+            if (typeof field === 'string') searchFields.add(field);
+          }
+          for (const item of layer.search.subtitleFields || []) {
+            const field = typeof item === 'string' ? item : item?.field;
+            if (typeof field === 'string') searchFields.add(field);
+          }
+          for (const field of searchFields) {
+            if (!keys.has(field) && !keys.has(field + '_en') && !keys.has(field + '_zh')) missingSearch.push(layer.id + ':' + field);
+          }
         }
       }
       const card = api.doc.infoCard || api.doc.cityCard;
       if (card) api.openInfoCard(String(card.entries[0][card.matchField]));
-      return { id: api.doc.spec.id, card: !!card, missingTooltip, lazyCount: lazy.length };
+      return { id: api.doc.spec.id, card: !!card, missingTooltip, missingSearch, lazyCount: lazy.length };
     });
     assert.equal(snapshot.id, map.id);
     assert.ok(snapshot.lazyCount >= 0);
     assert.deepEqual(snapshot.missingTooltip, [], map.id + ' compact pruning removed tooltip fields');
+    assert.deepEqual(snapshot.missingSearch, [], map.id + ' compact pruning removed search fields');
     if (snapshot.card) {
       await page.waitForFunction(() => {
         const api = window.__atlas;

@@ -206,6 +206,16 @@ async function remoteIsUnchanged(config, bucket, entry, absPath) {
   if (!Number.isFinite(remoteSize) || remoteSize !== entry.byte_size) {
     return { unchanged: false, reason: 'size changed' };
   }
+  const remoteType = res.headers.get('content-type')?.split(';')[0].trim().toLowerCase();
+  const expectedType = entry.content_type?.split(';')[0].trim().toLowerCase();
+  if (remoteType && expectedType && remoteType !== expectedType) {
+    return { unchanged: false, reason: 'content-type changed' };
+  }
+  const remoteCache = res.headers.get('cache-control')?.trim().toLowerCase();
+  const expectedCache = entry.cache_control?.trim().toLowerCase();
+  if (remoteCache && expectedCache && remoteCache !== expectedCache) {
+    return { unchanged: false, reason: 'cache-control changed' };
+  }
   const remoteSha = res.headers.get('x-amz-meta-sha256')?.trim().toLowerCase();
   if (remoteSha && remoteSha === entry.sha256.toLowerCase()) {
     return { unchanged: true, reason: 'remote sha256 match' };
@@ -359,7 +369,7 @@ export async function runUploadPlan({
     let action = 'UPLOAD';
     let reason = prev ? 'checksum or headers changed' : 'new asset';
 
-    if (manifestEntryMatchesPrev(entry, prev)) {
+    if (manifestEntryMatchesPrev(entry, prev) && !checkRemote) {
       action = 'SKIP';
       reason = 'unchanged (prev-manifest sha256 match)';
     } else if (config) {

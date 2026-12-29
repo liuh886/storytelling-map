@@ -1,5 +1,4 @@
 const HEX_HASH_RE = /^[0-9a-f]{12,64}$/i;
-const DATE_STAMP_RE = /(?:^|[-_.])(20\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01]))(?:[-_.]|$)/;
 const PROJECTION_VARIANT_SUFFIXES = ['equirectangular', 'equal-area'];
 const LOOPBACK_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]']);
 
@@ -132,7 +131,6 @@ export function isImmutableAssetName(keyOrPath) {
     if (HEX_HASH_RE.test(last)) return true;
     if (PROJECTION_VARIANT_SUFFIXES.includes(last.toLowerCase()) && HEX_HASH_RE.test(prev)) return true;
   }
-  if (ext === '.pmtiles' && DATE_STAMP_RE.test(stem)) return true;
   return false;
 }
 

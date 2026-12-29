@@ -18,6 +18,12 @@ import {
 } from '../src/engine/browser/overlays/seascape.js';
 import { renderBathymetryPixelsCpu } from '../src/engine/browser/bathymetry-lut.js';
 import { createStore, viewUrl } from '../src/engine/browser/state.js';
+import {
+  BATHYMETRY_SPEC,
+  ensureBathymetryLayer,
+  resetBathymetryErrors,
+  removeBathymetryLayer,
+} from '../../shared/bathymetry.js';
 
 test('parseCustomIsobaths normalizes decimals, units, sorting and 10-level cap', () => {
   assert.deepEqual(parseCustomIsobaths('50, 12.5m, 5米, 12.5, 0, -3, 200.04'), [5, 12.5, 50, 200]);
@@ -138,4 +144,79 @@ test('seascape style mapping, projection gating and state URL sync', () => {
   const url = viewUrl('https://example.invalid/atlas/', state, defaults);
   assert.equal(url.searchParams.get('seascape'), '1');
   assert.equal(url.searchParams.get('isobaths'), '5,12.5,50');
+});
+
+test('seascape error degradation resets cleanly and removes error listener on cleanup', () => {
+  const listeners = new Map();
+  const sources = new Map();
+  const layers = new Map();
+  const mockMap = {
+    on(evt, fn) {
+      const arr = listeners.get(evt) || [];
+      arr.push(fn);
+      listeners.set(evt, arr);
+    },
+    off(evt, fn) {
+      const arr = listeners.get(evt) || [];
+      listeners.set(evt, arr.filter((x) => x !== fn));
+    },
+    addSource(id, def) { sources.set(id, def); },
+    getSource(id) { return sources.get(id); },
+    removeSource(id) { sources.delete(id); },
+    addLayer(def) { layers.set(def.id, { ...def, layout: { ...(def.layout || {}) } }); },
+    getLayer(id) { return layers.get(id); },
+    removeLayer(id) { layers.delete(id); },
+    setLayoutProperty(id, k, v) { if (layers.has(id)) layers.get(id).layout[k] = v; },
+    setPaintProperty() {},
+    moveLayer() {},
+  };
+
+  let fallbacks = 0;
+  const first = ensureBathymetryLayer(mockMap, { visible: true, onFallback: () => { fallbacks += 1; } });
+  assert.equal(first.active, true);
+  assert.equal((listeners.get('error') || []).length, 1);
+
+  for (let i = 0; i < 3; i += 1) {
+    for (const fn of [...(listeners.get('error') || [])]) fn({ sourceId: BATHYMETRY_SPEC.demSourceId });
+  }
+  assert.equal(fallbacks, 1);
+  assert.equal(layers.get(BATHYMETRY_SPEC.reliefLayerId).layout.visibility, 'none');
+
+  resetBathymetryErrors(mockMap);
+  const recovered = ensureBathymetryLayer(mockMap, { visible: true, onFallback: () => { fallbacks += 10; } });
+  assert.equal(recovered.active, true);
+  assert.equal(recovered.degraded, false);
+  assert.equal(layers.get(BATHYMETRY_SPEC.reliefLayerId).layout.visibility, 'visible');
+
+  // Re-triggering errors uses the latest onFallback reference, not the stale first closure.
+  for (let i = 0; i < 3; i += 1) {
+    for (const fn of [...(listeners.get('error') || [])]) fn({ sourceId: BATHYMETRY_SPEC.demSourceId });
+  }
+  assert.equal(fallbacks, 11);
+
+  removeBathymetryLayer(mockMap);
+  assert.equal((listeners.get('error') || []).length, 0);
+  assert.equal(layers.size, 0);
+  assert.equal(sources.size, 0);
+});
+
+test('user-polygon parser handles antimeridian area, unclosed KML, and does not mutate input', () => {
+  const input = {
+    type: 'Feature',
+    properties: { name: 'Fiji Box' },
+    geometry: {
+      type: 'Polygon',
+      coordinates: [[[179.5, -0.5], [-179.5, -0.5], [-179.5, 0.5], [179.5, 0.5], [179.5, -0.5]]],
+    },
+  };
+  const parsed = parseUserPolygonInput(input, 'Antimeridian');
+  assert.ok(parsed);
+  assert.equal(input.properties.__areaKm2, undefined);
+  assert.ok(parsed.areaKm2 > 12000 && parsed.areaKm2 < 12600, `expected ~12309 km2, got ${parsed.areaKm2}`);
+
+  // Crafted unclosed KML tags must finish instantaneously with null rather than ReDoS.
+  const crafted = '<Placemark>' + '<Polygon><outerBoundaryIs><coordinates>'.repeat(40);
+  const started = Date.now();
+  assert.equal(parseUserPolygonInput(crafted, 'bad.kml'), null);
+  assert.ok(Date.now() - started < 200);
 });

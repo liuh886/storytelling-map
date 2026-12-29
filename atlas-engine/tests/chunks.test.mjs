@@ -41,6 +41,30 @@ test('compact output keeps localized tooltips, lookup keys and render attributes
   assert.deepEqual(layer.data.features[0].properties, expected);
 });
 
+test('compact output keeps layer.search fields even without tooltips', () => {
+  const props = {
+    name: 'China',
+    name_zh: '中国',
+    iso_a3: 'CHN',
+    representative_status: 'Operating',
+    status_note: 'ok',
+    dropped_field: 'bye',
+  };
+  const layer = {
+    recipe: 'polygons',
+    search: {
+      titleField: 'name_zh',
+      idField: 'iso_a3',
+      fields: ['name_zh', 'name', { field: 'representative_status' }],
+      subtitleFields: [{ field: 'status_note' }],
+    },
+    data: { features: [{ properties: props }] },
+  };
+  pruneProperties(layer, null, ['zh', 'en']);
+  const { dropped_field, ...expected } = props;
+  assert.deepEqual(layer.data.features[0].properties, expected);
+});
+
 test('splitLayers only defers hidden toggleable vector layers and leaves graticule inline', t => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'atlas-chunks-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));

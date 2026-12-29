@@ -45,6 +45,22 @@
       "type": "boolean",
       "description": "Legacy compatibility flag from v1.0. Every built map now embeds theme.options and exposes basemap styles (plus projection, graticule, north arrow and scale bar) in the unified settings panel, so this flag is optional."
     },
+    "bathymetry": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Optional bathymetry overlay defaults (e.g. custom highlighted isobath depths in meters).",
+      "properties": {
+        "customIsobaths": {
+          "type": "array",
+          "maxItems": 10,
+          "items": {
+            "type": "number",
+            "minimum": 0.1,
+            "maximum": 5556
+          }
+        }
+      }
+    },
     "cityCard": {
       "type": "object",
       "additionalProperties": false,
@@ -241,6 +257,11 @@
         "showAttribution": {
           "type": "boolean",
           "default": true
+        },
+        "seascape": {
+          "type": "boolean",
+          "default": false,
+          "description": "Opt-in Open Waters Seascape online bathymetry enhancement (off by default to keep builds offline-first)."
         }
       }
     },

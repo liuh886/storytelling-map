@@ -10,6 +10,8 @@
  *   4. Plain coordinate lists (pasted text): "lon, lat" per line (auto-closes ring)
  */
 
+import { DARK_STYLES } from '../core/shared.js';
+
 const EARTH_RADIUS_KM = 6371.0088;
 const DEG2RAD = Math.PI / 180;
 
@@ -52,7 +54,10 @@ function ringAreaKm2(ring) {
   for (let i = 0; i < len - 1; i += 1) {
     const p1 = ring[i];
     const p2 = ring[i + 1];
-    total += (p2[0] - p1[0]) * DEG2RAD * (2 + Math.sin(p1[1] * DEG2RAD) + Math.sin(p2[1] * DEG2RAD));
+    let dLon = p2[0] - p1[0];
+    if (dLon > 180) dLon -= 360;
+    else if (dLon < -180) dLon += 360;
+    total += dLon * DEG2RAD * (2 + Math.sin(p1[1] * DEG2RAD) + Math.sin(p2[1] * DEG2RAD));
   }
   return Math.abs((total * EARTH_RADIUS_KM * EARTH_RADIUS_KM) / 2);
 }
@@ -171,10 +176,39 @@ function parseKmlCoordString(text) {
   return closeRing(pts);
 }
 
+function extractTagBlocks(xml, tagName) {
+  const lower = xml.toLowerCase();
+  const openToken = `<${tagName.toLowerCase()}`;
+  const closeToken = `</${tagName.toLowerCase()}>`;
+  const blocks = [];
+  let cursor = 0;
+  while (cursor < lower.length) {
+    const start = lower.indexOf(openToken, cursor);
+    if (start < 0) break;
+    const afterName = lower[start + openToken.length];
+    if (afterName && afterName !== '>' && !/\s/.test(afterName) && afterName !== '/') {
+      cursor = start + openToken.length;
+      continue;
+    }
+    const openEnd = lower.indexOf('>', start + openToken.length);
+    if (openEnd < 0) break;
+    if (lower[openEnd - 1] === '/') {
+      cursor = openEnd + 1;
+      continue;
+    }
+    const closeStart = lower.indexOf(closeToken, openEnd + 1);
+    if (closeStart < 0) break;
+    blocks.push(xml.slice(openEnd + 1, closeStart));
+    cursor = closeStart + closeToken.length;
+  }
+  return blocks;
+}
+
 function parseKml(text, fallbackName) {
   const features = [];
   if (typeof DOMParser !== 'undefined') {
     const doc = new DOMParser().parseFromString(text, 'application/xml');
+    if (doc.getElementsByTagName('parsererror').length > 0) return null;
     const placemarks = Array.from(doc.getElementsByTagName('Placemark'));
     const targets = placemarks.length ? placemarks : [doc];
     targets.forEach((node, idx) => {
@@ -200,27 +234,24 @@ function parseKml(text, fallbackName) {
       }
     });
   } else {
-    // Lightweight regex fallback for Node unit tests without DOMParser.
-    const pmRegex = /<Placemark\b[^>]*>([\s\S]*?)<\/Placemark>/gi;
-    const blocks = [];
-    let m;
-    while ((m = pmRegex.exec(text)) !== null) blocks.push(m[1]);
-    if (!blocks.length) blocks.push(text);
+    // Linear tag-scanning fallback for Node unit tests without DOMParser (avoids regex ReDoS).
+    const pmBlocks = extractTagBlocks(text, 'Placemark');
+    const blocks = pmBlocks.length ? pmBlocks : [text];
     blocks.forEach((block, idx) => {
-      const nameMatch = block.match(/<name[^>]*>([\s\S]*?)<\/name>/i);
-      const name = nameMatch ? nameMatch[1].trim() : (idx === 0 ? fallbackName : `${fallbackName} #${idx + 1}`);
-      const polyRegex = /<Polygon\b[^>]*>([\s\S]*?)<\/Polygon>/gi;
-      let pm;
-      while ((pm = polyRegex.exec(block)) !== null) {
-        const outerMatch = pm[1].match(/<outerBoundaryIs\b[^>]*>[\s\S]*?<coordinates[^>]*>([\s\S]*?)<\/coordinates>[\s\S]*?<\/outerBoundaryIs>/i);
-        if (!outerMatch) continue;
-        const outer = parseKmlCoordString(outerMatch[1]);
+      const nameBlocks = extractTagBlocks(block, 'name');
+      const name = nameBlocks.length ? nameBlocks[0].trim() : (idx === 0 ? fallbackName : `${fallbackName} #${idx + 1}`);
+      for (const polyBlock of extractTagBlocks(block, 'Polygon')) {
+        const outerBlocks = extractTagBlocks(polyBlock, 'outerBoundaryIs');
+        if (!outerBlocks.length) continue;
+        const outerCoords = extractTagBlocks(outerBlocks[0], 'coordinates');
+        if (!outerCoords.length) continue;
+        const outer = parseKmlCoordString(outerCoords[0]);
         if (!outer) continue;
         const rings = [outer];
-        const innerRegex = /<innerBoundaryIs\b[^>]*>[\s\S]*?<coordinates[^>]*>([\s\S]*?)<\/coordinates>[\s\S]*?<\/innerBoundaryIs>/gi;
-        let im;
-        while ((im = innerRegex.exec(pm[1])) !== null) {
-          const inner = parseKmlCoordString(im[1]);
+        for (const innerBlock of extractTagBlocks(polyBlock, 'innerBoundaryIs')) {
+          const innerCoords = extractTagBlocks(innerBlock, 'coordinates');
+          if (!innerCoords.length) continue;
+          const inner = parseKmlCoordString(innerCoords[0]);
           if (inner) rings.push(inner);
         }
         features.push({
@@ -360,22 +391,29 @@ export function parseUserPolygonInput(input, fallbackName = 'Polygon') {
   }
 
   if (!fc || !fc.features.length) return null;
-
-  // Enrich each feature with its computed area for hover inspection.
-  let polygonCount = 0;
-  for (const f of fc.features) {
-    const areaKm2 = computeFeatureAreaKm2(f);
-    if (f.geometry.type === 'Polygon' || f.geometry.type === 'MultiPolygon') polygonCount += 1;
-    f.properties = { ...(f.properties || {}), __areaKm2: Math.round(areaKm2 * 10) / 10 };
+  if (fc.features.length > MAX_IMPORT_FEATURES || countGeoJsonVertices(fc) > MAX_IMPORT_VERTICES) {
+    return null;
   }
 
+  // Enrich cloned features with computed area so caller inputs are never mutated.
+  let polygonCount = 0;
+  const enrichedFeatures = fc.features.map((f) => {
+    const areaKm2 = computeFeatureAreaKm2(f);
+    if (f.geometry.type === 'Polygon' || f.geometry.type === 'MultiPolygon') polygonCount += 1;
+    return {
+      ...f,
+      properties: { ...(f.properties || {}), __areaKm2: Math.round(areaKm2 * 10) / 10 },
+    };
+  });
+  const enrichedFc = { type: 'FeatureCollection', features: enrichedFeatures };
+
   return {
-    data: fc,
+    data: enrichedFc,
     format,
-    featureCount: fc.features.length,
+    featureCount: enrichedFc.features.length,
     polygonCount,
-    areaKm2: computeGeoJsonAreaKm2(fc),
-    bounds: computeGeoJsonBounds(fc),
+    areaKm2: computeGeoJsonAreaKm2(enrichedFc),
+    bounds: computeGeoJsonBounds(enrichedFc),
   };
 }
 
@@ -387,7 +425,35 @@ export function formatAreaKm2(areaKm2, locale = 'zh') {
   return `${fmt.format(areaKm2)} km²`;
 }
 
-/* ------------------------------------------- MapLibre user polygon manager */
+const SAFE_COLOR_RE = /^(?:#[0-9a-f]{3,8}|rgba?\([\d\s.,%]+\)|hsla?\([\d\s.,%deg]+\)|[a-z]{3,20})$/i;
+
+function sanitizeColor(value, fallback) {
+  const s = String(value || '').trim();
+  return SAFE_COLOR_RE.test(s) ? s : fallback;
+}
+
+const MAX_IMPORT_FEATURES = 5000;
+const MAX_IMPORT_VERTICES = 200000;
+
+function countGeoJsonVertices(fc) {
+  let count = 0;
+  const walk = (coords) => {
+    if (!Array.isArray(coords)) return;
+    if (coords.length >= 2 && typeof coords[0] === 'number' && typeof coords[1] === 'number') {
+      count += 1;
+      return;
+    }
+    for (const child of coords) {
+      walk(child);
+      if (count > MAX_IMPORT_VERTICES) return;
+    }
+  };
+  for (const f of fc?.features || []) {
+    if (f?.geometry?.coordinates) walk(f.geometry.coordinates);
+    if (count > MAX_IMPORT_VERTICES) return count;
+  }
+  return count;
+}
 
 export function createUserPolygonsController(map, opts = {}) {
   const entries = [];
@@ -395,7 +461,6 @@ export function createUserPolygonsController(map, opts = {}) {
   const onChange = typeof opts.onChange === 'function' ? opts.onChange : () => {};
   const getLocale = typeof opts.getLocale === 'function' ? opts.getLocale : () => 'zh';
   const getStyle = typeof opts.getStyle === 'function' ? opts.getStyle : () => 'neutral';
-  const DARK_STYLES = new Set(['ocean-dark', 'night', 'cobalt', 'blueprint']);
 
   // Lightweight dedicated hover tooltip for user-imported polygons.
   let tipEl = null;
@@ -461,52 +526,64 @@ export function createUserPolygonsController(map, opts = {}) {
 
     seq += 1;
     const id = `user-poly-${seq}`;
-    const color = options.color || USER_POLYGON_PALETTE[(seq - 1) % USER_POLYGON_PALETTE.length];
-    const fillOpacity = Number.isFinite(options.fillOpacity) ? options.fillOpacity : 0.24;
+    const defaultColor = USER_POLYGON_PALETTE[(seq - 1) % USER_POLYGON_PALETTE.length];
+    const color = sanitizeColor(options.color, defaultColor);
+    const fillOpacity = Number.isFinite(options.fillOpacity)
+      ? Math.max(0, Math.min(1, options.fillOpacity))
+      : 0.24;
     const sourceId = `atlas-src-${id}`;
     const fillId = `atlas-fill-${id}`;
     const lineId = `atlas-outline-${id}`;
     const labelId = `atlas-label-${id}`;
     const lc = labelColors();
 
-    map.addSource(sourceId, { type: 'geojson', data: parsed.data });
-    map.addLayer({
-      id: fillId,
-      type: 'fill',
-      source: sourceId,
-      filter: ['any', ['==', ['geometry-type'], 'Polygon'], ['==', ['geometry-type'], 'MultiPolygon']],
-      paint: {
-        'fill-color': color,
-        'fill-opacity': fillOpacity,
-      },
-    });
-    map.addLayer({
-      id: lineId,
-      type: 'line',
-      source: sourceId,
-      layout: { 'line-join': 'round', 'line-cap': 'round' },
-      paint: {
-        'line-color': color,
-        'line-width': 2.1,
-        'line-opacity': 0.95,
-      },
-    });
-    map.addLayer({
-      id: labelId,
-      type: 'symbol',
-      source: sourceId,
-      layout: {
-        'text-field': ['coalesce', ['get', 'name'], ['get', 'title'], ''],
-        'text-size': 11.5,
-        'text-max-width': 12,
-        'text-allow-overlap': false,
-      },
-      paint: {
-        'text-color': lc.text,
-        'text-halo-color': lc.halo,
-        'text-halo-width': 1.6,
-      },
-    });
+    try {
+      map.addSource(sourceId, { type: 'geojson', data: parsed.data });
+      map.addLayer({
+        id: fillId,
+        type: 'fill',
+        source: sourceId,
+        filter: ['any', ['==', ['geometry-type'], 'Polygon'], ['==', ['geometry-type'], 'MultiPolygon']],
+        paint: {
+          'fill-color': color,
+          'fill-opacity': fillOpacity,
+        },
+      });
+      map.addLayer({
+        id: lineId,
+        type: 'line',
+        source: sourceId,
+        layout: { 'line-join': 'round', 'line-cap': 'round' },
+        paint: {
+          'line-color': color,
+          'line-width': 2.1,
+          'line-opacity': 0.95,
+        },
+      });
+      map.addLayer({
+        id: labelId,
+        type: 'symbol',
+        source: sourceId,
+        layout: {
+          'text-field': ['coalesce', ['get', 'name'], ['get', 'title'], ''],
+          'text-size': 11.5,
+          'text-max-width': 12,
+          'text-allow-overlap': false,
+        },
+        paint: {
+          'text-color': lc.text,
+          'text-halo-color': lc.halo,
+          'text-halo-width': 1.6,
+        },
+      });
+    } catch (err) {
+      for (const mlId of [labelId, lineId, fillId]) {
+        try { if (map.getLayer(mlId)) map.removeLayer(mlId); } catch {}
+      }
+      try { if (map.getSource(sourceId)) map.removeSource(sourceId); } catch {}
+      console.warn('[atlas] failed to add user polygon layers:', err);
+      return null;
+    }
 
     const onMove = (e) => {
       if (e?.features?.[0]) {
@@ -591,9 +668,11 @@ export function createUserPolygonsController(map, opts = {}) {
   function setColor(id, color) {
     const entry = findEntry(id);
     if (!entry || !color) return false;
-    entry.color = color;
-    if (map.getLayer(entry.fillId)) map.setPaintProperty(entry.fillId, 'fill-color', color);
-    if (map.getLayer(entry.lineId)) map.setPaintProperty(entry.lineId, 'line-color', color);
+    const safeColor = sanitizeColor(color, '');
+    if (!safeColor) return false;
+    entry.color = safeColor;
+    if (map.getLayer(entry.fillId)) map.setPaintProperty(entry.fillId, 'fill-color', safeColor);
+    if (map.getLayer(entry.lineId)) map.setPaintProperty(entry.lineId, 'line-color', safeColor);
     onChange(list());
     return true;
   }

@@ -22,6 +22,7 @@
         ],
         "headers": [
           "Range",
+          "If-Range",
           "If-Match",
           "If-None-Match",
           "If-Modified-Since",

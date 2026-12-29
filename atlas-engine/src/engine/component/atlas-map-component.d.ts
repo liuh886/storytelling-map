@@ -8,6 +8,7 @@ import type {
   LngLatBoundsLike,
   Map as MapLibreMap,
   MapGeoJSONFeature,
+  Point,
   SourceSpecification,
   StyleSpecification,
 } from 'maplibre-gl';

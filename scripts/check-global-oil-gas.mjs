@@ -61,10 +61,19 @@ try {
     overflowX: document.documentElement.scrollWidth - window.innerWidth,
     legendBox: (() => { const r = document.querySelector('.atlas-legend').getBoundingClientRect(); return { top: Math.round(r.top), bottom: Math.round(r.bottom) }; })(),
   }));
-  add('title & subtitle match global energy map', /全球油气与能源转型图/.test(initial.title) && /TZ 浅水区域/.test(initial.subtitle), initial.title);
-  const expectedToggles = ['bathymetry', 'countries', 'night-lights', 'carbon-intensity', 'oil-gas', 'tz-shallow', 'geothermal', 'ccs', 'carbon-flows', 'ocean-wind', 'ocean-currents'];
+  add('title & subtitle match global energy map', /全球海陆油气与能源态势图/.test(initial.title) && /EEZ/.test(initial.subtitle) && /GEM/.test(initial.subtitle), initial.title);
+  const expectedToggles = [
+    'bathymetry', 'countries',
+    'oil-gas-basins', 'eez-boundaries', 'oil-gas-license-blocks',
+    'night-lights', 'carbon-intensity', 'oil-gas', 'tz-shallow',
+    'onshore-oil-gas', 'offshore-platforms', 'emodnet-installations',
+    'geothermal', 'ccs', 'carbon-flows', 'ocean-wind', 'ocean-currents',
+  ];
   add('core global layers exposed', initial.toggles.length === initial.expectedRows + 1 && expectedToggles.every((id) => initial.toggles.includes(id)), initial.toggles.join(', '));
-  add('hidden overlay layers default off', ['night-lights', 'carbon-intensity', 'carbon-flows', 'ocean-wind', 'ocean-currents'].every((id) => initial.defaultVisibility[id] === false) && initial.defaultVisibility['oil-gas'] === true, JSON.stringify(initial.defaultVisibility));
+  add('hidden overlay layers default off', [
+    'oil-gas-basins', 'oil-gas-license-blocks', 'night-lights', 'carbon-intensity',
+    'onshore-oil-gas', 'emodnet-installations', 'carbon-flows', 'ocean-wind', 'ocean-currents',
+  ].every((id) => initial.defaultVisibility[id] === false) && initial.defaultVisibility['oil-gas'] === true && initial.defaultVisibility['eez-boundaries'] === true && initial.defaultVisibility['offshore-platforms'] === true, JSON.stringify(initial.defaultVisibility));
   add('legend matches planned swatches and panel fits', initial.legendItems === initial.expectedLegend && initial.overflowX <= 1, `${initial.legendItems} items · layer panel ${initial.legendBox.top}-${initial.legendBox.bottom}`);
   add('registered style buttons exposed in settings', initial.styleButtons === initial.styles);
   add('map toolbar exposes settings, compass, zoom, fullscreen and reset', ['settings', 'compass', 'zoom-in', 'zoom-out', 'fullscreen', 'reset'].every((id) => initial.toolbarControls.includes(id)) && initial.compassHidden === false && initial.scaleLabel.trim().length > 0, `${initial.toolbarControls.join(', ')} · scale ${initial.scaleLabel}`);
@@ -75,10 +84,16 @@ try {
   const probesByLayer = {
     bathymetry: ['atlas-raster-bathymetry'],
     countries: ['atlas-fill-countries-0', 'atlas-outline-countries-0'],
+    'oil-gas-basins': ['atlas-fill-oil-gas-basins-0', 'atlas-outline-oil-gas-basins-0'],
+    'eez-boundaries': ['atlas-line-eez-boundaries-0'],
+    'oil-gas-license-blocks': ['atlas-fill-oil-gas-license-blocks-0', 'atlas-outline-oil-gas-license-blocks-0'],
     'night-lights': ['atlas-raster-night-lights'],
     'carbon-intensity': ['atlas-fill-carbon-intensity', 'atlas-outline-carbon-intensity'],
     'oil-gas': ['atlas-symbol-oil-gas-0', 'atlas-symbol-oil-gas-1'],
     'tz-shallow': ['atlas-raster-tz-shallow'],
+    'onshore-oil-gas': ['atlas-symbol-onshore-oil-gas-0', 'atlas-symbol-onshore-oil-gas-1'],
+    'offshore-platforms': ['atlas-symbol-offshore-platforms-0', 'atlas-symbol-offshore-platforms-1'],
+    'emodnet-installations': ['atlas-symbol-emodnet-installations-0', 'atlas-symbol-emodnet-installations-1'],
     geothermal: ['atlas-symbol-geothermal-0', 'atlas-symbol-geothermal-1'],
     ccs: ['atlas-symbol-ccs-0', 'atlas-symbol-ccs-1'],
     'carbon-flows': ['atlas-line-carbon-flows-0', 'atlas-line-carbon-flows-1', 'atlas-line-carbon-flows-2', 'atlas-line-carbon-flows-3', 'atlas-flow-glow-carbon-flows', 'atlas-flow-dot-carbon-flows'],
@@ -152,7 +167,7 @@ try {
       scrollable: panel.scrollHeight > panel.clientHeight ? getComputedStyle(panel).overflowY : 'fits',
     };
   });
-  add('settings button opens map settings panel', panelState.opened && panelState.projectionButtons === initial.projections && panelState.styleButtons === initial.styles && panelState.switches === 5 && panelState.withinViewport && panelState.clearsGear && ['auto', 'scroll', 'fits'].includes(panelState.scrollable), JSON.stringify(panelState));
+  add('settings button opens map settings panel', panelState.opened && panelState.projectionButtons === initial.projections && panelState.styleButtons === initial.styles && panelState.switches === 6 && panelState.withinViewport && panelState.clearsGear && ['auto', 'scroll', 'fits'].includes(panelState.scrollable), JSON.stringify(panelState));
 
   const projSwitch = await page.evaluate(async () => {
     const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -373,7 +388,7 @@ try {
   await page.locator('.atlas-lang-btn[data-locale="en"]').click();
   await page.waitForTimeout(250);
   const en = await page.evaluate(() => ({ locale: window.__atlas.getLocale(), title: document.getElementById('atlas-title')?.textContent }));
-  add('bilingual switch changes title', en.locale === 'en' && /Global Oil/.test(en.title || ''), JSON.stringify(en));
+  add('bilingual switch changes title', en.locale === 'en' && /Global Offshore & Onshore Oil, Gas & Energy Map/.test(en.title || ''), JSON.stringify(en));
   await page.locator('.atlas-lang-btn[data-locale="zh"]').click();
   await page.waitForTimeout(250);
 
@@ -415,7 +430,7 @@ try {
     info.closed = document.getElementById('atlas-settings-panel').hidden;
     return info;
   });
-  add('mobile settings panel opens within viewport with projection, basemap & switches', mobileSettings.buttonInViewport && mobileSettings.opened && mobileSettings.panelInViewport && mobileSettings.projectionButtons === initial.projections && mobileSettings.styleButtons === initial.styles && mobileSettings.switches === 5 && mobileSettings.closed, JSON.stringify(mobileSettings));
+  add('mobile settings panel opens within viewport with projection, basemap & switches', mobileSettings.buttonInViewport && mobileSettings.opened && mobileSettings.panelInViewport && mobileSettings.projectionButtons === initial.projections && mobileSettings.styleButtons === initial.styles && mobileSettings.switches === 6 && mobileSettings.closed, JSON.stringify(mobileSettings));
   add('mobile has no page errors', mErrors.length === 0, mErrors.join('; '));
   await mobile.close();
 } finally {

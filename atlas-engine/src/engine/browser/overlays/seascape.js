@@ -8,13 +8,13 @@
 import {
   BATHYMETRY_SPEC,
   ensureBathymetryLayer,
+  resetBathymetryErrors,
   buildBathymetryAttribution,
 } from '../../../../../shared/bathymetry.js';
+import { DARK_STYLES } from '../core/shared.js';
 
 const SEASCAPE_CUSTOM_LINE_ID = 'atlas-seascape-custom-contours';
 const SEASCAPE_CUSTOM_LABEL_ID = 'atlas-seascape-custom-labels';
-
-const DARK_STYLES = new Set(['ocean-dark', 'night', 'cobalt', 'blueprint']);
 
 /** Map any Map Atlas style id to a Seascape palette preset & theme polarity. */
 export function resolveSeascapeStyle(styleId) {
@@ -159,7 +159,7 @@ export function createSeascapeController(map, opts = {}) {
       includeContours: true,
       onFallback: () => {
         degraded = true;
-        syncCustomContourLayers(beforeId);
+        syncCustomContourLayers(getBeforeId());
         onStatusChange({ enabled, active: false, degraded: true, supported: isSeascapeProjectionSupported(projectionId) });
       },
     });
@@ -180,7 +180,10 @@ export function createSeascapeController(map, opts = {}) {
   return {
     setEnabled(next) {
       enabled = Boolean(next);
-      if (enabled) degraded = false;
+      if (enabled) {
+        degraded = false;
+        resetBathymetryErrors(map);
+      }
       return apply();
     },
     isEnabled: () => enabled,

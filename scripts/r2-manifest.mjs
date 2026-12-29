@@ -115,9 +115,7 @@ export async function buildManifest({ root = DEFAULT_ROOT, scope = 'all' } = {})
     seenKeys.add(dedupeKey);
     const sourcePath = validateObjectKey(path.relative(realRoot, safeAbs).replaceAll('\\', '/'));
     const digest = sha256 || await hashFileStream(safeAbs, 'sha256');
-    const finalKey = bucketScope === 'public'
-      ? publicObjectKeyForDatasetPath(sourcePath, digest)
-      : safeKey;
+    const finalKey = safeKey;
     const immutable = bucketScope === 'public' ? isImmutableAssetName(finalKey) : false;
     const entry = {
       bucket_scope: bucketScope,

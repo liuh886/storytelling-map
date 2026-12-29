@@ -14,6 +14,19 @@
  * while preserving source.options.url.
  */
 
+import {
+  DARK_STYLES,
+  parseHexRgb,
+  rgbToOklab,
+  oklabToRgb as oklabToRgbFloat,
+  clampRgbByte,
+  lruGet,
+  lruSet,
+} from './core/shared.js';
+
+const hexToRgb = (hex) => parseHexRgb(hex) || [0, 0, 0];
+const oklabToRgb = (lab) => oklabToRgbFloat(lab).map(clampRgbByte);
+
 const MAX_DEPTH_M = 5556;
 const MERCATOR_MAX_LAT = 85.051129;
 const CACHE_LIMIT = 6;
@@ -39,7 +52,6 @@ const ISOBATH_DEPTHS_M = [10, 50, 200, 1000, 2500];
 const ISOBATH_LEVELS_U = ISOBATH_DEPTHS_M.map((d) => Math.sqrt(d / MAX_DEPTH_M));
 const ISOBATH_WEIGHTS = [0.72, 0.84, 1.0, 0.9, 0.85];
 const MAX_CUSTOM_ISOBATHS = 10;
-const DARK_STYLES = new Set(['ocean-dark', 'night', 'cobalt', 'blueprint']);
 
 function normalizeCustomLevelsU(depthsM) {
   if (!Array.isArray(depthsM) || !depthsM.length) return [];
@@ -124,54 +136,6 @@ export const BATHY_PALETTES = Object.freeze({
     shadeStrength: 0.15,
   },
 });
-
-/* ----------------------------------------------------------- color math */
-
-function hexToRgb(hex) {
-  const clean = String(hex || '').replace('#', '').trim();
-  const num = Number.parseInt(clean, 16);
-  return [(num >> 16) & 255, (num >> 8) & 255, num & 255];
-}
-
-function srgbToLinear(c) {
-  return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-}
-
-function linearToSrgb(c) {
-  const x = Math.max(0, Math.min(1, c));
-  return x <= 0.0031308 ? 12.92 * x : 1.055 * (x ** (1 / 2.4)) - 0.055;
-}
-
-function rgbToOklab([r, g, b]) {
-  const lr = srgbToLinear(r / 255);
-  const lg = srgbToLinear(g / 255);
-  const lb = srgbToLinear(b / 255);
-  const l = Math.cbrt(0.4122214708 * lr + 0.5363325363 * lg + 0.0514459929 * lb);
-  const m = Math.cbrt(0.2119034982 * lr + 0.6806995451 * lg + 0.1073969566 * lb);
-  const s = Math.cbrt(0.0883024619 * lr + 0.2817188376 * lg + 0.6299787005 * lb);
-  return [
-    0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
-    1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
-    0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s,
-  ];
-}
-
-function oklabToRgb([L, a, b]) {
-  const l_ = L + 0.3963377774 * a + 0.2158037573 * b;
-  const m_ = L - 0.1055613458 * a - 0.0638541728 * b;
-  const s_ = L - 0.0894841775 * a - 1.291485548 * b;
-  const l = l_ * l_ * l_;
-  const m = m_ * m_ * m_;
-  const s = s_ * s_ * s_;
-  const lr = 4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s;
-  const lg = -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s;
-  const lb = -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s;
-  return [
-    Math.max(0, Math.min(255, Math.round(linearToSrgb(lr) * 255))),
-    Math.max(0, Math.min(255, Math.round(linearToSrgb(lg) * 255))),
-    Math.max(0, Math.min(255, Math.round(linearToSrgb(lb) * 255))),
-  ];
-}
 
 const lutCache = new Map();
 
@@ -412,24 +376,6 @@ function edgeFeatherFactor(x, y, width, height, marginPx) {
 }
 
 /* ----------------------------------------------------------- LRU caches */
-
-function lruGet(map, key) {
-  if (!map.has(key)) return undefined;
-  const value = map.get(key);
-  map.delete(key);
-  map.set(key, value);
-  return value;
-}
-
-function lruSet(map, key, value, limit = CACHE_LIMIT) {
-  if (map.has(key)) map.delete(key);
-  map.set(key, value);
-  while (map.size > limit) {
-    const oldest = map.keys().next().value;
-    if (oldest === undefined) break;
-    map.delete(oldest);
-  }
-}
 
 const depthCache = new Map();
 const inflightDepth = new Map();

@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 
-const IMMUTABLE_ASSET_RE = /\.[a-f0-9]{16}\.(js|mjs|css|webp|png|json|woff2)$/;
+const IMMUTABLE_ASSET_RE = /\.[a-f0-9]{16}(?:\.(?:equirectangular|equal-area))?\.(js|mjs|css|webp|png|json|woff2)$/;
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -56,11 +56,32 @@ export function startStaticServer(rootDir) {
   const root = path.resolve(rootDir);
   const server = http.createServer((req, res) => {
     try {
+      if (req.method !== 'GET' && req.method !== 'HEAD') {
+        res.writeHead(405, {
+          'content-type': 'text/plain; charset=utf-8',
+          allow: 'GET, HEAD',
+          'x-content-type-options': 'nosniff',
+        });
+        res.end('method not allowed');
+        return;
+      }
       const url = new URL(req.url, 'http://127.0.0.1');
-      const urlPath = decodeURIComponent(url.pathname);
+      let urlPath;
+      try {
+        urlPath = decodeURIComponent(url.pathname);
+      } catch {
+        res.writeHead(400, { 'content-type': 'text/plain; charset=utf-8', 'x-content-type-options': 'nosniff' });
+        res.end('bad request');
+        return;
+      }
+      if (urlPath.includes('\0')) {
+        res.writeHead(400, { 'content-type': 'text/plain; charset=utf-8', 'x-content-type-options': 'nosniff' });
+        res.end('bad request');
+        return;
+      }
       let filePath = path.resolve(root, `.${urlPath}`);
       if (filePath !== root && !filePath.startsWith(root + path.sep)) {
-        res.writeHead(403);
+        res.writeHead(403, { 'x-content-type-options': 'nosniff' });
         res.end('forbidden');
         return;
       }
@@ -68,7 +89,7 @@ export function startStaticServer(rootDir) {
         filePath = path.join(filePath, 'index.html');
       }
       if (!fs.existsSync(filePath)) {
-        res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' });
+        res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8', 'x-content-type-options': 'nosniff' });
         res.end('not found');
         return;
       }
@@ -81,14 +102,14 @@ export function startStaticServer(rootDir) {
       if (range) {
         const match = /^bytes=(\d*)-(\d*)$/.exec(range);
         if (!match) {
-          res.writeHead(416, { 'content-range': `bytes */${stat.size}` });
+          res.writeHead(416, { 'content-range': `bytes */${stat.size}`, 'x-content-type-options': 'nosniff' });
           res.end();
           return;
         }
         let start = match[1] === '' ? stat.size - Number(match[2]) : Number(match[1]);
         let end = match[2] === '' || match[1] === '' ? stat.size - 1 : Number(match[2]);
         if (!Number.isFinite(start) || !Number.isFinite(end) || start < 0 || end >= stat.size || start > end) {
-          res.writeHead(416, { 'content-range': `bytes */${stat.size}` });
+          res.writeHead(416, { 'content-range': `bytes */${stat.size}`, 'x-content-type-options': 'nosniff' });
           res.end();
           return;
         }
@@ -98,6 +119,7 @@ export function startStaticServer(rootDir) {
           'content-range': `bytes ${start}-${end}/${stat.size}`,
           'accept-ranges': 'bytes',
           'cache-control': cacheControl,
+          'x-content-type-options': 'nosniff',
         });
         if (req.method === 'HEAD') {
           res.end();
@@ -111,6 +133,7 @@ export function startStaticServer(rootDir) {
         'content-length': stat.size,
         'accept-ranges': 'bytes',
         'cache-control': cacheControl,
+        'x-content-type-options': 'nosniff',
       });
       if (req.method === 'HEAD') {
         res.end();
@@ -118,8 +141,8 @@ export function startStaticServer(rootDir) {
       }
       fs.createReadStream(filePath).pipe(res);
     } catch (error) {
-      res.writeHead(500, { 'content-type': 'text/plain; charset=utf-8' });
-      res.end(String(error && error.message));
+      res.writeHead(500, { 'content-type': 'text/plain; charset=utf-8', 'x-content-type-options': 'nosniff' });
+      res.end('internal server error');
     }
   });
   return (async () => {

@@ -1,20 +1,7 @@
 import { isColumnarPayload, decodeColumnarPoints } from './columnar.js';
+import { fetchWithTimeout } from './core/shared.js';
 
-export async function fetchWithTimeout(url, timeoutMs = 30000, init = {}) {
-  const controller = new AbortController();
-  const timer = setTimeout(() => {
-    try {
-      controller.abort(new Error(`Request timed out after ${timeoutMs}ms`));
-    } catch {
-      controller.abort();
-    }
-  }, timeoutMs);
-  try {
-    return await fetch(url, { ...init, signal: controller.signal });
-  } finally {
-    clearTimeout(timer);
-  }
-}
+export { fetchWithTimeout };
 
 export function restoreFeatures(layer, data, layers) {
   if (data?.type !== 'FeatureCollection' || !Array.isArray(data.features) ||

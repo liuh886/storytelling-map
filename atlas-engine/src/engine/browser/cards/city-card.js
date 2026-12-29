@@ -1,11 +1,6 @@
 import { local, fieldValue, statValue } from './format.js';
 import { pickReadableInk } from '../ui.js';
-
-function fetchWithTimeout(url, timeoutMs = 30000) {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
-  return fetch(url, { signal: controller.signal }).finally(() => clearTimeout(timer));
-}
+import { fetchWithTimeout, isReducedMotion } from '../core/shared.js';
 
 export function setupCityCard(map, doc, state, bindings, hooks) {
   const { iconMarkup } = hooks;
@@ -21,8 +16,7 @@ export function setupCityCard(map, doc, state, bindings, hooks) {
   const matchField = config.matchField || 'name';
   const localeOf = () => state.locale || 'zh';
   const fallbackLocale = state.defaultLocale || 'zh';
-  const reduceMotion = () =>
-    typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduceMotion = isReducedMotion;
 
   const index = new Map();
   for (const entry of entries) {

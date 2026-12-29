@@ -139,6 +139,14 @@ function staticAudit() {
     'atlas-data/scripts/lib/streamlines.py',
     'atlas-data/datasets/global-layers/ocean-wind-streamlines.geojson',
     'atlas-data/datasets/global-layers/ocean-current-streamlines.geojson',
+    'atlas-data/scripts/build_vector_fields.py',
+    'scripts/check-windy.mjs',
+    'scripts/check-search.mjs',
+    'scripts/check-atlas-v2.cjs',
+    'scripts/check-atlas-player-gate.cjs',
+    'scripts/r2-manifest.mjs',
+    'scripts/upload-r2.mjs',
+    'cors-pmtiles.json',
   ];
   for (const rel of required) {
     if (!fs.existsSync(path.join(ROOT, rel))) problems.push(`required artifact missing: ${rel}`);
@@ -226,6 +234,34 @@ function staticAudit() {
       problems.push(`remote asset reference in new page: ${rel}`);
     }
   }
+  // 5) Vector-fields manifest & PNG integrity (managed outside GeoJSON registry)
+  try {
+    const vfDir = path.join(ROOT, 'atlas-data/datasets/global-layers/vector-fields');
+    const vfManifest = JSON.parse(fs.readFileSync(path.join(vfDir, 'manifest.json'), 'utf8'));
+    if (vfManifest?.format !== 'atlas-vector-field-v1' || !vfManifest.fields || typeof vfManifest.fields !== 'object') {
+      problems.push('vector-fields/manifest.json has invalid format');
+    } else {
+      let vfCount = 0;
+      for (const [id, entry] of Object.entries(vfManifest.fields)) {
+        const files = [entry?.global?.file, ...((entry?.regions || []).map((r) => r?.file))];
+        for (const relFile of files) {
+          if (typeof relFile !== 'string' || !relFile.trim()) {
+            problems.push(`vector-fields/${id} references empty file`);
+            continue;
+          }
+          const resolved = path.resolve(vfDir, relFile);
+          if (!resolved.startsWith(vfDir + path.sep) || !fs.existsSync(resolved) || fs.statSync(resolved).size === 0) {
+            problems.push(`vector-fields/${id} missing or empty asset: ${relFile}`);
+          } else {
+            vfCount += 1;
+          }
+        }
+      }
+      notes.push(`vector-fields ${vfCount} assets ok`);
+    }
+  } catch (err) {
+    problems.push(`vector-fields manifest check failed: ${err.message}`);
+  }
 
   const ms = Date.now() - started;
   const ok = problems.length === 0;
@@ -280,6 +316,10 @@ if (!QUICK) {
     timeout: 300000,
     detail: (out) => (out.split(/\r?\n/).filter((l) => l.startsWith('QA ')).pop() || ''),
   });
+  runStep('qa pmtiles pilot', NODE, ['atlas-engine/bin/atlas.mjs', 'qa', 'atlas-engine/specs/pilots/me-market-225-pilot.spec.json', '--out', qaRoot], {
+    timeout: 300000,
+    detail: (out) => (out.split(/\r?\n/).filter((l) => l.startsWith('QA ')).pop() || ''),
+  });
 
   // 3) Portal / living-atlas interactions + chongzhen + assets
   runStep('living-atlas interactions', NODE, ['living-atlas/qa/interactions.mjs'], {
@@ -298,6 +338,14 @@ if (!QUICK) {
     timeout: 180000,
     detail: (out) => (out.match(/Global oil & gas checks: .*/) || [''])[0],
   });
+  runStep('windy ocean weather checks', NODE, ['scripts/check-windy.mjs'], {
+    env: { ATLAS_WEB_DIR: path.join(qaRoot, 'global-oil-gas', 'web') },
+    timeout: 180000,
+  });
+  runStep('offline search checks', NODE, ['scripts/check-search.mjs'], {
+    env: { ATLAS_WEB_DIR: path.join(qaRoot, 'global-oil-gas', 'web') },
+    timeout: 180000,
+  });
   {
     const dir = path.join(ROOT, 'chongzhen/tests');
     const files = fs.readdirSync(dir).filter((f) => f.endsWith('.test.cjs')).sort().map((f) => path.join('chongzhen/tests', f));
@@ -311,6 +359,9 @@ if (!QUICK) {
     });
   }
   runStep('chongzhen evidence compile --check', NODE, ['chongzhen/evidence/compile.cjs', '--check'], { timeout: 120000 });
+  runStep('chongzhen atlas v2 gate', NODE, ['scripts/check-atlas-v2.cjs'], { timeout: 120000 });
+  runStep('chongzhen player gate', NODE, ['scripts/check-atlas-player-gate.cjs'], { timeout: 120000 });
+  runStep('atlas-data python unit tests', PYTHON, ['-m', 'unittest', 'discover', '-s', 'atlas-data/tests', '-p', 'test_*.py'], { timeout: 120000 });
   runStep('verify living-atlas assets', PYTHON, ['tools/verify_assets.py'], { timeout: 120000 });
 }
 

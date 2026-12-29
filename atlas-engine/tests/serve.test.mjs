@@ -64,6 +64,8 @@ test('static server sets immutable cache-control only for 16-hex hashed assets',
   fs.writeFileSync(path.join(root, 'assets/worker.0123456789abcdef.mjs'), 'export {};');
   fs.writeFileSync(path.join(root, 'data/layer.0123456789abcdef.json'), '{}');
   fs.writeFileSync(path.join(root, 'data/bathymetry.0123456789abcdef.webp'), Buffer.from([1, 2, 3, 4]));
+  fs.writeFileSync(path.join(root, 'data/bathymetry.0123456789abcdef.equal-area.webp'), Buffer.from([1, 2, 3, 4]));
+  fs.writeFileSync(path.join(root, 'data/bathymetry.0123456789abcdef.equirectangular.webp'), Buffer.from([1, 2, 3, 4]));
   const server = await startStaticServer(root);
   t.after(async () => {
     await server.close();
@@ -75,11 +77,25 @@ test('static server sets immutable cache-control only for 16-hex hashed assets',
     '/assets/worker.0123456789abcdef.mjs',
     '/data/layer.0123456789abcdef.json',
     '/data/bathymetry.0123456789abcdef.webp',
+    '/data/bathymetry.0123456789abcdef.equal-area.webp',
+    '/data/bathymetry.0123456789abcdef.equirectangular.webp',
   ]) {
     const res = await rawGet(`${server.url}${hashed}`);
     assert.equal(res.status, 200, hashed);
     assert.equal(res.headers['cache-control'], 'public, max-age=31536000, immutable', hashed);
+    assert.equal(res.headers['x-content-type-options'], 'nosniff', hashed);
   }
+  const badUri = await rawGet(`${server.url}/%E0%A4%A`);
+  assert.equal(badUri.status, 400);
+  const badMethod = await new Promise((resolve, reject) => {
+    const req = http.request(`${server.url}/index.html`, { method: 'POST' }, res => {
+      res.resume();
+      res.on('end', () => resolve({ status: res.statusCode, headers: res.headers }));
+    });
+    req.on('error', reject);
+    req.end();
+  });
+  assert.equal(badMethod.status, 405);
   const rangedHashed = await new Promise((resolve, reject) => {
     http.get(`${server.url}/data/bathymetry.0123456789abcdef.webp`, { headers: { range: 'bytes=0-1' } }, res => {
       res.resume();

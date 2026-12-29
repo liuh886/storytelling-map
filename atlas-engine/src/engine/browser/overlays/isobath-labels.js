@@ -7,16 +7,16 @@
  * stay aligned with the underlying bathymetry raster and coastline.
  */
 
+import { DARK_STYLES } from '../core/shared.js';
+
 export const MAX_CUSTOM_ISOBATHS = 10;
 export const ISOBATH_PRESET_DEPTHS_M = Object.freeze([5, 10, 20, 50, 100, 200, 500, 1000]);
-
-const MAX_DEPTH_M = 5556;
+export const MAX_DEPTH_M = 5556;
+const MAX_CHAIN_STEPS = 16384;
 const MERCATOR_MAX_LAT = 85.051129;
 const DEG2RAD = Math.PI / 180;
 const RAD2DEG = 180 / Math.PI;
 const GALL_PETERS_STD_COS = Math.cos(Math.PI / 4); // cos(45°)
-
-const DARK_STYLES = new Set(['ocean-dark', 'night', 'cobalt', 'blueprint']);
 
 /** Convert water depth in positive meters to normalized DEM channel u in [0, 1]. */
 export function depthToNormalizedU(depthM) {
@@ -165,13 +165,13 @@ function chainSegments(segments) {
   for (let i = 0; i < segments.length; i += 1) {
     if (used[i]) continue;
     used[i] = 1;
-    const line = [segments[i][0], segments[i][1]];
+    const tailLine = [segments[i][0], segments[i][1]];
 
     // Extend forward from tail.
     let guard = 0;
-    while (guard < 4096) {
+    while (guard < MAX_CHAIN_STEPS) {
       guard += 1;
-      const tail = line[line.length - 1];
+      const tail = tailLine[tailLine.length - 1];
       const candidates = adj.get(quantKey(tail[0], tail[1]));
       let next = null;
       if (candidates) {
@@ -185,14 +185,15 @@ function chainSegments(segments) {
       if (!next) break;
       used[next.segIdx] = 1;
       const seg = segments[next.segIdx];
-      line.push(next.end === 0 ? seg[1] : seg[0]);
+      tailLine.push(next.end === 0 ? seg[1] : seg[0]);
     }
 
-    // Extend backward from head.
+    // Extend backward from head using push() + reverse() to avoid O(N^2) unshift().
+    const headBack = [];
     guard = 0;
-    while (guard < 4096) {
+    while (guard < MAX_CHAIN_STEPS) {
       guard += 1;
-      const head = line[0];
+      const head = headBack.length ? headBack[headBack.length - 1] : tailLine[0];
       const candidates = adj.get(quantKey(head[0], head[1]));
       let prev = null;
       if (candidates) {
@@ -206,9 +207,10 @@ function chainSegments(segments) {
       if (!prev) break;
       used[prev.segIdx] = 1;
       const seg = segments[prev.segIdx];
-      line.unshift(prev.end === 0 ? seg[1] : seg[0]);
+      headBack.push(prev.end === 0 ? seg[1] : seg[0]);
     }
 
+    const line = headBack.length ? headBack.reverse().concat(tailLine) : tailLine;
     if (line.length >= 3) lines.push(line);
   }
   return lines;

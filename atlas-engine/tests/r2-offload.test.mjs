@@ -89,13 +89,20 @@ test('validateObjectKey and assertContainedPath reject path traversal and invali
 
 test('cacheControlForAsset and object keys enforce immutable caching cleanly', () => {
   const datedPmtiles = 'datasets/pmtiles/me-region-protomaps-20261217-z8.pmtiles';
-  assert.equal(isImmutableAssetName(datedPmtiles), true);
-  assert.equal(
-    publicObjectKeyForDatasetPath('atlas-data/datasets/pmtiles/me-region-protomaps-20261217-z8.pmtiles', SAMPLE_SHA),
-    datedPmtiles
-  );
+  const hashedPmtiles = `datasets/pmtiles/me-region-protomaps-20261217-z8.${SAMPLE_SHA.slice(0, 16)}.pmtiles`;
+  // Date-stamped names alone are mutable on same-day rebuilds; only content-hashed keys are immutable.
+  assert.equal(isImmutableAssetName(datedPmtiles), false);
   assert.equal(
     cacheControlForAsset({ bucketScope: 'public', objectKey: datedPmtiles }),
+    'public, max-age=86400, stale-while-revalidate=604800'
+  );
+  assert.equal(
+    publicObjectKeyForDatasetPath('atlas-data/datasets/pmtiles/me-region-protomaps-20261217-z8.pmtiles', SAMPLE_SHA),
+    hashedPmtiles
+  );
+  assert.equal(isImmutableAssetName(hashedPmtiles), true);
+  assert.equal(
+    cacheControlForAsset({ bucketScope: 'public', objectKey: hashedPmtiles }),
     'public, max-age=31536000, immutable'
   );
 
@@ -199,11 +206,12 @@ test('manifest generation is deterministic and dry-run skips unchanged assets vi
     assert.equal(planSame.summary.skip_files, 4);
 
     fs.writeFileSync(pmtilesPath, 'fake-pmtiles-v2');
+    const pmtilesV2Sha = crypto.createHash('sha256').update('fake-pmtiles-v2').digest('hex').slice(0, 16);
     const m3 = await buildManifest({ root: tmp, scope: 'all' });
     const planDiff = await runUploadPlan({ manifest: m3, prevManifest: m1, root: tmp, dryRun: true, env: {} });
     assert.equal(planDiff.summary.upload_files, 1);
     assert.equal(planDiff.summary.skip_files, 3);
-    assert.equal(planDiff.actions.find((a) => a.action === 'UPLOAD').object_key, 'datasets/pmtiles/test-20261225-z5.pmtiles');
+    assert.equal(planDiff.actions.find((a) => a.action === 'UPLOAD').object_key, `datasets/pmtiles/test-20261225-z5.${pmtilesV2Sha}.pmtiles`);
 
     assert.throws(() => loadR2Config({ R2_ACCESS_KEY_ID: 'ak' }, new Set(['public'])), /Missing required R2 environment variable/);
     await assert.rejects(
@@ -253,9 +261,11 @@ test('buildSpec supports optional ATLAS_ASSET_BASE_URL for PMTiles and rasters w
     const pmRemoteDoc = JSON.parse(fs.readFileSync(path.join(pmRemote.webDir, 'data/map.json'), 'utf8'));
     assert.equal(pmLocalDoc.basemap.file, './data/basemap.pmtiles');
     assert.equal(fs.existsSync(path.join(pmLocal.webDir, 'data/basemap.pmtiles')), true);
+    const pmtilesPath = path.join(REPO_ROOT, 'atlas-data/datasets/pmtiles/me-region-protomaps-20261217-z8.pmtiles');
+    const pmtilesSha = crypto.createHash('sha256').update(fs.readFileSync(pmtilesPath)).digest('hex');
     assert.equal(
       pmRemoteDoc.basemap.file,
-      `${baseUrl}/datasets/pmtiles/me-region-protomaps-20261217-z8.pmtiles`
+      resolvePublicAssetUrl(baseUrl, 'atlas-data/datasets/pmtiles/me-region-protomaps-20261217-z8.pmtiles', pmtilesSha)
     );
     assert.equal(fs.existsSync(path.join(pmRemote.webDir, 'data/basemap.pmtiles')), false);
 

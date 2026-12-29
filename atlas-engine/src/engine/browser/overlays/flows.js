@@ -1,5 +1,6 @@
 import { hexToRgb, relativeLuminance } from '../ui.js';
 import { isVisibleOnGlobe } from '../projections.js';
+import { isReducedMotion } from '../core/shared.js';
 
 /*
  * Animated flow particles along LineString / MultiLineString features.
@@ -192,12 +193,6 @@ function isDarkTheme(tokens) {
     return relativeLuminance(surface) < 0.25;
   }
   return typeof document !== 'undefined' && document.documentElement?.dataset?.themeMode === 'dark';
-}
-
-function isReducedMotion() {
-  return typeof window !== 'undefined' &&
-    typeof window.matchMedia === 'function' &&
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
 const canvasHosts = new WeakMap();

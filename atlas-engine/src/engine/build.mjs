@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import { createHash } from 'node:crypto';
+import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { splitLayers, writeChunk, pruneProperties, slimGeoJsonCollection } from './chunks.mjs';
@@ -462,6 +463,17 @@ export async function buildSpec(specPath, opts = {}) {
     throw error;
   }
   const outRoot = opts.outRoot ? path.resolve(opts.outRoot) : path.join(REPO_ROOT, 'atlas-output');
+  const protectedDirs = [
+    path.resolve(root, 'global-oil-gas'),
+    path.resolve(root, 'coastal-cities/atlas'),
+  ];
+  if (protectedDirs.includes(outRoot)) {
+    const error = new Error(
+      `Refusing to build directly into published showcase directory "${outRoot}" (creates nested <id>/web/). Build to --out atlas-output and run stage_global_oil_gas.py / stage_coastal_atlas.py instead.`
+    );
+    error.code = 'OUT_DIR_PROTECTED';
+    throw error;
+  }
   const webDir = path.join(outRoot, spec.id, 'web');
   fs.rmSync(webDir, { recursive: true, force: true });
   fs.mkdirSync(path.join(webDir, 'data'), { recursive: true });
@@ -516,7 +528,8 @@ export async function buildSpec(specPath, opts = {}) {
         } else {
           continue;
         }
-      } catch {
+      } catch (err) {
+        console.warn(`[atlas-build] skipped style variant "${option.id}" for layer "${layer.id}": ${err?.message || err}`);
         continue;
       }
       if (recipe === 'choropleth') {
@@ -772,6 +785,7 @@ export async function buildSpec(specPath, opts = {}) {
       legend: spec.legend || {},
       annotations: spec.annotations,
       outputs: spec.outputs,
+      ...(rawSpec.bathymetry !== undefined ? { bathymetry: rawSpec.bathymetry } : {}),
       ...(rawSpec.search !== undefined ? { search: rawSpec.search } : {}),
     },
     theme: { name: theme.name, tokens: theme, defaultStyle: resolvedTheme.name, options: styleOptions },
@@ -859,10 +873,8 @@ export async function buildSpec(specPath, opts = {}) {
   /* MapLibre GL JS spawns its worker relative to the bundled engine URL
    * (new URL('./maplibre-gl-worker.mjs', import.meta.url)); ship the worker
    * beside engine.js so the page stays fully local/offline. */
-  const workerSource = path.resolve(
-    ENGINE_DIR,
-    '../../node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs'
-  );
+  const require = createRequire(import.meta.url);
+  const workerSource = require.resolve('maplibre-gl/dist/maplibre-gl-worker.mjs');
   const workerCode = fs.readFileSync(workerSource, 'utf8')
     .replace(/\r?\n?\/\/# sourceMappingURL=[^\r\n]*\s*$/, '\n');
   fs.writeFileSync(path.join(assetsDir, 'maplibre-gl-worker.mjs'), workerCode, 'utf8');
