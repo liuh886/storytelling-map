@@ -6,7 +6,6 @@ on:
 
 permissions:
   contents: write
-  pull-requests: write
 
 concurrency:
   group: refresh-weather
@@ -55,25 +54,14 @@ jobs:
           ATLAS_WEB_DIR=atlas-output/global-oil-gas/web node scripts/check-global-oil-gas.mjs
           ATLAS_WEB_DIR=atlas-output/global-oil-gas/web node scripts/check-windy.mjs
 
-      - name: Open or update refresh PR (never pushes directly to main)
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Commit and push updated ocean weather assets
         run: |
-          BRANCH="chore/refresh-ocean-weather"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add atlas-data/datasets/global-layers/vector-fields global-oil-gas
           if git diff --cached --quiet; then
-            echo "No ocean weather changes to propose."
+            echo "No ocean weather changes to commit."
             exit 0
           fi
-          git checkout -B "$BRANCH"
           git commit -m "data: refresh ocean weather vector fields"
-          git push --force-with-lease origin "$BRANCH"
-          if gh pr list --head "$BRANCH" --state open --json number -q '.[0].number' | grep -qE '^[0-9]+$'; then
-            echo "Updated existing ocean weather PR on $BRANCH."
-          else
-            gh pr create --base main --head "$BRANCH" \
-              --title "data: refresh ocean weather vector fields" \
-              --body "Automated NOAA GFS/ASCAT/CoastWatch vector-field snapshot refresh. Please wait for CI before merging."
-          fi
+          git push origin main
