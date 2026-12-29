@@ -13,7 +13,6 @@ import { createBubbleController, addBubbleLayers, updateClusterLabels } from './
 import { setupLabels } from './overlays/labels.js';
 import { setupTooltips } from './overlays/tooltips.js';
 import { createFlowController } from './overlays/flows.js';
-import { createWindyFieldController, hasVectorFieldForLayer } from './overlays/windy-field.js';
 import { createSeascapeController } from './overlays/seascape.js';
 import { createIsobathOverlayController, parseCustomIsobaths, formatCustomIsobathsParam } from './overlays/isobath-labels.js';
 import { createUserPolygonsController } from './overlays/user-polygons.js';
@@ -227,7 +226,17 @@ async function boot() {
       map.off('error', onError);
       reject(new Error(event && event.error ? event.error.message : '地图样式载入失败'));
     };
-    const bootTimer = setTimeout(onLoad, 12000);
+    const bootTimer = setTimeout(() => {
+      if (settled) return;
+      if (typeof map.isStyleLoaded === 'function' && map.isStyleLoaded()) {
+        onLoad();
+        return;
+      }
+      settled = true;
+      map.off('load', onLoad);
+      map.off('error', onError);
+      reject(new Error('地图样式载入超时'));
+    }, 12000);
     map.once('load', onLoad);
     map.on('error', onError);
   });
@@ -275,6 +284,17 @@ async function boot() {
   };
 
   // Add layers in spec order so stack order is declarative and composable.
+  const hasVectorFieldForLayer = (targetDoc, layerId) => {
+    const fields = targetDoc?.vectorFields?.fields;
+    if (!fields || typeof fields !== 'object') return false;
+    if (layerId === 'ocean-wind') {
+      return Object.values(fields).some((entry) => entry?.kind === 'wind' && entry?.global?.file);
+    }
+    if (layerId === 'ocean-currents') {
+      return Object.values(fields).some((entry) => entry?.kind === 'currents' && entry?.global?.file);
+    }
+    return false;
+  };
   const hasVectorFields = Boolean(doc.vectorFields?.fields && typeof doc.vectorFields.fields === 'object');
   for (const layer of doc.layers) {
     if (layer.recipe === 'choropleth') addChoroplethLayers(map, layer, ctx, state);
@@ -356,7 +376,7 @@ async function boot() {
   setupTooltips(map, ctx, state, doc);
 
   const windyController = hasVectorFields
-    ? createWindyFieldController(map, doc, state, { getTokens: () => activeTokens })
+    ? (await import('./overlays/windy-field.js')).createWindyFieldController(map, doc, state, { getTokens: () => activeTokens })
     : null;
   if (windyController) {
     window.__atlas.getWindyState = () => windyController.getWindyState();
@@ -548,8 +568,8 @@ async function boot() {
     if (window.parent === window || event.source !== window.parent) return false;
     try {
       const ownOrigin = window.location.origin;
-      if (!ownOrigin || ownOrigin === 'null' || event.origin === 'null') return true;
-      return event.origin === ownOrigin;
+      if (ownOrigin && ownOrigin !== 'null') return event.origin === ownOrigin;
+      return !event.origin || event.origin === 'null';
     } catch {
       return false;
     }
@@ -687,8 +707,17 @@ async function boot() {
   }
   window.__atlas.setStyle = setStyle;
 
+  function getExtraAttributions() {
+    const extras = [];
+    if (seascapeController?.isActive?.()) {
+      const attr = seascapeController.getAttribution?.();
+      if (attr) extras.push(attr);
+    }
+    return extras;
+  }
+
   function applyLocaleUi() {
-    renderText(doc, state.locale, state.defaultLocale);
+    renderText(doc, state.locale, state.defaultLocale, getExtraAttributions());
     renderPanel();
     for (const layer of doc.layers) {
       if (state.visibility[layer.id] === false) updateLegendState(layer.id, false);
@@ -742,11 +771,8 @@ async function boot() {
     }
   });
 
-  function appendSeascapeAttribution() {
-    const el = byId('atlas-source');
-    if (!el || el.textContent.includes('Open Waters: Seascape')) return;
-    const note = '© Open Waters: Seascape · Not for navigational use';
-    el.textContent = el.textContent ? `${el.textContent} · ${note}` : note;
+  function refreshSourceAttribution() {
+    renderText(doc, state.locale, state.defaultLocale, getExtraAttributions());
   }
 
   seascapeController = createSeascapeController(map, {
@@ -756,7 +782,7 @@ async function boot() {
     initialCustomDepths: parseCustomIsobaths(state.isobaths),
     getBeforeId: firstOverlayBeforeId,
     onStatusChange: (status) => {
-      if (status?.active) appendSeascapeAttribution();
+      refreshSourceAttribution();
       chrome?.syncSeascapeUi?.(status);
     },
   });
@@ -779,7 +805,7 @@ async function boot() {
     const next = Boolean(enabled);
     dispatch('seascape', next, opts);
     const res = seascapeController.setEnabled(next);
-    if (res?.active) appendSeascapeAttribution();
+    refreshSourceAttribution();
     chrome?.syncSeascapeUi?.(res);
     chrome?.renderIsobathControls?.();
     return Boolean(res?.active);
@@ -803,6 +829,7 @@ async function boot() {
     getStyle: () => state.style,
     onChange: () => {
       userPolygons.raiseLayers();
+      searchBox?.raiseHighlight?.();
       renderPanel();
     },
   });
@@ -857,15 +884,36 @@ async function boot() {
       confirmBtn.textContent = uiText(state.locale, 'importPolygonConfirm');
     }
 
+    const MAX_POLYGON_FILE_BYTES = 10 * 1024 * 1024;
+    const ALLOWED_POLYGON_EXT_RE = /\.(geojson|json|kml|wkt|txt)$/i;
+
+    function showImportNotice(message) {
+      updateText();
+      errEl.textContent = message;
+      backdrop.hidden = false;
+    }
+
     async function handleFiles(fileList) {
+      const errors = [];
       for (const file of Array.from(fileList || [])) {
         try {
+          if (file?.name && !ALLOWED_POLYGON_EXT_RE.test(file.name)) {
+            errors.push(`${file.name}: unsupported file type`);
+            continue;
+          }
+          if (Number(file?.size) > MAX_POLYGON_FILE_BYTES) {
+            errors.push(`${file.name}: file exceeds 10 MB limit`);
+            continue;
+          }
           const text = await file.text();
-          userPolygons.importInput(text, { name: file.name, fit: true });
+          const added = userPolygons.importInput(text, { name: file.name, fit: true });
+          if (!added) errors.push(`${file.name}: ${uiText(state.locale, 'importPolygonError')}`);
         } catch (err) {
           console.warn('[atlas] polygon file import failed:', file?.name, err);
+          errors.push(`${file?.name || 'file'}: ${uiText(state.locale, 'importPolygonError')}`);
         }
       }
+      if (errors.length) showImportNotice(errors.join('\n'));
     }
 
     fileInput.addEventListener('change', () => {
@@ -1073,14 +1121,6 @@ async function boot() {
   }
   syncView(store, defaults, Boolean(sharedStack));
   applyLocaleUi();
-
-  const attributionNote = doc.basemap?.attribution || '';
-  if (attributionNote) {
-    const existing = byId('atlas-source');
-    if (existing && !existing.textContent.includes(attributionNote)) {
-      existing.textContent = `${existing.textContent}${uiText(state.locale, 'basemapPrefix')}${attributionNote}`;
-    }
-  }
 
   await waitLayers().catch(() => { /* Failed optional layers reset their own toggle. */ });
   const loading = byId('atlas-loading');

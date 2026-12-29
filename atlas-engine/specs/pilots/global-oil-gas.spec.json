@@ -13,16 +13,16 @@
     }
   },
   "title": {
-    "zh": "全球油气与能源转型图",
-    "en": "Global Oil, Gas & Energy Transition Map"
+    "zh": "全球海陆油气与能源态势图",
+    "en": "Global Offshore & Onshore Oil, Gas & Energy Map"
   },
   "subtitle": {
-    "zh": "全球油气区块（GEM 开采区）· TZ 浅水区域（0.1°）· 全球地热 · 全球 CCS 项目（可开关叠加）",
-    "en": "Global oil & gas blocks (GEM extraction) · TZ shallow water (0.1°) · global geothermal · global CCUS (toggleable overlays)"
+    "zh": "全球 EEZ 海权界线 · 海上平台与陆地 LNG/炼厂/终端 · 沉积盆地与矿权区块 · GEM 开采区 / 地热 / CCS（可开关叠加）",
+    "en": "Global EEZ boundaries · offshore platforms & onshore LNG/refineries/terminals · basins & license blocks · GEM extraction / geothermal / CCUS"
   },
   "description": {
-    "zh": "一张可自由开关底图与图层的全球能源图：GEM 全球油气开采区（7,454 个）、ETOPO1 0.1° TZ 浅水区域（0–5 m 细栅格）、GEM 全球地热项目（483）与 CCUS Policy Hub 全球 CCS 项目（416 合并点）构成核心专题；另提供默认关闭的全球灯光（NASA Earth at Night 2012）、全球碳排放强度（OWID / Global Carbon Budget 2022，kg CO₂/国际元）与全球碳流向（基于 2024 净贸易隐含碳的配对示意弧线，叠加沿流向运动的粒子动画）。海底地形底图与浅水掩膜均按 Web Mercator 行距预校正，并支持等距圆柱与等积圆柱投影；支持中英文与 9 种底图风格实时切换，另含 NOAA 近实时海面风场/表层洋流默认关闭流线图层。",
-    "en": "A global energy map with independently toggleable basemap and overlays: GEM oil & gas extraction areas (7,454), ETOPO1 0.1° TZ shallow-water mask (0–5 m), GEM geothermal projects (483) and CCUS Policy Hub CCUS facilities (416 merged points); optional layers default off add NASA Earth at Night 2012 night lights, OWID / Global Carbon Budget 2022 carbon emission intensity (kg CO₂ per international-$) and illustrative global carbon trade flows paired from 2024 net embodied CO₂ balances with animated flow particles. Bathymetry and shallow-water rasters are pre-warped for Mercator, Equirectangular and Equal-area projections; bilingual with nine switchable basemap styles, plus default-off near-real-time NOAA ocean wind and surface current streamline layers."
+    "zh": "一张覆盖海上与陆地全链条的全球油气态势与能源转型图：集成 VLIZ Marine Regions v12 全球 200 海里专属经济区边界线（2,349 条）、EDF OGIM v2.5.1 全球海上油气平台（5,191 座，已排除拆除记录）、陆地与沿海中下游油气设施（4,893 座：LNG 526、炼厂 686、储运终端 3,681）、沉积盆地（709 个）、重点海域与陆地矿权区块（2,795 个）、EMODnet 2024 欧洲海上设施（1,617 座），并叠加原有 GEM 全球油气开采区（7,454 个）、ETOPO1 0.1° TZ 浅水掩膜、GEM 地热（483）与 CCUS Policy Hub 全球 CCS（416）。支持 Seascape 高精度水深、自定义等深线加粗标注、前端 Polygon 导入及 NOAA 近实时风场/洋流。",
+    "en": "A full-chain offshore and onshore global oil, gas & energy situational map: integrates VLIZ Marine Regions v12 global 200 NM EEZ boundaries (2,349 lines), EDF OGIM v2.5.1 offshore platforms (5,191 standing/active), onshore & coastal midstream/downstream facilities (4,893: 526 LNG, 686 refineries, 3,681 terminals), sedimentary basins (709), public license blocks (2,795), and EMODnet 2024 European offshore installations (1,617), alongside GEM extraction areas (7,454), ETOPO1 0.1° TZ shallow water, GEM geothermal (483) and CCUS Policy Hub facilities (416). Supports Seascape bathymetry, custom bold/labeled isobaths, runtime polygon import, and NOAA near-real-time wind/currents."
   },
   "tags": [
     "showcase",
@@ -104,6 +104,21 @@
       "id": "graticule"
     },
     {
+      "use": "global-oil-gas-basins",
+      "id": "oil-gas-basins",
+      "visible": false
+    },
+    {
+      "use": "world-eez-boundaries",
+      "id": "eez-boundaries",
+      "visible": true
+    },
+    {
+      "use": "global-oil-gas-license-blocks",
+      "id": "oil-gas-license-blocks",
+      "visible": false
+    },
+    {
       "use": "world-night-lights",
       "id": "night-lights",
       "visible": false
@@ -135,6 +150,66 @@
     {
       "use": "global-tz-shallow-water",
       "id": "tz-shallow"
+    },
+    {
+      "use": "global-onshore-oil-gas-facilities",
+      "id": "onshore-oil-gas",
+      "visible": false,
+      "search": {
+        "resultView": "card",
+        "fields": [
+          "name",
+          "operator",
+          "country",
+          "category",
+          "fac_type"
+        ],
+        "subtitleFields": [
+          "category",
+          "operator",
+          "country"
+        ]
+      }
+    },
+    {
+      "use": "global-offshore-platforms",
+      "id": "offshore-platforms",
+      "visible": true,
+      "search": {
+        "resultView": "card",
+        "fields": [
+          "name",
+          "operator",
+          "country",
+          "fac_type",
+          "status"
+        ],
+        "subtitleFields": [
+          "operator",
+          "country",
+          "status"
+        ]
+      }
+    },
+    {
+      "use": "europe-emodnet-installations",
+      "id": "emodnet-installations",
+      "visible": false,
+      "search": {
+        "resultView": "card",
+        "fields": [
+          "name",
+          "operator",
+          "country",
+          "product",
+          "status"
+        ],
+        "subtitleFields": [
+          "operator",
+          "country",
+          "product"
+        ]
+      }
     },
     {
       "use": "global-geothermal-projects",
@@ -206,17 +281,21 @@
   },
   "annotations": {
     "source": {
-      "zh": "油气区块（开采区）：Global Energy Monitor — Global Oil & Gas Extraction Tracker 2026-03（CC BY 4.0）；地热项目：Global Energy Monitor — Global Geothermal Power Tracker 2026-03（CC BY 4.0）；TZ 浅水区域与海底地形：NOAA ETOPO1 0.1°（公共领域，Web Mercator 行距预校正）；灯光：NASA Earth Observatory Earth at Night 2012（公共领域）；碳排放强度与净贸易隐含碳：Our World in Data — CO2 and Greenhouse Gas Emissions（CC BY 4.0，Global Carbon Budget）；CCS 项目：CCUS Policy Hub 2026-Q2 设施数据（数据截至 2026-10-28，基于 IEA CCUS Projects Database 2026 + 人工整理）；国界：Natural Earth 1:50m（公共领域）；近实时海面风场：NOAA NCEP GFS 10 m（经 UCAR THREDDS，公共领域）与 NOAA CoastWatch Metop-C ASCAT 3 天合成（10 m，仅海洋）；表层洋流：NOAA CoastWatch / AOML miamicurrents 近实时地转流（覆盖约 64.8°S–64.8°N，地转分量）",
-      "en": "Oil & gas extraction areas: Global Energy Monitor Global Oil & Gas Extraction Tracker 2026-03 (CC BY 4.0); geothermal: Global Energy Monitor Global Geothermal Power Tracker 2026-03 (CC BY 4.0); TZ shallow water & bathymetry: NOAA ETOPO1 0.1° (public domain, pre-warped to projection rows); night lights: NASA Earth Observatory Earth at Night 2012 (public domain); carbon intensity & net trade-embodied CO₂: Our World in Data CO2 and Greenhouse Gas Emissions (CC BY 4.0, Global Carbon Budget); CCUS: CCUS Policy Hub 2026-Q2 facilities (as of 2026-10-28, based on IEA CCUS Projects Database 2026 + manual curation); borders: Natural Earth 1:50m (public domain); near-real-time ocean wind: NOAA NCEP GFS 10 m (via UCAR THREDDS, public domain) and NOAA CoastWatch Metop-C ASCAT 3-day composite (10 m, ocean only); surface currents: NOAA CoastWatch / AOML miamicurrents Near Real Time Geostrophic Currents (~64.8°S–64.8°N, geostrophic component)"
+      "zh": "海权界线：Flanders Marine Institute (VLIZ) Marine Regions EEZ v12（CC BY 4.0）；海上油气平台、陆地/沿海 LNG·炼厂·储运终端、沉积盆地与公开矿权区块：EDF & MethaneSAT — OGIM v2.5.1（CC BY 4.0，Zenodo 11660052）；欧洲海上油气设施：EMODnet Human Activities 2024-02-16（CC BY 4.0）；油气区块（开采区）：Global Energy Monitor — Global Oil & Gas Extraction Tracker 2026-03（CC BY 4.0）；地热项目：Global Energy Monitor — Global Geothermal Power Tracker 2026-03（CC BY 4.0）；TZ 浅水区域与海底地形：NOAA ETOPO1 0.1°（公共领域）；灯光：NASA Earth at Night 2012；碳排放强度与净贸易隐含碳：OWID / Global Carbon Budget（CC BY 4.0）；CCS 项目：CCUS Policy Hub 2026-Q2；国界：Natural Earth 1:50m；近实时海面风场与洋流：NOAA GFS / ASCAT / AOML",
+      "en": "EEZ boundaries: Flanders Marine Institute (VLIZ) Marine Regions v12 (CC BY 4.0); offshore platforms, onshore/coastal LNG·refineries·terminals, sedimentary basins & public license blocks: EDF & MethaneSAT OGIM v2.5.1 (CC BY 4.0, Zenodo 11660052); European offshore installations: EMODnet Human Activities 2024-02-16 (CC BY 4.0); oil & gas extraction areas: Global Energy Monitor GOGET 2026-03 (CC BY 4.0); geothermal: GEM GGPT 2026-03 (CC BY 4.0); TZ shallow water & bathymetry: NOAA ETOPO1 0.1° (public domain); night lights: NASA Earth at Night 2012; carbon intensity & trade flows: OWID / Global Carbon Budget (CC BY 4.0); CCUS: CCUS Policy Hub 2026-Q2; borders: Natural Earth 1:50m; ocean wind & currents: NOAA GFS / ASCAT / AOML"
     },
     "asOf": {
-      "zh": "数据整理 2026-12-25 · 全球能源图示例 · 向量场快照：GFS 2026-12-25 18:00Z / ASCAT 2026-12-23 12:00Z / 洋流 2026-12-24 00:00Z",
-      "en": "Data compiled 2026-12-25 · global energy map showcase · vector-field snapshots: GFS 2026-12-25 18:00Z / ASCAT 2026-12-23 12:00Z / currents 2026-12-24 00:00Z"
+      "zh": "数据整理 2026-12-29 · 全球海陆油气与能源态势图 · 向量场快照：GFS 2026-12-25 18:00Z / ASCAT 2026-12-23 12:00Z / 洋流 2026-12-24 00:00Z",
+      "en": "Data compiled 2026-12-29 · global offshore & onshore oil, gas & energy map · vector-field snapshots: GFS 2026-12-25 18:00Z / ASCAT 2026-12-23 12:00Z / currents 2026-12-24 00:00Z"
     },
     "notes": [
       {
-        "zh": "全球油气区块为 GEM 2026-03 油气开采区点位（7,454 个，覆盖 94 个国家；排除 213 条状态未找到与 6 条地下储气库记录）；南美、非洲、中东与北美均有覆盖；点位与产能口径见 tooltip，不代表完整矿权登记。",
-        "en": "Oil & gas blocks are GEM 2026-03 extraction-area points (7,454 across 94 countries; 213 not-found and 6 underground gas storage records excluded); coverage spans South America, Africa, Middle East and North America; see tooltip for point/capacity caveats; not a complete licence cadastre."
+        "zh": "海陆油气设施覆盖：GEM 2026-03 全球上游油气开采区（7,454 个，覆盖 94 个国家）+ OGIM v2.5.1 海上平台（5,191 座，已排除 4,597 条 REMOVED 拆除记录）+ OGIM v2.5.1 陆地与沿海中下游设施（4,893 座：LNG 526、原油炼厂 686、石油储运终端 3,681）+ 沉积盆地（709 个）+ 公开矿权区块（2,795 个）+ EMODnet 2024 欧洲海上设施（1,617 座，含水深，默认关闭以免与全球平台重绘）。",
+        "en": "Offshore & onshore coverage: GEM 2026-03 upstream extraction areas (7,454 across 94 countries) + OGIM v2.5.1 offshore platforms (5,191, excluding 4,597 REMOVED records) + OGIM v2.5.1 onshore & coastal midstream/downstream facilities (4,893: 526 LNG, 686 refineries, 3,681 terminals) + sedimentary basins (709) + public license blocks (2,795) + EMODnet 2024 European offshore installations (1,617 with water depth, default off to avoid double-plotting over global platforms)."
+      },
+      {
+        "zh": "全球 EEZ 海权界线来自 VLIZ Marine Regions v12（2,349 条界线，0.03° 抽稀），仅供空间态势参考，不构成法律划界或航海依据。",
+        "en": "Global EEZ boundaries are from VLIZ Marine Regions v12 (2,349 lines, simplified to 0.03°), for situational reference only and not for legal delimitation or navigation."
       },
       {
         "zh": "TZ 浅水区域为 ETOPO1 0.1° 原始格网 0–5 m 掩膜（无 0.6° 粗聚合与缓冲扩张），并已按 Web Mercator 行距预校正，与海岸线对齐；仅表示浅水环境，不代表任何项目机会或已批准区块。",

@@ -3479,6 +3479,608 @@
         "showcase"
       ],
       "scope": "global"
+    },
+    {
+      "id": "world-eez-boundaries",
+      "catalogGroup": "base",
+      "title": {
+        "zh": "全球专属经济区边界（EEZ 200海里）",
+        "en": "Global EEZ maritime boundaries (200 NM)"
+      },
+      "description": {
+        "zh": "VLIZ Marine Regions v12 全球 200 海里专属经济区、条约与等距线（0.03° 抽稀），虚线叠加在海洋底图上。",
+        "en": "VLIZ Marine Regions v12 global 200 NM EEZ, treaty and median boundary lines (0.03° simplified), dashed maritime reference."
+      },
+      "recipe": "lines",
+      "data": {
+        "dataset": "world-eez-boundaries"
+      },
+      "params": {
+        "color": "#5ec2e6",
+        "width": 0.9,
+        "opacity": 0.48,
+        "dash": [
+          4,
+          3
+        ]
+      },
+      "toggleable": true,
+      "legend": {
+        "title": {
+          "zh": "海权边界（EEZ v12）",
+          "en": "Maritime boundaries (EEZ v12)"
+        },
+        "items": [
+          {
+            "label": {
+              "zh": "200 海里专属经济区 / 海域界线",
+              "en": "200 NM EEZ / maritime boundary"
+            },
+            "color": "#5ec2e6",
+            "shape": "line"
+          }
+        ]
+      },
+      "tooltip": [
+        {
+          "field": "name",
+          "label": {
+            "zh": "界线名称",
+            "en": "Boundary"
+          }
+        },
+        {
+          "field": "line_type",
+          "label": {
+            "zh": "类型",
+            "en": "Type"
+          }
+        },
+        {
+          "field": "sovereign1",
+          "label": {
+            "zh": "所属方 1",
+            "en": "Sovereign 1"
+          }
+        },
+        {
+          "field": "sovereign2",
+          "label": {
+            "zh": "所属方 2",
+            "en": "Sovereign 2"
+          }
+        },
+        {
+          "field": "length_km",
+          "label": {
+            "zh": "长度（km）",
+            "en": "Length (km)"
+          }
+        }
+      ],
+      "tags": [
+        "eez",
+        "maritime",
+        "boundaries",
+        "global",
+        "reusable"
+      ],
+      "scope": "global"
+    },
+    {
+      "id": "global-oil-gas-basins",
+      "catalogGroup": "global-energy",
+      "title": {
+        "zh": "全球油气沉积盆地（OGIM）",
+        "en": "Global oil & gas sedimentary basins (OGIM)"
+      },
+      "description": {
+        "zh": "EDF OGIM v2.5.1 全球 709 个沉积盆地多边形，按海上、陆地与海陆过渡带区分着色。",
+        "en": "709 global oil & gas sedimentary basins from EDF OGIM v2.5.1, styled by offshore, onshore, and mixed domains."
+      },
+      "recipe": "polygons",
+      "data": {
+        "dataset": "world-oil-gas-basins"
+      },
+      "params": {
+        "categoryField": "domain",
+        "categories": {
+          "offshore": {
+            "label": {
+              "zh": "海上盆地",
+              "en": "Offshore basin"
+            },
+            "color": "#1e7fa6",
+            "fillOpacity": 0.18,
+            "strokeColor": "#4fb4d8",
+            "strokeWidth": 1.0
+          },
+          "mixed": {
+            "label": {
+              "zh": "海陆跨界盆地",
+              "en": "Onshore / offshore basin"
+            },
+            "color": "#4f8a7c",
+            "fillOpacity": 0.16,
+            "strokeColor": "#7ec2b0",
+            "strokeWidth": 1.0
+          },
+          "onshore": {
+            "label": {
+              "zh": "陆上盆地",
+              "en": "Onshore basin"
+            },
+            "color": "#b07d4f",
+            "fillOpacity": 0.16,
+            "strokeColor": "#d9a574",
+            "strokeWidth": 1.0
+          }
+        }
+      },
+      "toggleable": true,
+      "legend": {
+        "title": {
+          "zh": "油气沉积盆地（OGIM v2.5.1）",
+          "en": "Sedimentary basins (OGIM v2.5.1)"
+        }
+      },
+      "tooltip": [
+        {
+          "field": "name",
+          "label": {
+            "zh": "盆地名称",
+            "en": "Basin"
+          }
+        },
+        {
+          "field": "country",
+          "label": {
+            "zh": "国家/地区",
+            "en": "Country"
+          }
+        },
+        {
+          "field": "domain",
+          "label": {
+            "zh": "海陆属性",
+            "en": "Domain"
+          }
+        },
+        {
+          "field": "area_km2",
+          "label": {
+            "zh": "面积（km²）",
+            "en": "Area (km²)"
+          }
+        }
+      ],
+      "tags": [
+        "oil-gas",
+        "basins",
+        "global",
+        "ogim"
+      ],
+      "scope": "global"
+    },
+    {
+      "id": "global-oil-gas-license-blocks",
+      "catalogGroup": "global-energy",
+      "title": {
+        "zh": "油气矿权区块（OGIM 公开区块）",
+        "en": "Oil & gas license blocks (OGIM)"
+      },
+      "description": {
+        "zh": "EDF OGIM v2.5.1 公开矿权区块（2,795 个，重点覆盖挪威、英国、丹麦、澳大利亚、印度、哈萨克斯坦等海域与陆地）。",
+        "en": "2,795 public oil & gas license blocks from EDF OGIM v2.5.1 (Norway, UK, Denmark, Australia, India, Kazakhstan, etc.)."
+      },
+      "recipe": "polygons",
+      "data": {
+        "dataset": "world-oil-gas-license-blocks"
+      },
+      "params": {
+        "categoryField": "domain",
+        "categories": {
+          "offshore": {
+            "label": {
+              "zh": "海上矿权区块",
+              "en": "Offshore license block"
+            },
+            "color": "#14b8a6",
+            "fillOpacity": 0.24,
+            "strokeColor": "#5eead4",
+            "strokeWidth": 0.9
+          },
+          "mixed": {
+            "label": {
+              "zh": "海陆过渡区块",
+              "en": "Mixed license block"
+            },
+            "color": "#38bdf8",
+            "fillOpacity": 0.22,
+            "strokeColor": "#7dd3fc",
+            "strokeWidth": 0.9
+          },
+          "onshore": {
+            "label": {
+              "zh": "陆上矿权区块",
+              "en": "Onshore license block"
+            },
+            "color": "#f59e0b",
+            "fillOpacity": 0.22,
+            "strokeColor": "#fcd34d",
+            "strokeWidth": 0.9
+          }
+        }
+      },
+      "toggleable": true,
+      "legend": {
+        "title": {
+          "zh": "油气矿权区块（OGIM）",
+          "en": "License blocks (OGIM)"
+        }
+      },
+      "tooltip": [
+        {
+          "field": "name",
+          "label": {
+            "zh": "区块",
+            "en": "Block"
+          }
+        },
+        {
+          "field": "country",
+          "label": {
+            "zh": "国家",
+            "en": "Country"
+          }
+        },
+        {
+          "field": "operator",
+          "label": {
+            "zh": "作业者",
+            "en": "Operator"
+          }
+        },
+        {
+          "field": "domain",
+          "label": {
+            "zh": "海陆属性",
+            "en": "Domain"
+          }
+        },
+        {
+          "field": "area_km2",
+          "label": {
+            "zh": "面积（km²）",
+            "en": "Area (km²)"
+          }
+        }
+      ],
+      "tags": [
+        "oil-gas",
+        "license-blocks",
+        "global",
+        "ogim"
+      ],
+      "scope": "global"
+    },
+    {
+      "id": "global-offshore-platforms",
+      "catalogGroup": "global-energy",
+      "title": {
+        "zh": "全球海上油气平台（OGIM）",
+        "en": "Global offshore oil & gas platforms (OGIM)"
+      },
+      "description": {
+        "zh": "EDF OGIM v2.5.1 全球海上油气平台（已排除拆除记录），以冷青色符号标示海上作业设施。",
+        "en": "Global offshore oil & gas platforms from EDF OGIM v2.5.1 (excluding removed structures), styled in marine cyan."
+      },
+      "recipe": "symbols",
+      "data": {
+        "dataset": "world-offshore-platforms"
+      },
+      "params": {
+        "categoryField": "category",
+        "categories": {
+          "active": {
+            "label": {
+              "zh": "在役海上平台",
+              "en": "Active offshore platform"
+            },
+            "color": "#22d3ee",
+            "shape": "circle",
+            "sizePx": 4.2,
+            "strokeColor": "#083344",
+            "strokeWidth": 0.6
+          },
+          "other": {
+            "label": {
+              "zh": "其他 / 状态未注海上平台",
+              "en": "Other / status unspecified"
+            },
+            "color": "#67e8f9",
+            "shape": "ring",
+            "sizePx": 3.8,
+            "strokeColor": "#0e7490",
+            "strokeWidth": 0.6
+          }
+        }
+      },
+      "toggleable": true,
+      "legend": {
+        "title": {
+          "zh": "海上油气平台（OGIM v2.5.1）",
+          "en": "Offshore platforms (OGIM v2.5.1)"
+        }
+      },
+      "tooltip": [
+        {
+          "field": "name",
+          "label": {
+            "zh": "平台名称",
+            "en": "Platform"
+          }
+        },
+        {
+          "field": "country",
+          "label": {
+            "zh": "国家/海域",
+            "en": "Country"
+          }
+        },
+        {
+          "field": "fac_type",
+          "label": {
+            "zh": "设施类型",
+            "en": "Type"
+          }
+        },
+        {
+          "field": "status",
+          "label": {
+            "zh": "状态",
+            "en": "Status"
+          }
+        },
+        {
+          "field": "operator",
+          "label": {
+            "zh": "作业者",
+            "en": "Operator"
+          }
+        },
+        {
+          "field": "commodity",
+          "label": {
+            "zh": "油气品种",
+            "en": "Commodity"
+          }
+        }
+      ],
+      "tags": [
+        "oil-gas",
+        "offshore",
+        "platforms",
+        "global",
+        "ogim"
+      ],
+      "scope": "global"
+    },
+    {
+      "id": "global-onshore-oil-gas-facilities",
+      "catalogGroup": "global-energy",
+      "title": {
+        "zh": "全球陆地油气设施（LNG·炼厂·储运终端）",
+        "en": "Global onshore oil & gas facilities (LNG · Refineries · Terminals)"
+      },
+      "description": {
+        "zh": "EDF OGIM v2.5.1 陆地与沿海中下游关键油气设施（4,893 座）：LNG 液化/接收站（526）、原油炼厂（686）与石油储运终端（3,681）。",
+        "en": "4,893 onshore and coastal oil & gas facilities from EDF OGIM v2.5.1: LNG terminals (526), crude oil refineries (686), and petroleum terminals (3,681)."
+      },
+      "recipe": "symbols",
+      "data": {
+        "dataset": "world-onshore-oil-gas-facilities"
+      },
+      "params": {
+        "categoryField": "category",
+        "categories": {
+          "lng": {
+            "label": {
+              "zh": "LNG 液化 / 接收站",
+              "en": "LNG facility"
+            },
+            "color": "#f97316",
+            "shape": "diamond",
+            "sizePx": 5.2,
+            "strokeColor": "#fff7ed",
+            "strokeWidth": 0.7
+          },
+          "refinery": {
+            "label": {
+              "zh": "原油炼厂",
+              "en": "Crude oil refinery"
+            },
+            "color": "#ef4444",
+            "shape": "square",
+            "sizePx": 4.8,
+            "strokeColor": "#fef2f2",
+            "strokeWidth": 0.65
+          },
+          "terminal": {
+            "label": {
+              "zh": "石油储运终端",
+              "en": "Petroleum terminal"
+            },
+            "color": "#f59e0b",
+            "shape": "circle",
+            "sizePx": 3.8,
+            "strokeColor": "#451a03",
+            "strokeWidth": 0.55
+          }
+        }
+      },
+      "toggleable": true,
+      "legend": {
+        "title": {
+          "zh": "陆地与沿海油气设施（OGIM v2.5.1）",
+          "en": "Onshore & coastal oil & gas (OGIM v2.5.1)"
+        }
+      },
+      "tooltip": [
+        {
+          "field": "name",
+          "label": {
+            "zh": "设施名称",
+            "en": "Facility"
+          }
+        },
+        {
+          "field": "category",
+          "label": {
+            "zh": "类别",
+            "en": "Category"
+          }
+        },
+        {
+          "field": "country",
+          "label": {
+            "zh": "国家",
+            "en": "Country"
+          }
+        },
+        {
+          "field": "operator",
+          "label": {
+            "zh": "作业者",
+            "en": "Operator"
+          }
+        },
+        {
+          "field": "status",
+          "label": {
+            "zh": "状态",
+            "en": "Status"
+          }
+        },
+        {
+          "field": "fac_type",
+          "label": {
+            "zh": "类型细分",
+            "en": "Subtype"
+          }
+        }
+      ],
+      "tags": [
+        "oil-gas",
+        "onshore",
+        "lng",
+        "refinery",
+        "terminal",
+        "global",
+        "ogim"
+      ],
+      "scope": "global"
+    },
+    {
+      "id": "europe-emodnet-installations",
+      "catalogGroup": "global-energy",
+      "title": {
+        "zh": "欧洲海上油气设施（EMODnet）",
+        "en": "European offshore oil & gas installations (EMODnet)"
+      },
+      "description": {
+        "zh": "EMODnet Human Activities 2024 欧洲海域 1,617 座海上油气设施，含水深、作业者、功能与主产油气信息。",
+        "en": "1,617 European offshore oil & gas installations from EMODnet Human Activities (2024) with water depth, operator, function and primary product."
+      },
+      "recipe": "symbols",
+      "data": {
+        "dataset": "europe-emodnet-installations"
+      },
+      "params": {
+        "categoryField": "category",
+        "categories": {
+          "operational": {
+            "label": {
+              "zh": "在役设施（欧洲）",
+              "en": "Operational (Europe)"
+            },
+            "color": "#38bdf8",
+            "shape": "diamond",
+            "sizePx": 4.8,
+            "strokeColor": "#f0f9ff",
+            "strokeWidth": 0.65
+          },
+          "non_operational": {
+            "label": {
+              "zh": "停产 / 关停 / 其他",
+              "en": "Non-operational / other"
+            },
+            "color": "#94a3b8",
+            "shape": "ring",
+            "sizePx": 4.0,
+            "strokeColor": "#e2e8f0",
+            "strokeWidth": 0.55
+          }
+        }
+      },
+      "toggleable": true,
+      "legend": {
+        "title": {
+          "zh": "欧洲海上设施（EMODnet 2024）",
+          "en": "EU offshore installations (EMODnet 2024)"
+        }
+      },
+      "tooltip": [
+        {
+          "field": "name",
+          "label": {
+            "zh": "设施名称",
+            "en": "Installation"
+          }
+        },
+        {
+          "field": "country",
+          "label": {
+            "zh": "国家",
+            "en": "Country"
+          }
+        },
+        {
+          "field": "operator",
+          "label": {
+            "zh": "作业者",
+            "en": "Operator"
+          }
+        },
+        {
+          "field": "status",
+          "label": {
+            "zh": "状态",
+            "en": "Status"
+          }
+        },
+        {
+          "field": "product",
+          "label": {
+            "zh": "主产",
+            "en": "Primary product"
+          }
+        },
+        {
+          "field": "water_depth_m",
+          "label": {
+            "zh": "水深（m）",
+            "en": "Water depth (m)"
+          }
+        }
+      ],
+      "tags": [
+        "oil-gas",
+        "offshore",
+        "europe",
+        "emodnet"
+      ],
+      "scope": "regional"
     }
   ]
 }

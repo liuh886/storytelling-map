@@ -759,7 +759,7 @@
       "license": {
         "name": "CC0 1.0",
         "url": "https://creativecommons.org/publicdomain/zero/1.0/",
-        "attribution": "Map Atlas Europe pilot (curated illustrative geometry)",
+        "attribution": "Map Atlas (curated illustrative geometry)",
         "redistributable": true,
         "notes": "Simplified demonstrative geometry for a composable map layer; not an official licence boundary or investment map."
       },
@@ -959,7 +959,7 @@
       "license": {
         "name": "CC0 1.0",
         "url": "https://creativecommons.org/publicdomain/zero/1.0/",
-        "attribution": "Map Atlas Europe pilot (curated illustrative geometry)",
+        "attribution": "Map Atlas (curated illustrative geometry)",
         "redistributable": true,
         "notes": "Simplified demonstrative geometry for a composable map layer; not an official licence boundary or investment map."
       },
@@ -1021,7 +1021,7 @@
       "license": {
         "name": "CC0 1.0",
         "url": "https://creativecommons.org/publicdomain/zero/1.0/",
-        "attribution": "Map Atlas Europe pilot (curated illustrative geometry)",
+        "attribution": "Map Atlas (curated illustrative geometry)",
         "redistributable": true,
         "notes": "Simplified demonstrative geometry for a composable map layer; not an official licence boundary or investment map."
       },
@@ -1086,7 +1086,7 @@
       "license": {
         "name": "CC0 1.0",
         "url": "https://creativecommons.org/publicdomain/zero/1.0/",
-        "attribution": "Map Atlas Europe pilot (curated illustrative geometry)",
+        "attribution": "Map Atlas (curated illustrative geometry)",
         "redistributable": true,
         "notes": "Simplified demonstrative geometry for a composable map layer; not an official licence boundary or investment map."
       },
@@ -1146,7 +1146,7 @@
       "license": {
         "name": "CC0 1.0",
         "url": "https://creativecommons.org/publicdomain/zero/1.0/",
-        "attribution": "Map Atlas Europe pilot (curated illustrative geometry)",
+        "attribution": "Map Atlas (curated illustrative geometry)",
         "redistributable": true,
         "notes": "Simplified demonstrative geometry for a composable map layer; not an official licence boundary or investment map."
       },
@@ -1212,7 +1212,7 @@
       "license": {
         "name": "CC0 1.0",
         "url": "https://creativecommons.org/publicdomain/zero/1.0/",
-        "attribution": "Map Atlas Europe pilot (curated illustrative geometry)",
+        "attribution": "Map Atlas (curated illustrative geometry)",
         "redistributable": true,
         "notes": "Simplified demonstrative geometry for a composable map layer; not an official licence boundary or investment map."
       },
@@ -1263,7 +1263,7 @@
       "license": {
         "name": "CC0 1.0",
         "url": "https://creativecommons.org/publicdomain/zero/1.0/",
-        "attribution": "Map Atlas Europe pilot (curated illustrative geometry)",
+        "attribution": "Map Atlas (curated illustrative geometry)",
         "redistributable": true,
         "notes": "Simplified demonstrative geometry for a composable map layer; not an official licence boundary or investment map."
       },
@@ -1315,7 +1315,7 @@
       "license": {
         "name": "CC0 1.0",
         "url": "https://creativecommons.org/publicdomain/zero/1.0/",
-        "attribution": "Map Atlas Europe pilot (curated illustrative geometry)",
+        "attribution": "Map Atlas (curated illustrative geometry)",
         "redistributable": true,
         "notes": "Simplified demonstrative geometry for a composable map layer; not an official licence boundary or investment map."
       },
@@ -1374,7 +1374,7 @@
       "license": {
         "name": "CC0 1.0",
         "url": "https://creativecommons.org/publicdomain/zero/1.0/",
-        "attribution": "Map Atlas Europe pilot (curated illustrative geometry)",
+        "attribution": "Map Atlas (curated illustrative geometry)",
         "redistributable": true,
         "notes": "Simplified demonstrative geometry for a composable map layer; not an official licence boundary or investment map."
       },
@@ -1441,7 +1441,7 @@
       "license": {
         "name": "CC0 1.0",
         "url": "https://creativecommons.org/publicdomain/zero/1.0/",
-        "attribution": "Map Atlas Europe pilot (curated illustrative geometry)",
+        "attribution": "Map Atlas (curated illustrative geometry)",
         "redistributable": true,
         "notes": "Simplified demonstrative geometry for a composable map layer; not an official licence boundary or investment map."
       },
@@ -1537,7 +1537,7 @@
       "license": {
         "name": "CC0 1.0",
         "url": "https://creativecommons.org/publicdomain/zero/1.0/",
-        "attribution": "Map Atlas Europe pilot (curated illustrative geometry)",
+        "attribution": "Map Atlas (curated illustrative geometry)",
         "redistributable": true,
         "notes": "Simplified demonstrative geometry for a composable map layer; not an official licence boundary or investment map."
       },
@@ -1710,7 +1710,7 @@
       "license": {
         "name": "CC0 1.0",
         "url": "https://creativecommons.org/publicdomain/zero/1.0/",
-        "attribution": "Map Atlas Europe pilot (curated illustrative geometry)",
+        "attribution": "Map Atlas (curated illustrative geometry)",
         "redistributable": true,
         "notes": "Simplified demonstrative geometry for a composable map layer; not an official licence boundary or investment map."
       },
@@ -2408,7 +2408,7 @@
       "license": {
         "name": "CC0 1.0",
         "url": "https://creativecommons.org/publicdomain/zero/1.0/",
-        "attribution": "Map Atlas Europe pilot (curated illustrative geometry)",
+        "attribution": "Map Atlas (curated illustrative geometry)",
         "redistributable": true,
         "notes": "Simplified demonstrative geometry for a composable map layer; not an official licence boundary or investment map."
       },
@@ -2618,7 +2618,7 @@
         "url": "https://github.com/liuh886/ccus-policy-hub/blob/main/LICENSE",
         "attribution": "CCUS Policy Hub — Liu, Zhihao (Zenodo 10.5281/zenodo.21110615); facility records: IEA CCUS Projects Database 2026 + manual curation",
         "redistributable": true,
-        "notes": "Facility records from CCUS Policy Hub 2026-Q2 public dataset (data as of 2026-10-28); merged by shared map coordinate into representative points; coordinate precision varies (exact / state / country)."
+        "notes": "Facility records from CCUS Policy Hub 2026-Q2 public dataset (data as of 2026-10-28); merged by shared map coordinate into representative points; coordinate precision varies (exact / state / country). MIT license covers CCUS Policy Hub code only; downstream commercial redistributors should independently verify upstream IEA CCUS Projects Database terms."
       },
       "version": "2026-12-21",
       "tags": [
@@ -2630,7 +2630,8 @@
         "showcase"
       ],
       "caveats": [
-        "Records merged by shared coordinate; many are state/country approximations, not exact locations; capacity sums may overlap; data as of 2026-10-28 (CCUS Policy Hub 2026-Q2, IEA CCUS Projects Database 2026 + manual curation)."
+        "Records merged by shared coordinate; many are state/country approximations, not exact locations; capacity sums may overlap; data as of 2026-10-28 (CCUS Policy Hub 2026-Q2, IEA CCUS Projects Database 2026 + manual curation).",
+        "Licensing note: CCUS Policy Hub repository MIT license covers code; verify upstream IEA CCUS Projects Database terms before commercial redistribution."
       ],
       "sizeBytes": 180076,
       "checksum": {
@@ -3218,6 +3219,430 @@
         "algorithm": "sha256",
         "value": "e6a84233960be54df78a14207c48c369f7b214b3a3edc998476e3ea28b38f178"
       }
+    },
+    {
+      "id": "world-eez-boundaries",
+      "title": "全球 200 海里专属经济区边界线（Marine Regions EEZ v12）",
+      "description": "Global maritime boundary lines (200 NM EEZ, median lines, treaties) from Flanders Marine Institute (VLIZ) Marine Regions v12, Douglas-Peucker simplified (0.03°) for lightweight cartographic overlay.",
+      "format": "geojson",
+      "path": "atlas-data/datasets/maritime-energy/world-eez-boundaries.geojson",
+      "crs": "EPSG:4326",
+      "geometryTypes": [
+        "LineString",
+        "MultiLineString"
+      ],
+      "featureIdField": "line_id",
+      "fields": {
+        "line_id": {
+          "type": "string",
+          "description": "Marine Regions boundary line ID"
+        },
+        "name": {
+          "type": "string",
+          "description": "Boundary line name"
+        },
+        "line_type": {
+          "type": "string",
+          "description": "Boundary type (200 NM, Treaty, Median line, etc.)"
+        },
+        "territory1": {
+          "type": "string",
+          "description": "Primary territory"
+        },
+        "sovereign1": {
+          "type": "string",
+          "description": "Primary sovereign"
+        },
+        "territory2": {
+          "type": "string",
+          "description": "Adjacent territory (if bilateral)"
+        },
+        "sovereign2": {
+          "type": "string",
+          "description": "Adjacent sovereign (if bilateral)"
+        },
+        "length_km": {
+          "type": "number",
+          "unit": "km",
+          "description": "Segment length in km"
+        }
+      },
+      "source": {
+        "title": "Maritime Boundaries Geodatabase: Maritime Boundaries and Exclusive Economic Zones (200NM), version 12",
+        "publisher": "Flanders Marine Institute (VLIZ)",
+        "url": "https://www.marineregions.org/",
+        "accessedAt": "2026-12-29"
+      },
+      "license": {
+        "name": "CC BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "Flanders Marine Institute (2023). Maritime Boundaries Geodatabase v12 (CC BY 4.0, marineregions.org).",
+        "redistributable": true
+      },
+      "version": "v12-20231025-simp0.03",
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "7fca05051ebc9b53b55255773b03dffbe1e52d72d0382f6679a6f60545c17e14"
+      },
+      "sizeBytes": 882122,
+      "caveats": [
+        "Simplified to 0.03° for web cartography; for visual reference only, not for legal or navigational delimitation."
+      ],
+      "tags": [
+        "eez",
+        "maritime",
+        "boundaries",
+        "global",
+        "marineregions"
+      ]
+    },
+    {
+      "id": "world-oil-gas-basins",
+      "title": "全球油气沉积盆地（OGIM v2.5.1）",
+      "description": "709 sedimentary oil & gas basins worldwide (offshore, onshore and mixed) from EDF Oil & Gas Infrastructure Mapping (OGIM) v2.5.1, simplified (0.05°) for global geological context.",
+      "format": "geojson",
+      "path": "atlas-data/datasets/maritime-energy/world-oil-gas-basins.geojson",
+      "crs": "EPSG:4326",
+      "geometryTypes": [
+        "MultiPolygon",
+        "Polygon"
+      ],
+      "featureIdField": "id",
+      "fields": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string",
+          "description": "Sedimentary basin name"
+        },
+        "country": {
+          "type": "string"
+        },
+        "region": {
+          "type": "string"
+        },
+        "domain": {
+          "type": "string",
+          "description": "offshore / onshore / mixed"
+        },
+        "reservoir_type": {
+          "type": "string"
+        },
+        "area_km2": {
+          "type": "number",
+          "unit": "km²"
+        }
+      },
+      "source": {
+        "title": "Oil and Gas Infrastructure Mapping (OGIM) Database v2.5.1 — Oil_and_Natural_Gas_Basins",
+        "publisher": "Environmental Defense Fund (EDF) & MethaneSAT",
+        "url": "https://zenodo.org/records/11660052",
+        "accessedAt": "2026-12-29"
+      },
+      "license": {
+        "name": "CC BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "EDF & MethaneSAT — Oil and Gas Infrastructure Mapping (OGIM) v2.5.1 (CC BY 4.0, Zenodo 11660052).",
+        "redistributable": true
+      },
+      "version": "ogim-2.5.1-simp0.05",
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "5fee0c0dd8a1e44bec5f7c8640ec100422f5e6ec64c838675f6b0aa158e3d3af"
+      },
+      "sizeBytes": 717971,
+      "caveats": [
+        "Simplified to 0.05° for global overview; coverage varies by national geological survey reporting."
+      ],
+      "tags": [
+        "oil-gas",
+        "basins",
+        "geology",
+        "global",
+        "ogim"
+      ]
+    },
+    {
+      "id": "world-oil-gas-license-blocks",
+      "title": "全球重点海域与陆地油气矿权区块（OGIM v2.5.1）",
+      "description": "2,795 oil & gas license blocks (primarily Norway, UK, Denmark, Australia, India, Kazakhstan, New Zealand and Bangladesh) from EDF OGIM v2.5.1, simplified (0.015°).",
+      "format": "geojson",
+      "path": "atlas-data/datasets/maritime-energy/world-oil-gas-license-blocks.geojson",
+      "crs": "EPSG:4326",
+      "geometryTypes": [
+        "MultiPolygon",
+        "Polygon"
+      ],
+      "featureIdField": "id",
+      "fields": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string",
+          "description": "License block name"
+        },
+        "country": {
+          "type": "string"
+        },
+        "operator": {
+          "type": "string"
+        },
+        "domain": {
+          "type": "string",
+          "description": "offshore / onshore / mixed"
+        },
+        "area_km2": {
+          "type": "number",
+          "unit": "km²"
+        }
+      },
+      "source": {
+        "title": "Oil and Gas Infrastructure Mapping (OGIM) Database v2.5.1 — Oil_and_Natural_Gas_License_Blocks",
+        "publisher": "Environmental Defense Fund (EDF) & MethaneSAT",
+        "url": "https://zenodo.org/records/11660052",
+        "accessedAt": "2026-12-29"
+      },
+      "license": {
+        "name": "CC BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "EDF & MethaneSAT — Oil and Gas Infrastructure Mapping (OGIM) v2.5.1 (CC BY 4.0, Zenodo 11660052).",
+        "redistributable": true
+      },
+      "version": "ogim-2.5.1-simp0.015",
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "d29e4469174153fc4f75b085c79ef10518b8d0f8a0c8c23bdf7abdb1fa177e10"
+      },
+      "sizeBytes": 823657,
+      "caveats": [
+        "Represents countries with public license-block cadastres in OGIM v2.5.1 (not exhaustive globally)."
+      ],
+      "tags": [
+        "oil-gas",
+        "license-blocks",
+        "offshore",
+        "onshore",
+        "ogim"
+      ]
+    },
+    {
+      "id": "world-offshore-platforms",
+      "title": "全球海上油气平台（OGIM v2.5.1，排除已拆除）",
+      "description": "Standing and active offshore oil & gas platforms worldwide from EDF OGIM v2.5.1 (excluding REMOVED records).",
+      "format": "geojson",
+      "path": "atlas-data/datasets/maritime-energy/world-offshore-platforms.geojson",
+      "crs": "EPSG:4326",
+      "geometryTypes": [
+        "Point"
+      ],
+      "featureIdField": "id",
+      "fields": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "country": {
+          "type": "string"
+        },
+        "operator": {
+          "type": "string"
+        },
+        "category": {
+          "type": "string",
+          "description": "active / other"
+        },
+        "status": {
+          "type": "string"
+        },
+        "fac_type": {
+          "type": "string"
+        },
+        "commodity": {
+          "type": "string"
+        }
+      },
+      "source": {
+        "title": "Oil and Gas Infrastructure Mapping (OGIM) Database v2.5.1 — Offshore_Platforms",
+        "publisher": "Environmental Defense Fund (EDF) & MethaneSAT",
+        "url": "https://zenodo.org/records/11660052",
+        "accessedAt": "2026-12-29"
+      },
+      "license": {
+        "name": "CC BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "EDF & MethaneSAT — Oil and Gas Infrastructure Mapping (OGIM) v2.5.1 (CC BY 4.0, Zenodo 11660052).",
+        "redistributable": true
+      },
+      "version": "ogim-2.5.1-active",
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "f6d5e9cb692a55aad58eeaa64bc642ae4029ac73ad1c3bff783e7c0bc63efcee"
+      },
+      "sizeBytes": 1421678,
+      "caveats": [
+        "Excludes 4,597 records marked REMOVED in OGIM v2.5.1; records with unspecified status are retained as 'other'."
+      ],
+      "tags": [
+        "oil-gas",
+        "offshore",
+        "platforms",
+        "global",
+        "ogim"
+      ]
+    },
+    {
+      "id": "world-onshore-oil-gas-facilities",
+      "title": "全球陆地与沿海油气中下游设施（LNG·炼厂·储运终端，OGIM v2.5.1）",
+      "description": "4,893 onshore and coastal midstream/downstream oil & gas facilities from EDF OGIM v2.5.1: LNG liquefaction/regasification terminals (526), crude oil refineries (686), and petroleum storage/marine terminals (3,681).",
+      "format": "geojson",
+      "path": "atlas-data/datasets/maritime-energy/world-onshore-oil-gas-facilities.geojson",
+      "crs": "EPSG:4326",
+      "geometryTypes": [
+        "Point"
+      ],
+      "featureIdField": "id",
+      "fields": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "country": {
+          "type": "string"
+        },
+        "state_prov": {
+          "type": "string"
+        },
+        "operator": {
+          "type": "string"
+        },
+        "category": {
+          "type": "string",
+          "description": "lng / refinery / terminal"
+        },
+        "fac_type": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "commodity": {
+          "type": "string"
+        },
+        "domain": {
+          "type": "string",
+          "description": "onshore / offshore / mixed"
+        }
+      },
+      "source": {
+        "title": "Oil and Gas Infrastructure Mapping (OGIM) Database v2.5.1 — LNG_Facilities, Crude_Oil_Refineries & Petroleum_Terminals",
+        "publisher": "Environmental Defense Fund (EDF) & MethaneSAT",
+        "url": "https://zenodo.org/records/11660052",
+        "accessedAt": "2026-12-29"
+      },
+      "license": {
+        "name": "CC BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "EDF & MethaneSAT — Oil and Gas Infrastructure Mapping (OGIM) v2.5.1 (CC BY 4.0, Zenodo 11660052).",
+        "redistributable": true
+      },
+      "version": "ogim-2.5.1-midstream",
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "b32a886e894d085716274c99a36f8344b1116628fe6182f6bd74e49adc34c4d6"
+      },
+      "sizeBytes": 1686312,
+      "caveats": [
+        "Combines LNG facilities, crude oil refineries, and petroleum terminals to complement GEM upstream extraction points."
+      ],
+      "tags": [
+        "oil-gas",
+        "onshore",
+        "lng",
+        "refinery",
+        "terminal",
+        "global",
+        "ogim"
+      ]
+    },
+    {
+      "id": "europe-emodnet-installations",
+      "title": "欧洲海上油气设施（EMODnet 2024）",
+      "description": "1,617 European offshore oil & gas installations (North Sea, Mediterranean, Black Sea) from EMODnet Human Activities (2024-02-16) with operator, function, primary product, and water depth.",
+      "format": "geojson",
+      "path": "atlas-data/datasets/maritime-energy/europe-emodnet-installations.geojson",
+      "crs": "EPSG:4326",
+      "geometryTypes": [
+        "Point"
+      ],
+      "featureIdField": "id",
+      "fields": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "country": {
+          "type": "string"
+        },
+        "operator": {
+          "type": "string"
+        },
+        "category": {
+          "type": "string",
+          "description": "operational / non_operational"
+        },
+        "status": {
+          "type": "string"
+        },
+        "fac_type": {
+          "type": "string"
+        },
+        "function": {
+          "type": "string"
+        },
+        "product": {
+          "type": "string"
+        },
+        "water_depth_m": {
+          "type": "number",
+          "unit": "m"
+        }
+      },
+      "source": {
+        "title": "EMODnet Human Activities — Offshore Installations (2024-02-16)",
+        "publisher": "European Marine Observation and Data Network (EMODnet)",
+        "url": "https://emodnet.ec.europa.eu/en/human-activities",
+        "accessedAt": "2026-12-29"
+      },
+      "license": {
+        "name": "CC BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "EMODnet Human Activities — Offshore Installations 2024-02-16 (CC BY 4.0).",
+        "redistributable": true
+      },
+      "version": "2024-02-16",
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "70d0d9359ab694e602d892d9d4f5bfdb2336e5fb1285b8c884120f793be36d76"
+      },
+      "sizeBytes": 516530,
+      "caveats": [
+        "Regional European dataset; overlaps geographically with global OGIM offshore platforms in European seas."
+      ],
+      "tags": [
+        "oil-gas",
+        "offshore",
+        "europe",
+        "emodnet",
+        "installations"
+      ]
     }
   ]
 }
