@@ -4081,6 +4081,284 @@
         "emodnet"
       ],
       "scope": "regional"
+    },
+    {
+      "id": "global-offshore-wind",
+      "catalogGroup": "global-energy",
+      "title": {
+        "zh": "全球海上风电项目（GEM 2024）",
+        "en": "Global offshore wind projects (GEM 2024)"
+      },
+      "description": {
+        "zh": "Global Energy Monitor 2024-06 全球 1,801 个海上风电项目分期（固定式 820、漂浮式 381、未知基础 600），按投运 / 在建开发 / 暂停取消分类。",
+        "en": "1,801 offshore wind project phases from GEM Global Wind Power Tracker (June 2024): fixed-bottom (820), floating (381), unknown (600)."
+      },
+      "recipe": "symbols",
+      "data": {
+        "dataset": "world-offshore-wind"
+      },
+      "params": {
+        "categoryField": "category",
+        "categories": {
+          "operating": {
+            "label": {
+              "zh": "已投运海上风电",
+              "en": "Operating offshore wind"
+            },
+            "color": "#34d399",
+            "shape": "circle",
+            "sizePx": 5.0,
+            "strokeColor": "#064e3b",
+            "strokeWidth": 0.65
+          },
+          "development": {
+            "label": {
+              "zh": "在建 / 拟建 / 规划",
+              "en": "Construction / pre-const. / announced"
+            },
+            "color": "#a7f3d0",
+            "shape": "diamond",
+            "sizePx": 4.8,
+            "strokeColor": "#047857",
+            "strokeWidth": 0.65
+          },
+          "inactive": {
+            "label": {
+              "zh": "搁置 / 取消 / 退役",
+              "en": "Shelved / cancelled / retired"
+            },
+            "color": "#94a3b8",
+            "shape": "ring",
+            "sizePx": 4.0,
+            "strokeColor": "#e2e8f0",
+            "strokeWidth": 0.55
+          }
+        }
+      },
+      "toggleable": true,
+      "legend": {
+        "title": {
+          "zh": "全球海上风电（GEM 2024-06）",
+          "en": "Offshore wind (GEM 2024-06)"
+        }
+      },
+      "tooltip": [
+        {
+          "field": "name",
+          "label": {
+            "zh": "项目名称",
+            "en": "Project"
+          }
+        },
+        {
+          "field": "country",
+          "label": {
+            "zh": "国家/地区",
+            "en": "Country"
+          }
+        },
+        {
+          "field": "capacity_mw",
+          "label": {
+            "zh": "容量（MW）",
+            "en": "Capacity (MW)"
+          }
+        },
+        {
+          "field": "mount_type",
+          "label": {
+            "zh": "基础类型",
+            "en": "Foundation"
+          }
+        },
+        {
+          "field": "status",
+          "label": {
+            "zh": "状态",
+            "en": "Status"
+          }
+        },
+        {
+          "field": "operator",
+          "label": {
+            "zh": "作业者",
+            "en": "Operator"
+          }
+        }
+      ],
+      "tags": [
+        "wind",
+        "offshore",
+        "renewable",
+        "global",
+        "gem"
+      ],
+      "scope": "global"
+    },
+    {
+      "id": "vessel-density-global",
+      "catalogGroup": "global-energy",
+      "title": {
+        "zh": "全球船舶密度热力图（AIS 2015–2021）",
+        "en": "Global ship traffic density (AIS 2015–2021)"
+      },
+      "description": {
+        "zh": "IMF / 世界银行 2015–2021 全球全船型 AIS 密度对数拉伸热力图，直观凸显全球主干航道与港口热点。",
+        "en": "Log-stretched IMF / World Bank global AIS ship density raster (2015–2021), highlighting major shipping corridors and hubs."
+      },
+      "recipe": "raster",
+      "data": {
+        "dataset": "vessel-density-global"
+      },
+      "params": {
+        "opacity": 0.85
+      },
+      "toggleable": true,
+      "legend": {
+        "title": {
+          "zh": "全球船舶密度（对数色带）",
+          "en": "Global ship density (log scale)"
+        },
+        "items": [
+          {
+            "label": {
+              "zh": "低密度航迹",
+              "en": "Low density"
+            },
+            "color": "#0e7490",
+            "shape": "square"
+          },
+          {
+            "label": {
+              "zh": "主干航道",
+              "en": "Main corridor"
+            },
+            "color": "#22d3ee",
+            "shape": "square"
+          },
+          {
+            "label": {
+              "zh": "高密度热点",
+              "en": "High density hub"
+            },
+            "color": "#fbbf24",
+            "shape": "square"
+          }
+        ]
+      },
+      "tags": [
+        "ais",
+        "shipping",
+        "density",
+        "raster",
+        "global"
+      ],
+      "scope": "global"
+    },
+    {
+      "id": "vessel-density-oilgas",
+      "catalogGroup": "global-energy",
+      "title": {
+        "zh": "油气作业船密度热力图（AIS）",
+        "en": "Oil & gas vessel density (AIS)"
+      },
+      "description": {
+        "zh": "IMF / 世界银行 2015–2021 海洋油气平台、钻井平台与 FPSO 相关 AIS 活动密度（对数拉伸）。",
+        "en": "Log-stretched AIS density for offshore platforms, rigs and FPSOs (IMF / World Bank, 2015–2021)."
+      },
+      "recipe": "raster",
+      "data": {
+        "dataset": "vessel-density-oilgas"
+      },
+      "params": {
+        "opacity": 0.88
+      },
+      "toggleable": true,
+      "legend": {
+        "title": {
+          "zh": "油气海工密度（对数色带）",
+          "en": "Oil & gas AIS density (log scale)"
+        },
+        "items": [
+          {
+            "label": {
+              "zh": "稀疏作业",
+              "en": "Sparse"
+            },
+            "color": "#14b8a6",
+            "shape": "square"
+          },
+          {
+            "label": {
+              "zh": "密集作业区",
+              "en": "Active cluster"
+            },
+            "color": "#f59e0b",
+            "shape": "square"
+          }
+        ]
+      },
+      "tags": [
+        "ais",
+        "oil-gas",
+        "offshore",
+        "density",
+        "raster",
+        "global"
+      ],
+      "scope": "global"
+    },
+    {
+      "id": "vessel-density-fishing",
+      "catalogGroup": "global-energy",
+      "title": {
+        "zh": "全球渔船密度热力图（AIS）",
+        "en": "Global fishing vessel density (AIS)"
+      },
+      "description": {
+        "zh": "IMF / 世界银行 2015–2021 全球渔船 AIS 活动密度（对数拉伸），用于辅助评估海上施工作业干扰。",
+        "en": "Log-stretched fishing vessel AIS density raster (IMF / World Bank, 2015–2021) for offshore survey planning context."
+      },
+      "recipe": "raster",
+      "data": {
+        "dataset": "vessel-density-fishing"
+      },
+      "params": {
+        "opacity": 0.82
+      },
+      "toggleable": true,
+      "legend": {
+        "title": {
+          "zh": "渔船活动密度（对数色带）",
+          "en": "Fishing AIS density (log scale)"
+        },
+        "items": [
+          {
+            "label": {
+              "zh": "中低强度",
+              "en": "Moderate"
+            },
+            "color": "#10b981",
+            "shape": "square"
+          },
+          {
+            "label": {
+              "zh": "高强度作业区",
+              "en": "Intensive"
+            },
+            "color": "#a3e635",
+            "shape": "square"
+          }
+        ]
+      },
+      "tags": [
+        "ais",
+        "fishing",
+        "density",
+        "raster",
+        "global"
+      ],
+      "scope": "global"
     }
   ]
 }

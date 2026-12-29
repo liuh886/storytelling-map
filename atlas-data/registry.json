@@ -3643,6 +3643,242 @@
         "emodnet",
         "installations"
       ]
+    },
+    {
+      "id": "world-offshore-wind",
+      "title": "全球海上风电项目（GEM 2024-06）",
+      "description": "1,801 offshore wind project phases worldwide from Global Energy Monitor Global Wind Power Tracker (June 2024): fixed-bottom (820), floating (381), and mount-unknown (600), with capacity (MW), operator, status, and start year.",
+      "format": "geojson",
+      "path": "atlas-data/datasets/maritime-energy/world-offshore-wind.geojson",
+      "crs": "EPSG:4326",
+      "geometryTypes": [
+        "Point"
+      ],
+      "featureIdField": "id",
+      "fields": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "country": {
+          "type": "string"
+        },
+        "operator": {
+          "type": "string"
+        },
+        "owner": {
+          "type": "string"
+        },
+        "category": {
+          "type": "string",
+          "description": "operating / development / inactive"
+        },
+        "mount_type": {
+          "type": "string",
+          "description": "fixed / floating / unknown"
+        },
+        "status": {
+          "type": "string"
+        },
+        "capacity_mw": {
+          "type": "number",
+          "unit": "MW"
+        },
+        "start_year": {
+          "type": "integer"
+        },
+        "accuracy": {
+          "type": "string"
+        }
+      },
+      "source": {
+        "title": "Global Energy Monitor — Global Wind Power Tracker (June 2024)",
+        "publisher": "Global Energy Monitor (GEM)",
+        "url": "https://globalenergymonitor.org/projects/global-wind-power-tracker/",
+        "accessedAt": "2026-12-29"
+      },
+      "license": {
+        "name": "CC BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "Global Energy Monitor — Global Wind Power Tracker, June 2024 (CC BY 4.0).",
+        "redistributable": true
+      },
+      "version": "gem-wind-2024-06",
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "e951d58be66c2860b1fc3f4251a920ef623cc818a88227c3bc2c92b623506ecd"
+      },
+      "sizeBytes": 671761,
+      "caveats": [
+        "Filtered to Offshore installation types (hard mount, floating, mount unknown); onshore wind excluded.",
+        "Location accuracy varies between exact and approximate as reported by GEM."
+      ],
+      "tags": [
+        "wind",
+        "offshore",
+        "renewable",
+        "global",
+        "gem"
+      ]
+    },
+    {
+      "id": "vessel-density-global",
+      "title": "全球船舶 AIS 活动密度（IMF / WBG 2015–2021）",
+      "description": "Log-stretched global ship density raster (all vessel categories combined, 2015–2021 hourly AIS positions) pre-warped to Mercator, Equirectangular and Equal-area rows.",
+      "format": "raster",
+      "path": "atlas-data/datasets/maritime-energy/vessel-density-global.webp",
+      "crs": "EPSG:4326",
+      "geometryTypes": [],
+      "bounds": [
+        -180.0,
+        -85.0,
+        180.0,
+        85.0
+      ],
+      "valueRange": [
+        0,
+        1
+      ],
+      "unit": "log-normalized AIS density",
+      "source": {
+        "title": "IMF World Seaborne Trade Monitoring System / WBG Offshore Wind Development Program — Global Ship Density",
+        "publisher": "International Monetary Fund (IMF) & World Bank Group",
+        "url": "https://datacatalog.worldbank.org/search/dataset/0037580/Global-Shipping-Traffic-Density",
+        "accessedAt": "2026-12-29"
+      },
+      "license": {
+        "name": "CC BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "Global Shipping Traffic Density — IMF / World Bank Group (2015–2021 AIS, CC BY 4.0).",
+        "redistributable": true
+      },
+      "version": "imf-wbg-2015-2021-log1p",
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "b1742e309a6e6242a8c31125ba3a9aa29dd7e074068375fc485863d2e1afe4ee"
+      },
+      "sizeBytes": 350262,
+      "projectionVariants": {
+        "equirectangular": "atlas-data/datasets/maritime-energy/vessel-density-global.equirectangular.webp",
+        "equal-area": "atlas-data/datasets/maritime-energy/vessel-density-global.equal-area.webp"
+      },
+      "caveats": [
+        "Derived from hourly AIS positions Jan 2015–Feb 2021 (overview resampled to ~0.16° and log1p-stretched to p99.6 for corridor visibility); historical baseline only, not real-time traffic."
+      ],
+      "tags": [
+        "global",
+        "ais",
+        "shipping",
+        "density",
+        "raster"
+      ]
+    },
+    {
+      "id": "vessel-density-oilgas",
+      "title": "全球油气海工活动密度（IMF / WBG 2015–2021）",
+      "description": "Log-stretched Oil & Gas AIS density raster (platforms, rigs, FPSOs, 2015–2021) pre-warped to Mercator, Equirectangular and Equal-area rows.",
+      "format": "raster",
+      "path": "atlas-data/datasets/maritime-energy/vessel-density-oilgas.webp",
+      "crs": "EPSG:4326",
+      "geometryTypes": [],
+      "bounds": [
+        -180.0,
+        -85.0,
+        180.0,
+        85.0
+      ],
+      "valueRange": [
+        0,
+        1
+      ],
+      "unit": "log-normalized AIS density",
+      "source": {
+        "title": "IMF World Seaborne Trade Monitoring System / WBG Offshore Wind Development Program — Global Ship Density",
+        "publisher": "International Monetary Fund (IMF) & World Bank Group",
+        "url": "https://datacatalog.worldbank.org/search/dataset/0037580/Global-Shipping-Traffic-Density",
+        "accessedAt": "2026-12-29"
+      },
+      "license": {
+        "name": "CC BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "Global Shipping Traffic Density — IMF / World Bank Group (2015–2021 AIS, CC BY 4.0).",
+        "redistributable": true
+      },
+      "version": "imf-wbg-2015-2021-log1p",
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "5bf7fb1bfe364e0045822f253d071e57a436a20a6305783de43a1989c62537e8"
+      },
+      "sizeBytes": 20554,
+      "projectionVariants": {
+        "equirectangular": "atlas-data/datasets/maritime-energy/vessel-density-oilgas.equirectangular.webp",
+        "equal-area": "atlas-data/datasets/maritime-energy/vessel-density-oilgas.equal-area.webp"
+      },
+      "caveats": [
+        "Derived from hourly AIS positions Jan 2015–Feb 2021 (overview resampled to ~0.16° and log1p-stretched to p99.6 for corridor visibility); historical baseline only, not real-time traffic."
+      ],
+      "tags": [
+        "global",
+        "ais",
+        "oil-gas",
+        "offshore",
+        "density",
+        "raster"
+      ]
+    },
+    {
+      "id": "vessel-density-fishing",
+      "title": "全球渔船 AIS 活动密度（IMF / WBG 2015–2021）",
+      "description": "Log-stretched fishing vessel AIS density raster (2015–2021) pre-warped to Mercator, Equirectangular and Equal-area rows.",
+      "format": "raster",
+      "path": "atlas-data/datasets/maritime-energy/vessel-density-fishing.webp",
+      "crs": "EPSG:4326",
+      "geometryTypes": [],
+      "bounds": [
+        -180.0,
+        -85.0,
+        180.0,
+        85.0
+      ],
+      "valueRange": [
+        0,
+        1
+      ],
+      "unit": "log-normalized AIS density",
+      "source": {
+        "title": "IMF World Seaborne Trade Monitoring System / WBG Offshore Wind Development Program — Global Ship Density",
+        "publisher": "International Monetary Fund (IMF) & World Bank Group",
+        "url": "https://datacatalog.worldbank.org/search/dataset/0037580/Global-Shipping-Traffic-Density",
+        "accessedAt": "2026-12-29"
+      },
+      "license": {
+        "name": "CC BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "Global Shipping Traffic Density — IMF / World Bank Group (2015–2021 AIS, CC BY 4.0).",
+        "redistributable": true
+      },
+      "version": "imf-wbg-2015-2021-log1p",
+      "checksum": {
+        "algorithm": "sha256",
+        "value": "770cc8038168d94f77226c2b9687a85db02b58a400f10c848bb41cc5af40ee99"
+      },
+      "sizeBytes": 46292,
+      "projectionVariants": {
+        "equirectangular": "atlas-data/datasets/maritime-energy/vessel-density-fishing.equirectangular.webp",
+        "equal-area": "atlas-data/datasets/maritime-energy/vessel-density-fishing.equal-area.webp"
+      },
+      "caveats": [
+        "Derived from hourly AIS positions Jan 2015–Feb 2021 (overview resampled to ~0.16° and log1p-stretched to p99.6 for corridor visibility); historical baseline only, not real-time traffic."
+      ],
+      "tags": [
+        "global",
+        "ais",
+        "fishing",
+        "density",
+        "raster"
+      ]
     }
   ]
 }

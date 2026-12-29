@@ -104,6 +104,21 @@
       "id": "graticule"
     },
     {
+      "use": "vessel-density-global",
+      "id": "vessel-density-global",
+      "visible": false
+    },
+    {
+      "use": "vessel-density-oilgas",
+      "id": "vessel-density-oilgas",
+      "visible": false
+    },
+    {
+      "use": "vessel-density-fishing",
+      "id": "vessel-density-fishing",
+      "visible": false
+    },
+    {
       "use": "global-oil-gas-basins",
       "id": "oil-gas-basins",
       "visible": false
@@ -252,6 +267,26 @@
       }
     },
     {
+      "use": "global-offshore-wind",
+      "id": "offshore-wind",
+      "visible": false,
+      "search": {
+        "resultView": "card",
+        "fields": [
+          "name",
+          "operator",
+          "country",
+          "mount_type",
+          "status"
+        ],
+        "subtitleFields": [
+          "mount_type",
+          "operator",
+          "country"
+        ]
+      }
+    },
+    {
       "use": "global-carbon-trade-flows",
       "id": "carbon-flows",
       "visible": false
@@ -281,8 +316,8 @@
   },
   "annotations": {
     "source": {
-      "zh": "海权界线：Flanders Marine Institute (VLIZ) Marine Regions EEZ v12（CC BY 4.0）；海上油气平台、陆地/沿海 LNG·炼厂·储运终端、沉积盆地与公开矿权区块：EDF & MethaneSAT — OGIM v2.5.1（CC BY 4.0，Zenodo 11660052）；欧洲海上油气设施：EMODnet Human Activities 2024-02-16（CC BY 4.0）；油气区块（开采区）：Global Energy Monitor — Global Oil & Gas Extraction Tracker 2026-03（CC BY 4.0）；地热项目：Global Energy Monitor — Global Geothermal Power Tracker 2026-03（CC BY 4.0）；TZ 浅水区域与海底地形：NOAA ETOPO1 0.1°（公共领域）；灯光：NASA Earth at Night 2012；碳排放强度与净贸易隐含碳：OWID / Global Carbon Budget（CC BY 4.0）；CCS 项目：CCUS Policy Hub 2026-Q2；国界：Natural Earth 1:50m；近实时海面风场与洋流：NOAA GFS / ASCAT / AOML",
-      "en": "EEZ boundaries: Flanders Marine Institute (VLIZ) Marine Regions v12 (CC BY 4.0); offshore platforms, onshore/coastal LNG·refineries·terminals, sedimentary basins & public license blocks: EDF & MethaneSAT OGIM v2.5.1 (CC BY 4.0, Zenodo 11660052); European offshore installations: EMODnet Human Activities 2024-02-16 (CC BY 4.0); oil & gas extraction areas: Global Energy Monitor GOGET 2026-03 (CC BY 4.0); geothermal: GEM GGPT 2026-03 (CC BY 4.0); TZ shallow water & bathymetry: NOAA ETOPO1 0.1° (public domain); night lights: NASA Earth at Night 2012; carbon intensity & trade flows: OWID / Global Carbon Budget (CC BY 4.0); CCUS: CCUS Policy Hub 2026-Q2; borders: Natural Earth 1:50m; ocean wind & currents: NOAA GFS / ASCAT / AOML"
+      "zh": "海权界线：Flanders Marine Institute (VLIZ) Marine Regions EEZ v12（CC BY 4.0）；海上油气平台、陆地/沿海 LNG·炼厂·储运终端、沉积盆地与公开矿权区块：EDF & MethaneSAT — OGIM v2.5.1（CC BY 4.0，Zenodo 11660052）；欧洲海上油气设施：EMODnet Human Activities 2024-02-16（CC BY 4.0）；油气区块（开采区）：Global Energy Monitor — Global Oil & Gas Extraction Tracker 2026-03（CC BY 4.0）；地热项目：Global Energy Monitor — Global Geothermal Power Tracker 2026-03（CC BY 4.0）；TZ 浅水区域与海底地形：NOAA ETOPO1 0.1°（公共领域）；灯光：NASA Earth at Night 2012；碳排放强度与净贸易隐含碳：OWID / Global Carbon Budget（CC BY 4.0）；CCS 项目：CCUS Policy Hub 2026-Q2；国界：Natural Earth 1:50m；近实时海面风场与洋流：NOAA GFS / ASCAT / AOML；全球海上风电项目：Global Energy Monitor — Global Wind Power Tracker June 2024（CC BY 4.0）；全球船舶/油气/渔船密度栅格：IMF World Seaborne Trade Monitoring System / WBG Global Shipping Traffic Density (2015–2021 AIS, CC BY 4.0)",
+      "en": "EEZ boundaries: Flanders Marine Institute (VLIZ) Marine Regions v12 (CC BY 4.0); offshore platforms, onshore/coastal LNG·refineries·terminals, sedimentary basins & public license blocks: EDF & MethaneSAT OGIM v2.5.1 (CC BY 4.0, Zenodo 11660052); European offshore installations: EMODnet Human Activities 2024-02-16 (CC BY 4.0); oil & gas extraction areas: Global Energy Monitor GOGET 2026-03 (CC BY 4.0); geothermal: GEM GGPT 2026-03 (CC BY 4.0); TZ shallow water & bathymetry: NOAA ETOPO1 0.1° (public domain); night lights: NASA Earth at Night 2012; carbon intensity & trade flows: OWID / Global Carbon Budget (CC BY 4.0); CCUS: CCUS Policy Hub 2026-Q2; borders: Natural Earth 1:50m; ocean wind & currents: NOAA GFS / ASCAT / AOML; offshore wind projects: Global Energy Monitor — Global Wind Power Tracker June 2024 (CC BY 4.0); global/oil-gas/fishing vessel density rasters: IMF / World Bank Group Global Shipping Traffic Density (2015–2021 AIS, CC BY 4.0)"
     },
     "asOf": {
       "zh": "数据整理 2026-12-29 · 全球海陆油气与能源态势图 · 向量场快照：GFS 2026-12-25 18:00Z / ASCAT 2026-12-23 12:00Z / 洋流 2026-12-24 00:00Z",
@@ -292,6 +327,10 @@
       {
         "zh": "海陆油气设施覆盖：GEM 2026-03 全球上游油气开采区（7,454 个，覆盖 94 个国家）+ OGIM v2.5.1 海上平台（5,191 座，已排除 4,597 条 REMOVED 拆除记录）+ OGIM v2.5.1 陆地与沿海中下游设施（4,893 座：LNG 526、原油炼厂 686、石油储运终端 3,681）+ 沉积盆地（709 个）+ 公开矿权区块（2,795 个）+ EMODnet 2024 欧洲海上设施（1,617 座，含水深，默认关闭以免与全球平台重绘）。",
         "en": "Offshore & onshore coverage: GEM 2026-03 upstream extraction areas (7,454 across 94 countries) + OGIM v2.5.1 offshore platforms (5,191, excluding 4,597 REMOVED records) + OGIM v2.5.1 onshore & coastal midstream/downstream facilities (4,893: 526 LNG, 686 refineries, 3,681 terminals) + sedimentary basins (709) + public license blocks (2,795) + EMODnet 2024 European offshore installations (1,617 with water depth, default off to avoid double-plotting over global platforms)."
+      },
+      {
+        "zh": "第二批海上新能源与航运态势覆盖（默认关闭）：Global Wind Power Tracker 2024-06 全球海上风电项目（1,801 条：固定式桩基 820、基础类型未知 600、漂浮式 381）+ 全球船舶密度对数拉伸栅格（总船舶、油气特种船、渔船三层，基于 2251×1063 金字塔总览重采样至 2048×1024，均预生成 Mercator / 等距圆柱 / 等面积投影变体）。",
+        "en": "Batch 2 offshore wind & vessel traffic overlays (default off): Global Wind Power Tracker June 2024 offshore wind phases (1,801: 820 hard mount, 600 mount unknown, 381 floating) + log-stretched vessel density rasters (all ships, oil & gas vessels, fishing vessels; resampled from 2251×1063 overview to 2048×1024 with Mercator / equirectangular / equal-area projection variants)."
       },
       {
         "zh": "全球 EEZ 海权界线来自 VLIZ Marine Regions v12（2,349 条界线，0.03° 抽稀），仅供空间态势参考，不构成法律划界或航海依据。",
