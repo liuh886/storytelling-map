@@ -1,8 +1,8 @@
 # Map Atlas — PM 执行看板
 
 > 依据 PRD：`D:\Documents\zhihaol\100_Project\Storytelling_Map.PRD.md`
-> 工作分支：`main`（v1.0 收敛基线 `73d6efd`）
-> 更新：2026-12-20
+> 工作分支：`main`（v1.0 收敛基线 `73d6efd`；最新收敛基线 `42f03ee`）
+> 更新：2026-12-29
 
 ## 角色分工（工作流）
 
@@ -46,7 +46,7 @@
 | ID | 任务 | 负责角色 | 依赖 | 交付 / 验收证据 |
 | --- | --- | --- | --- | --- |
 | M2-01 | 补齐公开数据缓存：≥3 个公开来源（Natural Earth 已有 + GEBCO/ETOPO 或 World Bank Boundaries 等）+ 1 个区域 Protomaps PMTiles 底图；登记 source/license/version/attribution/checksum | Data Agent | M1-02 | registry 新增条目、本地文件、sha256、无外链构建前置条件 |
-| M2-02 | 实现浏览器引擎：MapLibre GL JS 6.22.0 + `@deck.gl/maplibre` 9.4.2；读取 spec/registry；本地 PMTiles 协议；主题 tokens | Platform / Renderer | M1-03、M2-01 | 引擎源码、构建命令、离线加载日志（0 外部瓦片请求） |
+| M2-02 | 实现浏览器引擎：MapLibre GL JS 6.22.0 + `@deck.gl/maplibre` 9.4.2（注：M5/v1.0 后已移除 deck.gl，改用原生 MapLibre circle + DOM 标签）；读取 spec/registry；本地 PMTiles 协议；主题 tokens | Platform / Renderer | M1-03、M2-01 | 引擎源码、构建命令、离线加载日志（0 外部瓦片请求） |
 | M2-03 | 实现配方 `choropleth` + `bubble-cluster`，web 与 PNG 共用同一类 breaks / 图例 / 数字 | Renderer | M2-02 | 配方运行输出、图例与数据一致性测试 |
 | M2-04 | 试点 A：OceanHub 风格国家机会图（公开种子；分级填充 + 点聚类 + 图例 + 来源栏） | Renderer + Data | M2-01、M2-03 | spec、data、静态页面、截图、无外部请求日志、QA 报告 |
 | M2-05 | 试点 B：225 风格区域/国家市场图（中东–卡塔尔资源/机会示意，标注来源与“示意”） | Renderer + Data | M2-01、M2-03 | spec、data、静态页面、截图、来源/示意标注、QA 报告 |
@@ -113,14 +113,15 @@
 | 2026-12-21 地图面板升级 | 所有 Map Atlas 地图新增统一右上角工具栏与设置面板：墨卡托 / 三维地球投影、6 种底图风格（不再依赖 `styleSwitcher`）、经纬网（含无图层规格的动态经纬网）、指北针、实时比例尺、坐标读数、缩放、全屏、重置视图、恢复默认设置；深链与 `window.__atlas` API 扩展；全部栅格重采样到 Web Mercator 行距并修正像素边缘 bounds（全球海底地形升级 ETOPO1 0.1° 3601×3093；TZ 浅水掩膜 3601×1919；欧洲地形 / 热流、中国近海地形同步修正）；重建并发布 `global-oil-gas/` 与沿海三图版；单元测试 31/31、QA 31–33/33、`check-global` 30/30、`verify-release` 16/16 | `docs/evidence/map-atlas-controls/README.md`、`atlas-engine/src/engine/browser/main.js` |
 
 | 2026-12-22 面板与图层第二轮升级 | 来源/声明卡默认折叠并记忆；投影扩至 4 种（新增等距圆柱 / 等积圆柱及栅格投影变体）；底图扩至 9 种（蓝图 / 地形图志 / 素墨）并移入设置；左侧改图层/图例页签、支持拖动与键盘重排；经济海岸新增城市档案卡片、台湾地区汇总、全球复用河流图层包 `world-rivers`；全球油气图新增默认关闭的全球灯光（NASA 2012）、碳排放强度（OWID 2022）与碳流向（净贸易隐含碳配对示意） | 单测 31/31、沿海 QA 35/35、欧洲/试点 QA 31/31、全球 TZ 17/17、global QA 33/33、check-global 39/39、catalog 22/22、interactions 44/44、release 16/16 | `docs/evidence/map-atlas-controls/README.md`、`docs/evidence/map-atlas-global-oil-gas/README.md` |
+| 2026-12-23 — 2026-12-29 海洋气象、矿权 v3 与架构收敛 | 修正灯光纬度翻转、新增 NOAA 近实时风场/洋流（`refresh-weather.yml` 直推 `main`）；补入 EEZ、盆地、海上风电、船舶密度与多国公开矿权区块 v3（8,144 多边形 / 50 国），移除未使用的海上平台与油气船舶密度 2 层（现 54 数据集 / 56 图层包 / 全球油气图 20 图层）；深度架构体检加固安全/R2/分包（`core/shared.js`、`windy-field.js` 动态按需加载）与 Actions SHA 固定；清理无用缓存、CRLF、死导出与过期文档引用 | 76 引擎单测、13 Python 单测、53 崇祯单测、`check-global` 50/50、`catalog` 22/22、`verify-release` 26 步 | `atlas-engine/README.md`、`.github/workflows/refresh-weather.yml`、`docs/MAP_ATLAS_ARCHITECTURE.md` |
 
 ### v1.0 冻结范围
 
-- 冻结：7 配方、`map.spec` v0.1 字段、v1.0 的 38 图层包（2026-12-21 因全球油气图新增 4 个全球能源包，共 42）、6+2 风格、CLI 子命令与运行时能力（双语、token、`styleSwitcher`、iframe 桥）。
+- 冻结：7 配方、`map.spec` v0.1 字段、v1.0 的 38 图层包（后续因全球能源/河流/海洋气象演进至 **56** 图层包 / **54** 数据集，已删 2 个无用层）、6+2 风格（已扩至 **9+2**）、CLI 子命令与运行时能力（双语、token、`styleSwitcher`、iframe 桥）。
 - 允许：bugfix、文档/证据/链接修正、新增测试与验证脚本。
 - 新需求进入 v1.1 候选：必须来自真实业务地图的重复缺口（例如地图内指标切换、更多档案语言）再评估。
 
 ## 本轮已决事项
 
-- D1–D4 与完整契约见 `docs/MAP_ATLAS_ARCHITECTURE.md` §2；**已解** PRD 待定项“MapLibre 版本”（6.22.0 + deck.gl 9.4.2 兼容）、“目录与包管理”（顶层分层 + 单 npm 包）、“静图导出”（Playwright/Chromium 同引擎）、“Skill 暂名”（`map-atlas`）。
+- D1–D4 与完整契约见 `docs/MAP_ATLAS_ARCHITECTURE.md` §2；**已解** PRD 待定项“MapLibre 版本”（M2 曾用 6.22.0 + deck.gl 9.4.2；现行原生 MapLibre 6.22.0 + `pmtiles` 4.5.0，已移除 deck.gl）、“目录与包管理”（顶层分层 + 单 npm 包）、“静图导出”（Playwright/Chromium 同引擎）、“Skill 暂名”（`map-atlas`）。
 - 2026-12-20：以上决策与 M5/M6/v1.0 收敛已回写 Vault PRD §5.7 与修订历史。

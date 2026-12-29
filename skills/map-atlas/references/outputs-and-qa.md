@@ -57,7 +57,7 @@ Per configured viewport (spec `qa.screenshotViewports`, default 1440×900 and
 13. `city dossier card opens on city click and closes` when `spec.cityCard` is present (projects a dossier entry clear of chrome, clicks the map, checks title / active entry / 9 stats / sector bar segments vs layout, closes).
 14. `info card loads and closes` when `spec.infoCard` is present (opens the first index entry, waits for lazily loaded details, closes).
 
-Counts: 2-viewport specs = **31/31** (Europe/pilots); coastal specs with `cityCard` = **35/35**; example `countries-population` with `infoCard` = **33/33**; `world-tz-overlay` = **17/17**; `global-oil-gas` = **33/33** (2026-12-22).
+Counts: 2-viewport specs = **31/31** (Europe/pilots); coastal specs with `cityCard` = **35/35**; example `countries-population` with `infoCard` = **33/33**; `world-tz-overlay` = **17/17**; `global-oil-gas` = **33/33** (2026-12-29 baseline).
 QA writes `ok`, `failed`, `checks` and per-viewport state details (including
 captured external request lists) to the report JSON; exit code 1 on any fail.
 
@@ -68,8 +68,8 @@ After any Map Atlas change, run and record:
 ```bash
 node scripts/verify-release.mjs                    # v1.0 one-command release gate
 # expands to:
-npm test --prefix atlas-engine                     # 43/43
-python -m unittest discover -s atlas-data/tests -p 'test_*.py'   # 5/5
+npm test --prefix atlas-engine                     # 76/76
+python -m unittest discover -s atlas-data/tests -p 'test_*.py'   # 13/13
 for s in coastal-china-overview coastal-china-people coastal-china-culture; do
   node atlas-engine/bin/atlas.mjs qa "atlas-engine/specs/pilots/$s.spec.json" --out atlas-output   # 35/35 each
 done
@@ -78,16 +78,22 @@ for s in europe-geothermal europe-tz cee-ukraine-energy; do
 done
 node atlas-engine/bin/atlas.mjs qa atlas-engine/specs/examples/world-tz-overlay.spec.json --out atlas-output # 17/17
 node atlas-engine/bin/atlas.mjs qa atlas-engine/specs/examples/countries-population.spec.json --out atlas-output # 33/33 infoCard
+node atlas-engine/bin/atlas.mjs qa atlas-engine/specs/pilots/me-market-225-pilot.spec.json --out atlas-output # PMTiles pilot
 node scripts/check-atlas-loading.mjs atlas-output/global-oil-gas/web   # deferred vector + raster / retry
+node scripts/check-atlas-loading.mjs atlas-output/coastal-china-overview/web
 node scripts/check-staged-showcase.mjs             # committed Pages outputs match fresh build
 node living-atlas/qa/interactions.mjs              # 44/44
-node scripts/check-atlas-catalog.mjs               # 22/22 catalog page (46 layers / 9 styles / 44 datasets / mobile)
-node scripts/check-global-oil-gas.mjs              # 39/39 global map (9 layer toggles / 4 projections / 9 styles / source collapse / reorder / mobile)
+node scripts/check-atlas-catalog.mjs               # 22/22 catalog page (56 layers / 9 styles / 54 datasets / mobile)
+node scripts/check-global-oil-gas.mjs              # 50/50 global map (20 layers / toggles / 4 projections / 9 styles / source collapse / reorder / mobile)
+node scripts/check-windy.mjs                       # NOAA wind & currents field checks
+node scripts/check-search.mjs                      # offline search index checks
 node --test chongzhen/tests/*.test.cjs             # 53/53
 node chongzhen/evidence/compile.cjs --check
+node scripts/check-atlas-v2.cjs
+node scripts/check-atlas-player-gate.cjs
 python tools/verify_assets.py                      # ALL CHECKS PASSED
 ```
-`verify-release` also runs `global-oil-gas` QA, the example infoCard QA, staged showcase freshness, deferred loading checks, the global map toggle checks and the catalog page checks (20 steps total, cleaning the temporary gate directory on success). (For the visual living-atlas 74-check screenshot matrix run `(cd living-atlas && node qa/shoot.mjs)` separately on a clear Chrome session.)
+`verify-release` also runs `global-oil-gas` QA, the example infoCard QA, the PMTiles pilot QA, staged showcase freshness, deferred loading checks, Windy/search checks, Chongzhen v2/player gates, the global map toggle checks, the catalog page checks and static audit (26 steps total, cleaning the temporary gate directory on success). (For the visual living-atlas 74-check screenshot matrix run `(cd living-atlas && node qa/shoot.mjs)` separately on a clear Chrome session.)
 
 Archived M2 evidence: `docs/evidence/map-atlas-m2/` (Pilot A/B exports,
 screenshots, QA reports). M3 reproduction log: `docs/evidence/map-atlas-m3/`.
@@ -167,4 +173,4 @@ screenshots, QA reports). M3 reproduction log: `docs/evidence/map-atlas-m3/`.
 
 ## Map Atlas catalog page (2026-12-21)
 
-`map-atlas/index.html` lists works, reusable layers (38 packages in 8 groups, filter/search/recipe filter/copy `{ "use": "…" }`), named styles (6 real style previews + stage catalogue note) and recipe/dataset summary. Data comes from generated `map-atlas/catalog-data.js` (`node atlas-data/scripts/build_map_atlas_catalog.mjs`, works over HTTP and file://); `--check` verifies sync in `verify-release`. Browser regression lives in `scripts/check-atlas-catalog.mjs` (22 checks).
+`map-atlas/index.html` lists works, reusable layers (56 packages in 9 groups, filter/search/recipe filter/copy `{ "use": "…" }`), named styles (9 real style previews + 2 stage catalogue entries) and recipe/dataset summary (7 recipes / 54 datasets). Data comes from generated `map-atlas/catalog-data.js` (`node atlas-data/scripts/build_map_atlas_catalog.mjs`, works over HTTP and file://); `--check` verifies sync in `verify-release`. Browser regression lives in `scripts/check-atlas-catalog.mjs` (22 checks).

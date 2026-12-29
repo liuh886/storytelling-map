@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """
 Verify the rebuilt v5 living-atlas assets (living-atlas/src/assets/) against
-known real-world elevations. The frozen v4 page (act-1/) has its own committed
-originals and is not touched by this pipeline.
+known real-world elevations. The legacy v4 page (act-1/) was removed on
+2026-12-18; this script only validates living-atlas/src/assets/.
 
-The DEM is decoded the same way the legacy act-1 and the v5 stage do:
+The DEM is decoded the same way the historical act-1 and the v5 stage do:
 
     fx = (lon - 118.6) / (128.4 - 118.6) * (w - 1)
     fy = (44.4 - lat)  / (44.4 - 39.2)  * (h - 1)
@@ -73,7 +73,7 @@ WATER_CHECKS = [
 
 
 def elev_at(levels: np.ndarray, lon: float, lat: float) -> float:
-    """Exact Python port of elevAt() in act-1/index.html."""
+    """Exact Python port of the historical act-1 elevAt() decoder."""
     h, w = levels.shape
     fx = (lon - LON0) / (LON1 - LON0) * (w - 1)
     fy = (LAT1 - lat) / (LAT1 - LAT0) * (h - 1)

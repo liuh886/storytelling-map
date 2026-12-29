@@ -15,7 +15,9 @@ Creates `<dir>/map.spec.json` and a short README with the commands. Refuses a
 non-empty directory unless `--force`. Templates: `starter`,
 `countries-population-demo`, `oceanhub-opportunity-pilot`,
 `me-market-225-pilot`, `europe-geothermal`, `europe-tz`,
-`cee-ukraine-energy`, `world-tz-overlay` (aliases also include their spec ids).
+`cee-ukraine-energy`, `world-tz-overlay`, `global-oil-gas`,
+`coastal-china-overview`, `coastal-china-people`, `coastal-china-culture`
+(aliases also include their spec ids).
 
 Templates are the same specs used by tests/pilots; the generated project has no
 copied engine code and references datasets by id through `atlas-data/registry.json`.
@@ -56,15 +58,19 @@ Exit 0 pass, 1 validation error. `--json` prints the full result object.
 
 Builds `atlas-output/<spec-id>/web/` (or `<out>/<spec-id>/web/`):
 
-- `index.html`, `assets/engine.js`, `assets/engine.css`,
-  `assets/maplibre-gl-worker.mjs`, `data/map.json`, optional
-  `data/basemap.pmtiles`, and one local image per `raster` layer
-  (`data/<layer-id>.webp|png|jpg`). `use` layer references are resolved before
-  writing `map.json`; localized values stay as locale maps for live switching.
-- Computes class breaks, bubble radius, legend and stats once in Node for both
-  web and PNG. `theme.options` embeds every renderable style and any layer
-  whose params contain `@token` references gets `styleVariants[styleId]` for
-  runtime style switching (no rebuild).
+- `index.html`, content-hashed `assets/engine.<hash>.js`,
+  `assets/engine.<hash>.css`, `assets/chunk-*.<hash>.js` (split modules such as
+  `windy-field`), `assets/maplibre-gl-worker.<hash>.mjs`,
+  `assets/atlas-projection-worker.<hash>.js`, `data/map.json`,
+  `data/*.<hash>.json` (deferred layers and `infoCard` / `cityCard` details),
+  optional `data/basemap.pmtiles`, optional `data/vector-fields/` snapshots
+  and one local image per `raster` layer (`data/<layer-id>.webp|png|jpg`).
+  `use` layer references are resolved before writing `map.json`; localized
+  values stay as locale maps for live switching.
+- Computes class breaks, bubble radius, legend, search index metadata and stats
+  once in Node for both web and PNG. `theme.options` embeds every renderable
+  style and any layer whose params contain `@token` references gets
+  `styleVariants[styleId]` for runtime style switching (no rebuild).
 
 ## `atlas export <spec.json> [--out dir] [--width N] [--height N] [--filename name]`
 

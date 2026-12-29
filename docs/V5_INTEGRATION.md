@@ -36,9 +36,9 @@ living-atlas/
   dist/           构建输出（gitignored；QA 默认目标）
 ```
 
-- 根目录 `tools/` 留在原处，作为活舆图资产（DEM / OSM / 画像 / 高分辨率舞台图）的可复现抓取与校验管线，输出到 `living-atlas/src/assets/`；冻结旧版 `act-1/assets/` 保持提交原样，不被脚本改写。
+- 根目录 `tools/` 留在原处，作为活舆图资产（DEM / OSM / 画像 / 高分辨率舞台图）的可复现抓取与校验管线，输出到 `living-atlas/src/assets/`；合并时冻结的旧版 `act-1/` 随后已于 2026-12-18 按用户要求删除（原 `three.min.js` 迁至 `chongzhen/assets/`）。
 - 根 `.gitignore` 统一覆盖两边：根 `dist/`、`/.release-stage-*/`、`living-atlas/dist/`、`node_modules`、`qa/runs`、`tools/.cache`、`__pycache__` 等。
-- 冻结保护：`act-1/` 下全部文件（含 v4 原始 DEM / OSM 底图 / 画像）保持与 `main` 提交完全一致。
+- 冻结保护（历史）：合并当下 `act-1/` 下全部文件保持与 `main` 提交一致；该目录已于 2026-12-18 删除，现仅保留历史记录。
 - 根 `.gitattributes` 固定文本文件 `eol=lf`，图片 / 音频标为 binary。全局 `core.autocrlf=true` 导致的 CRLF 检出会使 `compile.cjs --check` 逐字节比较失败；本仓库本地配置为 `core.autocrlf=false` 并重新以 LF 检出后通过。
 
 ### 2. 构建与发布
@@ -79,7 +79,7 @@ living-atlas/
    - 全局快捷键不再抢占聚焦按钮的 Space / 方向键，人物卡或图例打开时不触发；播放按钮状态与导演同步；Esc 按顶层顺序关闭。
    - 人物卡：横屏 / 矮窗口自适应并保持 44px 触控控件；关闭后焦点返回触发按钮；域外人物按钮文案改为「收起档案」；与图例互斥；打开时域外条 inert。
    - 图例面板可滚动（矮屏可访问全部导航链接）；矮屏 / 横屏显示图例按钮；域外人物条移出 `aria-hidden` 容器，320px 下不再裁切第 6 人。
-   - 冻结保护：`tools/` 资产管线改指向 `living-atlas/src/assets/`，校验脚本把预览图视为可选；`act-1/` 下全部文件（含 v4 原始 DEM / OSM / 画像）保持与 `main` 提交一致。
+   - 冻结保护（历史）：合并时 `tools/` 资产管线改指向 `living-atlas/src/assets/`，校验脚本把预览图视为可选；`act-1/` 当时保持与 `main` 提交一致（后于 2026-12-18 删除）。
    - 已知保留项：画面内人物标记仍只支持指针点击（键盘可经域外条或后续人物名录补齐）；影院模式状态同步、隐藏 HUD 控件的 Tab 顺序等 V5 既有行为留待后续统一。
 
 ## 五、验证记录（2026-12-18）

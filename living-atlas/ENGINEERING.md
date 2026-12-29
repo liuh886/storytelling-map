@@ -57,7 +57,7 @@ src/
     people.js            FAC faction colours + PEOPLE (15 figures)
     geo.js               GEO frame, TW/TD/SEGX/SEGZ, W/D, DEM decode + heightAt
   assets/
-    dem.png              SRTM DEM grid, 256 x 184 (copied from act-1/assets)
+    dem.png              SRTM DEM grid, 256 x 184 (historically copied from removed act-1/assets)
     basemap.jpg          OSM reference mosaic (reference only, not rendered)
     nurhaci.webp         portrait asset (not rendered in this slice)
 dist/index.html          generated single file (gitignored; QA target)
@@ -66,7 +66,7 @@ index.html               published copy of the single file (committed)
 
 ## Where the data lives (do not reword)
 
-All four modules are **extracted verbatim** from `act-1/index.html`; each file
+All four modules were **extracted verbatim** from the historical `act-1/index.html` (removed 2026-12-18); each file
 carries a header stating this. Chinese narrative strings are frozen product
 content: do not paraphrase, translate or "improve" them.
 

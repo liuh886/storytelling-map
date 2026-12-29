@@ -499,18 +499,6 @@ function createEmptyProbeSvg() {
   return svg;
 }
 
-export function hasVectorFieldForLayer(doc, layerId) {
-  const fields = doc?.vectorFields?.fields;
-  if (!fields || typeof fields !== 'object') return false;
-  if (layerId === 'ocean-wind') {
-    return Object.values(fields).some((entry) => entry?.kind === 'wind' && entry?.global?.file);
-  }
-  if (layerId === 'ocean-currents') {
-    return Object.values(fields).some((entry) => entry?.kind === 'currents' && entry?.global?.file);
-  }
-  return false;
-}
-
 export function createWindyFieldController(map, doc, state, options = {}) {
   const fields = doc?.vectorFields?.fields || {};
   const windSources = buildWindSourcesList(fields);
