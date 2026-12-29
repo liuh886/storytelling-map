@@ -43,7 +43,8 @@ npm install --prefix atlas-engine
 # 1) Create a map project from a template (blank folder gets only map.spec.json + README)
 node skills/map-atlas/scripts/atlas.mjs init ./my-map --template oceanhub-opportunity-pilot
 #    templates: starter, countries-population-demo, oceanhub-opportunity-pilot, me-market-225-pilot,
-#               europe-geothermal, europe-tz, cee-ukraine-energy, world-tz-overlay
+#               europe-geothermal, europe-tz, cee-ukraine-energy, world-tz-overlay, global-oil-gas,
+#               coastal-china-overview, coastal-china-people, coastal-china-culture
 
 # 2) (For new data) copy a public GeoJSON into atlas-data and register it
 node skills/map-atlas/scripts/atlas.mjs add-data ./new-data.geojson \
@@ -99,8 +100,9 @@ error. All failures print structured `[CODE] path — message` diagnostics; see
    `tz-shallow-world`, `tz-projects-world` cover the whole world).
    Bind base-layer colours with `@land` / `@boundary` / `@muted` token
    references instead of hard-coded hex so the same package recolours across
-   styles (`silk`, `neutral`, `ocean-dark`, `ocean-light`, `atlas-warm`,
-   `atlas-coast`; see `skills/map-atlas/references/styles.md`). Every built map
+   all 9 named styles (`silk`, `neutral`, `ocean-dark`, `ocean-light`,
+   `atlas-warm`, `atlas-coast`, `blueprint`, `terrain`, `mono`; see
+   `skills/map-atlas/references/styles.md`). Every built map
    automatically gets the right-top toolbar and **settings panel** (4 projections:
    Mercator / Globe / Equirectangular / Equal-area; 9 basemap styles; basemap
    layer switches; graticule; north arrow; live scale bar; optional pointer

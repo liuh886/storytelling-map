@@ -36,7 +36,7 @@ living-atlas/              第一幕 · 活舆图 v5 子工程
   index.html               发布副本（单文件，可由静态服务器直接打开；由 build 生成）
   app.html                 源码入口（Vite）
   src/                     舞台、着色器、叙事数据、配乐、导演层
-  qa/                      截图矩阵 QA（74 项）与交互联测（42 项）
+  qa/                      截图矩阵 QA（74 项）与交互联测（44 项）
   docs/                    活舆图状态、路线图、导演谱、美术规范与设计文档
   ENGINEERING.md           工程基线与源码说明
 chongzhen/                 崇祯篇：20 幕历史沙盘、证据编译、角色推演、Atlas V2 导演层与测试
@@ -47,8 +47,8 @@ scripts/                   崇祯篇发布打包与 Atlas V2 校验脚本
 docs/                      项目交接、Atlas V2 规范、合并说明、Map Atlas 架构等文档
 atlas-data/                地图基础设施：数据集登记与本地缓存（registry.json + datasets/）
 atlas-recipes/             地图基础设施：参数化配方契约（choropleth、bubble-cluster、polygons、lines、symbols、raster、labels）
-atlas-layers/              可复用图层包注册表（46 个图层包：核心专题层、全球 TZ 层、沿海图集层、全球能源层、全球河流/灯光/碳图层、底图）
-atlas-styles/              命名底图风格注册表（6 个 Map Atlas 风格 + 2 个叙事舞台目录条目）
+atlas-layers/              可复用图层包注册表（58 个图层包：核心专题层、全球 TZ 层、沿海图集层、全球能源层、全球河流/灯光/碳图层、底图）
+atlas-styles/              命名底图风格注册表（9 个 Map Atlas 风格 + 2 个叙事舞台目录条目）
 atlas-engine/              地图基础设施：map.spec schema / 校验器 / 渲染引擎（MapLibre + PMTiles）/ 构建导出 QA CLI / 测试
 atlas-pilots/              Map Atlas 早期试点与能力说明（归档：OceanHub 机会 / 中东市场）
 docs/evidence/map-atlas-v1/ v1.0 收敛清单、数据审计、双语政策与发布证据
@@ -149,4 +149,5 @@ node scripts/check-atlas-player-gate.cjs
 - **Map Atlas v1.0（2026-12-20）**：`node scripts/verify-release.mjs` 全绿；入口收敛为叙事特例 / 旗舰图集 / Map Atlas 平台；tag `map-atlas-v1.0`；OceanHub 欧洲图集与本仓库沿海图集线上可达。
 - **Map Atlas 作品与资产目录（2026-12-21，2026-12-22 更新）**：新增 [`map-atlas/index.html`](map-atlas/index.html) 与生成脚本 `atlas-data/scripts/build_map_atlas_catalog.mjs`：罗列 10 张专题图版 / 5 类作品卡、46 个可叠加图层包（按 9 组筛选、搜索、按配方筛选、复制 `{ "use": "…" }`）、9 种命名风格（真实示例图版预览，点击带 `?style=` 打开）与 7 配方 / 44 数据集概况；门户与早期试点页已接入，新增 `scripts/check-atlas-catalog.mjs`（22 项浏览器检查）并纳入 `verify-release`；交互联测 44/44。
 - **全球油气与能源转型图（2026-12-21，2026-12-21 修订）**：新增 [`global-oil-gas/index.html`](global-oil-gas/index.html)（规格 `global-oil-gas.spec.json`，默认 `ocean-dark` + `styleSwitcher`）。同一张全球图可开关 **底图与 4 个专题图层**：海底地形（ETOPO1 0.1°，Web Mercator 行距预校正，可关闭后切换 6 种风格纯色底图）；GEM 2026-03 全球油气开采区（7,454 个、94 国，哥伦比亚 284 / 尼日利亚 264 / 阿根廷 203 / 巴西 164 / 安哥拉 75 等，替代覆盖不足的 OGIM 区块/盆地）；ETOPO1 0.1° TZ 浅水区域（0–5 m 细栅格掩膜，Web Mercator 行距预校正，3601×1919 约 22 KB，按用户要求只表示浅水环境而非项目机会）；GEM 2026-03 全球地热项目（834 机组 → 483 项目点）；CCUS Policy Hub 2026-Q2 全球 CCS 项目（1,110 记录 → 416 坐标合并点，容量规则对照公网 summary 校验）。新增 4 个全球能源图层包（共 42 图层包 / 39 数据集；最终图层约 3.2 MB，原始下载仅进 gitignored 缓存）；修复引擎 tooltip 最上层图层优先，并将标题/图例/来源卡置于 tooltip 之上，保证来源、注记与「示例图集 · 非官方矿权或项目清单」声明不被遮挡。新增 `scripts/check-global-oil-gas.mjs`（39/39，含 9 层开关、3 个默认关闭新图层、4 投影、9 风格、来源折叠、图层页签与键盘重排、设置面板 / 经纬网 / 指北针 / 比例尺 / 坐标与移动端）与证据 [`docs/evidence/map-atlas-global-oil-gas/README.md`](docs/evidence/map-atlas-global-oil-gas/README.md)；全量 `verify-release` **16/16**。
+- **架构体检加固（2026-12-29）**：清理误提交嵌套构建并重新 stage 展示页；`chunks.mjs` 紧凑裁剪保留 `search` 字段并由 `verify-live.mjs` 强校验；修复 Seascape 降级永久锁死与 ODbL 署名覆盖；收紧 `postMessage` origin 校验、用户导入体积/顶点数上限与 KML 线性解析（消除正则 ReDoS）；补齐 `basemap.seascape`/`bathymetry.customIsobaths` schema；`.pmtiles` 改为内容哈希不可变 key、`upload-r2.mjs` 补 header 校验、`serve.mjs` 补投影变体缓存与 400/405/nosniff；抽取 `browser/core/shared.js` 公共纯函数库并将 `windy-field.js` 改为动态按需分包；GitHub Actions 全部固定到已验证 commit SHA，`refresh-weather.yml` 改为自动开 PR（不直推 `main`）且 `build_vector_fields.py` 无更新不改写时间戳；`verify-release.mjs` 纳入 PMTiles、Windy、Search、Chongzhen v2 与 `vector-fields/` 校验。
 - 尚未验收（仍需真人确认）：活舆图与崇祯篇的真实浏览器质感 / 讲述者试讲、真人静音理解、中端真机性能、活舆图剩余路线图项（时间拖拽连续变形、近景城池体量、墨笔树、第二幕另见崇祯篇）。

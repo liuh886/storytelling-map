@@ -1108,6 +1108,13 @@
         iframe.contentWindow.postMessage({ type: 'atlas-set-style', styleId: state.style }, origin);
       } catch (e) {}
     });
+    iframe.addEventListener('error', function () {
+      state.iframeReady = false;
+      var note = document.getElementById('plate-note');
+      if (note) {
+        note.setAttribute('data-load-error', 'true');
+      }
+    });
   }
 
   function onViewportChange(e) {
@@ -1223,7 +1230,7 @@
 
   function escHtml(value) {
     return String(value == null ? '' : value)
-      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   }
   function dossierT(zh, en) { return state.lang === 'en' ? en : zh; }
   function fmtInt(n) { return Math.round(Number(n) || 0).toLocaleString('en-US'); }

@@ -145,8 +145,30 @@
       history.replaceState(null, '', u.toString());
     } catch (e) {}
   }
+  function escHtml(value) {
+    return String(value == null ? '' : value)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+  function messageTargetOrigin() {
+    try {
+      if (location.origin && location.origin !== 'null') return location.origin;
+    } catch (e) {}
+    return '';
+  }
+  function isTrustedMapMessage(event) {
+    if (!iframe.contentWindow || event.source !== iframe.contentWindow) return false;
+    var own = messageTargetOrigin();
+    if (!own) return event.origin === 'null' || !event.origin;
+    return event.origin === own;
+  }
   function postToMap(message) {
-    if (iframe.contentWindow) { try { iframe.contentWindow.postMessage(message, '*'); } catch (e) {} }
+    var target = messageTargetOrigin();
+    if (!iframe.contentWindow || !target) return;
+    try { iframe.contentWindow.postMessage(message, target); } catch (e) {}
   }
   function updateLinks() {
     var p = findPlate(state.plate);
@@ -157,7 +179,7 @@
     var img = document.getElementById('plate-mobile-img');
     img.src = 'thumbs/' + p.id + '.jpg';
     img.alt = t(p.titleZh, p.titleEn);
-    document.getElementById('plate-note').innerHTML = '<h2>' + t(p.titleZh, p.titleEn) + '</h2><p>' + t('在此填写本图版的读图要点、图层叠加说明与数据口径。', 'Put reading notes, layer stack notes and data caveats here.') + '</p>';
+    document.getElementById('plate-note').innerHTML = '<h2>' + escHtml(t(p.titleZh, p.titleEn)) + '</h2><p>' + escHtml(t('在此填写本图版的读图要点、图层叠加说明与数据口径。', 'Put reading notes, layer stack notes and data caveats here.')) + '</p>';
     document.querySelectorAll('.plate-tab').forEach(function (b) { b.setAttribute('aria-selected', b.dataset.plate === state.plate ? 'true' : 'false'); });
     document.querySelectorAll('.style-chip').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.style === state.style ? 'true' : 'false'); });
   }
@@ -221,7 +243,7 @@
     postToMap({ type: 'atlas-set-style', styleId: state.style });
   });
   window.addEventListener('message', function (event) {
-    if (event.origin && event.origin !== location.origin) return;
+    if (!isTrustedMapMessage(event)) return;
     var data = event.data || {};
     if (data.type === 'atlas-ready') {
       state.ready = true;

@@ -3,17 +3,17 @@ window.MAP_ATLAS_CATALOG = {
   "version": "v1.0-catalog",
   "counts": {
     "works": 10,
-    "layers": 48,
+    "layers": 58,
     "styles": 11,
     "mapStyles": 9,
     "stageStyles": 2,
     "recipes": 7,
-    "datasets": 46
+    "datasets": 56
   },
   "datasetFormats": {
-    "geojson": 39,
+    "geojson": 46,
     "pmtiles": 1,
-    "raster": 6
+    "raster": 9
   },
   "groups": [
     {
@@ -21,7 +21,7 @@ window.MAP_ATLAS_CATALOG = {
       "zh": "通用底图",
       "en": "Base layers",
       "desc": "国界、陆地、经纬网与全球河流；参数绑定 @land / @boundary / @muted / @river，随风格自动换色。",
-      "count": 6
+      "count": 7
     },
     {
       "id": "coastal",
@@ -35,7 +35,7 @@ window.MAP_ATLAS_CATALOG = {
       "zh": "全球能源",
       "en": "Global energy",
       "desc": "2026-12-21 全球油气与能源转型图层：GEM 全球油气开采区（7,454，覆盖 94 国）、ETOPO1 0.1° TZ 浅水栅格、GEM 全球地热项目、CCUS Policy Hub 全球 CCS 项目，以及默认关闭的全球灯光（NASA 2012）、全球碳排放强度（OWID 2022）与全球碳流向（净贸易隐含碳配对示意）；均可单独开关叠加。",
-      "count": 9
+      "count": 18
     },
     {
       "id": "geothermal",
@@ -1052,6 +1052,218 @@ window.MAP_ATLAS_CATALOG = {
         "showcase"
       ],
       "legendColors": []
+    },
+    {
+      "id": "world-eez-boundaries",
+      "group": "base",
+      "titleZh": "全球专属经济区边界（EEZ 200海里）",
+      "titleEn": "Global EEZ maritime boundaries (200 NM)",
+      "descZh": "VLIZ Marine Regions v12 全球 200 海里专属经济区、条约与等距线（0.03° 抽稀），虚线叠加在海洋底图上。",
+      "descEn": "VLIZ Marine Regions v12 global 200 NM EEZ, treaty and median boundary lines (0.03° simplified), dashed maritime reference.",
+      "recipe": "lines",
+      "dataset": "world-eez-boundaries",
+      "toggleable": true,
+      "scope": "global",
+      "tags": [
+        "eez",
+        "maritime",
+        "boundaries",
+        "global",
+        "reusable"
+      ],
+      "legendColors": [
+        "#5ec2e6"
+      ]
+    },
+    {
+      "id": "global-oil-gas-basins",
+      "group": "global-energy",
+      "titleZh": "全球油气沉积盆地（OGIM）",
+      "titleEn": "Global oil & gas sedimentary basins (OGIM)",
+      "descZh": "EDF OGIM v2.5.1 全球 709 个沉积盆地多边形，按海上、陆地与海陆过渡带区分着色。",
+      "descEn": "709 global oil & gas sedimentary basins from EDF OGIM v2.5.1, styled by offshore, onshore, and mixed domains.",
+      "recipe": "polygons",
+      "dataset": "world-oil-gas-basins",
+      "toggleable": true,
+      "scope": "global",
+      "tags": [
+        "oil-gas",
+        "basins",
+        "global",
+        "ogim"
+      ],
+      "legendColors": []
+    },
+    {
+      "id": "global-oil-gas-license-blocks",
+      "group": "global-energy",
+      "titleZh": "油气矿权区块（OGIM 公开区块）",
+      "titleEn": "Oil & gas license blocks (OGIM)",
+      "descZh": "EDF OGIM v2.5.1 公开矿权区块（2,795 个，重点覆盖挪威、英国、丹麦、澳大利亚、印度、哈萨克斯坦等海域与陆地）。",
+      "descEn": "2,795 public oil & gas license blocks from EDF OGIM v2.5.1 (Norway, UK, Denmark, Australia, India, Kazakhstan, etc.).",
+      "recipe": "polygons",
+      "dataset": "world-oil-gas-license-blocks",
+      "toggleable": true,
+      "scope": "global",
+      "tags": [
+        "oil-gas",
+        "license-blocks",
+        "global",
+        "ogim"
+      ],
+      "legendColors": []
+    },
+    {
+      "id": "global-offshore-platforms",
+      "group": "global-energy",
+      "titleZh": "全球海上油气平台（OGIM）",
+      "titleEn": "Global offshore oil & gas platforms (OGIM)",
+      "descZh": "EDF OGIM v2.5.1 全球海上油气平台（已排除拆除记录），以冷青色符号标示海上作业设施。",
+      "descEn": "Global offshore oil & gas platforms from EDF OGIM v2.5.1 (excluding removed structures), styled in marine cyan.",
+      "recipe": "symbols",
+      "dataset": "world-offshore-platforms",
+      "toggleable": true,
+      "scope": "global",
+      "tags": [
+        "oil-gas",
+        "offshore",
+        "platforms",
+        "global",
+        "ogim"
+      ],
+      "legendColors": []
+    },
+    {
+      "id": "global-onshore-oil-gas-facilities",
+      "group": "global-energy",
+      "titleZh": "全球陆地油气设施（LNG·炼厂·储运终端）",
+      "titleEn": "Global onshore oil & gas facilities (LNG · Refineries · Terminals)",
+      "descZh": "EDF OGIM v2.5.1 陆地与沿海中下游关键油气设施（4,893 座）：LNG 液化/接收站（526）、原油炼厂（686）与石油储运终端（3,681）。",
+      "descEn": "4,893 onshore and coastal oil & gas facilities from EDF OGIM v2.5.1: LNG terminals (526), crude oil refineries (686), and petroleum terminals (3,681).",
+      "recipe": "symbols",
+      "dataset": "world-onshore-oil-gas-facilities",
+      "toggleable": true,
+      "scope": "global",
+      "tags": [
+        "oil-gas",
+        "onshore",
+        "lng",
+        "refinery",
+        "terminal",
+        "global",
+        "ogim"
+      ],
+      "legendColors": []
+    },
+    {
+      "id": "europe-emodnet-installations",
+      "group": "global-energy",
+      "titleZh": "欧洲海上油气设施（EMODnet）",
+      "titleEn": "European offshore oil & gas installations (EMODnet)",
+      "descZh": "EMODnet Human Activities 2024 欧洲海域 1,617 座海上油气设施，含水深、作业者、功能与主产油气信息。",
+      "descEn": "1,617 European offshore oil & gas installations from EMODnet Human Activities (2024) with water depth, operator, function and primary product.",
+      "recipe": "symbols",
+      "dataset": "europe-emodnet-installations",
+      "toggleable": true,
+      "scope": "regional",
+      "tags": [
+        "oil-gas",
+        "offshore",
+        "europe",
+        "emodnet"
+      ],
+      "legendColors": []
+    },
+    {
+      "id": "global-offshore-wind",
+      "group": "global-energy",
+      "titleZh": "全球海上风电项目（GEM 2024）",
+      "titleEn": "Global offshore wind projects (GEM 2024)",
+      "descZh": "Global Energy Monitor 2024-06 全球 1,801 个海上风电项目分期（固定式 820、漂浮式 381、未知基础 600），按投运 / 在建开发 / 暂停取消分类。",
+      "descEn": "1,801 offshore wind project phases from GEM Global Wind Power Tracker (June 2024): fixed-bottom (820), floating (381), unknown (600).",
+      "recipe": "symbols",
+      "dataset": "world-offshore-wind",
+      "toggleable": true,
+      "scope": "global",
+      "tags": [
+        "wind",
+        "offshore",
+        "renewable",
+        "global",
+        "gem"
+      ],
+      "legendColors": []
+    },
+    {
+      "id": "vessel-density-global",
+      "group": "global-energy",
+      "titleZh": "全球船舶密度热力图（AIS 2015–2021）",
+      "titleEn": "Global ship traffic density (AIS 2015–2021)",
+      "descZh": "IMF / 世界银行 2015–2021 全球全船型 AIS 密度对数拉伸热力图，直观凸显全球主干航道与港口热点。",
+      "descEn": "Log-stretched IMF / World Bank global AIS ship density raster (2015–2021), highlighting major shipping corridors and hubs.",
+      "recipe": "raster",
+      "dataset": "vessel-density-global",
+      "toggleable": true,
+      "scope": "global",
+      "tags": [
+        "ais",
+        "shipping",
+        "density",
+        "raster",
+        "global"
+      ],
+      "legendColors": [
+        "#0e7490",
+        "#22d3ee",
+        "#fbbf24"
+      ]
+    },
+    {
+      "id": "vessel-density-oilgas",
+      "group": "global-energy",
+      "titleZh": "油气作业船密度热力图（AIS）",
+      "titleEn": "Oil & gas vessel density (AIS)",
+      "descZh": "IMF / 世界银行 2015–2021 海洋油气平台、钻井平台与 FPSO 相关 AIS 活动密度（对数拉伸）。",
+      "descEn": "Log-stretched AIS density for offshore platforms, rigs and FPSOs (IMF / World Bank, 2015–2021).",
+      "recipe": "raster",
+      "dataset": "vessel-density-oilgas",
+      "toggleable": true,
+      "scope": "global",
+      "tags": [
+        "ais",
+        "oil-gas",
+        "offshore",
+        "density",
+        "raster",
+        "global"
+      ],
+      "legendColors": [
+        "#14b8a6",
+        "#f59e0b"
+      ]
+    },
+    {
+      "id": "vessel-density-fishing",
+      "group": "global-energy",
+      "titleZh": "全球渔船密度热力图（AIS）",
+      "titleEn": "Global fishing vessel density (AIS)",
+      "descZh": "IMF / 世界银行 2015–2021 全球渔船 AIS 活动密度（对数拉伸），用于辅助评估海上施工作业干扰。",
+      "descEn": "Log-stretched fishing vessel AIS density raster (IMF / World Bank, 2015–2021) for offshore survey planning context.",
+      "recipe": "raster",
+      "dataset": "vessel-density-fishing",
+      "toggleable": true,
+      "scope": "global",
+      "tags": [
+        "ais",
+        "fishing",
+        "density",
+        "raster",
+        "global"
+      ],
+      "legendColors": [
+        "#10b981",
+        "#a3e635"
+      ]
     }
   ],
   "styles": [

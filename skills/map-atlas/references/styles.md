@@ -14,6 +14,9 @@ Map styles (`kind: "map"`, usable in `map.spec.json`):
 - `ocean-light` — 冰海 / Ocean Light: ice blue, white cards, teal accent (OceanHub light).
 - `atlas-warm` — 图志 · 暖纸 / Atlas Warm: warm-white cards, slate ink, shiqing accent, warm land (Europe geothermal + CEE).
 - `atlas-coast` — 图志 · 浅滩 / Atlas Coast: cooler paper/sea variant for bathymetry/TZ.
+- `blueprint` — 蓝图 / Blueprint: deep blue drafting ground, pale cyan linework, amber accent (marine engineering/infrastructure).
+- `terrain` — 地形图志 / Terrain Atlas: warm paper land, misty blue sea, olive accent (terrain/watershed/ecology).
+- `mono` — 素墨 / Monochrome: minimal paper white and graphite, muted sea/land so thematic colours are the sole focus.
 
 Stage catalogue (`kind: "stage"`, NOT selectable by Map Atlas 2D specs):
 `silk-stage` (living-atlas v5 3D stage), `silk-slip` (chongzhen paper-slip

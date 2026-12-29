@@ -11,10 +11,12 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
+let realHere = here;
+try { realHere = fs.realpathSync(here); } catch { /* ignore */ }
 const candidates = [
   process.env.MAP_ATLAS_ROOT,
+  path.resolve(realHere, '../../..'),
   path.resolve(here, '../../..'),
-  'D:/Documents/GitHub/storytelling-map',
 ].filter(Boolean);
 
 const root = candidates.find((candidate) => fs.existsSync(path.join(candidate, 'atlas-engine/bin/atlas.mjs')));

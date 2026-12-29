@@ -37,7 +37,7 @@
 | D2 | 目录与包管理 | 顶层分层目录 + 单一 npm 包 `atlas-engine/`；根不恢复 `package.json`；构建产物 `atlas-output/`（gitignored） |
 | D3 | 静图导出 | Playwright Core + 无头 Chromium/Chrome（`ATLAS_BROWSER_CHANNEL` 可切 chromium）渲染同一 Web 引擎（1920×1080）；web 与 PNG 同源 |
 | D4 | Skill 命名 | `map-atlas`（`skills/map-atlas/`），本机 junction 指向仓库 |
-| D5 | 风格与复用 | 命名风格 `atlas-styles/registry.json`（9 种可渲染风格）+ `@token` 参数绑定（含 `@river`）；`atlas-layers/registry.json`（46 包）以 `{"use": "<id>"}` 组合；每份构建嵌入 9 种风格（`theme.options` + `layer.styleVariants`），统一由右上角**设置面板**切换 4 种投影 / 底图 / 辅助元素；左侧「图层 / 图例」页签默认只列图层并支持拖动重排 |
+| D5 | 风格与复用 | 命名风格 `atlas-styles/registry.json`（9 种可渲染风格）+ `@token` 参数绑定（含 `@river`）；`atlas-layers/registry.json`（48 包）以 `{"use": "<id>"}` 组合；每份构建嵌入 9 种风格（`theme.options` + `layer.styleVariants`），统一由右上角**设置面板**切换 4 种投影 / 底图 / 辅助元素；左侧「图层 / 图例」页签默认只列图层并支持拖动重排 |
 | D6 | 双语 | 每份 spec 强制声明 `i18n`（zh/en）；UI 与数据字段 `_en` 约定；`?lang=en`、`window.__atlas.setLocale()`；历史叙述保留中文并加说明 |
 | D7 | 内嵌图版 | 静态 Showcase 页以 iframe 嵌入构建产物；引擎与宿主通过 `postMessage` 同步 `atlas-set-locale` / `atlas-locale`、`atlas-set-style` / `atlas-style`、`atlas-set-projection` 与 `atlas-ready` |
 | D8 | Showcase 复用 | 编辑式图集页不做重框架：沉淀参考文档 + 最小骨架（`skills/map-atlas/templates/showcase-atlas.html`），旗舰页作为范例 |
