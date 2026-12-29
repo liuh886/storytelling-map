@@ -14,6 +14,9 @@ import { setupLabels } from './overlays/labels.js';
 import { setupTooltips } from './overlays/tooltips.js';
 import { createFlowController } from './overlays/flows.js';
 import { createWindyFieldController, hasVectorFieldForLayer } from './overlays/windy-field.js';
+import { createSeascapeController } from './overlays/seascape.js';
+import { createIsobathOverlayController, parseCustomIsobaths, formatCustomIsobathsParam } from './overlays/isobath-labels.js';
+import { createUserPolygonsController } from './overlays/user-polygons.js';
 import { setupMapChrome } from './chrome/controls.js';
 import { setupSearchBox } from './chrome/search-box.js';
 import { PROJECTIONS, mapLibreProjectionType, projectionById, supportsBasemap, registerCustomProjections } from './projections.js';
@@ -88,6 +91,8 @@ async function boot() {
     northArrow: boolParam('compass', true),
     scaleBar: boolParam('scale', true),
     coordinates: boolParam('coords', false),
+    seascape: boolParam('seascape', Boolean(doc.spec.basemap?.seascape)),
+    isobaths: formatCustomIsobathsParam(searchParams.get('isobaths') || doc.spec.bathymetry?.customIsobaths || ''),
   });
   const { state, dispatch } = store;
   const sharedStack = parseStack(searchParams.get('layers'), state.layerOrder);
@@ -104,6 +109,8 @@ async function boot() {
     northArrow: true,
     scaleBar: true,
     coordinates: false,
+    seascape: Boolean(doc.spec.basemap?.seascape),
+    isobaths: formatCustomIsobathsParam(doc.spec.bathymetry?.customIsobaths || ''),
   };
   let activeTokens = { ...(doc.theme?.tokens || {}) };
 
@@ -131,6 +138,14 @@ async function boot() {
     getWindyState: () => null,
     setWindSource: () => false,
     probeWeather: () => null,
+    setSeascape: null,
+    getSeascape: () => state.seascape,
+    setCustomIsobaths: null,
+    getCustomIsobaths: () => parseCustomIsobaths(state.isobaths),
+    importPolygon: null,
+    getUserPolygons: () => [],
+    removeUserPolygon: () => false,
+    clearUserPolygons: () => {},
     getSettings: () => ({
       projection: state.projection,
       style: state.style,
@@ -138,6 +153,8 @@ async function boot() {
       northArrow: state.northArrow,
       scaleBar: state.scaleBar,
       coordinates: state.coordinates,
+      seascape: state.seascape,
+      isobaths: parseCustomIsobaths(state.isobaths),
     }),
   };
   applyTheme(doc.theme.tokens);
@@ -232,6 +249,7 @@ async function boot() {
 
   const bindings = new Map();
   const iconSignatures = new Map();
+  let isobathOverlay = null;
   const ctx = {
     tooltipLayers: [],
     tooltipRoot: null,
@@ -241,6 +259,10 @@ async function boot() {
     bathymetryControllers: [],
     getStyle: () => state.style,
     getTokens: () => activeTokens,
+    getCustomIsobaths: () => parseCustomIsobaths(state.isobaths),
+    onBathymetryDecoded: (_layerId, decoded, bounds) => {
+      isobathOverlay?.setDemData(decoded, bounds);
+    },
     addBinding(layerId, mlId) {
       if (!bindings.has(layerId)) bindings.set(layerId, []);
       bindings.get(layerId).push(mlId);
@@ -406,25 +428,31 @@ async function boot() {
     }
     flowFor(layerId)?.setVisible(next);
     windyController?.setLayerVisible(layerId, next);
+    if (isobathOverlay) isobathOverlay.setVisible(hasVisibleBathymetry());
     if (refreshBubbles) refreshBubbles();
     if (ctx.updateLabels) ctx.updateLabels();
     return true;
   };
   window.__atlas.setLayerVisibility = setLayerVisibility;
 
-  function placeDynamicGraticule() {
-    const dynId = 'atlas-graticule-dynamic';
-    if (!map.getLayer(dynId)) return;
-    let beforeId;
+  function firstOverlayBeforeId() {
     for (const layer of doc.layers) {
       if (layer.recipe === 'raster' || isGraticuleLayer(layer)) continue;
       const ids = bindings.get(layer.id) || [];
       const first = ids.find((id) => map.getLayer(id));
-      if (first) {
-        beforeId = first;
-        break;
-      }
+      if (first) return first;
     }
+    return undefined;
+  }
+
+  function hasVisibleBathymetry() {
+    return (ctx.bathymetryControllers || []).some((ctrl) => state.visibility[ctrl.layerId] !== false);
+  }
+
+  function placeDynamicGraticule() {
+    const dynId = 'atlas-graticule-dynamic';
+    if (!map.getLayer(dynId)) return;
+    const beforeId = firstOverlayBeforeId();
     if (beforeId) map.moveLayer(dynId, beforeId);
     else map.moveLayer(dynId);
   }
@@ -438,7 +466,10 @@ async function boot() {
     for (const mlId of flat) {
       if (map.getLayer(mlId)) map.moveLayer(mlId);
     }
+    seascapeController?.reposition();
+    isobathOverlay?.reposition();
     placeDynamicGraticule();
+    userPolygons?.raiseLayers();
     if (searchBox) searchBox.raiseHighlight();
     if (refreshBubbles) refreshBubbles();
     if (ctx.updateLabels) ctx.updateLabels();
@@ -450,6 +481,13 @@ async function boot() {
     renderLegend(doc, setLayerVisibility, state.locale, state.defaultLocale, {
       activeTab: state.tab,
       getVisibility: (layerId) => state.visibility[layerId] !== false,
+      userPolygons: userPolygons ? userPolygons.list() : [],
+      onImportPolygonFile: () => polyImportUi?.openFilePicker(),
+      onOpenPolygonPaste: () => polyImportUi?.openPasteModal(),
+      onUserPolygonToggle: (id, vis) => userPolygons?.setVisible(id, vis),
+      onUserPolygonColor: (id, color) => userPolygons?.setColor(id, color),
+      onUserPolygonZoom: (id) => userPolygons?.flyTo(id),
+      onUserPolygonRemove: (id) => userPolygons?.remove(id),
       onTabChange: (tab) => {
         dispatch('tab', tab);
         renderPanel();
@@ -622,6 +660,9 @@ async function boot() {
     for (const ctrl of ctx.bathymetryControllers || []) {
       if (typeof ctrl?.setStyle === 'function') ctrl.setStyle(styleId);
     }
+    seascapeController?.setStyle(styleId);
+    isobathOverlay?.setStyle(styleId);
+    userPolygons?.onStyleChanged();
     for (const flow of ctx.flowControllers) {
       if (typeof flow.redraw === 'function') flow.redraw();
     }
@@ -658,6 +699,7 @@ async function boot() {
     if (cityCard) cityCard.refresh();
     if (chrome) chrome.updateText();
     if (searchBox) searchBox.updateText();
+    polyImportUi?.updateText();
     windyController?.setLocale();
     if (ctx.updateLabels) ctx.updateLabels();
     if (ctx.hideTooltip) ctx.hideTooltip();
@@ -697,6 +739,203 @@ async function boot() {
     }
   });
 
+  function appendSeascapeAttribution() {
+    const el = byId('atlas-source');
+    if (!el || el.textContent.includes('Open Waters: Seascape')) return;
+    const note = '© Open Waters: Seascape · Not for navigational use';
+    el.textContent = el.textContent ? `${el.textContent} · ${note}` : note;
+  }
+
+  const seascapeController = createSeascapeController(map, {
+    initialEnabled: state.seascape,
+    initialStyle: state.style,
+    initialProjection: state.projection,
+    initialCustomDepths: parseCustomIsobaths(state.isobaths),
+    getBeforeId: firstOverlayBeforeId,
+    onStatusChange: (status) => {
+      if (status?.active) appendSeascapeAttribution();
+      chrome?.syncSeascapeUi?.(status);
+    },
+  });
+
+  isobathOverlay = createIsobathOverlayController(map, {
+    initialStyle: state.style,
+    initialProjection: state.projection,
+    initialDepths: parseCustomIsobaths(state.isobaths),
+    initialVisible: hasVisibleBathymetry(),
+    getBeforeId: firstOverlayBeforeId,
+  });
+  for (const ctrl of ctx.bathymetryControllers || []) {
+    const existingDem = ctrl?.getLastDecoded?.();
+    if (existingDem?.decoded && existingDem?.bounds) {
+      isobathOverlay.setDemData(existingDem.decoded, existingDem.bounds);
+    }
+  }
+
+  function setSeascape(enabled, opts = {}) {
+    const next = Boolean(enabled);
+    dispatch('seascape', next, opts);
+    const res = seascapeController.setEnabled(next);
+    if (res?.active) appendSeascapeAttribution();
+    chrome?.syncSeascapeUi?.(res);
+    chrome?.renderIsobathControls?.();
+    return Boolean(res?.active);
+  }
+
+  function setCustomIsobaths(depths, opts = {}) {
+    const parsed = parseCustomIsobaths(depths);
+    const canonical = formatCustomIsobathsParam(parsed);
+    dispatch('isobaths', canonical, opts);
+    for (const ctrl of ctx.bathymetryControllers || []) {
+      ctrl?.setCustomIsobaths?.(parsed);
+    }
+    isobathOverlay.setDepths(parsed);
+    seascapeController.setCustomIsobaths(parsed);
+    chrome?.renderIsobathControls?.();
+    return parsed;
+  }
+
+  const userPolygons = createUserPolygonsController(map, {
+    getLocale: () => state.locale,
+    getStyle: () => state.style,
+    onChange: () => {
+      userPolygons.raiseLayers();
+      renderPanel();
+    },
+  });
+
+  function setupPolygonImportUi() {
+    const host = byId('atlas-app') || document.body;
+    const fileInput = document.createElement('input');
+    fileInput.type = 'file';
+    fileInput.accept = '.geojson,.json,.kml,.wkt,.txt';
+    fileInput.multiple = true;
+    fileInput.hidden = true;
+    host.appendChild(fileInput);
+
+    const dropzone = document.createElement('div');
+    dropzone.id = 'atlas-poly-dropzone';
+    dropzone.className = 'atlas-poly-dropzone';
+    dropzone.hidden = true;
+    host.appendChild(dropzone);
+
+    const backdrop = document.createElement('div');
+    backdrop.id = 'atlas-poly-modal';
+    backdrop.className = 'atlas-poly-modal-backdrop';
+    backdrop.hidden = true;
+    backdrop.setAttribute('role', 'dialog');
+    backdrop.setAttribute('aria-modal', 'true');
+    backdrop.innerHTML = `
+      <div class="atlas-poly-modal">
+        <h3 data-poly-title></h3>
+        <p data-poly-hint></p>
+        <textarea data-poly-input spellcheck="false"></textarea>
+        <div class="atlas-poly-modal-err" data-poly-err role="alert"></div>
+        <div class="atlas-poly-modal-actions">
+          <button type="button" class="atlas-poly-import-btn is-secondary" data-poly-cancel></button>
+          <button type="button" class="atlas-poly-import-btn" data-poly-confirm></button>
+        </div>
+      </div>`;
+    host.appendChild(backdrop);
+
+    const titleEl = backdrop.querySelector('[data-poly-title]');
+    const hintEl = backdrop.querySelector('[data-poly-hint]');
+    const textarea = backdrop.querySelector('[data-poly-input]');
+    const errEl = backdrop.querySelector('[data-poly-err]');
+    const cancelBtn = backdrop.querySelector('[data-poly-cancel]');
+    const confirmBtn = backdrop.querySelector('[data-poly-confirm]');
+
+    function updateText() {
+      dropzone.textContent = uiText(state.locale, 'importPolygonDropHint');
+      titleEl.textContent = uiText(state.locale, 'importPolygonModalTitle');
+      hintEl.textContent = uiText(state.locale, 'importPolygonModalHint');
+      textarea.placeholder = uiText(state.locale, 'importPolygonModalPlaceholder');
+      cancelBtn.textContent = uiText(state.locale, 'importPolygonCancel');
+      confirmBtn.textContent = uiText(state.locale, 'importPolygonConfirm');
+    }
+
+    async function handleFiles(fileList) {
+      for (const file of Array.from(fileList || [])) {
+        try {
+          const text = await file.text();
+          userPolygons.importInput(text, { name: file.name, fit: true });
+        } catch (err) {
+          console.warn('[atlas] polygon file import failed:', file?.name, err);
+        }
+      }
+    }
+
+    fileInput.addEventListener('change', () => {
+      if (fileInput.files?.length) handleFiles(fileInput.files);
+      fileInput.value = '';
+    });
+
+    let dragDepth = 0;
+    host.addEventListener('dragenter', (event) => {
+      if (!event.dataTransfer?.types?.includes('Files')) return;
+      event.preventDefault();
+      dragDepth += 1;
+      dropzone.hidden = false;
+    });
+    host.addEventListener('dragover', (event) => {
+      if (!event.dataTransfer?.types?.includes('Files')) return;
+      event.preventDefault();
+    });
+    host.addEventListener('dragleave', () => {
+      dragDepth = Math.max(0, dragDepth - 1);
+      if (dragDepth === 0) dropzone.hidden = true;
+    });
+    host.addEventListener('drop', (event) => {
+      if (!event.dataTransfer?.files?.length) return;
+      event.preventDefault();
+      dragDepth = 0;
+      dropzone.hidden = true;
+      handleFiles(event.dataTransfer.files);
+    });
+
+    function closePasteModal() {
+      backdrop.hidden = true;
+      errEl.textContent = '';
+    }
+    function openPasteModal() {
+      updateText();
+      errEl.textContent = '';
+      backdrop.hidden = false;
+      textarea.focus();
+    }
+    cancelBtn.addEventListener('click', closePasteModal);
+    backdrop.addEventListener('click', (event) => {
+      if (event.target === backdrop) closePasteModal();
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && !backdrop.hidden) closePasteModal();
+    });
+    confirmBtn.addEventListener('click', () => {
+      const added = userPolygons.importInput(textarea.value, { fit: true });
+      if (!added) {
+        errEl.textContent = uiText(state.locale, 'importPolygonError');
+        return;
+      }
+      textarea.value = '';
+      closePasteModal();
+    });
+
+    updateText();
+    return {
+      openFilePicker: () => fileInput.click(),
+      openPasteModal,
+      updateText,
+    };
+  }
+  const polyImportUi = setupPolygonImportUi();
+
+  window.__atlas.setSeascape = setSeascape;
+  window.__atlas.setCustomIsobaths = setCustomIsobaths;
+  window.__atlas.importPolygon = (input, opts) => userPolygons.importInput(input, opts);
+  window.__atlas.getUserPolygons = () => userPolygons.list();
+  window.__atlas.removeUserPolygon = (id) => userPolygons.remove(id);
+  window.__atlas.clearUserPolygons = () => userPolygons.clear();
+
   chrome = setupMapChrome({
     dispatch,
     map,
@@ -708,13 +947,21 @@ async function boot() {
     getTokens: () => activeTokens,
     onStyle: (styleId, opts) => setStyle(styleId, opts),
     onLayerVisibility: setLayerVisibility,
+    onSeascapeChange: setSeascape,
+    onCustomIsobathsChange: setCustomIsobaths,
+    getCustomIsobaths: () => parseCustomIsobaths(state.isobaths),
+    hasBathymetry: (ctx.bathymetryControllers || []).length > 0,
     refreshRaster: (projectionId) => {
       refreshRasterProjection(map, ctx, projectionId);
+      seascapeController.setProjection(projectionId);
+      isobathOverlay.setProjection(projectionId);
       windyController?.setProjection(projectionId);
     },
     refreshBubbles: refreshBubbles ? () => refreshBubbles() : null,
     updateLabels: ctx.updateLabels || null,
   });
+  seascapeController.reposition();
+  isobathOverlay.reposition();
   placeDynamicGraticule();
   if (chrome) {
     window.__atlas.setProjection = chrome.setProjection;

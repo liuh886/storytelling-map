@@ -58,7 +58,8 @@ export function parseStack(value, known) {
 }
 
 const params = { projection: 'projection', style: 'style', locale: 'lang',
-  graticule: 'graticule', northArrow: 'compass', scaleBar: 'scale', coordinates: 'coords' };
+  graticule: 'graticule', northArrow: 'compass', scaleBar: 'scale', coordinates: 'coords',
+  seascape: 'seascape', isobaths: 'isobaths' };
 
 export function viewUrl(href, state, defaults, shareLayers = false) {
   const url = new URL(href);

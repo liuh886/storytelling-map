@@ -382,7 +382,15 @@ export function addRasterLayer(map, layer, ctx, state) {
   let bathymetryController = null;
   if (isBathy) {
     const initialStyle = resolveActiveStyle(ctx);
-    bathymetryController = createBathymetryController(map, layer, sourceId, initialStyle);
+    const initialCustomIsobaths = typeof ctx.getCustomIsobaths === 'function' ? ctx.getCustomIsobaths() : [];
+    bathymetryController = createBathymetryController(map, layer, sourceId, initialStyle, {
+      initialCustomIsobaths,
+      onDecodedReady: (decoded, bounds, decodedUrl) => {
+        if (typeof ctx.onBathymetryDecoded === 'function') {
+          ctx.onBathymetryDecoded(layer.id, decoded, bounds, decodedUrl);
+        }
+      },
+    });
     (ctx.bathymetryControllers ||= []).push(bathymetryController);
     ensureBathymetryStyleObserver(ctx);
     if (!deferred) {

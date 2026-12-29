@@ -38,6 +38,23 @@ export const BATHY_DEPTH_STOPS = Object.freeze([
 const ISOBATH_DEPTHS_M = [10, 50, 200, 1000, 2500];
 const ISOBATH_LEVELS_U = ISOBATH_DEPTHS_M.map((d) => Math.sqrt(d / MAX_DEPTH_M));
 const ISOBATH_WEIGHTS = [0.72, 0.84, 1.0, 0.9, 0.85];
+const MAX_CUSTOM_ISOBATHS = 10;
+const DARK_STYLES = new Set(['ocean-dark', 'night', 'cobalt', 'blueprint']);
+
+function normalizeCustomLevelsU(depthsM) {
+  if (!Array.isArray(depthsM) || !depthsM.length) return [];
+  const out = [];
+  for (const d of depthsM) {
+    if (!Number.isFinite(d) || d <= 0) continue;
+    out.push(Math.sqrt(Math.min(d, MAX_DEPTH_M) / MAX_DEPTH_M));
+    if (out.length >= MAX_CUSTOM_ISOBATHS) break;
+  }
+  return out;
+}
+
+function customIsobathHex(styleId) {
+  return DARK_STYLES.has(styleId) ? '#fbbf24' : '#b45309';
+}
 
 // Normalized u stop positions emphasizing shelf/slope legibility.
 const PALETTE_U_STOPS = [0.0, 0.08, 0.22, 0.42, 0.68, 1.0];
@@ -480,6 +497,11 @@ uniform float u_isoWidth;
 uniform float u_shadeStrength;
 uniform float u_featherPx;
 uniform float u_isDem;
+uniform float u_customLevels[10];
+uniform int u_customCount;
+uniform vec3 u_customColor;
+uniform float u_customOpacity;
+uniform float u_customWidth;
 
 float sampleDepth(vec2 uv, float fallbackU) {
   vec4 s = texture2D(u_data, clamp(uv, vec2(0.0), vec2(1.0)));
@@ -536,6 +558,19 @@ void main() {
   iso *= u_isoOpacity * gradFade;
 
   vec3 rgb = clamp(mix(base, u_isoColor, iso), 0.0, 1.0);
+
+  // Bold user-selected custom isobaths (up to 10 depths).
+  if (u_customCount > 0 && gradFade > 0.0) {
+    float cIso = 0.0;
+    float clw = u_customWidth;
+    for (int k = 0; k < 10; k++) {
+      if (k >= u_customCount) break;
+      float hit = 1.0 - smoothstep(clw - 0.65, clw + 0.65, abs(uSmooth - u_customLevels[k]) / gSafe);
+      cIso = max(cIso, hit);
+    }
+    cIso *= u_customOpacity * gradFade;
+    rgb = clamp(mix(rgb, u_customColor, cIso), 0.0, 1.0);
+  }
 
   if (u_featherPx > 0.0) {
     vec2 px = v_uv * u_size;
@@ -649,6 +684,11 @@ function getGlRenderer() {
       shadeStrength: gl.getUniformLocation(program, 'u_shadeStrength'),
       featherPx: gl.getUniformLocation(program, 'u_featherPx'),
       isDem: gl.getUniformLocation(program, 'u_isDem'),
+      customLevels: gl.getUniformLocation(program, 'u_customLevels'),
+      customCount: gl.getUniformLocation(program, 'u_customCount'),
+      customColor: gl.getUniformLocation(program, 'u_customColor'),
+      customOpacity: gl.getUniformLocation(program, 'u_customOpacity'),
+      customWidth: gl.getUniformLocation(program, 'u_customWidth'),
     };
     gl.uniform1i(uniforms.data, 0);
     gl.uniform1i(uniforms.lut, 1);
@@ -671,7 +711,7 @@ function getGlRenderer() {
   }
 }
 
-function renderWithWebGL(decoded, styleId, featherPx) {
+function renderWithWebGL(decoded, styleId, featherPx, customDepthsM = []) {
   const renderer = getGlRenderer();
   if (!renderer) return null;
   const { width, height } = decoded;
@@ -711,6 +751,16 @@ function renderWithWebGL(decoded, styleId, featherPx) {
   gl.uniform1f(uniforms.featherPx, featherPx);
   gl.uniform1f(uniforms.isDem, decoded.isDem ? 1.0 : 0.0);
 
+  const customLevelsU = normalizeCustomLevelsU(customDepthsM);
+  const paddedLevels = new Float32Array(MAX_CUSTOM_ISOBATHS);
+  for (let k = 0; k < customLevelsU.length; k += 1) paddedLevels[k] = customLevelsU[k];
+  const [cr, cg, cb] = hexToRgb(customIsobathHex(lutKey));
+  gl.uniform1fv(uniforms.customLevels, paddedLevels);
+  gl.uniform1i(uniforms.customCount, customLevelsU.length);
+  gl.uniform3f(uniforms.customColor, cr / 255, cg / 255, cb / 255);
+  gl.uniform1f(uniforms.customOpacity, 0.88);
+  gl.uniform1f(uniforms.customWidth, Math.max(palette.isobathWidth * 2.4, 1.85));
+
   gl.clearColor(0, 0, 0, 0);
   gl.clear(gl.COLOR_BUFFER_BIT);
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
@@ -732,11 +782,13 @@ function smoothstep(edge0, edge1, x) {
 }
 
 /** Pure typed-array bathymetry colorizer (used when WebGL is unavailable and for tests). */
-export function renderBathymetryPixelsCpu(decoded, styleId, featherPx = 0) {
+export function renderBathymetryPixelsCpu(decoded, styleId, featherPx = 0, customDepthsM = []) {
   const { width, height, packed, isDem } = decoded;
   const palette = resolveBathymetryPalette(styleId);
   const lut = buildPaletteLut(styleId);
   const [ir, ig, ib] = hexToRgb(palette.isobathColor);
+  const customLevelsU = normalizeCustomLevelsU(customDepthsM);
+  const [cr, cg, cb] = hexToRgb(customIsobathHex(styleId));
   const out = new Uint8ClampedArray(width * height * 4);
   const sampleU = (x, y, fallback) => {
     const cx = x < 0 ? 0 : x >= width ? width - 1 : x;
@@ -745,6 +797,7 @@ export function renderBathymetryPixelsCpu(decoded, styleId, featherPx = 0) {
     return packed[o + 2] < 64 ? fallback : packed[o] / 255;
   };
   const lw = palette.isobathWidth;
+  const clw = Math.max(lw * 2.4, 1.85);
   for (let y = 0; y < height; y += 1) {
     for (let x = 0; x < width; x += 1) {
       const o = (y * width + x) * 4;
@@ -785,6 +838,19 @@ export function renderBathymetryPixelsCpu(decoded, styleId, featherPx = 0) {
           gg = gg + (ig - gg) * iso;
           bb = bb + (ib - bb) * iso;
         }
+        if (customLevelsU.length > 0) {
+          let cIso = 0;
+          for (let k = 0; k < customLevelsU.length; k += 1) {
+            const hit = 1 - smoothstep(clw - 0.65, clw + 0.65, Math.abs(uSmooth - customLevelsU[k]) / gSafe);
+            if (hit > cIso) cIso = hit;
+          }
+          cIso *= 0.88 * gradFade;
+          if (cIso > 0) {
+            rr = rr + (cr - rr) * cIso;
+            gg = gg + (cg - gg) * cIso;
+            bb = bb + (cb - bb) * cIso;
+          }
+        }
       }
       if (featherPx > 0) alpha *= edgeFeatherFactor(x, y, width, height, featherPx);
       out[o] = rr < 0 ? 0 : rr > 255 ? 255 : Math.round(rr);
@@ -796,24 +862,27 @@ export function renderBathymetryPixelsCpu(decoded, styleId, featherPx = 0) {
   return out;
 }
 
-function renderWithCanvas2D(decoded, styleId, featherPx) {
+function renderWithCanvas2D(decoded, styleId, featherPx, customDepthsM = []) {
   const { width, height } = decoded;
   const out = document.createElement('canvas');
   out.width = width;
   out.height = height;
   const ctx2d = out.getContext('2d');
   if (!ctx2d) throw new Error('Canvas2D unavailable for bathymetry render');
-  const pixels = renderBathymetryPixelsCpu(decoded, styleId, featherPx);
+  const pixels = renderBathymetryPixelsCpu(decoded, styleId, featherPx, customDepthsM);
   ctx2d.putImageData(new ImageData(pixels, width, height), 0, 0);
   return out;
 }
 
-function renderBathymetryCanvas(url, decoded, styleId, bounds) {
+function renderBathymetryCanvas(url, decoded, styleId, bounds, customDepthsM = []) {
   const featherPx = shouldApplyFeather(decoded, bounds) ? FEATHER_MARGIN_PX : 0;
-  const cacheKey = `${url}::${styleId}::${featherPx}`;
+  const customKey = Array.isArray(customDepthsM) && customDepthsM.length ? customDepthsM.join(',') : '';
+  const cacheKey = `${url}::${styleId}::${featherPx}::${customKey}`;
   const cached = lruGet(outputCache, cacheKey);
   if (cached) return cached;
-  const canvas = renderWithWebGL(decoded, styleId, featherPx) || renderWithCanvas2D(decoded, styleId, featherPx);
+  const canvas =
+    renderWithWebGL(decoded, styleId, featherPx, customDepthsM) ||
+    renderWithCanvas2D(decoded, styleId, featherPx, customDepthsM);
   lruSet(outputCache, cacheKey, canvas, CACHE_LIMIT);
   return canvas;
 }
@@ -846,22 +915,33 @@ function syncSourceUrl(source, url) {
  * Keeps source.options.url pointing at the original .webp URL while uploading
  * LUT-colorized canvases via source.updateImage({ image: canvas, coordinates }).
  */
-export function createBathymetryController(map, layer, sourceId, initialStyleId = 'ocean-dark') {
+export function createBathymetryController(map, layer, sourceId, initialStyleId = 'ocean-dark', opts = {}) {
   let activeStyle = BATHY_PALETTES[initialStyleId] ? initialStyleId : 'ocean-dark';
+  let customDepthsM = Array.isArray(opts.initialCustomIsobaths) ? [...opts.initialCustomIsobaths] : [];
   let currentUrl = null;
   let currentBounds = layer?.render?.bounds || null;
   let currentCoords = null;
+  let lastDecoded = null;
   let generation = 0;
   let destroyed = false;
   let readyPromise = Promise.resolve();
+  const onDecodedReady = typeof opts.onDecodedReady === 'function' ? opts.onDecodedReady : null;
 
-  function runUpdate(url, bounds, coords, styleId, gen) {
+  function runUpdate(url, bounds, coords, styleId, depthsM, gen) {
     const task = (async () => {
       const decoded = await fetchDecodedDepth(url);
       if (destroyed || gen !== generation) return;
+      lastDecoded = decoded;
+      if (onDecodedReady) {
+        try {
+          onDecodedReady(decoded, bounds, url);
+        } catch (err) {
+          console.warn('[atlas] bathymetry onDecodedReady error', err);
+        }
+      }
       const source = map.getSource(sourceId);
       if (!source || typeof source.updateImage !== 'function') return;
-      const canvas = renderBathymetryCanvas(url, decoded, styleId, bounds);
+      const canvas = renderBathymetryCanvas(url, decoded, styleId, bounds, depthsM);
       if (destroyed || gen !== generation) return;
       const updatePayload = coords ? { image: canvas, coordinates: coords } : { image: canvas };
       source.updateImage(updatePayload);
@@ -874,6 +954,7 @@ export function createBathymetryController(map, layer, sourceId, initialStyleId 
   }
 
   return {
+    layerId: layer?.id || sourceId,
     setStyle(styleId) {
       if (destroyed) return Promise.resolve();
       const next = BATHY_PALETTES[styleId] ? styleId : 'ocean-dark';
@@ -882,12 +963,28 @@ export function createBathymetryController(map, layer, sourceId, initialStyleId 
       if (!currentUrl) return Promise.resolve();
       generation += 1;
       const gen = generation;
-      return runUpdate(currentUrl, currentBounds, currentCoords, activeStyle, gen).catch((error) => {
+      return runUpdate(currentUrl, currentBounds, currentCoords, activeStyle, customDepthsM, gen).catch((error) => {
         if (!destroyed && gen === generation) {
           console.warn(`[atlas] bathymetry style update failed for ${layer?.id || sourceId}`, error);
         }
       });
     },
+    setCustomIsobaths(depthsM) {
+      if (destroyed) return Promise.resolve();
+      const next = Array.isArray(depthsM) ? depthsM.filter((d) => Number.isFinite(d) && d > 0) : [];
+      const same = next.length === customDepthsM.length && next.every((v, i) => v === customDepthsM[i]);
+      if (same) return readyPromise;
+      customDepthsM = next;
+      if (!currentUrl) return Promise.resolve();
+      generation += 1;
+      const gen = generation;
+      return runUpdate(currentUrl, currentBounds, currentCoords, activeStyle, customDepthsM, gen).catch((error) => {
+        if (!destroyed && gen === generation) {
+          console.warn(`[atlas] bathymetry custom isobath update failed for ${layer?.id || sourceId}`, error);
+        }
+      });
+    },
+    getLastDecoded: () => (lastDecoded ? { decoded: lastDecoded, bounds: currentBounds, url: currentUrl } : null),
     refreshUrl(url, bounds, coordinates) {
       if (destroyed || !url) return Promise.resolve();
       currentUrl = url;
@@ -897,7 +994,7 @@ export function createBathymetryController(map, layer, sourceId, initialStyleId 
       syncSourceUrl(source, url);
       generation += 1;
       const gen = generation;
-      return runUpdate(currentUrl, currentBounds, currentCoords, activeStyle, gen);
+      return runUpdate(currentUrl, currentBounds, currentCoords, activeStyle, customDepthsM, gen);
     },
     whenReady() {
       return readyPromise;
@@ -907,6 +1004,7 @@ export function createBathymetryController(map, layer, sourceId, initialStyleId 
       generation += 1;
       currentUrl = null;
       currentCoords = null;
+      lastDecoded = null;
     },
   };
 }

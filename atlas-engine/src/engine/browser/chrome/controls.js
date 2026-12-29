@@ -1,6 +1,8 @@
 import { byId, uiText, localize, iconMarkup, compassMarkup } from '../ui.js';
 import { isBasemapRasterLayer } from './layers-panel.js';
 import { PROJECTIONS, projectionById, supportsBasemap } from '../projections.js';
+import { ISOBATH_PRESET_DEPTHS_M, formatDepthLabel, parseCustomIsobaths } from '../overlays/isobath-labels.js';
+import { isSeascapeProjectionSupported } from '../overlays/seascape.js';
 
 /* --------------------------------------------------------- map chrome */
 
@@ -142,6 +144,10 @@ export function setupMapChrome({
   getTokens,
   onStyle,
   onLayerVisibility,
+  onSeascapeChange,
+  onCustomIsobathsChange,
+  getCustomIsobaths,
+  hasBathymetry = false,
   refreshRaster,
   refreshBubbles,
   updateLabels,
@@ -227,6 +233,19 @@ export function setupMapChrome({
         <p data-i18n="basemapLayersHint"></p>
       </div>
       <div class="atlas-setting-rows" data-basemap-layers></div>
+      <div class="atlas-isobath-box" data-isobath-box hidden>
+        <div class="atlas-isobath-head">
+          <strong data-i18n="isobathTitle"></strong>
+          <button type="button" class="atlas-isobath-clear" data-control="isobath-clear" data-i18n="isobathClear" hidden></button>
+        </div>
+        <p class="atlas-isobath-hint" data-i18n="isobathHint"></p>
+        <div class="atlas-isobath-presets" data-isobath-presets></div>
+        <form class="atlas-isobath-form" data-isobath-form>
+          <input type="text" class="atlas-isobath-input" data-isobath-input inputmode="decimal" autocomplete="off" spellcheck="false">
+          <button type="submit" class="atlas-isobath-add" data-i18n="isobathAdd"></button>
+        </form>
+        <div class="atlas-isobath-active" data-isobath-active></div>
+      </div>
     </section>
     <section class="atlas-settings-section">
       <div class="atlas-settings-section-head">
@@ -337,9 +356,129 @@ export function setupMapChrome({
     basemapLayersHost.appendChild(row);
     basemapLayerRows.push({ layer, titleEl, hint, input });
   }
-  if (!basemapLayerRows.length) {
+  let seascapeInput = null;
+  let seascapeHintEl = null;
+  let seascapeDegraded = false;
+  if (typeof onSeascapeChange === 'function') {
+    const row = document.createElement('label');
+    row.className = 'atlas-setting-row';
+    row.dataset.seascapeRow = 'true';
+    const copy = document.createElement('span');
+    copy.className = 'atlas-setting-copy';
+    const titleEl = document.createElement('strong');
+    titleEl.id = 'atlas-lbl-seascape';
+    titleEl.dataset.i18n = 'seascapeTitle';
+    seascapeHintEl = document.createElement('small');
+    seascapeHintEl.id = 'atlas-hint-seascape';
+    copy.append(titleEl, seascapeHintEl);
+    seascapeInput = document.createElement('input');
+    seascapeInput.type = 'checkbox';
+    seascapeInput.className = 'atlas-switch';
+    seascapeInput.setAttribute('role', 'switch');
+    seascapeInput.dataset.setting = 'seascape';
+    seascapeInput.setAttribute('aria-labelledby', 'atlas-lbl-seascape');
+    seascapeInput.setAttribute('aria-describedby', 'atlas-hint-seascape');
+    seascapeInput.checked = Boolean(state.seascape);
+    seascapeInput.addEventListener('change', () => onSeascapeChange(seascapeInput.checked));
+    row.append(copy, seascapeInput);
+    basemapLayersHost.appendChild(row);
+  }
+  if (!basemapLayerRows.length && !seascapeInput) {
     if (basemapLayersHead) basemapLayersHead.hidden = true;
     if (basemapLayersHost) basemapLayersHost.hidden = true;
+  } else if (basemapSection) {
+    basemapSection.hidden = false;
+  }
+
+  const isobathBox = panel.querySelector('[data-isobath-box]');
+  const isobathPresetsEl = panel.querySelector('[data-isobath-presets]');
+  const isobathForm = panel.querySelector('[data-isobath-form]');
+  const isobathInput = panel.querySelector('[data-isobath-input]');
+  const isobathActiveEl = panel.querySelector('[data-isobath-active]');
+  const isobathClearBtn = panel.querySelector('[data-control="isobath-clear"]');
+
+  function readIsobaths() {
+    return typeof getCustomIsobaths === 'function' ? getCustomIsobaths() : parseCustomIsobaths(state.isobaths);
+  }
+
+  function syncSeascapeUi(status) {
+    if (status && typeof status.degraded === 'boolean') seascapeDegraded = status.degraded;
+    if (!seascapeInput || !seascapeHintEl) return;
+    const supported = isSeascapeProjectionSupported(state.projection);
+    seascapeInput.checked = Boolean(state.seascape);
+    seascapeInput.disabled = !supported;
+    if (!supported) seascapeHintEl.textContent = uiText(state.locale, 'seascapeUnsupported');
+    else if (seascapeDegraded && state.seascape) seascapeHintEl.textContent = uiText(state.locale, 'seascapeDegraded');
+    else seascapeHintEl.textContent = uiText(state.locale, 'seascapeHint');
+    if (isobathBox && typeof onCustomIsobathsChange === 'function') {
+      isobathBox.hidden = !(hasBathymetry || state.seascape);
+    }
+  }
+
+  function renderIsobathControls() {
+    if (!isobathBox || typeof onCustomIsobathsChange !== 'function') return;
+    isobathBox.hidden = !(hasBathymetry || state.seascape);
+    const active = readIsobaths();
+    const activeSet = new Set(active);
+    if (isobathInput) isobathInput.placeholder = uiText(state.locale, 'isobathPlaceholder');
+    if (isobathClearBtn) isobathClearBtn.hidden = active.length === 0;
+    if (isobathPresetsEl) {
+      isobathPresetsEl.replaceChildren();
+      for (const depth of ISOBATH_PRESET_DEPTHS_M) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `atlas-isobath-chip${activeSet.has(depth) ? ' is-active' : ''}`;
+        btn.setAttribute('aria-pressed', activeSet.has(depth) ? 'true' : 'false');
+        btn.textContent = formatDepthLabel(depth);
+        btn.addEventListener('click', () => {
+          const current = readIsobaths();
+          const next = current.includes(depth) ? current.filter((v) => v !== depth) : [...current, depth];
+          onCustomIsobathsChange(next);
+          renderIsobathControls();
+        });
+        isobathPresetsEl.appendChild(btn);
+      }
+    }
+    if (isobathActiveEl) {
+      isobathActiveEl.replaceChildren();
+      for (const depth of active) {
+        const label = formatDepthLabel(depth);
+        const pill = document.createElement('span');
+        pill.className = 'atlas-isobath-pill';
+        const txt = document.createElement('span');
+        txt.textContent = label;
+        const rm = document.createElement('button');
+        rm.type = 'button';
+        rm.className = 'atlas-isobath-pill-rm';
+        rm.setAttribute('aria-label', uiText(state.locale, 'isobathRemove', label));
+        rm.textContent = '×';
+        rm.addEventListener('click', () => {
+          const next = readIsobaths().filter((v) => v !== depth);
+          onCustomIsobathsChange(next);
+          renderIsobathControls();
+        });
+        pill.append(txt, rm);
+        isobathActiveEl.appendChild(pill);
+      }
+    }
+  }
+
+  if (isobathForm && isobathInput && typeof onCustomIsobathsChange === 'function') {
+    isobathForm.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const parsed = parseCustomIsobaths(isobathInput.value);
+      if (!parsed.length) return;
+      const merged = parseCustomIsobaths([...readIsobaths(), ...parsed]);
+      isobathInput.value = '';
+      onCustomIsobathsChange(merged);
+      renderIsobathControls();
+    });
+  }
+  if (isobathClearBtn && typeof onCustomIsobathsChange === 'function') {
+    isobathClearBtn.addEventListener('click', () => {
+      onCustomIsobathsChange([]);
+      renderIsobathControls();
+    });
   }
 
   function syncSwitch(name, value) {
@@ -467,6 +606,7 @@ export function setupMapChrome({
       if (refreshRaster) refreshRaster(projection);
     }
     updateProjectionButtons();
+    syncSeascapeUi();
     document.documentElement.dataset.projection = projection;
     if (!hasSpecGraticule && state.graticule) ensureDynamicGraticule(true);
     requestAnimationFrame(refreshAfterViewChange);
@@ -558,6 +698,8 @@ export function setupMapChrome({
     }
     updateStyleButtons();
     updateProjectionButtons();
+    syncSeascapeUi();
+    renderIsobathControls();
     updateCompass();
     updateFullscreen();
     updateScaleBar();
@@ -583,9 +725,13 @@ export function setupMapChrome({
     setNorthArrow(defaults.northArrow, { silent: true });
     setScaleBar(defaults.scaleBar, { silent: true });
     setCoordinates(defaults.coordinates, { silent: true });
+    if (typeof onSeascapeChange === 'function') onSeascapeChange(Boolean(defaults.seascape), { silent: true });
+    if (typeof onCustomIsobathsChange === 'function') onCustomIsobathsChange(parseCustomIsobaths(defaults.isobaths || ''), { silent: true });
+    syncSeascapeUi();
+    renderIsobathControls();
     try {
       const url = new URL(window.location.href);
-      for (const key of ['projection', 'style', 'graticule', 'compass', 'scale', 'coords']) url.searchParams.delete(key);
+      for (const key of ['projection', 'style', 'graticule', 'compass', 'scale', 'coords', 'seascape', 'isobaths']) url.searchParams.delete(key);
       window.history.replaceState(window.history.state, '', `${url.pathname}${url.search}${url.hash}`);
     } catch {
       /* ignore */
@@ -737,6 +883,8 @@ export function setupMapChrome({
     setScaleBar,
     setCoordinates,
     setPanelOpen,
+    syncSeascapeUi,
+    renderIsobathControls,
     updateText,
     updateStyleButtons,
     onStyleChanged,

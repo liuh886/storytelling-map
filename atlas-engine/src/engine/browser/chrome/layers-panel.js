@@ -1,4 +1,5 @@
 import { byId, uiText, localize, svgNode } from '../ui.js';
+import { formatAreaKm2 } from '../overlays/user-polygons.js';
 
 /* --------------------------------------------------------------- legend */
 
@@ -65,8 +66,9 @@ function layerPanelTitle(layer, locale, defaultLocale) {
   );
 }
 
-function legendSignature(doc, orderedLayers, sections, locale) {
+function legendSignature(doc, orderedLayers, sections, locale, userPolygons = []) {
   const layerIds = orderedLayers.map((layer) => layer.id).join(',');
+  const polySig = (userPolygons || []).map((p) => `${p.id}:${p.visible ? 1 : 0}:${p.color}:${p.name}`).join(',');
   const swatches = sections
     .map((layer) => {
       const legacy = layer.layerLegend || {};
@@ -74,7 +76,7 @@ function legendSignature(doc, orderedLayers, sections, locale) {
       return `${layer.id}[${itemSig}|${legacy.missing || 0}:${legacy.noDataColor || ''}]`;
     })
     .join('|');
-  return `${locale}::${doc.spec.legend?.showNoData !== false ? '1' : '0'}::${layerIds}::${swatches}`;
+  return `${locale}::${doc.spec.legend?.showNoData !== false ? '1' : '0'}::${layerIds}::${polySig}::${swatches}`;
 }
 
 function syncTabState(cache, activeTab) {
@@ -232,18 +234,26 @@ export function renderLegend(doc, onToggle, locale, defaultLocale, opts = {}) {
       Boolean(legacy.noDataColor);
     return (legacy.items && legacy.items.length > 0) || hasMissing;
   });
-  if (!orderedLayers.length && !sections.length) {
+  const userPolygons = Array.isArray(opts.userPolygons) ? opts.userPolygons : [];
+  const canImportPolygon = typeof opts.onImportPolygonFile === 'function' || typeof opts.onOpenPolygonPaste === 'function';
+  if (!orderedLayers.length && !sections.length && !userPolygons.length && !canImportPolygon) {
     host.hidden = true;
     panelCache.delete(host);
     return;
   }
 
-  const signature = legendSignature(doc, orderedLayers, sections, locale);
+  const signature = legendSignature(doc, orderedLayers, sections, locale, userPolygons);
   const existing = panelCache.get(host);
   if (existing && existing.signature === signature && existing.layersPanel.isConnected) {
     existing.callbacks.onToggle = onToggle;
     existing.callbacks.onTabChange = opts.onTabChange;
     existing.callbacks.onReorder = opts.onReorder;
+    existing.callbacks.onImportPolygonFile = opts.onImportPolygonFile;
+    existing.callbacks.onOpenPolygonPaste = opts.onOpenPolygonPaste;
+    existing.callbacks.onUserPolygonToggle = opts.onUserPolygonToggle;
+    existing.callbacks.onUserPolygonColor = opts.onUserPolygonColor;
+    existing.callbacks.onUserPolygonZoom = opts.onUserPolygonZoom;
+    existing.callbacks.onUserPolygonRemove = opts.onUserPolygonRemove;
     existing.callbacks.locale = locale;
     host.setAttribute('aria-label', uiText(locale, 'layersPanelLabel'));
     syncTabState(existing, activeTab);
@@ -256,6 +266,12 @@ export function renderLegend(doc, onToggle, locale, defaultLocale, opts = {}) {
     onToggle,
     onTabChange: opts.onTabChange,
     onReorder: opts.onReorder,
+    onImportPolygonFile: opts.onImportPolygonFile,
+    onOpenPolygonPaste: opts.onOpenPolygonPaste,
+    onUserPolygonToggle: opts.onUserPolygonToggle,
+    onUserPolygonColor: opts.onUserPolygonColor,
+    onUserPolygonZoom: opts.onUserPolygonZoom,
+    onUserPolygonRemove: opts.onUserPolygonRemove,
     locale,
   };
 
@@ -312,7 +328,7 @@ export function renderLegend(doc, onToggle, locale, defaultLocale, opts = {}) {
     return sum + (legacy.items?.length || 0) + missing;
   }, 0);
 
-  tabs.appendChild(makeTab('layers', 'atlas-layer-list', 'layers', orderedLayers.length, false));
+  tabs.appendChild(makeTab('layers', 'atlas-layer-list', 'layers', orderedLayers.length + userPolygons.length, false));
   tabs.appendChild(makeTab('legend', 'atlas-legend-items', 'legendTab', legendCount, !sections.length));
 
   tabs.addEventListener('keydown', (event) => {
@@ -367,13 +383,94 @@ export function renderLegend(doc, onToggle, locale, defaultLocale, opts = {}) {
     row.append(drag, main);
     layersPanel.appendChild(row);
   }
-  if (!orderedLayers.length) {
+  if (!orderedLayers.length && !userPolygons.length) {
     const empty = document.createElement('p');
     empty.className = 'atlas-panel-empty';
     empty.textContent = uiText(locale, 'noLayers');
     layersPanel.appendChild(empty);
   }
   wireLayerReorder(layersPanel, () => callbacks, announce);
+
+  if (userPolygons.length) {
+    const polyGroup = document.createElement('div');
+    polyGroup.className = 'atlas-user-poly-group';
+    const groupHead = document.createElement('div');
+    groupHead.className = 'atlas-user-poly-head';
+    groupHead.textContent = uiText(locale, 'userPolygonsTitle');
+    polyGroup.appendChild(groupHead);
+    for (const poly of userPolygons) {
+      const row = document.createElement('div');
+      row.className = `atlas-user-poly-row${poly.visible ? '' : ' is-off'}`;
+      row.dataset.userPolyId = poly.id;
+      const main = document.createElement('label');
+      main.className = 'atlas-user-poly-main';
+      const check = document.createElement('input');
+      check.type = 'checkbox';
+      check.checked = poly.visible;
+      check.addEventListener('change', () => callbacks.onUserPolygonToggle?.(poly.id, check.checked));
+      const colorInput = document.createElement('input');
+      colorInput.type = 'color';
+      colorInput.className = 'atlas-user-poly-color';
+      colorInput.value = poly.color;
+      colorInput.setAttribute('aria-label', uiText(locale, 'userPolygonColor'));
+      colorInput.setAttribute('title', uiText(locale, 'userPolygonColor'));
+      colorInput.addEventListener('change', () => callbacks.onUserPolygonColor?.(poly.id, colorInput.value));
+      const copy = document.createElement('span');
+      copy.className = 'atlas-user-poly-copy';
+      const nameEl = document.createElement('span');
+      nameEl.className = 'atlas-user-poly-name';
+      nameEl.textContent = poly.name;
+      const metaEl = document.createElement('small');
+      metaEl.className = 'atlas-user-poly-meta';
+      const areaText = formatAreaKm2(poly.areaKm2, locale);
+      metaEl.textContent = [uiText(locale, 'userPolygonCount', poly.featureCount), areaText].filter(Boolean).join(' · ');
+      copy.append(nameEl, metaEl);
+      main.append(check, copy);
+      const actions = document.createElement('div');
+      actions.className = 'atlas-user-poly-actions';
+      const zoomBtn = document.createElement('button');
+      zoomBtn.type = 'button';
+      zoomBtn.className = 'atlas-user-poly-btn';
+      zoomBtn.textContent = '⌖';
+      zoomBtn.setAttribute('aria-label', uiText(locale, 'userPolygonZoom'));
+      zoomBtn.setAttribute('title', uiText(locale, 'userPolygonZoom'));
+      zoomBtn.addEventListener('click', () => callbacks.onUserPolygonZoom?.(poly.id));
+      const rmBtn = document.createElement('button');
+      rmBtn.type = 'button';
+      rmBtn.className = 'atlas-user-poly-btn is-danger';
+      rmBtn.textContent = '×';
+      rmBtn.setAttribute('aria-label', uiText(locale, 'userPolygonRemove'));
+      rmBtn.setAttribute('title', uiText(locale, 'userPolygonRemove'));
+      rmBtn.addEventListener('click', () => callbacks.onUserPolygonRemove?.(poly.id));
+      actions.append(colorInput, zoomBtn, rmBtn);
+      row.append(main, actions);
+      polyGroup.appendChild(row);
+    }
+    layersPanel.appendChild(polyGroup);
+  }
+
+  if (canImportPolygon) {
+    const bar = document.createElement('div');
+    bar.className = 'atlas-poly-import-bar';
+    if (typeof opts.onImportPolygonFile === 'function') {
+      const fileBtn = document.createElement('button');
+      fileBtn.type = 'button';
+      fileBtn.className = 'atlas-poly-import-btn';
+      fileBtn.textContent = `+ ${uiText(locale, 'importPolygon')}`;
+      fileBtn.setAttribute('title', uiText(locale, 'importPolygonFile'));
+      fileBtn.addEventListener('click', () => callbacks.onImportPolygonFile?.());
+      bar.appendChild(fileBtn);
+    }
+    if (typeof opts.onOpenPolygonPaste === 'function') {
+      const pasteBtn = document.createElement('button');
+      pasteBtn.type = 'button';
+      pasteBtn.className = 'atlas-poly-import-btn is-secondary';
+      pasteBtn.textContent = uiText(locale, 'importPolygonPaste');
+      pasteBtn.addEventListener('click', () => callbacks.onOpenPolygonPaste?.());
+      bar.appendChild(pasteBtn);
+    }
+    layersPanel.appendChild(bar);
+  }
 
   const legendPanel = document.createElement('div');
   legendPanel.id = 'atlas-legend-items';
