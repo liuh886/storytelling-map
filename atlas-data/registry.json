@@ -3365,8 +3365,8 @@
     },
     {
       "id": "world-oil-gas-license-blocks",
-      "title": "全球公开油气矿权区块（多国官方聚合 v2）",
-      "description": "5,619 public oil & gas license/concession/lease block polygons across 50 countries/joint areas merged from US BOEM (2026-12), EMODnet Active Licences (2026-05), Colombia ANH (2026-10), Indonesia BIG OneMap, Myanmar ODM, Brazil ANP (OP4-2023), Thailand DMF, Canada C-NLOPB, Peru Osinergmin (2016), New Zealand NZP&M, and non-overlapping EDF OGIM v2.5.1.",
+      "title": "全球公开油气矿权区块（多国官方聚合 v3）",
+      "description": "8,144 public oil & gas license/concession/lease block polygons across 50 countries/joint areas merged from US BOEM Gulf/Pacific/Alaska (2026-12), EMODnet Active Licences (2026-05), UK NSTA England Onshore (OGL v3.0), WA DEMIRS-011 (2026), Brazil ANP (34 bid/open/pre-salt/cessao onerosa/mature rounds), Colombia ANH (2026-10), Indonesia BIG OneMap, Myanmar ODM, Thailand DMF, Canada C-NLOPB, Peru Osinergmin (2016), New Zealand NZP&M, and non-overlapping EDF OGIM v2.5.1.",
       "format": "geojson",
       "path": "atlas-data/datasets/maritime-energy/world-oil-gas-license-blocks.geojson",
       "crs": "EPSG:4326",
@@ -3391,7 +3391,7 @@
         },
         "domain": {
           "type": "string",
-          "description": "offshore / onshore / mixed"
+          "description": "offshore / onshore / mixed / unknown"
         },
         "area_km2": {
           "type": "number",
@@ -3399,27 +3399,29 @@
         }
       },
       "source": {
-        "title": "Merged Public License Blocks: OGIM v2.5.1 + EMODnet Active Licences (2025-07-04) + US BOEM Active Leases (2026-12-01)",
-        "publisher": "EDF / EMODnet / US BOEM",
+        "title": "Merged Public License Blocks v3: OGIM v2.5.1 + EMODnet (2026-05) + UK NSTA Onshore + WA DEMIRS-011 + US BOEM (Gulf/Pacific/Alaska 2026-12) + Brazil ANP (34 rounds)",
+        "publisher": "EDF / EMODnet / UK NSTA / WA DEMIRS / US BOEM / Brazil ANP",
         "url": "https://emodnet.ec.europa.eu/en/human-activities",
         "accessedAt": "2026-12-29"
       },
       "license": {
-        "name": "Mixed Open Data (CC BY 4.0 / CC BY-SA 4.0 / Public Domain)",
+        "name": "Mixed Open Data (CC BY 4.0 / CC BY-SA 4.0 / OGL v3.0 / Public Domain)",
         "url": "https://creativecommons.org/licenses/by/4.0/",
-        "attribution": "US BOEM 2026-12 (Public Domain); EMODnet Active Licences 2026-05-07 (CC BY 4.0); Colombia ANH 2026-10; Indonesia BIG OneMap; Myanmar OD Mekong (CC BY-SA 4.0); Thailand DMF; Canada C-NLOPB 2026; Peru Osinergmin (2016); NZP&M 2026; EDF OGIM v2.5.1 (CC BY 4.0).",
+        "attribution": "US BOEM Gulf/Pacific/Alaska 2026-12 (Public Domain); EMODnet Active Licences 2026-05-07 (CC BY 4.0); UK NSTA England Onshore (Open Government Licence v3.0); WA DEMIRS-011 Petroleum Titles (CC BY 4.0); Brazil ANP (34 public shapefile rounds); Colombia ANH 2026-10; Indonesia BIG OneMap; Myanmar OD Mekong (CC BY-SA 4.0); Thailand DMF; Canada C-NLOPB 2026; Peru Osinergmin (2016); NZP&M 2026; EDF OGIM v2.5.1 (CC BY 4.0).",
         "redistributable": true
       },
-      "version": "merged-global-open-v2-20261229",
+      "version": "merged-global-open-v3-20261229",
       "checksum": {
         "algorithm": "sha256",
-        "value": "800a75e1d3fa8e7c48edd48ab171f9652c02ae11a2f99dd5c3dfb5a9e8b63da0"
+        "value": "886cc11ba3de1f20b3a9d2f0f8f5006ed21dc727d6bdbfe3c12dd1012988f63f"
       },
-      "sizeBytes": 2567157,
+      "sizeBytes": 3575234,
       "caveats": [
         "Covers publicly released official portals only; Middle East NOCs, Russia, and most of Africa/SE Asia remain uncovered.",
-        "Single-country Norway & Denmark polygons from OGIM are replaced by fresher EMODnet 2025-07-04 active licences to avoid duplicates.",
-        "BOEM Gulf of America source CRS is NAD27 (sub-30m shift vs WGS84, negligible at atlas scale)."
+        "Single-country Norway & Denmark polygons from OGIM are replaced by fresher EMODnet active licences to avoid duplicates.",
+        "Brazil ANP includes 34 official bid/open/pre-salt/cessao onerosa/mature shapefile archives (sectors excluded; deduplicated by normalized block name with newest rounds and OP4-2023 taking priority, plus IoU >= 0.85 check vs OP4-2023); SIRGAS 2000 / SAD69 geographic shift vs WGS84 is <60m.",
+        "WA DEMIRS-011 (93 titles) and UK NSTA England Onshore (75 extant licences) have zero name or spatial overlap with prior OGIM/EMODnet records.",
+        "BOEM Gulf of America source CRS is NAD27 (sub-30m shift vs WGS84, negligible at atlas scale); Pacific/Alaska O&G query returned 36 leases (30 P%, 6 Y%, 0 A%, wind leases excluded)."
       ],
       "tags": [
         "oil-gas",
