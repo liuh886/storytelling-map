@@ -34,6 +34,10 @@ node atlas-data/scripts/build_map_atlas_catalog.mjs
 
 流线生成逻辑在 `atlas-data/scripts/lib/streamlines.py`（确定性播种、NaN 缺测、反经线切分、风速分档），单元测试使用合成向量场，不访问网络。两图层仅作近实时空间格局概览，不是天气预报、航海或工程选址依据。
 
+### 多分辨率向量场栅格（Windy 风格）
+
+`atlas-data/scripts/build_vector_fields.py` 生成 `atlas-data/datasets/global-layers/vector-fields/` 下的 `atlas-vector-field-v1` RGBA PNG 与 `manifest.json`（含全球 + 中国海 / 北海 / 波斯湾区域加密网格，支持 `wind-gfs`、`wind-ascat` 与 `currents`）。该目录采用自定义 `manifest.json` 契约而非 GeoJSON/Raster 注册表条目，由 `scripts/verify-release.mjs` 校验清单结构及 PNG 文件完整性。当上游源数据未更新时，脚本跳过改写 `generatedAt`，避免空提交。
+
 ## 投影
 
 `atlas-engine/src/engine/browser/projections.json` 中 rasterVariant 为 true 的投影生成独立栅格，默认图像使用 Mercator。新增变体需在 Python 的 projection_y、projection_lat 和 JS 主线程、Worker 中注册匹配公式，验证四角图像定位适用性，再运行跨语言单测。非圆柱投影不可直接复用此重采样逻辑。

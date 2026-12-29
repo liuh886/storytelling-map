@@ -21,6 +21,7 @@ export function auditDatasets() {
   if (!datasets.length) throw new Error('Dataset registry is empty');
   const rows = [];
   let variants = 0;
+  const toAuditLink = (repoRel) => repoRel.startsWith('atlas-data/') ? repoRel.slice('atlas-data/'.length) : '../' + repoRel;
   for (const d of datasets) {
     const { size, sha } = inspect(d.path);
     if (size !== d.sizeBytes) throw new Error('Dataset size mismatch: ' + d.id);
@@ -33,13 +34,13 @@ export function auditDatasets() {
       throw new Error('Incomplete source, attribution or redistribution flag: ' + d.id);
     }
     rows.push('## ' + d.id, '',
-      '- [' + cell(d.title) + '](../' + d.path + ') · ' + d.format + ' · ' + cell(d.version),
+      '- [' + cell(d.title) + '](' + toAuditLink(d.path) + ') · ' + d.format + ' · ' + cell(d.version),
       '- [' + cell(source.publisher) + '](' + source.url + ') · [' + cell(license.name) + '](' + license.url + ')',
       '- 署名　' + cell(license.attribution),
       '- ' + size + ' B · SHA-256 `' + sha + '`');
     for (const [projection, file] of Object.entries(d.projectionVariants || {})) {
       const variant = inspect(file);
-      rows.push('- [' + projection + '](../' + file + ') · ' + variant.size + ' B · SHA-256 `' + variant.sha + '`');
+      rows.push('- [' + projection + '](' + toAuditLink(file) + ') · ' + variant.size + ' B · SHA-256 `' + variant.sha + '`');
       variants++;
     }
     for (const caveat of d.caveats || []) rows.push('- ' + cell(caveat));

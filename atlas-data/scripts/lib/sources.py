@@ -29,10 +29,18 @@ def snapshot(url, target):
     return record
 
 
+def _sha256_file(path: Path, chunk_size: int = 1024 * 1024) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as fh:
+        while chunk := fh.read(chunk_size):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
 def verify(path, record):
     if (
         path.stat().st_size != record["sizeBytes"]
-        or hashlib.sha256(path.read_bytes()).hexdigest() != record["sha256"]
+        or _sha256_file(path) != record["sha256"]
     ):
         raise ValueError(f"Input differs from sources.lock.json: {path}")
     return path

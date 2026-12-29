@@ -80,6 +80,10 @@ def fetch_netcdf(
             with urllib.request.urlopen(request, timeout=180) as response, tmp.open("wb") as out:
                 shutil.copyfileobj(response, out)
             size = tmp.stat().st_size
+            with tmp.open("rb") as check_fh:
+                magic = check_fh.read(4)
+            if size < 4 or not (magic[:3] == b"CDF" or magic == b"\x89HDF"):
+                raise ValueError(f"downloaded payload from {base} is not a valid NetCDF file (magic={magic!r})")
             tmp.replace(target)
             label = target.relative_to(REPO_ROOT) if target.is_relative_to(REPO_ROOT) else target
             print(f"[fetch] {label} ({size/1024:.1f} KB)")

@@ -480,14 +480,24 @@ def _load_prior_manifest() -> dict[str, Any]:
         return {}
 
 
+def _safe_prior_asset_exists(raw_file: Any) -> bool:
+    if not isinstance(raw_file, str) or not raw_file.strip():
+        return False
+    out_root = OUT_DIR.resolve()
+    candidate = (out_root / raw_file).resolve()
+    if candidate == out_root or not candidate.is_relative_to(out_root):
+        return False
+    return candidate.is_file()
+
+
 def _prior_field_usable(prior_fields: dict[str, Any], key: str) -> dict[str, Any] | None:
     entry = prior_fields.get(key)
     if not isinstance(entry, dict) or not isinstance(entry.get("global"), dict):
         return None
-    if not (OUT_DIR / entry["global"].get("file", "")).exists():
+    if not _safe_prior_asset_exists(entry["global"].get("file")):
         return None
     for reg in entry.get("regions", []):
-        if not (OUT_DIR / reg.get("file", "")).exists():
+        if not isinstance(reg, dict) or not _safe_prior_asset_exists(reg.get("file")):
             return None
     return entry
 
@@ -639,7 +649,8 @@ def build_currents() -> dict[str, Any]:
 
 def main() -> int:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    prior_fields = _load_prior_manifest().get("fields", {})
+    prior_manifest = _load_prior_manifest()
+    prior_fields = prior_manifest.get("fields", {})
     if not isinstance(prior_fields, dict):
         prior_fields = {}
 
@@ -674,6 +685,11 @@ def main() -> int:
         if required_key not in fields:
             print(f"[fatal] required field missing with no prior fallback: {required_key}", file=sys.stderr)
             return 1
+
+    # Avoid empty manifest churn when upstream slices/metadata are unchanged.
+    if fields == prior_fields and prior_manifest.get("format") == "atlas-vector-field-v1":
+        print(f"[manifest] unchanged ({len(fields)} fields, {fresh_ok} refreshed, {len(errors)} error(s)) — skipping timestamp rewrite")
+        return 0
 
     manifest = {
         "format": "atlas-vector-field-v1",

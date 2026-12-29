@@ -20,7 +20,7 @@ IHFC_LICENSE = {
 CURATED_LICENSE = {
     "name": "CC0 1.0",
     "url": "https://creativecommons.org/publicdomain/zero/1.0/",
-    "attribution": "Map Atlas Europe pilot (curated illustrative geometry)",
+    "attribution": "Map Atlas (curated illustrative geometry)",
     "redistributable": True,
     "notes": "Simplified demonstrative geometry for a composable map layer; not an official licence boundary or investment map.",
 }
