@@ -3366,7 +3366,7 @@
     {
       "id": "world-oil-gas-license-blocks",
       "title": "全球公开油气矿权区块（多国官方聚合 v2）",
-      "description": "5,017 public oil & gas license/concession/lease block polygons across 49 countries/joint areas merged from US BOEM (2026-12), EMODnet Active Licences (2026-05), Colombia ANH (2026-10), Indonesia BIG OneMap, Myanmar ODM, Thailand DMF, Canada C-NLOPB, Peru Osinergmin (2016), New Zealand NZP&M, and non-overlapping EDF OGIM v2.5.1.",
+      "description": "5,619 public oil & gas license/concession/lease block polygons across 50 countries/joint areas merged from US BOEM (2026-12), EMODnet Active Licences (2026-05), Colombia ANH (2026-10), Indonesia BIG OneMap, Myanmar ODM, Brazil ANP (OP4-2023), Thailand DMF, Canada C-NLOPB, Peru Osinergmin (2016), New Zealand NZP&M, and non-overlapping EDF OGIM v2.5.1.",
       "format": "geojson",
       "path": "atlas-data/datasets/maritime-energy/world-oil-gas-license-blocks.geojson",
       "crs": "EPSG:4326",
@@ -3413,9 +3413,9 @@
       "version": "merged-global-open-v2-20261229",
       "checksum": {
         "algorithm": "sha256",
-        "value": "6064cb3a9c26e05da0f5b0052a110771de47086368b42db9d2ed38af8cd79d52"
+        "value": "800a75e1d3fa8e7c48edd48ab171f9652c02ae11a2f99dd5c3dfb5a9e8b63da0"
       },
-      "sizeBytes": 2358305,
+      "sizeBytes": 2567157,
       "caveats": [
         "Covers publicly released official portals only; Middle East NOCs, Russia, and most of Africa/SE Asia remain uncovered.",
         "Single-country Norway & Denmark polygons from OGIM are replaced by fresher EMODnet 2025-07-04 active licences to avoid duplicates.",
