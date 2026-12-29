@@ -3365,8 +3365,8 @@
     },
     {
       "id": "world-oil-gas-license-blocks",
-      "title": "全球公开油气矿权区块（OGIM + EMODnet 2025 + BOEM 2026）",
-      "description": "3,977 public oil & gas license/lease block polygons across 45 countries/joint areas: EDF OGIM v2.5.1 (869, excl. Norway/Denmark superseded by EMODnet), EMODnet Human Activities Active Licences 2025-07-04 (1,303, 13 European countries), and US BOEM Gulf of America Active Leases 2026-12-01 (1,805).",
+      "title": "全球公开油气矿权区块（多国官方聚合 v2）",
+      "description": "5,017 public oil & gas license/concession/lease block polygons across 49 countries/joint areas merged from US BOEM (2026-12), EMODnet Active Licences (2026-05), Colombia ANH (2026-10), Indonesia BIG OneMap, Myanmar ODM, Thailand DMF, Canada C-NLOPB, Peru Osinergmin (2016), New Zealand NZP&M, and non-overlapping EDF OGIM v2.5.1.",
       "format": "geojson",
       "path": "atlas-data/datasets/maritime-energy/world-oil-gas-license-blocks.geojson",
       "crs": "EPSG:4326",
@@ -3405,17 +3405,17 @@
         "accessedAt": "2026-12-29"
       },
       "license": {
-        "name": "CC BY 4.0 / Public Domain",
+        "name": "Mixed Open Data (CC BY 4.0 / CC BY-SA 4.0 / Public Domain)",
         "url": "https://creativecommons.org/licenses/by/4.0/",
-        "attribution": "EDF OGIM v2.5.1 (CC BY 4.0); EMODnet Human Activities Active Licences 2025-07-04 (CC BY 4.0); US BOEM Gulf of America Active Lease Polygons 2026-12-01 (Public Domain).",
+        "attribution": "US BOEM 2026-12 (Public Domain); EMODnet Active Licences 2026-05-07 (CC BY 4.0); Colombia ANH 2026-10; Indonesia BIG OneMap; Myanmar OD Mekong (CC BY-SA 4.0); Thailand DMF; Canada C-NLOPB 2026; Peru Osinergmin (2016); NZP&M 2026; EDF OGIM v2.5.1 (CC BY 4.0).",
         "redistributable": true
       },
-      "version": "merged-ogim251-emodnet202507-boem202612",
+      "version": "merged-global-open-v2-20261229",
       "checksum": {
         "algorithm": "sha256",
-        "value": "112b44179eb8826efe5d577dd0eb7b77885e6f68f123232a69e8d67db9bd0ba7"
+        "value": "6064cb3a9c26e05da0f5b0052a110771de47086368b42db9d2ed38af8cd79d52"
       },
-      "sizeBytes": 1546335,
+      "sizeBytes": 2358305,
       "caveats": [
         "Covers publicly released official portals only; Middle East NOCs, Russia, and most of Africa/SE Asia remain uncovered.",
         "Single-country Norway & Denmark polygons from OGIM are replaced by fresher EMODnet 2025-07-04 active licences to avoid duplicates.",
