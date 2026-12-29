@@ -2,7 +2,7 @@
 
 由 `node atlas-data/scripts/build_map_atlas_catalog.mjs` 根据 [数据注册表](registry.json) 生成。使用 `--check` 检查目录和报告是否与源文件一致。
 
-共 56 个登记文件，大小和 SHA-256 均匹配注册表。另记录 18 个投影变体的大小和摘要，用于发现文件变化。
+共 54 个登记文件，大小和 SHA-256 均匹配注册表。另记录 16 个投影变体的大小和摘要，用于发现文件变化。
 
 注册表对所有条目均标记允许再分发。程序检查来源、许可与署名字段是否齐全，未独立复核授权范围。
 
@@ -428,14 +428,6 @@
 - WA DEMIRS-011 (93 titles) and UK NSTA England Onshore (75 extant licences) have zero name or spatial overlap with prior OGIM/EMODnet records.
 - BOEM Gulf of America source CRS is NAD27 (sub-30m shift vs WGS84, negligible at atlas scale); Pacific/Alaska O&G query returned 36 leases (30 P%, 6 Y%, 0 A%, wind leases excluded).
 
-## world-offshore-platforms
-
-- [全球海上油气平台（OGIM v2.5.1，排除已拆除）](datasets/maritime-energy/world-offshore-platforms.geojson) · geojson · ogim-2.5.1-active
-- [Environmental Defense Fund (EDF) & MethaneSAT](https://zenodo.org/records/11660052) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
-- 署名　EDF & MethaneSAT — Oil and Gas Infrastructure Mapping (OGIM) v2.5.1 (CC BY 4.0, Zenodo 11660052).
-- 1421678 B · SHA-256 `f6d5e9cb692a55aad58eeaa64bc642ae4029ac73ad1c3bff783e7c0bc63efcee`
-- Excludes 4,597 records marked REMOVED in OGIM v2.5.1; records with unspecified status are retained as 'other'.
-
 ## world-onshore-oil-gas-facilities
 
 - [全球陆地与沿海油气中下游设施（LNG·炼厂·储运终端，OGIM v2.5.1）](datasets/maritime-energy/world-onshore-oil-gas-facilities.geojson) · geojson · ogim-2.5.1-midstream
@@ -469,16 +461,6 @@
 - 637586 B · SHA-256 `3464aa1f2ca11205ac0fe3865c0b599f36af421bb0830a2fa5c898523a5ecb38`
 - [equirectangular](datasets/maritime-energy/vessel-density-global.equirectangular.webp) · 509092 B · SHA-256 `96faaec8a0bc3c78a4a5c60ac0a740e3af4df525ef421b02093a28bbddd24cb2`
 - [equal-area](datasets/maritime-energy/vessel-density-global.equal-area.webp) · 779330 B · SHA-256 `fc7ffb5f32dbd2b49e5a9e90d01520251522e8c553804065a417852b0ea5003d`
-- Derived from hourly AIS positions Jan 2015–Feb 2021 (overview resampled to ~0.16° and log1p-stretched to p99.6 for corridor visibility); historical baseline only, not real-time traffic.
-
-## vessel-density-oilgas
-
-- [全球油气海工活动密度（IMF / WBG 2015–2021）](datasets/maritime-energy/vessel-density-oilgas.webp) · raster · imf-wbg-2015-2021-log1p
-- [International Monetary Fund (IMF) & World Bank Group](https://datacatalog.worldbank.org/search/dataset/0037580/Global-Shipping-Traffic-Density) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
-- 署名　Global Shipping Traffic Density — IMF / World Bank Group (2015–2021 AIS, CC BY 4.0).
-- 35160 B · SHA-256 `43dbc027985d50c31098c5a2cb9fd9dc4011c36806e65524b749964aa569720e`
-- [equirectangular](datasets/maritime-energy/vessel-density-oilgas.equirectangular.webp) · 24036 B · SHA-256 `e86b5346f0c3526261f1d0fa1c8f34fa7a670217d2f2a34cd7bbc7dae94fa532`
-- [equal-area](datasets/maritime-energy/vessel-density-oilgas.equal-area.webp) · 30968 B · SHA-256 `9864e10f3454997abb792a265097d7c9551b1a6bf0c0c577d71973479131ceb0`
 - Derived from hourly AIS positions Jan 2015–Feb 2021 (overview resampled to ~0.16° and log1p-stretched to p99.6 for corridor visibility); historical baseline only, not real-time traffic.
 
 ## vessel-density-fishing

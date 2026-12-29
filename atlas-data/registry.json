@@ -3432,73 +3432,6 @@
       ]
     },
     {
-      "id": "world-offshore-platforms",
-      "title": "全球海上油气平台（OGIM v2.5.1，排除已拆除）",
-      "description": "Standing and active offshore oil & gas platforms worldwide from EDF OGIM v2.5.1 (excluding REMOVED records).",
-      "format": "geojson",
-      "path": "atlas-data/datasets/maritime-energy/world-offshore-platforms.geojson",
-      "crs": "EPSG:4326",
-      "geometryTypes": [
-        "Point"
-      ],
-      "featureIdField": "id",
-      "fields": {
-        "id": {
-          "type": "string"
-        },
-        "name": {
-          "type": "string"
-        },
-        "country": {
-          "type": "string"
-        },
-        "operator": {
-          "type": "string"
-        },
-        "category": {
-          "type": "string",
-          "description": "active / other"
-        },
-        "status": {
-          "type": "string"
-        },
-        "fac_type": {
-          "type": "string"
-        },
-        "commodity": {
-          "type": "string"
-        }
-      },
-      "source": {
-        "title": "Oil and Gas Infrastructure Mapping (OGIM) Database v2.5.1 — Offshore_Platforms",
-        "publisher": "Environmental Defense Fund (EDF) & MethaneSAT",
-        "url": "https://zenodo.org/records/11660052",
-        "accessedAt": "2026-12-29"
-      },
-      "license": {
-        "name": "CC BY 4.0",
-        "url": "https://creativecommons.org/licenses/by/4.0/",
-        "attribution": "EDF & MethaneSAT — Oil and Gas Infrastructure Mapping (OGIM) v2.5.1 (CC BY 4.0, Zenodo 11660052).",
-        "redistributable": true
-      },
-      "version": "ogim-2.5.1-active",
-      "checksum": {
-        "algorithm": "sha256",
-        "value": "f6d5e9cb692a55aad58eeaa64bc642ae4029ac73ad1c3bff783e7c0bc63efcee"
-      },
-      "sizeBytes": 1421678,
-      "caveats": [
-        "Excludes 4,597 records marked REMOVED in OGIM v2.5.1; records with unspecified status are retained as 'other'."
-      ],
-      "tags": [
-        "oil-gas",
-        "offshore",
-        "platforms",
-        "global",
-        "ogim"
-      ]
-    },
-    {
       "id": "world-onshore-oil-gas-facilities",
       "title": "全球陆地与沿海油气中下游设施（LNG·炼厂·储运终端，OGIM v2.5.1）",
       "description": "4,893 onshore and coastal midstream/downstream oil & gas facilities from EDF OGIM v2.5.1: LNG liquefaction/regasification terminals (526), crude oil refineries (686), and petroleum storage/marine terminals (3,681).",
@@ -3775,59 +3708,6 @@
         "global",
         "ais",
         "shipping",
-        "density",
-        "raster"
-      ]
-    },
-    {
-      "id": "vessel-density-oilgas",
-      "title": "全球油气海工活动密度（IMF / WBG 2015–2021）",
-      "description": "Log-stretched Oil & Gas AIS density raster (platforms, rigs, FPSOs, 2015–2021) pre-warped to Mercator, Equirectangular and Equal-area rows.",
-      "format": "raster",
-      "path": "atlas-data/datasets/maritime-energy/vessel-density-oilgas.webp",
-      "crs": "EPSG:4326",
-      "geometryTypes": [],
-      "bounds": [
-        -180.0,
-        -85.0,
-        180.0,
-        85.0
-      ],
-      "valueRange": [
-        0,
-        1
-      ],
-      "unit": "log-normalized AIS density",
-      "source": {
-        "title": "IMF World Seaborne Trade Monitoring System / WBG Offshore Wind Development Program — Global Ship Density",
-        "publisher": "International Monetary Fund (IMF) & World Bank Group",
-        "url": "https://datacatalog.worldbank.org/search/dataset/0037580/Global-Shipping-Traffic-Density",
-        "accessedAt": "2026-12-29"
-      },
-      "license": {
-        "name": "CC BY 4.0",
-        "url": "https://creativecommons.org/licenses/by/4.0/",
-        "attribution": "Global Shipping Traffic Density — IMF / World Bank Group (2015–2021 AIS, CC BY 4.0).",
-        "redistributable": true
-      },
-      "version": "imf-wbg-2015-2021-log1p",
-      "checksum": {
-        "algorithm": "sha256",
-        "value": "43dbc027985d50c31098c5a2cb9fd9dc4011c36806e65524b749964aa569720e"
-      },
-      "sizeBytes": 35160,
-      "projectionVariants": {
-        "equirectangular": "atlas-data/datasets/maritime-energy/vessel-density-oilgas.equirectangular.webp",
-        "equal-area": "atlas-data/datasets/maritime-energy/vessel-density-oilgas.equal-area.webp"
-      },
-      "caveats": [
-        "Derived from hourly AIS positions Jan 2015–Feb 2021 (overview resampled to ~0.16° and log1p-stretched to p99.6 for corridor visibility); historical baseline only, not real-time traffic."
-      ],
-      "tags": [
-        "global",
-        "ais",
-        "oil-gas",
-        "offshore",
         "density",
         "raster"
       ]

@@ -3666,12 +3666,12 @@
       "id": "global-oil-gas-license-blocks",
       "catalogGroup": "global-energy",
       "title": {
-        "zh": "油气矿权区块（OGIM 公开区块）",
-        "en": "Oil & gas license blocks (OGIM)"
+        "zh": "油气矿权区块（多国公开区块 v3）",
+        "en": "Oil & gas license blocks (Global public v3)"
       },
       "description": {
-        "zh": "EDF OGIM v2.5.1 公开矿权区块（2,795 个，重点覆盖挪威、英国、丹麦、澳大利亚、印度、哈萨克斯坦等海域与陆地）。",
-        "en": "2,795 public oil & gas license blocks from EDF OGIM v2.5.1 (Norway, UK, Denmark, Australia, India, Kazakhstan, etc.)."
+        "zh": "多国官方/开放源聚合矿权区块 v3（8,144 个多边形，覆盖 50 个国家/联合区：美国 BOEM、欧洲 EMODnet、英国 NSTA 陆上、西澳 DEMIRS-011、巴西 ANP 34 轮、哥伦比亚 ANH、印尼、缅甸、泰国、加拿大、秘鲁、新西兰及 EDF OGIM v2.5.1 非重复区）。",
+        "en": "8,144 public oil & gas license blocks (v3) across 50 countries/joint areas merged from US BOEM, EMODnet, UK NSTA onshore, WA DEMIRS-011, Brazil ANP (34 rounds), Colombia ANH, Indonesia, Myanmar, Thailand, Canada, Peru, NZP&M, and non-overlapping EDF OGIM v2.5.1."
       },
       "recipe": "polygons",
       "data": {
@@ -3709,14 +3709,24 @@
             "fillOpacity": 0.22,
             "strokeColor": "#fcd34d",
             "strokeWidth": 0.9
+          },
+          "unknown": {
+            "label": {
+              "zh": "海陆属性未标注",
+              "en": "Domain unspecified"
+            },
+            "color": "#64748b",
+            "fillOpacity": 0.18,
+            "strokeColor": "#94a3b8",
+            "strokeWidth": 0.8
           }
         }
       },
       "toggleable": true,
       "legend": {
         "title": {
-          "zh": "油气矿权区块（OGIM）",
-          "en": "License blocks (OGIM)"
+          "zh": "油气矿权区块（8,144 · v3）",
+          "en": "License blocks (8,144 · v3)"
         }
       },
       "tooltip": [
@@ -3754,113 +3764,18 @@
             "zh": "面积（km²）",
             "en": "Area (km²)"
           }
+        },
+        {
+          "field": "source",
+          "label": {
+            "zh": "数据来源",
+            "en": "Source"
+          }
         }
       ],
       "tags": [
         "oil-gas",
         "license-blocks",
-        "global",
-        "ogim"
-      ],
-      "scope": "global"
-    },
-    {
-      "id": "global-offshore-platforms",
-      "catalogGroup": "global-energy",
-      "title": {
-        "zh": "全球海上油气平台（OGIM）",
-        "en": "Global offshore oil & gas platforms (OGIM)"
-      },
-      "description": {
-        "zh": "EDF OGIM v2.5.1 全球海上油气平台（已排除拆除记录），以冷青色符号标示海上作业设施。",
-        "en": "Global offshore oil & gas platforms from EDF OGIM v2.5.1 (excluding removed structures), styled in marine cyan."
-      },
-      "recipe": "symbols",
-      "data": {
-        "dataset": "world-offshore-platforms"
-      },
-      "params": {
-        "categoryField": "category",
-        "categories": {
-          "active": {
-            "label": {
-              "zh": "在役海上平台",
-              "en": "Active offshore platform"
-            },
-            "color": "#22d3ee",
-            "shape": "circle",
-            "sizePx": 4.2,
-            "strokeColor": "#083344",
-            "strokeWidth": 0.6
-          },
-          "other": {
-            "label": {
-              "zh": "其他 / 状态未注海上平台",
-              "en": "Other / status unspecified"
-            },
-            "color": "#67e8f9",
-            "shape": "ring",
-            "sizePx": 3.8,
-            "strokeColor": "#0e7490",
-            "strokeWidth": 0.6
-          }
-        }
-      },
-      "toggleable": true,
-      "legend": {
-        "title": {
-          "zh": "海上油气平台（OGIM v2.5.1）",
-          "en": "Offshore platforms (OGIM v2.5.1)"
-        }
-      },
-      "tooltip": [
-        {
-          "field": "name",
-          "label": {
-            "zh": "平台名称",
-            "en": "Platform"
-          }
-        },
-        {
-          "field": "country",
-          "label": {
-            "zh": "国家/海域",
-            "en": "Country"
-          }
-        },
-        {
-          "field": "fac_type",
-          "label": {
-            "zh": "设施类型",
-            "en": "Type"
-          }
-        },
-        {
-          "field": "status",
-          "label": {
-            "zh": "状态",
-            "en": "Status"
-          }
-        },
-        {
-          "field": "operator",
-          "label": {
-            "zh": "作业者",
-            "en": "Operator"
-          }
-        },
-        {
-          "field": "commodity",
-          "label": {
-            "zh": "油气品种",
-            "en": "Commodity"
-          }
-        }
-      ],
-      "tags": [
-        "oil-gas",
-        "offshore",
-        "platforms",
         "global",
         "ogim"
       ],
@@ -4249,59 +4164,6 @@
       "tags": [
         "ais",
         "shipping",
-        "density",
-        "raster",
-        "global"
-      ],
-      "scope": "global"
-    },
-    {
-      "id": "vessel-density-oilgas",
-      "catalogGroup": "global-energy",
-      "title": {
-        "zh": "油气作业船密度热力图（AIS）",
-        "en": "Oil & gas vessel density (AIS)"
-      },
-      "description": {
-        "zh": "IMF / 世界银行 2015–2021 海洋油气平台、钻井平台与 FPSO 相关 AIS 活动密度（对数拉伸）。",
-        "en": "Log-stretched AIS density for offshore platforms, rigs and FPSOs (IMF / World Bank, 2015–2021)."
-      },
-      "recipe": "raster",
-      "data": {
-        "dataset": "vessel-density-oilgas"
-      },
-      "params": {
-        "opacity": 0.88
-      },
-      "toggleable": true,
-      "legend": {
-        "title": {
-          "zh": "油气海工密度（对数色带）",
-          "en": "Oil & gas AIS density (log scale)"
-        },
-        "items": [
-          {
-            "label": {
-              "zh": "稀疏作业",
-              "en": "Sparse"
-            },
-            "color": "#14b8a6",
-            "shape": "square"
-          },
-          {
-            "label": {
-              "zh": "密集作业区",
-              "en": "Active cluster"
-            },
-            "color": "#f59e0b",
-            "shape": "square"
-          }
-        ]
-      },
-      "tags": [
-        "ais",
-        "oil-gas",
-        "offshore",
         "density",
         "raster",
         "global"

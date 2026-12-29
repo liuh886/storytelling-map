@@ -66,14 +66,14 @@ try {
     'bathymetry', 'countries',
     'oil-gas-basins', 'eez-boundaries', 'oil-gas-license-blocks',
     'night-lights', 'carbon-intensity', 'oil-gas', 'tz-shallow',
-    'onshore-oil-gas', 'offshore-platforms', 'emodnet-installations',
+    'onshore-oil-gas', 'emodnet-installations',
     'geothermal', 'ccs', 'carbon-flows', 'ocean-wind', 'ocean-currents',
   ];
   add('core global layers exposed', initial.toggles.length === initial.expectedRows + 1 && expectedToggles.every((id) => initial.toggles.includes(id)), initial.toggles.join(', '));
   add('hidden overlay layers default off', [
     'oil-gas-basins', 'oil-gas-license-blocks', 'night-lights', 'carbon-intensity',
     'onshore-oil-gas', 'emodnet-installations', 'carbon-flows', 'ocean-wind', 'ocean-currents',
-  ].every((id) => initial.defaultVisibility[id] === false) && initial.defaultVisibility['oil-gas'] === true && initial.defaultVisibility['eez-boundaries'] === true && initial.defaultVisibility['offshore-platforms'] === true, JSON.stringify(initial.defaultVisibility));
+  ].every((id) => initial.defaultVisibility[id] === false) && initial.defaultVisibility['oil-gas'] === true && initial.defaultVisibility['eez-boundaries'] === true, JSON.stringify(initial.defaultVisibility));
   add('legend matches planned swatches and panel fits', initial.legendItems === initial.expectedLegend && initial.overflowX <= 1, `${initial.legendItems} items · layer panel ${initial.legendBox.top}-${initial.legendBox.bottom}`);
   add('registered style buttons exposed in settings', initial.styleButtons === initial.styles);
   add('map toolbar exposes settings, compass, zoom, fullscreen and reset', ['settings', 'compass', 'zoom-in', 'zoom-out', 'fullscreen', 'reset'].every((id) => initial.toolbarControls.includes(id)) && initial.compassHidden === false && initial.scaleLabel.trim().length > 0, `${initial.toolbarControls.join(', ')} · scale ${initial.scaleLabel}`);
@@ -92,7 +92,6 @@ try {
     'oil-gas': ['atlas-symbol-oil-gas-0', 'atlas-symbol-oil-gas-1'],
     'tz-shallow': ['atlas-raster-tz-shallow'],
     'onshore-oil-gas': ['atlas-symbol-onshore-oil-gas-0', 'atlas-symbol-onshore-oil-gas-1'],
-    'offshore-platforms': ['atlas-symbol-offshore-platforms-0', 'atlas-symbol-offshore-platforms-1'],
     'emodnet-installations': ['atlas-symbol-emodnet-installations-0', 'atlas-symbol-emodnet-installations-1'],
     geothermal: ['atlas-symbol-geothermal-0', 'atlas-symbol-geothermal-1'],
     ccs: ['atlas-symbol-ccs-0', 'atlas-symbol-ccs-1'],

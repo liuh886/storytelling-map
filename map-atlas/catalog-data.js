@@ -3,17 +3,17 @@ window.MAP_ATLAS_CATALOG = {
   "version": "v1.0-catalog",
   "counts": {
     "works": 10,
-    "layers": 58,
+    "layers": 56,
     "styles": 11,
     "mapStyles": 9,
     "stageStyles": 2,
     "recipes": 7,
-    "datasets": 56
+    "datasets": 54
   },
   "datasetFormats": {
-    "geojson": 46,
+    "geojson": 45,
     "pmtiles": 1,
-    "raster": 9
+    "raster": 8
   },
   "groups": [
     {
@@ -35,7 +35,7 @@ window.MAP_ATLAS_CATALOG = {
       "zh": "全球能源",
       "en": "Global energy",
       "desc": "2026-12-21 全球油气与能源转型图层：GEM 全球油气开采区（7,454，覆盖 94 国）、ETOPO1 0.1° TZ 浅水栅格、GEM 全球地热项目、CCUS Policy Hub 全球 CCS 项目，以及默认关闭的全球灯光（NASA 2012）、全球碳排放强度（OWID 2022）与全球碳流向（净贸易隐含碳配对示意）；均可单独开关叠加。",
-      "count": 18
+      "count": 16
     },
     {
       "id": "geothermal",
@@ -1097,10 +1097,10 @@ window.MAP_ATLAS_CATALOG = {
     {
       "id": "global-oil-gas-license-blocks",
       "group": "global-energy",
-      "titleZh": "油气矿权区块（OGIM 公开区块）",
-      "titleEn": "Oil & gas license blocks (OGIM)",
-      "descZh": "EDF OGIM v2.5.1 公开矿权区块（2,795 个，重点覆盖挪威、英国、丹麦、澳大利亚、印度、哈萨克斯坦等海域与陆地）。",
-      "descEn": "2,795 public oil & gas license blocks from EDF OGIM v2.5.1 (Norway, UK, Denmark, Australia, India, Kazakhstan, etc.).",
+      "titleZh": "油气矿权区块（多国公开区块 v3）",
+      "titleEn": "Oil & gas license blocks (Global public v3)",
+      "descZh": "多国官方/开放源聚合矿权区块 v3（8,144 个多边形，覆盖 50 个国家/联合区：美国 BOEM、欧洲 EMODnet、英国 NSTA 陆上、西澳 DEMIRS-011、巴西 ANP 34 轮、哥伦比亚 ANH、印尼、缅甸、泰国、加拿大、秘鲁、新西兰及 EDF OGIM v2.5.1 非重复区）。",
+      "descEn": "8,144 public oil & gas license blocks (v3) across 50 countries/joint areas merged from US BOEM, EMODnet, UK NSTA onshore, WA DEMIRS-011, Brazil ANP (34 rounds), Colombia ANH, Indonesia, Myanmar, Thailand, Canada, Peru, NZP&M, and non-overlapping EDF OGIM v2.5.1.",
       "recipe": "polygons",
       "dataset": "world-oil-gas-license-blocks",
       "toggleable": true,
@@ -1108,26 +1108,6 @@ window.MAP_ATLAS_CATALOG = {
       "tags": [
         "oil-gas",
         "license-blocks",
-        "global",
-        "ogim"
-      ],
-      "legendColors": []
-    },
-    {
-      "id": "global-offshore-platforms",
-      "group": "global-energy",
-      "titleZh": "全球海上油气平台（OGIM）",
-      "titleEn": "Global offshore oil & gas platforms (OGIM)",
-      "descZh": "EDF OGIM v2.5.1 全球海上油气平台（已排除拆除记录），以冷青色符号标示海上作业设施。",
-      "descEn": "Global offshore oil & gas platforms from EDF OGIM v2.5.1 (excluding removed structures), styled in marine cyan.",
-      "recipe": "symbols",
-      "dataset": "world-offshore-platforms",
-      "toggleable": true,
-      "scope": "global",
-      "tags": [
-        "oil-gas",
-        "offshore",
-        "platforms",
         "global",
         "ogim"
       ],
@@ -1216,30 +1196,6 @@ window.MAP_ATLAS_CATALOG = {
         "#0e7490",
         "#22d3ee",
         "#fbbf24"
-      ]
-    },
-    {
-      "id": "vessel-density-oilgas",
-      "group": "global-energy",
-      "titleZh": "油气作业船密度热力图（AIS）",
-      "titleEn": "Oil & gas vessel density (AIS)",
-      "descZh": "IMF / 世界银行 2015–2021 海洋油气平台、钻井平台与 FPSO 相关 AIS 活动密度（对数拉伸）。",
-      "descEn": "Log-stretched AIS density for offshore platforms, rigs and FPSOs (IMF / World Bank, 2015–2021).",
-      "recipe": "raster",
-      "dataset": "vessel-density-oilgas",
-      "toggleable": true,
-      "scope": "global",
-      "tags": [
-        "ais",
-        "oil-gas",
-        "offshore",
-        "density",
-        "raster",
-        "global"
-      ],
-      "legendColors": [
-        "#14b8a6",
-        "#f59e0b"
       ]
     },
     {

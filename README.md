@@ -47,7 +47,7 @@ scripts/                   崇祯篇发布打包与 Atlas V2 校验脚本
 docs/                      项目交接、Atlas V2 规范、合并说明、Map Atlas 架构等文档
 atlas-data/                地图基础设施：数据集登记与本地缓存（registry.json + datasets/）
 atlas-recipes/             地图基础设施：参数化配方契约（choropleth、bubble-cluster、polygons、lines、symbols、raster、labels）
-atlas-layers/              可复用图层包注册表（58 个图层包：核心专题层、全球 TZ 层、沿海图集层、全球能源层、全球河流/灯光/碳图层、底图）
+atlas-layers/              可复用图层包注册表（56 个图层包：核心专题层、全球 TZ 层、沿海图集层、全球能源层、全球河流/灯光/碳图层、底图）
 atlas-styles/              命名底图风格注册表（9 个 Map Atlas 风格 + 2 个叙事舞台目录条目）
 atlas-engine/              地图基础设施：map.spec schema / 校验器 / 渲染引擎（MapLibre + PMTiles）/ 构建导出 QA CLI / 测试
 atlas-pilots/              Map Atlas 早期试点与能力说明（归档：OceanHub 机会 / 中东市场）
