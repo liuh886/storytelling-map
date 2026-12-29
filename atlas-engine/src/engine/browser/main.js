@@ -531,6 +531,9 @@ async function boot() {
   let cityCard = null;
   let searchBox = null;
   let cityCardPromise = null;
+  let seascapeController = null;
+  let userPolygons = null;
+  let polyImportUi = null;
 
   function resolveSafeTargetOrigin() {
     try {
@@ -746,7 +749,7 @@ async function boot() {
     el.textContent = el.textContent ? `${el.textContent} · ${note}` : note;
   }
 
-  const seascapeController = createSeascapeController(map, {
+  seascapeController = createSeascapeController(map, {
     initialEnabled: state.seascape,
     initialStyle: state.style,
     initialProjection: state.projection,
@@ -795,7 +798,7 @@ async function boot() {
     return parsed;
   }
 
-  const userPolygons = createUserPolygonsController(map, {
+  userPolygons = createUserPolygonsController(map, {
     getLocale: () => state.locale,
     getStyle: () => state.style,
     onChange: () => {
@@ -927,7 +930,7 @@ async function boot() {
       updateText,
     };
   }
-  const polyImportUi = setupPolygonImportUi();
+  polyImportUi = setupPolygonImportUi();
 
   window.__atlas.setSeascape = setSeascape;
   window.__atlas.setCustomIsobaths = setCustomIsobaths;
