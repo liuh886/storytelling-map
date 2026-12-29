@@ -137,40 +137,16 @@ def build_offshore_wind() -> dict:
 # 2. Vessel Density Rasters (IMF / WBG AIS Density GeoTIFFs)
 # ---------------------------------------------------------------------------
 
-def mercator_y(lat_deg: np.ndarray | float):
-    rad = np.deg2rad(np.clip(lat_deg, -85.051129, 85.051129))
-    return np.log(np.tan(np.pi / 4.0 + rad / 2.0))
+def warp_array(src: np.ndarray, projection: str, out_w: int = OUT_W) -> np.ndarray:
+    import sys
+    scripts_dir = str(REPO_ROOT / "atlas-data" / "scripts")
+    if scripts_dir not in sys.path:
+        sys.path.insert(0, scripts_dir)
+    from lib.projections import projection_pixel_centers
 
-
-def mercator_lat(y: np.ndarray) -> np.ndarray:
-    return np.rad2deg(2.0 * np.arctan(np.exp(y)) - np.pi / 2.0)
-
-
-def equal_area_y(lat_deg: float) -> float:
-    return math.sin(math.radians(max(-90.0, min(90.0, lat_deg)))) / GALL_PETERS_STD_COS
-
-
-def equal_area_lat(y: np.ndarray) -> np.ndarray:
-    return np.rad2deg(np.arcsin(np.clip(y * GALL_PETERS_STD_COS, -1.0, 1.0)))
-
-
-def warp_array(src: np.ndarray, projection: str, out_w: int = OUT_W, out_h: int = OUT_H) -> np.ndarray:
     sh, sw = src.shape
-    west, south, east, north = TARGET_BOUNDS
-
-    lons = np.linspace(west, east, out_w, dtype=np.float32)
-    xs = np.clip(((lons - SRC_WEST) / (SRC_EAST - SRC_WEST)) * (sw - 1), 0, sw - 1)
-
-    t = (np.arange(out_h, dtype=np.float64) + 0.5) / out_h
-    if projection == "mercator":
-        yn, ys = mercator_y(north), mercator_y(south)
-        lats = mercator_lat(yn - t * (yn - ys))
-    elif projection == "equal-area":
-        yn, ys = equal_area_y(north), equal_area_y(south)
-        lats = equal_area_lat(yn - t * (yn - ys))
-    else:  # equirectangular
-        lats = north - t * (north - south)
-
+    lons, lats, _out_h = projection_pixel_centers(TARGET_BOUNDS, out_w, projection)
+    xs = np.clip(((lons - SRC_WEST) / (SRC_EAST - SRC_WEST)) * (sw - 1), 0, sw - 1).astype(np.float32)
     ys_idx = np.clip(((SRC_NORTH - lats) / (SRC_NORTH - SRC_SOUTH)) * (sh - 1), 0, sh - 1).astype(np.float32)
 
     # Bilinear interpolation (pure numpy, clean & fast)

@@ -3757,9 +3757,9 @@
       "version": "imf-wbg-2015-2021-log1p",
       "checksum": {
         "algorithm": "sha256",
-        "value": "b1742e309a6e6242a8c31125ba3a9aa29dd7e074068375fc485863d2e1afe4ee"
+        "value": "3464aa1f2ca11205ac0fe3865c0b599f36af421bb0830a2fa5c898523a5ecb38"
       },
-      "sizeBytes": 350262,
+      "sizeBytes": 637586,
       "projectionVariants": {
         "equirectangular": "atlas-data/datasets/maritime-energy/vessel-density-global.equirectangular.webp",
         "equal-area": "atlas-data/datasets/maritime-energy/vessel-density-global.equal-area.webp"
@@ -3809,9 +3809,9 @@
       "version": "imf-wbg-2015-2021-log1p",
       "checksum": {
         "algorithm": "sha256",
-        "value": "5bf7fb1bfe364e0045822f253d071e57a436a20a6305783de43a1989c62537e8"
+        "value": "43dbc027985d50c31098c5a2cb9fd9dc4011c36806e65524b749964aa569720e"
       },
-      "sizeBytes": 20554,
+      "sizeBytes": 35160,
       "projectionVariants": {
         "equirectangular": "atlas-data/datasets/maritime-energy/vessel-density-oilgas.equirectangular.webp",
         "equal-area": "atlas-data/datasets/maritime-energy/vessel-density-oilgas.equal-area.webp"
@@ -3862,9 +3862,9 @@
       "version": "imf-wbg-2015-2021-log1p",
       "checksum": {
         "algorithm": "sha256",
-        "value": "770cc8038168d94f77226c2b9687a85db02b58a400f10c848bb41cc5af40ee99"
+        "value": "deaec863577eeb8b01ce832366b59eafdc2ed7c4ffa430e0670dd397963aba4f"
       },
-      "sizeBytes": 46292,
+      "sizeBytes": 79860,
       "projectionVariants": {
         "equirectangular": "atlas-data/datasets/maritime-energy/vessel-density-fishing.equirectangular.webp",
         "equal-area": "atlas-data/datasets/maritime-energy/vessel-density-fishing.equal-area.webp"
